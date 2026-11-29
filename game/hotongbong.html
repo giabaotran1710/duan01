@@ -564,8 +564,10 @@ function update(dt) {
     // thanh gỗ dài rơi từ trên xuống, nằm dưới hai thanh cố định: đỡ lên khiên rồi bị hai thanh cố định ép xuống
     trap = { bars: [b1, b2], plank: box(rr(-12, 12), yb + 50, 230, 14, { c: 'plank', a: rr(-.06, .06), dens: 2.5, fl: false, vy: 280, f: 1 }) };
   }
-  // khiên đứng yên một chỗ quá lâu: đồ bay ngang từ mép vào, đúng tầm bóng, đỡ bằng cách dời khiên sang cạnh bóng
-  if (Math.hypot(target.x - stillAx, target.sy - stillAy) > 16) { stillAx = target.x; stillAy = target.sy; still = 0; } else still += dt;
+  // khiên đứng yên che trên đầu bóng quá lâu: đồ bay ngang từ mép vào, đúng tầm bóng, đỡ bằng cách dời khiên sang cạnh bóng
+  // chỉ tính là treo máy khi khiên đậu sát phía trên bóng (che chắn được); nằm dưới, bên trái, bên phải hay ở xa thì chỉ là nghỉ tay
+  const cdx = shield.x - balloon.x, cdy = shield.y - balloon.y, covering = cdy < -8 && cdy > -140 && Math.abs(cdx) < 45;
+  if (!covering || Math.hypot(target.x - stillAx, target.sy - stillAy) > 16) { stillAx = target.x; stillAy = target.sy; still = 0; } else still += dt;
   if (flankCool > 0) flankCool -= dt;
   if (still > 2.5 && flankCool <= 0) {
     flankCool = 2.4 - Math.min(1, D.lv) * .8;
