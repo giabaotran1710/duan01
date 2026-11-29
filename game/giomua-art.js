@@ -21,9 +21,19 @@
     [0.90, '#9a6688', '#f19a72', '#ffc07a'],
     [1.00, '#3a3159', '#d9806a', '#ffb070'],
   ];
-  function skyAt(tod) {
-    let i = 0; while (i < SKY.length - 2 && tod > SKY[i + 1][0]) i++;
-    const a = SKY[i], b = SKY[i + 1], t = ease((tod - a[0]) / (b[0] - a[0]));
+  // mùa hạ miền Trung: trời xanh gắt, chiều cam đậm
+  const SKY_HA = [
+    [0.00, '#ee9c78', '#fde0b8', '#fff0d0'],
+    [0.22, '#5aaee6', '#f6ecd0', '#fff6dc'],
+    [0.50, '#3a98de', '#d9f0f4', '#fffdf0'],
+    [0.74, '#ef965a', '#ffd690', '#ffd27a'],
+    [0.90, '#9e5876', '#f5885a', '#ffb35a'],
+    [1.00, '#33305a', '#d8705a', '#ffa060'],
+  ];
+  function skyAt(tod, season) {
+    const T = season === 1 ? SKY_HA : SKY;
+    let i = 0; while (i < T.length - 2 && tod > T[i + 1][0]) i++;
+    const a = T[i], b = T[i + 1], t = ease((tod - a[0]) / (b[0] - a[0]));
     return { top: mix(a[1], b[1], t), bot: mix(a[2], b[2], t), sun: mix(a[3], b[3], t), dusk: clamp((tod - 0.78) / 0.22, 0, 1), dawn: clamp(1 - tod / 0.2, 0, 1) };
   }
 
@@ -207,10 +217,212 @@
     c.lineWidth = 1.6; c.beginPath(); c.moveTo(x0, base - 11); c.lineTo(x1, base - 11); c.moveTo(x0, base - 5); c.lineTo(x1, base - 5); c.stroke();
   }
 
+  // ================= HÌNH TĨNH MÙA HẠ (miền Trung) =================
+  /* núi Trường Sơn đổ ra biển: đỉnh nhọn hơn núi đá vôi, phía trước là biển xa có cánh buồm */
+  function seaRange(r, len) {
+    const S = [];
+    const bands = [['#b9cfd3', 232, 100, 0.0042], ['#9fbcc0', 266, 84, 0.0062]];
+    bands.forEach(b => {
+      const pts = []; let x = -100; const ph = r() * 100;
+      while (x < len + 200) {
+        const y = b[1] - (0.2 + 0.8 * Math.pow(1 - Math.abs(Math.sin(x * b[3] + ph)), 1.6)) * b[2] - Math.sin(x * b[3] * 3.3 + ph) * 14 - r() * 8;
+        pts.push([x, y]); x += 30 + r() * 26;
+      }
+      S.push({ x0: -200, x1: len + 300, draw(c, rs) {
+        paper(c, rs, 2, () => {
+          c.fillStyle = b[0]; c.beginPath(); c.moveTo(-200, H);
+          for (let i = 0; i < pts.length - 1; i++) { const p = pts[i], q = pts[i + 1]; c.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); }
+          c.lineTo(len + 300, H); c.closePath(); c.fill();
+        });
+      } });
+    });
+    const sails = [];
+    for (let x = 80; x < len; x += 160 + r() * 260) sails.push([x, 300 + r() * 10, 0.6 + r() * 0.5]);
+    S.push({ x0: -200, x1: len + 300, draw(c, rs) {
+      const g = c.createLinearGradient(0, 292, 0, 340); g.addColorStop(0, '#7cc3d6'); g.addColorStop(1, '#4fa3c4');
+      paper(c, rs, 1, () => { c.fillStyle = g; c.fillRect(-200, 294, len + 500, H); });
+      // vệt sáng mặt biển
+      c.fillStyle = 'rgba(255,255,255,.55)';
+      for (let x = -180; x < len + 280; x += 37) { const y = 300 + ((x * 13) % 30 + 30) % 30; c.fillRect(x + (x * 7 % 11), y, 10 + (x % 9), 1.4); }
+      c.fillStyle = 'rgba(255,250,235,.6)'; c.fillRect(-200, 293, len + 500, 2);
+      sails.forEach(sl => {
+        const [x, y, k] = sl;
+        c.fillStyle = '#5b4b44'; c.fillRect(x - 9 * k, y + 1, 18 * k, 3 * k);
+        c.fillStyle = '#b7643f'; c.beginPath(); c.moveTo(x, y + 1); c.lineTo(x, y - 16 * k); c.quadraticCurveTo(x + 9 * k, y - 8 * k, x + 8 * k, y - 1); c.closePath(); c.fill();
+      });
+    } });
+    return S;
+  }
+  function coconut(c, rs, x, base, h, r) {
+    const lean = (r() < 0.5 ? -1 : 1) * (10 + r() * 22);
+    const tx = x + lean, ty = base - h;
+    c.strokeStyle = '#8b7356'; c.lineWidth = 4.2; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x, base); c.quadraticCurveTo(x + lean * 0.15, base - h * 0.55, tx, ty); c.stroke();
+    c.strokeStyle = 'rgba(60,40,20,.28)'; c.lineWidth = 1;
+    for (let i = 1; i < 11; i++) { const u = i / 11, xx = x + lean * (0.15 * 2 * u * (1 - u) + u * u), yy = base - h * u; c.beginPath(); c.moveTo(xx - 2.4, yy); c.lineTo(xx + 2.4, yy + 1); c.stroke(); }
+    // tàu lá dừa: cuống cong + lá chét
+    for (let i = 0; i < 8; i++) {
+      const a = -Math.PI / 2 + (i - 3.5) * 0.5 + (r() - 0.5) * 0.2, l = 34 + r() * 12, droop = 10 + Math.abs(Math.cos(a)) * 18;
+      const ex = tx + Math.cos(a) * l, ey = ty + Math.sin(a) * l * 0.6 + droop, mx = tx + Math.cos(a) * l * 0.55, my = ty + Math.sin(a) * l * 0.5 - 6;
+      c.strokeStyle = i % 2 ? '#4f8f4a' : '#3f7b40'; c.lineWidth = 1.8;
+      c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(mx, my, ex, ey); c.stroke();
+      c.lineWidth = 1.3;
+      for (let k = 2; k < 9; k++) {
+        const u = k / 9, px = (1 - u) * (1 - u) * tx + 2 * u * (1 - u) * mx + u * u * ex, py = (1 - u) * (1 - u) * ty + 2 * u * (1 - u) * my + u * u * ey;
+        c.beginPath(); c.moveTo(px, py); c.lineTo(px + Math.cos(a + 1.2) * 7, py + 7); c.moveTo(px, py); c.lineTo(px + Math.cos(a - 1.2) * 7, py + 6); c.stroke();
+      }
+    }
+    c.fillStyle = '#7a8a3a'; [[-3, 5], [3, 6], [0, 9]].forEach(o => { c.beginPath(); c.arc(tx + o[0], ty + o[1], 3.6, 0, TAU); c.fill(); });
+  }
+  function casuarina(c, rs, x, base, h, r) { // phi lao chắn cát
+    c.strokeStyle = '#6d5a48'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x, base); c.lineTo(x + (r() - 0.5) * 4, base - h); c.stroke();
+    const col = ['#4e7350', '#5f8460', '#3f6343'];
+    for (let k = 0; k < 6; k++) {
+      const yy = base - h * (0.35 + k * 0.12), ww = h * (0.32 - k * 0.04);
+      c.fillStyle = col[k % 3]; c.beginPath(); c.moveTo(x - ww, yy + 6); c.quadraticCurveTo(x, yy - 14, x + ww, yy + 6); c.quadraticCurveTo(x, yy + 1, x - ww, yy + 6); c.fill();
+    }
+  }
+  function flame(c, rs, x, base, s, r) { // cây phượng: tán xòe như dù, chùm hoa đỏ
+    paper(c, rs, 3, () => {
+      c.strokeStyle = '#6a5040'; c.lineCap = 'round'; c.lineWidth = 7 * s;
+      c.beginPath(); c.moveTo(x, base); c.quadraticCurveTo(x - 4 * s, base - 40 * s, x + 2 * s, base - 62 * s); c.stroke();
+      c.lineWidth = 3.6 * s;
+      [[-1, 46], [1, 52], [-0.4, 30], [0.5, 34]].forEach(b => { c.beginPath(); c.moveTo(x + 2 * s, base - 60 * s); c.quadraticCurveTo(x + b[0] * b[1] * 0.5 * s, base - 76 * s, x + b[0] * b[1] * s, base - 78 * s); c.stroke(); });
+      c.fillStyle = '#5b8f45';
+      [[-50, -82, 34, 15], [-10, -94, 44, 18], [38, -84, 36, 15], [8, -78, 52, 12]].forEach(e => { c.beginPath(); c.ellipse(x + e[0] * s, base + e[1] * s, e[2] * s, e[3] * s, 0, 0, TAU); c.fill(); });
+    });
+    for (let k = 0; k < 46; k++) {
+      const px = x + (r() - 0.5) * 150 * s, py = base - (78 + (r() - 0.4) * 30) * s;
+      const dx = (px - x) / (75 * s); if (Math.abs(dx) > 1) continue;
+      c.fillStyle = r() < 0.5 ? '#e8432f' : r() < 0.6 ? '#f26b3a' : '#c92f2a';
+      c.beginPath(); c.arc(px, py - (1 - dx * dx) * 8 * s, (2.4 + r() * 2.6) * s, 0, TAU); c.fill();
+    }
+  }
+  function basketBoat(c, rs, x, base, s, flip) { // thuyền thúng phơi trên cát
+    paper(c, rs, 2, () => {
+      c.save(); c.translate(x, base); c.scale(s, s); if (flip) c.rotate(-0.25);
+      c.fillStyle = '#5e4a36'; c.beginPath(); c.ellipse(0, -10, 22, 13, 0, Math.PI, TAU); c.fill(); c.fillRect(-22, -11, 44, 4);
+      c.strokeStyle = 'rgba(230,200,140,.45)'; c.lineWidth = 1;
+      for (let i = -18; i <= 18; i += 6) { c.beginPath(); c.moveTo(i, -8); c.quadraticCurveTo(i * 0.7, -20, i * 0.4, -22); c.stroke(); }
+      c.strokeStyle = 'rgba(230,200,140,.3)'; for (let j = 1; j < 3; j++) { c.beginPath(); c.ellipse(0, -10, 22 - j * 6, 13 - j * 4, 0, Math.PI, TAU); c.stroke(); }
+      c.restore();
+    });
+  }
+  function netRack(c, x, base) { // lưới phơi trên cọc tre
+    c.strokeStyle = '#8a6a44'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x - 32, base); c.lineTo(x - 30, base - 44); c.moveTo(x + 32, base); c.lineTo(x + 30, base - 44); c.stroke();
+    c.strokeStyle = '#6b4b35'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x - 34, base - 42); c.lineTo(x + 34, base - 42); c.stroke();
+    c.strokeStyle = 'rgba(70,90,110,.55)'; c.lineWidth = 0.8;
+    for (let i = -28; i <= 28; i += 5) { c.beginPath(); c.moveTo(x + i, base - 42); c.quadraticCurveTo(x + i * 0.9, base - 20, x + i * 0.85, base - 8); c.stroke(); }
+    for (let j = 34; j > 8; j -= 6) { c.beginPath(); c.moveTo(x - 28, base - j); c.quadraticCurveTo(x, base - j + 4, x + 26, base - j + 1); c.stroke(); }
+    c.fillStyle = '#e8b24a'; for (let i = -24; i <= 24; i += 12) { c.beginPath(); c.arc(x + i, base - 40, 2, 0, TAU); c.fill(); }
+  }
+  function jars(c, rs, x, base) { // chum nước mắm
+    paper(c, rs, 2, () => {
+      [[-12, 1], [10, 0.85], [0, 0.7]].forEach((o, i) => {
+        const s = o[1], jx = x + o[0], jb = base + (i === 2 ? 0 : 0);
+        c.fillStyle = i % 2 ? '#7a4a32' : '#8f5a3a';
+        c.beginPath(); c.moveTo(jx - 7 * s, jb - 30 * s); c.quadraticCurveTo(jx - 17 * s, jb - 18 * s, jx - 10 * s, jb); c.lineTo(jx + 10 * s, jb); c.quadraticCurveTo(jx + 17 * s, jb - 18 * s, jx + 7 * s, jb - 30 * s); c.closePath(); c.fill();
+        c.fillStyle = '#5a3524'; c.fillRect(jx - 8 * s, jb - 33 * s, 16 * s, 4 * s);
+      });
+    });
+  }
+  function lighthouse(c, rs, x, base) {
+    paper(c, rs, 2, () => {
+      c.fillStyle = '#f4efe4'; c.beginPath(); c.moveTo(x - 9, base); c.lineTo(x - 6, base - 62); c.lineTo(x + 6, base - 62); c.lineTo(x + 9, base); c.closePath(); c.fill();
+      c.fillStyle = '#c9473a'; c.fillRect(x - 8.2, base - 22, 16.4, 8); c.fillRect(x - 6.8, base - 48, 13.6, 7);
+      c.fillStyle = '#3d4a55'; c.fillRect(x - 7, base - 70, 14, 8); c.fillStyle = '#ffe08a'; c.fillRect(x - 4, base - 69, 8, 5);
+      c.fillStyle = '#c9473a'; c.beginPath(); c.moveTo(x - 8, base - 70); c.lineTo(x, base - 78); c.lineTo(x + 8, base - 70); c.closePath(); c.fill();
+    });
+  }
+  /* cảnh mùa hạ: biển xa, đồi cát phi lao, xóm chài mái ngói đỏ, dừa, phượng, thuyền thúng */
+  function buildSceneHa(G) {
+    const r = GM.rng(G.L.seed * 131 + 7);
+    const len = G.len, W = G.W;
+    const layerLen = par => W + (len - W) * par + 400;
+    const L = [];
+    L.push({ par: 0.12, shapes: seaRange(r, layerLen(0.12)) });
+    // lớp 2: đồi cát, phi lao, dừa xa, hải đăng
+    const s2 = [], l2 = layerLen(0.32);
+    s2.push({ x0: -200, x1: l2 + 200, draw(c, rs) {
+      paper(c, rs, 2, () => { c.fillStyle = '#eed9a8'; c.beginPath(); c.moveTo(-200, 336); for (let x = -200; x <= l2 + 200; x += 50) c.lineTo(x, 332 + Math.sin(x * 0.008) * 9 + Math.sin(x * 0.021) * 4); c.lineTo(l2 + 200, H); c.lineTo(-200, H); c.closePath(); c.fill(); });
+      c.strokeStyle = 'rgba(190,150,90,.25)'; c.lineWidth = 1;
+      for (let x = -200; x < l2 + 200; x += 90) { c.beginPath(); c.moveTo(x, 344 + Math.sin(x) * 3); c.quadraticCurveTo(x + 30, 340, x + 60, 345); c.stroke(); }
+    } });
+    let lh = false;
+    for (let x = 40; x < l2; x += 46 + r() * 70) {
+      const k = r(), bx = x, base = 340 + r() * 6;
+      if (k < 0.07 && !lh) { lh = true; s2.push({ x0: bx - 20, x1: bx + 20, draw: (c, rs) => lighthouse(c, rs, bx, base) }); }
+      else if (k < 0.62) { const h = 50 + r() * 30, sd = r() * 1e6 | 0; s2.push({ x0: bx - 30, x1: bx + 30, draw: (c, rs) => paper(c, rs, 2, () => casuarina(c, rs, bx, base, h, GM.rng(sd))) }); }
+      else { const h = 70 + r() * 30, sd = r() * 1e6 | 0; s2.push({ x0: bx - 60, x1: bx + 60, draw: (c, rs) => paper(c, rs, 3, () => coconut(c, rs, bx, base, h, GM.rng(sd))) }); }
+    }
+    L.push({ par: 0.32, shapes: s2 });
+    // lớp 3: xóm chài
+    const s3 = [], l3 = layerLen(0.62);
+    s3.push({ x0: -200, x1: l3 + 200, draw(c, rs) {
+      paper(c, rs, 3, () => { c.fillStyle = '#e2c58c'; c.beginPath(); c.moveTo(-200, 370); for (let x = -200; x <= l3 + 200; x += 40) c.lineTo(x, 368 + Math.sin(x * 0.012) * 4); c.lineTo(l3 + 200, H); c.lineTo(-200, H); c.closePath(); c.fill(); });
+      c.fillStyle = 'rgba(150,110,60,.16)'; for (let x = -200; x < l3 + 200; x += 17) c.fillRect(x + (x * 7 % 9), 384 + (x * 3 % 30), 2, 1);
+    } });
+    const pal = [['#f2c35a', '#c4492f', '#93321f', '#6b4a3a'], ['#efe2c4', '#b9472f', '#86321f', '#5e4335'], ['#e9b86a', '#a8402c', '#7a2e20', '#5a3e30']];
+    for (let x = 30; x < l3; x += 60 + r() * 100) {
+      const k = r(), bx = x, base = 374 + r() * 4;
+      if (k < 0.32) { const p = pal[r() * 3 | 0], w = 80 + r() * 40; s3.push({ x0: bx - 80, x1: bx + 80, draw: (c, rs) => house(c, rs, bx, base, w, 0.85, r, { wall: p[0], roof: p[1], roofD: p[2], door: p[3] }) }); }
+      else if (k < 0.58) { const h = 90 + r() * 40, sd = r() * 1e6 | 0; s3.push({ x0: bx - 60, x1: bx + 60, draw: (c, rs) => paper(c, rs, 3, () => coconut(c, rs, bx, base, h, GM.rng(sd))) }); }
+      else if (k < 0.74) { const sd = r() * 1e6 | 0; s3.push({ x0: bx - 80, x1: bx + 80, draw: (c, rs) => flame(c, rs, bx, base, 0.8, GM.rng(sd)) }); }
+      else if (k < 0.88) s3.push({ x0: bx - 30, x1: bx + 30, draw: (c, rs) => basketBoat(c, rs, bx, base, 0.8, r() < 0.4) });
+      else s3.push({ x0: bx - 40, x1: bx + 40, draw: c => netRack(c, bx, base) });
+    }
+    L.push({ par: 0.62, shapes: s3 });
+    // lớp 4: bãi cát chính
+    const s4 = [], busy = [];
+    G.fields.forEach(f => busy.push([f.x - 30, f.x + f.w + 30]));
+    G.mats.forEach(m => busy.push([m.x - 40, m.x + m.w + 50]));
+    G.kites.forEach(k => busy.push([k.kidX - 60, k.kidX + 80]));
+    G.salts.forEach(o => busy.push([o.x - 30, o.x + o.w + 50]));
+    G.boats.forEach(b => busy.push([b.dock - 70, b.x1 + 50]));
+    G.roofs.forEach(o => busy.push([o.x - o.w / 2 - 30, o.x + o.w / 2 + 30]));
+    const free = (a, b) => busy.every(o => b < o[0] || a > o[1]);
+    s4.push({ x0: -200, x1: len + 200, draw(c, rs) {
+      paper(c, rs, -3, () => {
+        const g = c.createLinearGradient(0, GROUND, 0, H); g.addColorStop(0, '#e9cf96'); g.addColorStop(1, '#c99f62');
+        c.fillStyle = g; c.beginPath(); c.moveTo(-200, GROUND + 2);
+        for (let x = -200; x <= len + 200; x += 30) c.lineTo(x, GROUND + Math.sin(x * 0.02) * 2.5 + Math.sin(x * 0.051) * 1.5);
+        c.lineTo(len + 200, H); c.lineTo(-200, H); c.closePath(); c.fill();
+      });
+      // lối cát sáng màu
+      paper(c, rs, 1, () => { c.fillStyle = '#f5e4bb'; c.beginPath(); c.moveTo(-200, 472); for (let x = -200; x <= len + 200; x += 40) c.lineTo(x, 470 + Math.sin(x * 0.009) * 6); for (let x = len + 200; x >= -200; x -= 40) c.lineTo(x, 488 + Math.sin(x * 0.009) * 6); c.closePath(); c.fill(); });
+      c.fillStyle = 'rgba(150,100,50,.2)';
+      for (let x = -200; x < len + 200; x += 19) { c.beginPath(); c.ellipse(x + (x * 7 % 13), 455 + (x * 11 % 70), 1.6, 0.9, 0, 0, TAU); c.fill(); }
+      // vỏ ốc rải rác
+      c.fillStyle = '#fff4e6'; for (let x = -160; x < len + 200; x += 137) { c.beginPath(); c.arc(x + (x * 3 % 40), 500 + (x * 7 % 24), 2.2, Math.PI, TAU); c.fill(); }
+    } });
+    const chims = [], wins = [];
+    for (let x = 60; x < len - 40; x += 70 + r() * 80) {
+      const k = r(), bx = x;
+      if (k < 0.28 && free(bx - 70, bx + 70)) {
+        const p = pal[r() * 3 | 0], w = 96 + r() * 30;
+        chims.push([bx + w * 0.28, GROUND - 60]);
+        s4.push({ x0: bx - 90, x1: bx + 90, draw(c, rs) { const ws = house(c, rs, bx, GROUND + 4, w, 1.1, r, { wall: p[0], roof: p[1], roofD: p[2], door: p[3] }); if (!this.done) { this.done = 1; ws.forEach(o => wins.push(o)); } } });
+        x += 60;
+      } else if (k < 0.46 && free(bx - 50, bx + 50)) { const h = 150 + r() * 50, sd = r() * 1e6 | 0; s4.push({ x0: bx - 80, x1: bx + 80, draw: (c, rs) => paper(c, rs, 3, () => coconut(c, rs, bx, GROUND + 2, h, GM.rng(sd))) }); }
+      else if (k < 0.58 && free(bx - 70, bx + 70)) { const sd = r() * 1e6 | 0; s4.push({ x0: bx - 110, x1: bx + 110, draw: (c, rs) => flame(c, rs, bx, GROUND + 3, 1.25, GM.rng(sd)) }); x += 30; }
+      else if (k < 0.7 && free(bx - 30, bx + 30)) { const fl = r() < 0.4; s4.push({ x0: bx - 40, x1: bx + 40, draw: (c, rs) => basketBoat(c, rs, bx, GROUND + 5, 1.15, fl) }); }
+      else if (k < 0.8 && free(bx - 40, bx + 40)) s4.push({ x0: bx - 45, x1: bx + 45, draw: c => netRack(c, bx, GROUND + 4) });
+      else if (k < 0.9 && free(bx - 25, bx + 25)) s4.push({ x0: bx - 30, x1: bx + 30, draw: (c, rs) => jars(c, rs, bx, GROUND + 4) });
+      else if (free(bx - 40, bx + 40)) s4.push({ x0: bx - 40, x1: bx + 40, draw: c => fence(c, bx - 35, bx + 35, GROUND + 4) });
+    }
+    L.push({ par: 1, shapes: s4 });
+    const tufts = [];
+    for (let x = -100; x < len * 1.25 + W; x += 30 + r() * 46) tufts.push({ x, h: 12 + r() * 16, n: 3 + (r() * 3 | 0), c: r() < 0.5 ? '#7f9a46' : '#9aae55', fl: r() < 0.16, flc: ['#c46fc9', '#f7f1e3'] });
+    const birds = [];
+    for (let i = 0; i < 5; i++) birds.push({ x: r() * W, y: 70 + r() * 70, ph: r() * 6 });
+    return { layers: L.map(l => ({ par: l.par, shapes: l.shapes, tiles: new Map() })), chims, wins, tufts, birds, r, ha: true };
+  }
+
   // ================= DỰNG CẢNH CHẶNG =================
   const BAMBOO = ['#6f9d63', '#88b672', '#4e7a4c', '#5d8a56'];
   const BAMBOO2 = ['#5a8a57', '#73a466', '#3f6a42', '#4c7a4b'];
   function buildScene(G) {
+    if (G.L.season === 1) return buildSceneHa(G);
     const r = GM.rng(G.L.seed * 131 + 7);
     const len = G.len, W = G.W;
     const layerLen = par => W + (len - W) * par + 400;
@@ -479,7 +691,86 @@
       });
     }
   }
+  /* ô muối: nước biển xám xanh, gió thổi qua thì kết tinh thành đụn muối trắng */
+  function drawSalt(c, G, o, t) {
+    const x = o.x, w = o.w, top = GROUND - 1, d = 24, k = o.prog;
+    c.fillStyle = 'rgba(60,40,20,.2)'; c.beginPath(); c.moveTo(x - 6, top + 3); c.lineTo(x + w + 6, top + 3); c.lineTo(x + w + 18, top + d + 3); c.lineTo(x - 18, top + d + 3); c.closePath(); c.fill();
+    c.fillStyle = '#b89462'; c.beginPath(); c.moveTo(x - 6, top); c.lineTo(x + w + 6, top); c.lineTo(x + w + 18, top + d); c.lineTo(x - 18, top + d); c.closePath(); c.fill();
+    // các ô nhỏ chia bằng bờ đất
+    const g = c.createLinearGradient(0, top + 3, 0, top + d - 3);
+    g.addColorStop(0, mix('#8fb3c2', '#eef2f0', ease(k))); g.addColorStop(1, mix('#a9c7cf', '#ffffff', ease(k)));
+    c.fillStyle = g; c.beginPath(); c.moveTo(x, top + 4); c.lineTo(x + w, top + 4); c.lineTo(x + w + 10, top + d - 4); c.lineTo(x - 10, top + d - 4); c.closePath(); c.fill();
+    c.strokeStyle = '#b89462'; c.lineWidth = 2;
+    for (let i = 1; i < 4; i++) { const u = i / 4; c.beginPath(); c.moveTo(x + w * u, top + 4); c.lineTo(x - 10 + (w + 20) * u, top + d - 4); c.stroke(); }
+    // gợn gió trên mặt nước
+    if (o.wind > 70 && !o.done) {
+      c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1;
+      for (let i = 0; i < 5; i++) { const px = x + ((i * 53 + t * 90) % w), py = top + 8 + (i * 5) % 12; c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(px + 5, py - 2, px + 10, py); c.stroke(); }
+    }
+    // tinh thể lấp lánh
+    if (k > 0.05) {
+      c.fillStyle = 'rgba(255,255,255,.95)';
+      for (let i = 0; i < 14 * k; i++) { const px = x + 6 + (i * 37 % (w - 12)), py = top + 8 + (i * 11 % 12), tw = 0.5 + 0.5 * Math.sin(t * 5 + i * 2.3); c.globalAlpha = tw; c.fillRect(px - 1.3, py - 0.3, 2.6, 0.6); c.fillRect(px - 0.3, py - 1.3, 0.6, 2.6); }
+      c.globalAlpha = 1;
+    }
+    // đụn muối
+    const heaps = o.done ? 4 : Math.floor(k * 4.2);
+    for (let i = 0; i < heaps; i++) {
+      const hx = x + w * (0.16 + i * 0.23), hb = top + 14, hh = 13 + (i % 2) * 3;
+      c.fillStyle = 'rgba(80,90,100,.22)'; c.beginPath(); c.ellipse(hx + 2, hb + 1, 13, 3, 0, 0, TAU); c.fill();
+      c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(hx - 13, hb); c.quadraticCurveTo(hx - 4, hb - hh * 1.1, hx, hb - hh); c.quadraticCurveTo(hx + 4, hb - hh * 1.1, hx + 13, hb); c.closePath(); c.fill();
+      c.fillStyle = '#dfe7ec'; c.beginPath(); c.moveTo(hx, hb - hh); c.quadraticCurveTo(hx + 4, hb - hh * 1.1, hx + 13, hb); c.lineTo(hx + 3, hb); c.closePath(); c.fill();
+    }
+    // mưa làm tan muối: nháy đỏ
+    if (o.wet > 0 && !o.done) { c.fillStyle = 'rgba(220,60,40,' + (0.18 + 0.14 * Math.sin(t * 16)) * o.wet + ')'; c.fillRect(x - 10, top + 3, w + 20, d - 6); }
+    // diêm dân cào muối
+    farmer(c, x + w + 26, GROUND + 6, t, o.wet > 0.2 && !o.done);
+  }
+  /* thuyền buồm trên đầm phá, bến ở đầu bên trái */
+  function drawBoat(c, G, b, t, bi) {
+    const x0 = b.dock - 40, x1 = b.x1 + 46, wy = GROUND + 2;
+    // mặt đầm
+    c.fillStyle = 'rgba(40,60,70,.2)'; c.beginPath(); c.ellipse((x0 + x1) / 2, wy + 15, (x1 - x0) / 2 + 10, 18, 0, 0, TAU); c.fill();
+    const g = c.createLinearGradient(0, wy - 4, 0, wy + 28); g.addColorStop(0, '#7cc2cf'); g.addColorStop(1, '#3f8fae');
+    c.fillStyle = g; c.beginPath(); c.moveTo(x0, wy); c.quadraticCurveTo(x0 - 20, wy + 14, x0 + 10, wy + 26); c.lineTo(x1 - 10, wy + 26); c.quadraticCurveTo(x1 + 20, wy + 14, x1, wy); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1;
+    for (let i = 0; i < 7; i++) { const px = x0 + 14 + ((i * 61 + t * 12) % (x1 - x0 - 30)), py = wy + 6 + (i * 7) % 16; c.beginPath(); c.moveTo(px, py); c.quadraticCurveTo(px + 6, py - 2, px + 12, py); c.stroke(); }
+    // cọc đánh dấu bến + cầu tre
+    const dk = b.dock;
+    c.fillStyle = '#7a5a3c'; for (let i = 0; i < 3; i++) c.fillRect(dk - 44 + i * 18, wy - 10, 4, 30);
+    c.fillStyle = '#a07e57'; c.fillRect(dk - 52, wy - 12, 58, 5);
+    c.strokeStyle = 'rgba(60,40,20,.35)'; c.lineWidth = 1; for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(dk - 50 + i * 8, wy - 12); c.lineTo(dk - 50 + i * 8, wy - 7); c.stroke(); }
+    // người chờ trên bến
+    kid(c, dk - 30, wy - 12, SHIRTS[(bi * 2 + 3) % SHIRTS.length], b.done ? 'cheer' : 'hold', t, null);
+    if (!b.done) {
+      c.setLineDash([4, 5]); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.4;
+      c.beginPath(); c.moveTo(dk + 4, wy - 40); c.lineTo(dk + 4, wy + 22); c.stroke(); c.setLineDash([]);
+    }
+    // thuyền
+    const bob = Math.sin(t * 2.2 + bi) * 1.6, x = b.x + 30, y = wy + 8 + bob;
+    c.save(); c.translate(x, y); c.rotate(b.tilt * 0.5);
+    c.fillStyle = 'rgba(20,40,50,.25)'; c.beginPath(); c.ellipse(0, 8, 34, 4, 0, 0, TAU); c.fill();
+    // thân: mũi bên trái hướng về bến
+    c.fillStyle = '#2f5f86'; c.beginPath(); c.moveTo(-36, -8); c.quadraticCurveTo(-22, 8, 0, 8); c.quadraticCurveTo(24, 8, 32, -6); c.lineTo(30, -10); c.lineTo(-34, -11); c.closePath(); c.fill();
+    c.fillStyle = '#d9533a'; c.beginPath(); c.moveTo(-35, -9); c.lineTo(31, -8); c.lineTo(30, -11); c.lineTo(-34, -12); c.closePath(); c.fill();
+    // mắt thuyền
+    c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-24, -3, 4.2, 2.6, -0.1, 0, TAU); c.fill(); c.fillStyle = '#222'; c.beginPath(); c.arc(-25, -3, 1.5, 0, TAU); c.fill();
+    // cột và buồm: buồm phồng theo hướng gió
+    c.strokeStyle = '#6b4b35'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(0, -11); c.lineTo(0, -62); c.stroke();
+    const bel = b.sail * 16;
+    c.fillStyle = '#b5603a'; c.beginPath(); c.moveTo(1, -60); c.quadraticCurveTo(bel * 0.5 + 2, -40, 1, -15); c.lineTo(26 + bel * 0.3, -16); c.quadraticCurveTo(22 + bel, -38, 8, -58); c.closePath();
+    c.fill();
+    c.save(); c.scale(-1, 1);
+    c.fillStyle = '#c87648'; c.beginPath(); c.moveTo(1, -56); c.quadraticCurveTo(2 - bel * 0.4, -38, 1, -16); c.lineTo(20 - bel * 0.4, -16); c.quadraticCurveTo(16 - bel * 0.8, -36, 6, -54); c.closePath(); c.fill();
+    c.restore();
+    c.strokeStyle = 'rgba(80,40,20,.35)'; c.lineWidth = 1;
+    for (let i = 1; i < 4; i++) { const yy = -58 + i * 11; c.beginPath(); c.moveTo(-14, yy + 1); c.lineTo(22 + bel * 0.7, yy); c.stroke(); }
+    c.restore();
+    // vệt nước sau đuôi khi chạy
+    if (Math.abs(b.vx) > 8 && !b.done) { c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.2; for (let i = 0; i < 3; i++) { const px = x + 34 + i * 10; c.beginPath(); c.moveTo(px, y + 4 + i); c.lineTo(px + 10, y + 5 + i); c.stroke(); } }
+  }
   function drawMat(c, G, m, t) {
+    if (G.L.season === 1) return drawFishMat(c, G, m, t);
     const x = m.x, w = m.w, top = GROUND + 1;
     c.fillStyle = 'rgba(60,40,20,.2)'; c.fillRect(x - 4, top + 3, w + 8, 22);
     c.fillStyle = '#c96c4f'; c.fillRect(x - 4, top, w + 8, 22);
@@ -495,6 +786,29 @@
       const cw = (w + 12) * ease(m.cover);
       c.fillStyle = '#3d7fb8'; c.beginPath(); c.moveTo(x - 6, top + 2); c.quadraticCurveTo(x - 6 + cw / 2, top - 8, x - 6 + cw, top + 2); c.lineTo(x - 6 + cw, top + 20); c.lineTo(x - 6, top + 20); c.closePath(); c.fill();
       c.strokeStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.moveTo(x - 4, top + 6); c.lineTo(x - 6 + cw, top + 6); c.stroke();
+    }
+    farmer(c, x + w + 22, GROUND + 6, t, warn);
+  }
+  /* mùa hạ: nong tre phơi cá thay cho sân phơi thóc */
+  function drawFishMat(c, G, m, t) {
+    const x = m.x, w = m.w, top = GROUND + 1, n = Math.max(2, Math.round(w / 56)), rr = w / n / 2 - 2;
+    for (let i = 0; i < n; i++) {
+      const cx = x + rr + 2 + i * (rr * 2 + 4), cy = top + 10;
+      c.fillStyle = 'rgba(60,40,20,.22)'; c.beginPath(); c.ellipse(cx + 2, cy + 4, rr, 8, 0, 0, TAU); c.fill();
+      c.fillStyle = '#c9a463'; c.beginPath(); c.ellipse(cx, cy, rr, 8, 0, 0, TAU); c.fill();
+      c.strokeStyle = '#9b7a43'; c.lineWidth = 1.6; c.stroke();
+      c.strokeStyle = 'rgba(120,90,40,.35)'; c.lineWidth = 0.8; c.beginPath(); c.ellipse(cx, cy, rr * 0.65, 5, 0, 0, TAU); c.stroke();
+      for (let f = 0; f < 4; f++) {
+        const fx = cx - rr * 0.6 + f * rr * 0.4, fy = cy - 2 + (f % 2) * 3;
+        c.fillStyle = f % 2 ? '#c9ccd0' : '#e2e4e6'; c.beginPath(); c.ellipse(fx, fy, 6, 2.1, 0.2, 0, TAU); c.fill();
+        c.beginPath(); c.moveTo(fx + 5, fy); c.lineTo(fx + 9, fy - 2); c.lineTo(fx + 9, fy + 2.5); c.closePath(); c.fill();
+      }
+    }
+    const warn = !m.covered && m.exp > 0;
+    if (warn) { c.fillStyle = 'rgba(220,60,40,' + (0.25 + 0.2 * Math.sin(t * 16)) + ')'; c.fillRect(x - 4, top, w + 8, 20); }
+    if (m.cover > 0) {
+      const cw = (w + 12) * ease(m.cover);
+      c.fillStyle = '#3d7fb8'; c.beginPath(); c.moveTo(x - 6, top + 2); c.quadraticCurveTo(x - 6 + cw / 2, top - 8, x - 6 + cw, top + 2); c.lineTo(x - 6 + cw, top + 20); c.lineTo(x - 6, top + 20); c.closePath(); c.fill();
     }
     farmer(c, x + w + 22, GROUND + 6, t, warn);
   }
@@ -599,17 +913,17 @@
     c.fillStyle = '#7a5a3c'; [-1, 1].forEach(sd => c.fillRect(x + sd * (w / 2 - 12) - 3, top, 6, 58));
     c.fillStyle = '#8f6b47'; c.fillRect(x - w / 2 + 10, base - 22, w - 20, 8);
     // hàng hóa
-    const goods = ['#f2b84b', '#e0654b', '#6aa84f', '#f7f1e3'];
+    const goods = G.L.season === 1 ? ['#c9ccd0', '#8fb3c2', '#e2e4e6', '#c9a463'] : ['#f2b84b', '#e0654b', '#6aa84f', '#f7f1e3'];
     for (let i = 0; i < 6; i++) { c.fillStyle = goods[i % 4]; c.beginPath(); c.arc(x - w / 2 + 22 + i * (w - 44) / 5, base - 26, 6, Math.PI, TAU); c.fill(); }
     if (o.gone) return;
     const sh = o.shake * (Math.sin(t * 40) * 2.5), lift = o.dmg * 6;
     c.save(); c.translate(x + sh, top - lift); c.rotate(o.shake * Math.sin(t * 23) * 0.04 + o.dmg * 0.05);
     c.fillStyle = 'rgba(40,25,15,.25)'; c.beginPath(); c.moveTo(-w / 2 - 14, 4); c.lineTo(w / 2 + 14, 4); c.lineTo(w / 2 - 10, -26); c.lineTo(-w / 2 + 10, -26); c.closePath(); c.fill();
-    c.fillStyle = mix('#b5523b', '#e2563a', o.dmg); c.beginPath(); c.moveTo(-w / 2 - 14, 0); c.lineTo(w / 2 + 14, 0); c.lineTo(w / 2 - 10, -30); c.lineTo(-w / 2 + 10, -30); c.closePath(); c.fill();
+    c.fillStyle = G.L.season === 1 ? mix('#b08a4e', '#d0a35a', o.dmg) : mix('#b5523b', '#e2563a', o.dmg); c.beginPath(); c.moveTo(-w / 2 - 14, 0); c.lineTo(w / 2 + 14, 0); c.lineTo(w / 2 - 10, -30); c.lineTo(-w / 2 + 10, -30); c.closePath(); c.fill();
     c.strokeStyle = 'rgba(0,0,0,.15)'; c.lineWidth = 1;
     for (let i = -w / 2; i < w / 2; i += 10) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i * 0.85, -30); c.stroke(); }
     // ngói bong
-    if (o.dmg > 0.3) { c.fillStyle = '#8e3d2c'; for (let i = 0; i < o.dmg * 6; i++) c.fillRect(-w / 2 + 10 + i * 19, -18 + (i % 2) * 8, 8, 5); }
+    if (o.dmg > 0.3) { c.fillStyle = G.L.season === 1 ? '#7d5f33' : '#8e3d2c'; for (let i = 0; i < o.dmg * 6; i++) c.fillRect(-w / 2 + 10 + i * 19, -18 + (i % 2) * 8, 8, 5); }
     c.restore();
     // vạch sức chịu
     if (o.dmg > 0.02) {
@@ -649,7 +963,8 @@
     else if (e.type === 'wish') { A.rings.push({ x: e.x, y: lanternY(G, e.x), r: 16, t: 0, max: 0.9, c: '255,209,102' }); burst(e.x, lanternY(G, e.x), 26, ['#ffd166', '#ff8a5b', '#f7a8b8', '#fff3c4'], 160, 1.3, 'paper'); }
     else if (e.type === 'snap') { burst(e.x, e.y, 8, ['#e8483d', '#ffd166'], 80, 0.8, 'paper'); }
     else if (e.type === 'flower') { burst(e.x, e.y - 20, 12, ['#f7a8b8', '#ffd166', '#ffffff'], 70, 0.8, 'paper'); }
-    else if (e.type === 'roof') { burst(e.x, GROUND - 80, 30, ['#b5523b', '#8e3d2c', '#c96c4f'], 260, 1.6, 'tile'); }
+    else if (e.type === 'roof') { burst(e.x, GROUND - 80, 30, G.L.season === 1 ? ['#b08a4e', '#7d5f33', '#d0a35a'] : ['#b5523b', '#8e3d2c', '#c96c4f'], 260, 1.6, 'tile'); }
+    else if (e.type === 'saltWet') { burst(e.x, GROUND - 6, 10, ['#7cc4f0', '#ffffff'], 70, 0.6); }
     else if (e.type === 'wet') { burst(e.x, GROUND - 4, 14, ['#7cc4f0', '#cfe8f7'], 90, 0.7); }
     else if (e.type === 'thunder') { if (!A.reduce) A.bolts.push({ x: e.x, t: 0, seed: Math.random() * 1000 }); }
     else if (e.type === 'vortex') { A.rings.push({ x: e.x, y: e.y, r: 30, t: 0, max: 0.6, c: '255,255,255' }); }
@@ -761,7 +1076,7 @@
     const c = A.c, S = A.S, W = A.W, cam = G.cam, t = A.time;
     A.built = false;
     const tod = lerp(G.L.tod[0], G.L.tod[1], clamp(G.t / G.dur, 0, 1));
-    const sk = skyAt(tod);
+    const sk = skyAt(tod, G.L.season);
     const storm = G.storm ? 1 - G.clear : 0;
     const stormAmt = G.storm ? clamp((G.t - 1) / 4, 0, 1) * storm : 0;
     const sh = view.shake || 0;
@@ -797,6 +1112,8 @@
     G.mats.forEach(m => { if (vis(m.x, m.w + 80)) drawMat(c, G, m, t); });
     G.beds.forEach(b => { if (vis(b.x, b.w + 60)) drawBed(c, G, b, t); });
     G.dands.forEach(p => { if (vis(p.x)) drawDand(c, G, p, t); });
+    G.salts.forEach(o => { if (vis(o.x, o.w + 80)) drawSalt(c, G, o, t); });
+    G.boats.forEach((b, i) => { if (vis(b.dock, b.x1 - b.dock + 120)) drawBoat(c, G, b, t, i); });
     G.roofs.forEach(o => drawRoof(c, G, o, t));
     if (G.storm) { // người bán hàng lo lắng
       G.roofs.forEach((o, i) => kid(c, o.x + (i - 1) * 14, GROUND + 6, SHIRTS[i + 1], o.gone ? 'sad' : o.shake > 0.3 ? 'sad' : 'hold', t, null));
@@ -862,8 +1179,9 @@
     // cánh đào
     A.petals.forEach(p => {
       c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.scale(1, Math.abs(Math.cos(p.f)) * 0.8 + 0.2);
-      c.fillStyle = p.leaf ? (G.storm ? '#7a8f5a' : '#88b06a') : '#f39cb2'; c.beginPath(); c.ellipse(0, 0, p.s, p.s * 0.6, 0, 0, TAU); c.fill();
-      if (!p.leaf) { c.fillStyle = '#fbd2dc'; c.beginPath(); c.ellipse(-p.s * 0.2, -p.s * 0.1, p.s * 0.45, p.s * 0.25, 0, 0, TAU); c.fill(); }
+      const ha = G.L.season === 1;
+      c.fillStyle = p.leaf ? (G.storm ? '#7a8f5a' : ha ? '#9bb45a' : '#88b06a') : ha ? '#e8432f' : '#f39cb2'; c.beginPath(); c.ellipse(0, 0, p.s, p.s * 0.6, 0, 0, TAU); c.fill();
+      if (!p.leaf) { c.fillStyle = ha ? '#ff8a5b' : '#fbd2dc'; c.beginPath(); c.ellipse(-p.s * 0.2, -p.s * 0.1, p.s * 0.45, p.s * 0.25, 0, 0, TAU); c.fill(); }
       c.restore();
     });
     // đèn lồng ước nguyện
@@ -888,7 +1206,7 @@
         const bx = x + (b - tf.n / 2) * 4, hh = tf.h * (0.75 + (b % 2) * 0.35), s = sw * hh * 0.6 + Math.sin(t * 2 + tf.x + b) * 2;
         c.beginPath(); c.moveTo(bx, H + 4); c.quadraticCurveTo(bx + s * 0.3, H - hh * 0.6, bx + s, H - hh); c.stroke();
       }
-      if (tf.fl) { c.fillStyle = '#f7f1e3'; c.beginPath(); c.arc(x + sw * tf.h * 0.6, H - tf.h - 2, 3.2, 0, TAU); c.fill(); c.fillStyle = '#f2c94c'; c.beginPath(); c.arc(x + sw * tf.h * 0.6, H - tf.h - 2, 1.4, 0, TAU); c.fill(); }
+      if (tf.fl) { c.fillStyle = tf.flc ? tf.flc[0] : '#f7f1e3'; c.beginPath(); c.arc(x + sw * tf.h * 0.6, H - tf.h - 2, 3.2, 0, TAU); c.fill(); c.fillStyle = '#f2c94c'; c.beginPath(); c.arc(x + sw * tf.h * 0.6, H - tf.h - 2, 1.4, 0, TAU); c.fill(); }
     });
     // ánh sáng theo giờ (nhân màu)
     c.globalCompositeOperation = 'multiply';
@@ -945,7 +1263,7 @@
     c.strokeStyle = glow ? '#ffcf5a' : '#e0b04a'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x, y + 19); c.lineTo(x, y + 30); c.stroke();
     // biểu tượng loại ước nguyện
     c.fillStyle = 'rgba(255,248,230,.95)'; c.font = '700 12px "Be Vietnam Pro",system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    const ic = { field: '\u{1F33E}', kite: '\u{1FA81}', bed: '\u{1F33C}', roof: '\u{1F3EE}' }[w.type] || '';
+    const ic = { field: '\u{1F33E}', kite: '\u{1FA81}', bed: '\u{1F33C}', roof: '\u{1F3EE}', salt: '\u{1F9C2}', boat: '\u26F5' }[w.type] || '';
     c.font = '13px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif'; c.fillText(ic, x, y + 1);
     // vòng tiến độ
     if (!w.done && !w.missed && w.prog > 0 && w.type !== 'roof') {
