@@ -194,12 +194,30 @@ function add(b) { bodies.push(b); return b; }
 
 function upd(b) {
   if (b.t !== 'p') return;
-  const c = Math.cos(b.a), s = Math.sin(b.a), v = b.v, n = v.length;
-  for (let i = 0; i < n; i++) { const p = v[i]; b.wv[i][0] = b.x + p[0] * c - p[1] * s; b.wv[i][1] = b.y + p[0] * s + p[1] * c; }
-  for (let i = 0; i < n; i++) {
-    const p = b.wv[i], q = b.wv[(i + 1) % n], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1;
-    b.n[i][0] = dy / l; b.n[i][1] = -dx / l;
+  const c = Math.cos(b.a), s = Math.sin(b.a);
+  for (const P of (b.parts || [b])) {
+    const v = P.v, n = v.length;
+    for (let i = 0; i < n; i++) { const p = v[i]; P.wv[i][0] = b.x + p[0] * c - p[1] * s; P.wv[i][1] = b.y + p[0] * s + p[1] * c; }
+    for (let i = 0; i < n; i++) {
+      const p = P.wv[i], q = P.wv[(i + 1) % n], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1;
+      P.n[i][0] = dy / l; P.n[i][1] = -dx / l;
+    }
   }
+}
+// vật cứng ghép từ nhiều hộp (chữ L, chữ C...): mỗi hộp [rộng, cao, tâm x, tâm y]; gốc đặt ở trọng tâm
+function comp(x, y, rects, o) {
+  const dens = (o && o.dens) || 1; let M = 0, mx = 0, my = 0;
+  for (const r of rects) { const m = r[0] * r[1]; M += m; mx += m * r[2]; my += m * r[3]; }
+  mx /= M; my /= M;
+  let I = 0; for (const r of rects) { const m = r[0] * r[1] * dens / 100, dx = r[2] - mx, dy = r[3] - my; I += m * (r[0] * r[0] + r[1] * r[1]) / 12 + m * (dx * dx + dy * dy); }
+  const b = base(x, y, o); b.t = 'p'; b.parts = [];
+  for (const r of rects) {
+    const hw = r[0] / 2, hh = r[1] / 2, cx = r[2] - mx, cy = r[3] - my, v = [[cx - hw, cy - hh], [cx + hw, cy - hh], [cx + hw, cy + hh], [cx - hw, cy + hh]];
+    b.parts.push({ t: 'p', v, wv: v.map(() => [0, 0]), n: v.map(() => [0, 0]) });
+    for (const q of v) b.br = Math.max(b.br, Math.hypot(q[0], q[1]));
+  }
+  b.v = b.parts[0].v; b.wv = b.parts[0].wv; b.n = b.parts[0].n;
+  setMass(b, M * dens / 100, I); upd(b); return add(b);
 }
 
 function cc(A, B) {
@@ -266,6 +284,12 @@ function collide(A, B) {
   if (A.t === 'c' && B.t === 'p') { const m = pc(B, A); if (m) { m.nx = -m.nx; m.ny = -m.ny; } return m; }
   return pp(A, B);
 }
+function collideAll(A, B) { // vật ghép thì thử từng hộp, mỗi cặp chạm là một điểm tiếp xúc riêng
+  if (!A.parts && !B.parts) { const m = collide(A, B); return m ? [m] : []; }
+  const out = [];
+  for (const a of (A.parts || [A])) for (const b of (B.parts || [B])) { const m = collide(a, b); if (m) out.push(m); }
+  return out;
+}
 const moving = b => b.kin && (b.vx || b.vy || b.w);
 function wakes(a, b) { return b === shield || (!b.fl && (b.iM > 0 || moving(b))); }
 
@@ -287,10 +311,10 @@ function step(dt) {
       if (!A.iM && !B.iM) continue;
       if ((A.fl || !A.iM) && (B.fl || !B.iM) && !(A === shield || B === shield || moving(A) || moving(B))) continue;
       const dx = B.x - A.x, dy = B.y - A.y, r = A.br + B.br; if (dx * dx + dy * dy > r * r) continue;
-      const m = collide(A, B); if (!m) continue;
+      const ms = collideAll(A, B); if (!ms.length) continue;
       if (A.fl && wakes(A, B)) A.fl = false;
       if (B.fl && wakes(B, A)) B.fl = false;
-      m.A = A; m.B = B; man.push(m);
+      for (const m of ms) { m.A = A; m.B = B; man.push(m); }
     }
   }
   // chuẩn bị
@@ -550,7 +574,10 @@ function update(dt) {
     for (const sd of sides) {
       const t = (FW / 2 + 30) / vx0, x = sd * (FW / 2 + 30), y = balloon.y - speed * t - .5 * G * t * t * .93;
       const o = { fl: false, vx: -sd * vx0, vy: 0 };
-      if (R() < .5) box(x, y, 28, 28, Object.assign({ w: rr(-3, 3) }, o)); else circle(x, y, 14, Object.assign({ c: 'ball', e: .5 }, o));
+      const k = R(), f = -sd; // f: hướng bay (+1 sang phải)
+      const mir = rs => rs.map(r => [r[0], r[1], r[2] * f, r[3]]);
+      if (k < .75) comp(x, y - 17.5, mir([[12, 70, -46, 0], [50, 12, -22, 18], [118, 12, 13, -33], [12, 40, 70, -19]]), Object.assign({ c: 'plank', dens: 1.4 }, o)); // móc: càng thấp luồn dưới khiên đứng trên bóng; bị khiên chặn bên hông thì càng cao gác qua khiên, răng móc thả xuống bóng
+      else if (k < .88) box(x, y, 28, 28, Object.assign({ w: rr(-3, 3) }, o)); else circle(x, y, 14, Object.assign({ c: 'ball', e: .5 }, o));
       sfx('whoosh', { vol: .5, pitch: rr(.9, 1.1) });
     }
   }
@@ -577,8 +604,7 @@ function update(dt) {
     if (b === shield) continue;
     const dx = b.x - balloon.x, dy = b.y - balloon.y, r = b.br + BAL_R;
     if (dx * dx + dy * dy > r * r) continue;
-    const m = collide(balloon, b);
-    if (m && m.p.some(p => p[2] > .8)) { pop(); return; }
+    if (collideAll(balloon, b).some(m => m.p.some(p => p[2] > .8))) { pop(); return; }
   }
 }
 
@@ -671,7 +697,7 @@ function drawTown() {
 function pathBody(b) {
   g.beginPath();
   if (b.t === 'c') g.arc(SX(b.x), SY(b.y), b.r, 0, 6.283);
-  else { g.moveTo(SX(b.wv[0][0]), SY(b.wv[0][1])); for (let i = 1; i < b.wv.length; i++) g.lineTo(SX(b.wv[i][0]), SY(b.wv[i][1])); g.closePath(); }
+  else for (const P of (b.parts || [b])) { g.moveTo(SX(P.wv[0][0]), SY(P.wv[0][1])); for (let i = 1; i < P.wv.length; i++) g.lineTo(SX(P.wv[i][0]), SY(P.wv[i][1])); g.closePath(); }
 }
 function drawBody(b) {
   if (b === shield) return;
