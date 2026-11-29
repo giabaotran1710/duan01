@@ -1410,6 +1410,9 @@
     else if (id === 'bich') { P.poly([8, 1, 13, 4, 13, 11, 8, 15, 3, 11, 3, 4], '#2f9a6a'); P.poly([8, 3, 11, 5, 11, 10, 8, 13, 5, 10, 5, 5], '#5ad89a'); P.poly([6, 5, 8, 4, 8, 8, 6, 9], '#c8f8e0'); P.rect(9, 9, 2, 2, '#2f9a6a'); }
     else if (id === 'kho') { P.ell(8, 10, 6, 5, '#3a7a86'); P.ell(7, 9, 4, 3, '#5ab0b8'); P.rect(6, 3, 4, 3, '#a8763e'); P.rect(7, 1, 2, 2, '#c8c8c8'); P.rect(11, 5, 2, 2, '#ffd23f'); P.rect(12, 4, 1, 4, '#fff6c0'); P.rect(10, 6, 4, 1, '#fff6c0'); P.rect(3, 12, 2, 1, '#ffd23f'); }
     else if (id === 'event') { P.rect(1, 3, 14, 11, '#e04a3a'); P.rect(1, 3, 14, 2, '#f87a5a'); P.rect(7, 3, 2, 11, '#ffd23f'); P.rect(1, 8, 14, 2, '#ffd23f'); P.poly([8, 3, 3, 0, 4, 3], '#ffd23f'); P.poly([8, 3, 13, 0, 12, 3], '#ffd23f'); }
+    else if (id === 'ruongla') { P.rect(2, 7, 12, 8, '#8a4a26'); P.poly([2, 8, 2, 5, 4, 3, 12, 3, 14, 5, 14, 8], '#a86232'); P.rect(2, 7, 12, 1, '#e8b83a'); P.rect(2, 3, 2, 12, '#e8b83a'); P.rect(12, 3, 2, 12, '#e8b83a'); P.rect(7, 6, 2, 4, '#ffe27a'); P.rect(5, 11, 6, 1, '#6a3418'); }
+    else if (id === 'coll') { P.rect(1, 1, 14, 15, '#8a5a32'); P.rect(2, 2, 12, 13, '#4a2e1a'); P.rect(2, 8, 12, 1, '#8a5a32'); P.rect(2, 14, 12, 1, '#8a5a32');
+      P.ell(5, 6, 1.8, 1.8, '#ffd23f'); P.rect(9, 4, 3, 4, '#5ad8e8'); P.poly([3, 13, 5, 10, 7, 13], '#f0904a'); P.ell(11, 12, 1.8, 1.8, '#e04a3a'); P.rect(2, 2, 1, 6, '#c8e8f8'); P.rect(13, 9, 1, 2, '#c8e8f8'); }
     else if (id === 'slot') { P.rect(1, 3, 14, 11, '#7ab8d8'); P.rect(1, 11, 14, 3, '#e8d8a8'); P.rect(1, 3, 14, 1, '#c8e8f8'); P.rect(6, 6, 4, 2, '#f08a3a'); P.rect(5, 6, 1, 2, '#f08a3a'); }
     var cv = P.done(OUT); itemCache[id] = cv; return cv;
   };
@@ -1451,6 +1454,89 @@
       c.save(); c.translate(fx, fy); if ((f.face || f.vx) < 0) c.scale(-1, 1);
       c.drawImage(s, Math.round(-tw / 2), Math.round(-th / 2), tw, th); c.restore();
     });
+  };
+
+  // ---------- Rương lạ và Bộ sưu tập ----------
+  /* Rương 32x28: open = nắp bật ngửa ra sau, lòng rương sáng */
+  var chestCache = {};
+  CA.chest = function (open) {
+    var key = open ? 'o' : 'c';
+    if (chestCache[key]) return chestCache[key];
+    var P = painter(32, 30, false), W = '#8a4a26', W2 = '#6a3418', W3 = '#a86232', G = '#e8b83a', G2 = '#ffe27a', G3 = '#a8781e';
+    // thân
+    P.rect(3, 15, 26, 13, W); P.rect(3, 15, 26, 2, W3); P.rect(3, 26, 26, 2, W2);
+    for (var i = 0; i < 3; i++) P.rect(5, 19 + i * 3, 22, 1, W2);
+    P.rect(3, 15, 3, 13, G); P.rect(26, 15, 3, 13, G); P.rect(3, 15, 1, 13, G2); P.rect(28, 15, 1, 13, G3);
+    P.rect(3, 27, 26, 1, G3);
+    if (!open) {
+      // nắp vòm đóng
+      P.poly([3, 15, 3, 9, 6, 5, 26, 5, 29, 9, 29, 15], W); P.poly([4, 9, 7, 6, 25, 6, 28, 9], W3);
+      P.rect(3, 14, 26, 2, G); P.rect(3, 14, 26, 1, G2);
+      P.poly([3, 15, 3, 9, 6, 5, 7, 5, 7, 15], G); P.poly([25, 5, 26, 5, 29, 9, 29, 15, 25, 15], G); P.rect(4, 8, 1, 6, G2);
+      for (var j = 0; j < 2; j++) P.rect(9, 9 + j * 3, 14, 1, W2);
+      // khóa
+      P.rect(13, 12, 6, 7, G); P.rect(13, 12, 6, 1, G2); P.rect(15, 15, 2, 3, '#2a1a10'); P.rect(18, 13, 1, 6, G3);
+      P.rect(10, 7, 1, 1, '#fff6c0'); P.rect(24, 9, 1, 1, '#fff6c0');
+    } else {
+      // nắp mở ngửa ra sau, nhìn thấy mặt trong
+      P.poly([4, 14, 2, 3, 30, 3, 28, 14], '#5a2a14'); P.poly([5, 13, 4, 5, 28, 5, 27, 13], '#7a3a1c');
+      P.rect(2, 2, 28, 2, G); P.rect(2, 2, 28, 1, G2); P.poly([2, 3, 5, 3, 7, 14, 4, 14], G); P.poly([27, 3, 30, 3, 28, 14, 25, 14], G);
+      // lòng rương phát sáng
+      P.rect(6, 14, 20, 4, '#fff2a8'); P.rect(9, 14, 14, 2, '#ffffff'); P.rect(6, 17, 20, 1, '#ffd23f');
+      P.rect(3, 17, 26, 1, G); P.rect(13, 18, 6, 5, G); P.rect(13, 18, 6, 1, G2); P.rect(15, 20, 2, 2, '#2a1a10');
+    }
+    var cv = P.done(OUT); chestCache[key] = cv; return cv;
+  };
+  /* Món đồ sưu tầm 20x20 */
+  var relicCache = {};
+  CA.relic = function (id) {
+    if (relicCache[id]) return relicCache[id];
+    var P = painter(20, 20, false), c = P.c, i;
+    switch (id) {
+      case 'luoi': P.stroke('#c8883a', 2); c.beginPath(); c.moveTo(10, 2); c.lineTo(10, 12); c.arc(7, 12, 3, 0, Math.PI); c.stroke();
+        P.poly([3, 12, 5, 8, 6, 12], '#c8883a'); P.rect(8, 1, 4, 2, '#a8682a'); P.rect(10, 3, 1, 7, "#f0c080"); break;
+      case 'phao': P.line(10, 1, 10, 19, '#e8e0c8'); P.ell(10, 9, 2.6, 5.5, '#e8e0c8'); P.rect(8, 4, 5, 4, '#e04a3a'); P.rect(9, 4, 1, 4, '#f87a5a'); P.rect(8, 11, 5, 2, '#1b1d2a'); P.rect(9, 1, 2, 3, '#e04a3a'); P.rect(9, 15, 2, 3, '#b8a888'); break;
+      case 'ong': P.rect(6, 3, 8, 15, '#7aa83a'); P.rect(6, 3, 2, 15, '#9ac85a'); P.rect(12, 3, 2, 15, '#5a8a2a'); P.rect(6, 9, 8, 1, '#4a7a24'); P.rect(6, 15, 8, 1, '#4a7a24'); P.rect(5, 1, 10, 3, '#4a9a3a'); P.rect(7, 0, 6, 2, '#6ab84a'); break;
+      case 'non': P.poly([10, 2, 1, 15, 19, 15], '#e8cc88'); P.poly([10, 2, 5, 9, 9, 15, 10, 15], '#f8e4a8'); for (i = 0; i < 3; i++) P.line(3 + i * 1.5, 13 - i * 3, 17 - i * 1.5, 13 - i * 3, '#c8a860'); P.rect(1, 14, 18, 2, '#a8863e'); P.line(4, 16, 10, 19, '#c84a3a'); P.line(16, 16, 10, 19, '#c84a3a'); break;
+      case 'gio': P.ell(10, 13, 7, 6, '#b8884a'); P.rect(7, 3, 6, 5, '#b8884a'); P.rect(6, 2, 8, 2, '#8a5a2a');
+        for (i = 0; i < 5; i++) P.line(5 + i * 2.5, 8, 4 + i * 3, 18, '#8a5a2a'); for (i = 0; i < 3; i++) P.line(4, 11 + i * 3, 16, 11 + i * 3, '#d8a868'); P.ell(15, 9, 1.4, 1, '#5ab0e8'); break;
+      case 'can': P.stroke('#e8b83a', 2); c.beginPath(); c.moveTo(2, 18); c.quadraticCurveTo(10, 10, 18, 2); c.stroke();
+        for (i = 0; i < 4; i++) P.rect(4 + i * 4, 15 - i * 4, 2, 1, '#a8781e'); P.rect(2, 16, 3, 3, '#6a3a1a'); P.line(18, 2, 17, 12, '#e8e0c8'); P.rect(16, 12, 2, 2, '#e04a3a'); P.rect(3, 15, 1, 1, '#fff6c0'); P.rect(12, 5, 1, 1, '#fff6c0'); break;
+      case 'nhan': P.ell(10, 12, 6, 6, '#c8ccd8'); P.ell(10, 12, 3.8, 3.8, '#000'); c.clearRect(0, 0, 20, 20); P.stroke('#c8ccd8', 2.4); c.beginPath(); c.arc(10, 12, 5, 0, 7); c.stroke(); P.rect(8, 3, 4, 4, '#5ad8e8'); P.rect(8, 3, 2, 2, '#d8f8ff'); P.rect(7, 6, 6, 2, '#a8acb8'); break;
+      case 'tram': P.line(4, 18, 14, 6, '#c8ccd8'); P.line(5, 18, 15, 6, '#a8acb8'); P.ell(15, 5, 3.4, 3.4, '#d83a3a'); P.ell(14, 4, 1.4, 1.4, '#ff9a8a'); P.rect(11, 3, 1, 1, '#ffd23f'); P.rect(18, 7, 1, 1, '#ffd23f'); P.rect(17, 2, 1, 1, '#ffd23f'); break;
+      case 'chuong': P.rect(9, 1, 2, 3, '#a8781e'); P.poly([10, 3, 6, 6, 5, 14, 3, 16, 17, 16, 15, 14, 14, 6], '#c8962a'); P.poly([10, 3, 7, 6, 6, 14, 9, 14, 9, 4], '#e8c050'); P.rect(3, 15, 14, 2, '#a8781e'); P.ell(10, 18, 1.6, 1.4, '#7a5a1a'); P.rect(6, 10, 8, 1, '#a8781e'); break;
+      case 'guong': P.ell(10, 8, 7, 7, '#a8782a'); P.ell(10, 8, 5.4, 5.4, '#c8d8d0'); P.ell(8, 6, 2, 2, '#f0f8f4'); P.rect(9, 15, 2, 4, '#a8782a'); P.rect(7, 18, 6, 2, '#8a5a1a'); P.rect(12, 9, 2, 2, '#9ab0a8'); break;
+      case 'ruou': P.rect(8, 1, 4, 2, '#8a4a2a'); P.rect(8, 3, 4, 3, '#e8eef4'); P.ell(10, 12, 6.5, 6.5, '#e8eef4'); P.ell(8, 10, 2.5, 3.5, '#ffffff');
+        P.line(7, 15, 12, 8, '#3a6ac8'); P.line(9, 11, 12, 11, '#3a6ac8'); P.line(10, 13, 14, 12, '#3a6ac8'); P.rect(5, 17, 10, 1, '#3a6ac8'); P.rect(8, 5, 4, 1, '#3a6ac8'); break;
+      case 'an': P.rect(4, 12, 12, 6, '#e8b83a'); P.rect(4, 12, 12, 1, '#ffe27a'); P.rect(4, 17, 12, 1, '#a8781e'); P.rect(8, 6, 4, 6, '#e8b83a'); P.ell(10, 5, 4, 3, '#e8b83a'); P.ell(9, 4, 1.6, 1, '#ffe27a'); P.rect(11, 5, 1, 1, '#a8281e');
+        P.line(6, 14, 14, 16, '#a8781e'); P.rect(2, 3, 1, 1, '#fff6c0'); P.rect(17, 8, 1, 1, '#fff6c0'); break;
+      case 'oc': P.poly([3, 15, 6, 4, 11, 1, 17, 6, 17, 13, 12, 18, 6, 18], '#f0c8a8'); P.poly([6, 4, 11, 1, 14, 5, 11, 12, 6, 14], '#f8e0cc');
+        P.line(6, 14, 15, 6, '#d89878'); P.line(8, 16, 16, 10, '#d89878'); P.ell(11, 13, 2.4, 3, '#e888a8'); P.rect(5, 9, 1, 1, '#ffffff'); break;
+      case 'sao': P.poly([10, 1, 12, 7, 19, 7, 13, 11, 16, 18, 10, 14, 4, 18, 7, 11, 1, 7, 8, 7], '#f0904a'); P.poly([10, 3, 11, 8, 10, 12, 9, 8], '#ffc890');
+        [[10, 5], [15, 8], [5, 8], [13, 14], [7, 14], [10, 10]].forEach(function (d) { P.rect(d[0], d[1], 1, 1, '#c85a2a'); }); break;
+      case 'diep': P.poly([10, 17, 1, 8, 3, 4, 7, 2, 13, 2, 17, 4, 19, 8], '#f0a8b8'); for (i = 0; i < 5; i++) P.line(10, 17, 3 + i * 3.5, 3, '#d87890'); P.rect(7, 16, 6, 3, '#e898a8'); P.poly([10, 17, 6, 4, 10, 2, 14, 4], '#f8c8d4'); P.line(10, 17, 10, 3, '#d87890'); break;
+      case 'sanho': [[10, 19, 10, 6], [10, 13, 4, 6], [10, 11, 16, 4], [5, 8, 3, 2], [15, 6, 18, 1], [10, 6, 8, 1], [10, 6, 13, 2]].forEach(function (b, k) { P.stroke(k % 2 ? '#e84a4a' : '#c82a2a', k < 3 ? 2.6 : 1.8); c.beginPath(); c.moveTo(b[0], b[1]); c.lineTo(b[2], b[3]); c.stroke(); });
+        P.rect(6, 18, 9, 2, '#8a7a6a'); P.rect(9, 8, 1, 4, '#ff8a7a'); break;
+      case 'rang': P.poly([4, 4, 16, 4, 10, 19], '#f4f0e0'); P.poly([4, 4, 10, 4, 10, 19], '#ffffff'); P.rect(4, 3, 12, 3, '#d8cca8'); for (i = 0; i < 5; i++) P.rect(5 + i * 2 + (i > 2 ? 0 : 0), 7 + i * 2, 1, 1, '#c8bc98'); P.line(14, 7, 11, 17, '#c8bc98'); break;
+      case 'ngocden': P.poly([2, 14, 6, 9, 14, 9, 18, 14, 14, 18, 6, 18], '#c8a8c0'); P.rect(4, 14, 12, 1, '#a888a8'); P.ell(10, 10, 5.5, 5.5, '#2a2c3a'); P.ell(9, 9, 3.6, 3.6, '#3a4a5a'); P.ell(8, 8, 1.6, 1.6, '#8ad8d0'); P.rect(7, 7, 1, 1, '#ffffff'); P.rect(12, 12, 2, 1, '#6a3a8a'); break;
+      case 'quay': P.poly([10, 19, 2, 9, 5, 5, 15, 5, 18, 9], '#d8483a'); P.poly([10, 19, 3, 9, 10, 9], '#f07a5a'); P.rect(2, 8, 16, 2, '#ffd23f'); P.rect(4, 12, 12, 1, '#3a6ac8'); P.rect(9, 1, 2, 5, '#8a5a2a'); P.rect(9, 1, 1, 5, '#a8763e'); break;
+      case 'bi': P.ell(10, 10, 7.5, 7.5, '#9ad8f0'); P.ell(10, 11, 6, 6, '#7ac0e8'); P.stroke('#e8483a', 2); c.beginPath(); c.moveTo(5, 13); c.quadraticCurveTo(10, 4, 15, 12); c.stroke(); P.stroke('#ffd23f', 1.6); c.beginPath(); c.moveTo(6, 8); c.quadraticCurveTo(11, 16, 15, 8); c.stroke(); P.rect(6, 5, 3, 2, '#ffffff'); break;
+      case 'trong': P.rect(9, 11, 2, 9, '#a8763e'); P.ell(10, 7, 6.5, 5, '#e04a3a'); P.ell(10, 7, 4.5, 3.4, '#f4e0b0'); P.rect(6, 6, 1, 1, '#c8a870'); P.line(3, 7, 1, 2, '#1b1d2a'); P.line(17, 7, 19, 2, '#1b1d2a'); P.rect(0, 1, 2, 2, '#ffd23f'); P.rect(18, 1, 2, 2, '#ffd23f'); P.rect(9, 11, 1, 9, '#c8945a'); break;
+      case 'dieu': P.poly([9, 1, 17, 7, 9, 13, 1, 7], '#3a8ae8'); P.poly([9, 1, 17, 7, 9, 7], '#e8483a'); P.poly([1, 7, 9, 13, 9, 7], '#ffd23f'); P.line(9, 1, 9, 13, '#8a5a2a'); P.line(1, 7, 17, 7, '#8a5a2a');
+        P.stroke('#e8e0c8', 1); c.beginPath(); c.moveTo(9, 13); c.quadraticCurveTo(14, 15, 12, 19); c.stroke(); P.rect(12, 15, 2, 1, '#e8483a'); P.rect(12, 18, 2, 1, '#3a8ae8'); break;
+      case 'tohe': P.rect(9, 12, 2, 8, '#c8b088'); P.ell(10, 9, 4, 4.5, '#f4c84a'); P.ell(10, 5, 3.2, 3, '#ffe0c0'); P.rect(7, 2, 6, 2, '#e04a3a'); P.rect(9, 0, 2, 2, '#e04a3a'); P.rect(8, 5, 1, 1, '#1b1d2a'); P.rect(11, 5, 1, 1, '#1b1d2a'); P.rect(6, 10, 8, 1, '#3a8ae8'); P.rect(5, 8, 2, 4, '#4aa84a'); P.rect(13, 8, 2, 4, '#4aa84a'); break;
+      case 'den': P.poly([10, 1, 12.6, 7, 19, 7.4, 14, 11.6, 15.8, 18, 10, 14.4, 4.2, 18, 6, 11.6, 1, 7.4, 7.4, 7], '#e83a3a'); P.poly([10, 3, 11.6, 8, 10, 12, 8.4, 8], '#ff9a7a'); P.ell(10, 10, 2.2, 2.2, '#ffe27a'); P.rect(9, 9, 1, 1, '#ffffff');
+        P.line(10, 14, 10, 19, '#8a5a2a'); P.line(1, 7, 19, 7, '#ffd23f'); break;
+      default: P.rect(4, 4, 12, 12, '#888');
+    }
+    var cv = P.done(OUT); relicCache[id] = cv; return cv;
+  };
+  CA.relicSil = function (id) {
+    var k = 'sil_' + id;
+    if (relicCache[k]) return relicCache[k];
+    var s = CA.relic(id), cv = canvas(s.width, s.height), c = cv.getContext('2d');
+    c.drawImage(s, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#4a3a2a'; c.fillRect(0, 0, cv.width, cv.height);
+    relicCache[k] = cv; return cv;
   };
 
   window.CA = CA;
