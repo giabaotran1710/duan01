@@ -93,6 +93,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .season small{display:block;font-weight:600;font-size:10px;color:var(--ink2)}
 .season.on{background:linear-gradient(180deg,#ffe5ea,#f8c7d3);border-color:#e58aa2;color:#7c1d3a}
 .season.lock{opacity:.6}
+button.season{font:inherit;color:inherit;cursor:pointer}
+button.season:not(.on):hover{background:#fff3df}
+.season.ha.on{background:linear-gradient(180deg,#fff0c8,#ffc98a);border-color:#e0943c;color:#7a3a0c}
+.season .new{position:absolute;top:-7px;right:-5px;background:#e8432f;color:#fff;font-size:9px;font-weight:800;border-radius:8px;padding:1px 5px;letter-spacing:.3px}
 .stages{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .stg{display:flex;align-items:center;gap:8px;text-align:left;border:1.5px solid var(--edge);border-radius:12px;background:#fffaf0;padding:7px 9px;min-height:46px}
 .stg .n{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font-weight:800;font-size:13px}
@@ -138,7 +142,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 <body>
 <div class="stage" id="stage">
   <div class="box" id="box">
-    <canvas id="cv" aria-label="Làng quê mùa xuân, vuốt để thổi gió"></canvas>
+    <canvas id="cv" aria-label="Làng quê theo mùa, vuốt để thổi gió"></canvas>
     <div class="hud" id="hud" hidden>
       <span class="pill leaves" id="leaves" aria-label="Sức sống của làng"></span>
       <span class="pill wishPill" id="wishPill"></span>
@@ -169,8 +173,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     </div>
     <div class="chap" id="chap">
       <div class="seasons" role="tablist" aria-label="Các mùa">
-        <div class="season on">Xuân<small>Bắc Bộ</small></div>
-        <div class="season lock">Hạ<small>Sắp ra mắt</small></div>
+        <button class="season on" id="sXuan" role="tab" aria-selected="true" data-no-scene>Xuân<small>Bắc Bộ</small></button>
+        <button class="season ha" id="sHa" role="tab" aria-selected="false" data-no-scene>Hạ<small>Miền Trung</small><span class="new" id="sHaNew">MỚI</span></button>
         <div class="season lock">Thu<small>Sắp ra mắt</small></div>
         <div class="season lock">Đông<small>Sắp ra mắt</small></div>
       </div>
@@ -213,7 +217,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       <li><span class="gi"><svg viewBox="0 0 32 32"><path d="M16 6a10 10 0 1 1-9.5 7"/><path d="M5 8l1.5 5 5-1.5"/></svg></span><span><b>Vẽ một vòng tròn</b> để tạo xoáy, hút mây hay hạt giống về một chỗ.</span></li>
       <li><span class="gi"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" stroke-dasharray="3 4"/><circle cx="16" cy="16" r="2.5"/></svg></span><span><b>Giữ yên ngón tay</b> (hoặc chạm hai ngón, hoặc giữ phím Space) để tạo vùng lặng, chặn mọi luồng gió kể cả gió giật.</span></li>
       <li><span class="gi"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="17" rx="7" ry="8"/><path d="M12 8h8M12 26h8M16 26v4"/></svg></span><span>Mỗi <b>đèn lồng</b> là một ước nguyện của dân làng: tưới ruộng, thả diều, gieo hoa. Cảnh tự trôi sang phải; đèn trôi khỏi mép trái là lỡ.</span></li>
-      <li><span class="gi"><svg viewBox="0 0 32 32"><path d="M8 24C8 12 16 6 26 6c0 10-6 18-18 18z"/><path d="M8 24l10-10"/></svg></span><span>Làng có <b>3 lá</b> sức sống. Mưa rơi xuống sân phơi thóc hay giông làm bay mái chợ sẽ mất lá.</span></li>
+      <li><span class="gi"><svg viewBox="0 0 32 32"><path d="M8 24C8 12 16 6 26 6c0 10-6 18-18 18z"/><path d="M8 24l10-10"/></svg></span><span>Làng có <b>3 lá</b> sức sống. Mưa rơi xuống sân phơi thóc, nong cá hay giông làm bay mái nhà sẽ mất lá.</span></li>
+      <li><span class="gi"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="6"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M7 7l3 3M22 22l3 3M7 25l3-3M22 10l3-3"/></svg></span><span><b>Mùa hạ</b>: nắng gắt làm ruộng khô dần. <b>Ô muối</b> cần gió thổi sát mặt và sợ mưa. <b>Thuyền buồm</b> chỉ chạy khi gió đủ mạnh, hãy thổi nó về bến.</span></li>
     </ul>
     <button class="big" id="helpClose" data-no-scene>Đã hiểu</button>
   </div>
@@ -227,11 +232,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   </div>
 </div>
 
-<footer class="tbFooter">Version: D20261117230000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<footer class="tbFooter">Version: D20261129090000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 <script src="../landscape.js?v=20261128b"></script>
 <script src="../scores.js?v=20261116a"></script>
-<script src="giomua-core.js?v=20261117a"></script>
-<script src="giomua-art.js?v=20261117a"></script>
+<script src="giomua-core.js?v=20261129a"></script>
+<script src="giomua-art.js?v=20261129a"></script>
 <script>
 (function () {
   'use strict';
@@ -240,14 +245,18 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   const SAVE_KEY = 'giomua_v1';
 
   // ================= LƯU =================
-  let save = { best: [], mute: false, seenHelp: false };
+  let save = { best: [], mute: false, seenHelp: false, season: 0, seenHa: false };
   try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && typeof s === 'object') save = Object.assign(save, s); } catch (e) {}
   if (!Array.isArray(save.best)) save.best = [];
-  const MAXW = LEVELS.map(L => L.storm ? 3 : (L.fields || []).length + (L.kites || []).length + (L.beds || []).length);
+  const MAXW = LEVELS.map(L => L.storm ? 3 : (L.fields || []).length + (L.kites || []).length + (L.beds || []).length + (L.salts || []).length + (L.boats || []).length);
   save.best = save.best.slice(0, LEVELS.length).map((v, i) => v == null || v === '' || !Number.isFinite(+v) ? null : clamp(Math.floor(+v), 0, MAXW[i]));
   function store() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
   const passed = i => save.best[i] != null;
-  const unlocked = i => i === 0 || passed(i - 1);
+  // chặng đầu mỗi mùa luôn mở; trong một mùa phải qua chặng trước
+  const unlocked = i => i === 0 || LEVELS[i].season !== LEVELS[i - 1].season || passed(i - 1);
+  const SEASONS = ['Xuân', 'Hạ'];
+  const seasonIdx = s => LEVELS.map((L, i) => L.season === s ? i : -1).filter(i => i >= 0);
+  let curS = save.season === 1 ? 1 : 0;
   const total = () => save.best.reduce((a, b) => a + (b || 0), 0);
   function submitScore() { try { const s = total(); if (window.Scores && s > 0) Scores.submit('giomua', s); } catch (e) {} }
 
@@ -337,7 +346,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   // ================= TRẠNG THÁI =================
   let G = null, mode = 'menu', li = 0, shake = 0, hintI = 0, firstMerge = false, demoT = 0;
   function loadDemo() {
-    G = GM.load(0, W); G.camV = 7; G.demo = true; GA.setLevel(G); mode = 'menu';
+    G = GM.load(seasonIdx(curS)[0], W); G.camV = 7; G.demo = true; GA.setLevel(G); mode = 'menu';
   }
   function startLevel(i) {
     li = i; G = GM.load(i, W); refit(G); GA.setLevel(G);
@@ -350,14 +359,17 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }
   function showIntro() {
     const L = LEVELS[li];
-    $('introNo').textContent = 'MÙA XUÂN · CHẶNG ' + (li + 1) + ' / ' + LEVELS.length;
+    const si = seasonIdx(L.season);
+    $('introNo').textContent = 'MÙA ' + SEASONS[L.season].toUpperCase() + ' · CHẶNG ' + (si.indexOf(li) + 1) + ' / ' + si.length;
     $('introH').textContent = L.name; $('introSub').textContent = L.sub;
-    const cnt = { field: 0, kite: 0, bed: 0, roof: 0 }; G.wishes.forEach(w => cnt[w.type]++);
-    const lab = { field: '🌾 Tưới ruộng', kite: '🪁 Thả diều', bed: '🌼 Gieo hoa', roof: '🏮 Giữ mái chợ' };
+    const cnt = { field: 0, kite: 0, bed: 0, salt: 0, boat: 0, roof: 0 }; G.wishes.forEach(w => cnt[w.type]++);
+    const lab = { field: '🌾 Tưới ruộng', kite: '🪁 Thả diều', bed: '🌼 Gieo hoa', salt: '🧂 Hong muối', boat: '⛵ Đưa thuyền về bến', roof: '🏮 Giữ ' + roofName() };
     $('introWish').innerHTML = Object.keys(cnt).filter(k => cnt[k]).map(k => '<span>' + lab[k] + ' × ' + cnt[k] + '</span>').join('') + (L.storm ? '<span>Giữ ít nhất 1 lá</span>' : '<span>Cần ' + L.need + ' / ' + G.wishes.length + '</span>');
     layer('intro', true); introAt = performance.now();
   }
   let introAt = 0;
+  function roofName() { return (G && G.L.roofName) || 'mái chợ'; }
+  function roofCap() { const s = roofName(); return s[0].toUpperCase() + s.slice(1); }
 
   // ================= HUD =================
   const LEAF = '<svg viewBox="0 0 24 24"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z" fill="#5fae57" stroke="#2f6b2a" stroke-width="1.5"/><path d="M5 19l9-9" stroke="#2f6b2a" stroke-width="1.5"/></svg>';
@@ -373,7 +385,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       lastHearts = G.hearts;
     }
     if (force || G.done !== lastDone) {
-      $('wishPill').innerHTML = G.storm ? 'Mái chợ <b>' + G.roofs.filter(r => !r.gone).length + '/3</b>' : 'Ước nguyện <span class="num"><b>' + G.done + '</b>/ ' + G.need + '</span>';
+      $('wishPill').innerHTML = G.storm ? roofCap() + ' <b>' + G.roofs.filter(r => !r.gone).length + '/3</b>' : 'Ước nguyện <span class="num"><b>' + G.done + '</b>/ ' + G.need + '</span>';
       lastDone = G.done;
     }
     G.wishes.forEach(w => { if (w.el) w.el.className = 'mk' + (w.done ? ' done' : w.missed ? ' miss' : ''); });
@@ -382,7 +394,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     $('trackMe').textContent = G.storm ? '⛈' : '🍃'; $('track').classList.toggle('storm', G.storm);
     $('breathBar').style.transform = 'scaleX(' + (G.breath / 100) + ')';
     $('breath').classList.toggle('low', G.breath < 20);
-    if (G.storm) $('wishPill').innerHTML = 'Mái chợ <b>' + G.roofs.filter(r => !r.gone).length + '/3</b>';
+    if (G.storm) $('wishPill').innerHTML = roofCap() + ' <b>' + G.roofs.filter(r => !r.gone).length + '/3</b>';
   }
   let tipT = 0, toastT = 0;
   function tip(s, dur) { $('tip').textContent = s; $('tip').classList.add('on'); tipT = dur || 4.5; }
@@ -395,17 +407,27 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   function anyModal() { return ['intro', 'result', 'pause', 'help'].some(i => $(i).classList.contains('on')) || $('rotate').classList.contains('on'); }
   function renderStages() {
     const box = $('stages'); box.innerHTML = '';
-    LEVELS.forEach((L, i) => {
+    ['sXuan', 'sHa'].forEach((id, s) => { $(id).classList.toggle('on', s === curS); $(id).setAttribute('aria-selected', s === curS ? 'true' : 'false'); });
+    $('sHaNew').hidden = !!save.seenHa;
+    seasonIdx(curS).forEach((i, n) => {
+      const L = LEVELS[i];
       const b = document.createElement('button');
       b.className = 'stg' + (L.storm ? ' storm' : ''); b.setAttribute('data-no-scene', '');
       b.disabled = !unlocked(i);
-      b.innerHTML = '<span class="n">' + (L.storm ? '⛈' : i + 1) + '</span><span class="t">' + L.name + '<small>' + (passed(i) ? (L.storm ? 'Giữ ' + save.best[i] + '/3 mái' : save.best[i] + ' ước nguyện') : unlocked(i) ? (L.storm ? 'Trận giông cuối mùa' : 'Cần ' + L.need + ' ước nguyện') : 'Qua chặng trước để mở') + '</small></span>' + (passed(i) ? '<span class="ok" aria-label="Đã qua"><svg viewBox="0 0 12 12"><path d="M2.5 6.5l2.2 2.2L9.5 3.5"/></svg></span>' : '');
+      b.innerHTML = '<span class="n">' + (L.storm ? '⛈' : n + 1) + '</span><span class="t">' + L.name + '<small>' + (passed(i) ? (L.storm ? 'Giữ ' + save.best[i] + '/3 mái' : save.best[i] + ' ước nguyện') : unlocked(i) ? (L.storm ? (L.season === 1 ? 'Cơn bão cuối mùa' : 'Trận giông cuối mùa') : 'Cần ' + L.need + ' ước nguyện') : 'Qua chặng trước để mở') + '</small></span>' + (passed(i) ? '<span class="ok" aria-label="Đã qua"><svg viewBox="0 0 12 12"><path d="M2.5 6.5l2.2 2.2L9.5 3.5"/></svg></span>' : '');
       b.onclick = () => { SND.ensure(); SND.click(); closeAll(); startLevel(i); };
       box.appendChild(b);
     });
-    $('chapNote').textContent = 'Điểm bảng xếp hạng: ' + total() + ' (tổng ước nguyện tốt nhất mỗi chặng). Hạ, Thu, Đông sẽ đến trong các bản sau.';
+    $('chapNote').textContent = 'Điểm bảng xếp hạng: ' + total() + ' (tổng ước nguyện tốt nhất mỗi chặng của mọi mùa). Thu và Đông sẽ đến trong các bản sau.';
     $('menuMute').textContent = 'Âm thanh: ' + (save.mute ? 'tắt' : 'bật');
   }
+  function pickSeason(s) {
+    if (s === curS) return;
+    curS = s; save.season = s; if (s === 1) save.seenHa = true; store();
+    loadDemo(); renderStages();
+  }
+  $('sXuan').onclick = () => { SND.ensure(); SND.click(); pickSeason(0); };
+  $('sHa').onclick = () => { SND.ensure(); SND.click(); pickSeason(1); };
   function toMenu() {
     closeAll(); $('hud').hidden = true; $('breath').hidden = true; $('legend').hidden = true; $('hand').classList.remove('on'); $('tip').classList.remove('on');
     loadDemo(); renderStages(); layer('menu', true);
@@ -418,22 +440,23 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       const prev = save.best[li];
       save.best[li] = Math.max(prev == null ? 0 : prev, got); store();
       if (prev == null || got > prev) submitScore();
-      const last = li === LEVELS.length - 1;
-      $('resH').textContent = G.storm ? 'Giông đã tan!' : 'Làng vui rồi!';
-      $('resNum').innerHTML = G.storm ? got + ' <small>/ 3 mái chợ</small>' : got + ' <small>/ ' + G.wishes.length + ' ước nguyện</small>';
-      $('resWhy').textContent = last ? 'Bạn đã thổi qua trọn mùa xuân. Mùa hạ miền Trung sẽ sớm tới!' : (prev != null && got <= prev ? 'Kỷ lục chặng này: ' + save.best[li] : 'Điểm bảng xếp hạng: ' + total());
+      const last = li === LEVELS.length - 1 || LEVELS[li + 1].season !== G.L.season;
+      $('resH').textContent = G.storm ? (G.L.season === 1 ? 'Bão đã tan!' : 'Giông đã tan!') : 'Làng vui rồi!';
+      $('resNum').innerHTML = G.storm ? got + ' <small>/ 3 ' + roofName() + '</small>' : got + ' <small>/ ' + G.wishes.length + ' ước nguyện</small>';
+      $('resWhy').textContent = last ? (G.L.season === 1 ? 'Bạn đã thổi qua trọn mùa hạ miền Trung. Mùa thu sẽ đến trong bản sau!' : 'Bạn đã thổi qua trọn mùa xuân. Mùa hạ miền Trung đang chờ bạn!') : (prev != null && got <= prev ? 'Kỷ lục chặng này: ' + save.best[li] : 'Điểm bảng xếp hạng: ' + total());
       $('resNext').hidden = last; $('resNext').textContent = 'Chặng tiếp';
       SND.win(); toast(G.storm ? 'Trời quang!' : 'Qua chặng!', 1.6);
     } else {
       $('resH').textContent = 'Chưa được rồi';
-      $('resNum').innerHTML = G.storm ? G.roofs.filter(o => !o.gone).length + ' <small>/ 3 mái chợ</small>' : G.done + ' <small>/ cần ' + G.need + '</small>';
+      $('resNum').innerHTML = G.storm ? G.roofs.filter(o => !o.gone).length + ' <small>/ 3 ' + roofName() + '</small>' : G.done + ' <small>/ cần ' + G.need + '</small>';
       const TIPS = ['Mẹo: gom 3 mây nhỏ gần ruộng trước khi cảnh trôi tới, rồi đẩy nhẹ cho mây đứng yên trên ruộng.',
         'Mẹo: vuốt đều tay, không quá nhanh, từ trái sang phải ngay dưới con diều.',
         'Mẹo: vẽ một vòng tròn quanh đám hạt để gom lại, rồi thổi nhẹ về phía luống đất.',
         'Mẹo: giữ yên ngón tay trước đám mây mưa khi thấy mũi tên gió giật.',
         'Mẹo: làm trước các ước nguyện gần mép trái, chúng sắp trôi mất.',
         'Mẹo: khi mũi tên đỏ hiện ra, giữ yên ngón tay ngay trước mái chợ bị nhắm.'];
-      $('resWhy').textContent = G.hearts <= 0 ? r.why + '. ' + TIPS[li] : TIPS[li];
+      const tp = G.L.tip || TIPS[li];
+      $('resWhy').textContent = G.hearts <= 0 ? r.why + '. ' + tp : tp;
       $('resNext').hidden = true;
       SND.lose();
     }
@@ -566,14 +589,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   const GA_REDUCE = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   function onEvent(e) {
     if (G.demo) return;
-    if (e.type === 'wish') { SND.wish(); toast({ field: 'Ruộng xanh!', kite: 'Diều bay cao!', bed: 'Hoa nở!', roof: '' }[e.kind] || 'Tuyệt!', 1.1); }
-    else if (e.type === 'merge') { SND.merge(); firstMerge = true; if (e.size >= 3) tip('Mây mưa! Đưa nó tới trên ruộng mạ', 3); }
+    if (e.type === 'wish') { SND.wish(); toast({ field: 'Ruộng xanh!', kite: 'Diều bay cao!', bed: 'Hoa nở!', salt: 'Muối kết hạt!', boat: 'Thuyền về bến!', roof: '' }[e.kind] || 'Tuyệt!', 1.1); }
+    else if (e.type === 'merge') { SND.merge(); firstMerge = true; if (e.size >= 3) tip(G.salts.length ? 'Mây mưa! Đưa tới ruộng lúa, tránh xa ô muối' : 'Mây mưa! Đưa nó tới trên ruộng mạ', 3); }
     else if (e.type === 'flower') SND.flower();
     else if (e.type === 'snap') { SND.snap(); tip('Đứt dây rồi! Gió quá gắt. Bạn nhỏ sẽ có diều mới', 3.5); }
     else if (e.type === 'heart') { SND.heart(); shake = 7; }
     else if (e.type === 'gustWarn') SND.gust();
     else if (e.type === 'thunder') SND.thunder();
-    else if (e.type === 'wet') tip('Mưa ướt thóc phơi! Dân làng phải che bạt', 3);
+    else if (e.type === 'wet') tip(G.L.season === 1 ? 'Mưa ướt cá phơi! Ngư dân phải che bạt' : 'Mưa ướt thóc phơi! Dân làng phải che bạt', 3);
+    else if (e.type === 'saltWet') tip('Mưa làm tan muối! Đẩy mây ra khỏi ô muối', 3);
     else if (e.type === 'miss') tip('Lỡ một ước nguyện', 2);
   }
   function hints(dt) {
@@ -591,7 +615,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }
 
   // ================= NÚT =================
-  $('playBtn').onclick = () => { SND.ensure(); SND.click(); let i = 0; while (i < LEVELS.length - 1 && passed(i)) i++; closeAll(); startLevel(i); };
+  $('playBtn').onclick = () => { SND.ensure(); SND.click(); const si = seasonIdx(curS); let n = 0; while (n < si.length - 1 && passed(si[n])) n++; closeAll(); startLevel(si[n]); };
   $('menuHelp').onclick = () => { SND.ensure(); layer('help', true); };
   $('menuMute').onclick = () => { SND.ensure(); save.mute = !save.mute; store(); SND.setMute(save.mute); renderStages(); updMuteIco(); };
   $('muteBtn').onclick = () => { SND.ensure(); save.mute = !save.mute; store(); SND.setMute(save.mute); updMuteIco(); };
@@ -602,7 +626,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   $('resumeBtn').onclick = resume;
   $('pauseAgain').onclick = () => { paused = false; closeAll(); startLevel(li); };
   $('pauseMenu').onclick = () => { paused = false; toMenu(); };
-  $('introGo').onclick = () => { if (performance.now() - introAt < 450) return; SND.ensure(); SND.click(); layer('intro', false); mode = 'play'; paused = false; last = performance.now(); acc = 0; if (li === 0 && !save.seenHelp) { save.seenHelp = true; store(); paused = true; layer('help', true); } };
+  $('introGo').onclick = () => { if (performance.now() - introAt < 450) return; SND.ensure(); SND.click(); layer('intro', false); mode = 'play'; paused = false; last = performance.now(); acc = 0; if ((li === 0 && !save.seenHelp) || (G.L.season === 1 && !save.seenHaHelp)) { save.seenHelp = true; if (G.L.season === 1) save.seenHaHelp = true; store(); paused = true; layer('help', true); } };
   $('resNext').onclick = () => { closeAll(); startLevel(Math.min(li + 1, LEVELS.length - 1)); };
   $('resAgain').onclick = () => { closeAll(); startLevel(li); };
   $('resMenu').onclick = () => toMenu();
