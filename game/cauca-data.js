@@ -537,7 +537,7 @@
   }
   var TANK = { start: 3, max: 15, cost: function (slots) { return Math.round(80 * Math.pow(1.25, slots - 3) / 10) * 10; } };
   /* Ba cỡ nước tăng lực; day = số lần mua tối đa mỗi ngày (làm mới 00:00 giờ Việt Nam). */
-  var ENERGY = { max: 60, regenMs: 5 * 60 * 1000, drinks: [
+  var ENERGY = { max: 30, regenMs: 5 * 60 * 1000, drinks: [
     { id: 's', name: 'Nước tăng lực (Nhỏ)', gain: 5, price: 90, day: 10 },
     { id: 'm', name: 'Nước tăng lực (Vừa)', gain: 15, price: 250, day: 5 },
     { id: 'l', name: 'Nước tăng lực (Lớn)', gain: 30, price: 450, day: 3 }
@@ -568,8 +568,59 @@
   }
   function energyMax(up) { return UPBYID.nl.val((up || {}).nl | 0); }
   function regenMs(up) { return UPBYID.hoi.val((up || {}).hoi | 0); }
-  /* Nước tăng lực được nạp vượt mức tối đa thêm 60. */
-  function drinkCap(up) { return energyMax(up) + 60; }
+  /* Nước tăng lực chỉ hồi tới mức tối đa, không vượt mức. */
+  function drinkCap(up) { return energyMax(up); }
+
+  /* Rương lạ: câu được ở mọi vùng (chance mỗi lần thả, không tính lần mồi kho báu ra vật phẩm sự kiện).
+     Bán lấy xu hoặc mở ra một món ngẫu nhiên của Bộ sưu tập. Trùng món đã có thì đổi thành dupe xu.
+     Đủ một bộ 6 món thì nhận reward xu (một lần). */
+  var RELIC = {
+    chance: .04, price: 80, dupe: 40,
+    tiers: { thuong: { name: 'Thường', w: 60 }, hiem: { name: 'Hiếm', w: 30 }, hiemco: { name: 'Rất hiếm', w: 10 } },
+    chest: { id: 'ruongla', name: 'Rương lạ', r: 'hiem', ev: true, chest: true, cm: [30, 30], k: 0 },
+    sets: [
+      { id: 'nghe', name: 'Đồ nghề câu xưa', reward: 800 },
+      { id: 'song', name: 'Kho báu đáy sông', reward: 1200 },
+      { id: 'bien', name: 'Quà của biển', reward: 1200 },
+      { id: 'tho', name: 'Đồ chơi tuổi thơ', reward: 1000 }
+    ],
+    items: [
+      ['luoi', 'nghe', 'thuong', 'Lưỡi câu đồng', 'Lưỡi câu rèn tay, đã mòn vì kéo cá.'],
+      ['phao', 'nghe', 'thuong', 'Phao lông nhím', 'Nhẹ tênh, cá rỉa là rung.'],
+      ['ong', 'nghe', 'thuong', 'Ống tre đựng mồi', 'Có nút lá chuối bịt miệng.'],
+      ['non', 'nghe', 'hiem', 'Nón lá ông chài', 'Chằm mười sáu vòng, che nắng cả buổi.'],
+      ['gio', 'nghe', 'hiem', 'Giỏ tre đựng cá', 'Đan mắt cáo, miệng hẹp cho cá khỏi nhảy.'],
+      ['can', 'nghe', 'hiemco', 'Cần trúc vàng', 'Cây cần của người câu giỏi nhất làng.'],
+      ['nhan', 'song', 'thuong', 'Nhẫn bạc', 'Ai đánh rơi khi rửa tay bên bến.'],
+      ['tram', 'song', 'thuong', 'Trâm cài tóc', 'Trâm bạc gắn hạt cườm đỏ.'],
+      ['chuong', 'song', 'thuong', 'Chuông đồng nhỏ', 'Lắc vẫn còn kêu leng keng.'],
+      ['guong', 'song', 'hiem', 'Gương đồng', 'Mặt gương mờ, lưng chạm hoa sen.'],
+      ['ruou', 'song', 'hiem', 'Bình rượu men lam', 'Men xanh vẽ cành trúc, nút còn kín.'],
+      ['an', 'song', 'hiemco', 'Ấn vàng', 'Con dấu khắc hình rồng cuộn.'],
+      ['oc', 'bien', 'thuong', 'Ốc xà cừ', 'Áp tai vào nghe tiếng sóng.'],
+      ['sao', 'bien', 'thuong', 'Sao biển khô', 'Năm cánh đều nhau như vẽ.'],
+      ['diep', 'bien', 'thuong', 'Vỏ sò điệp', 'Có gân xòe như chiếc quạt.'],
+      ['sanho', 'bien', 'hiem', 'Nhánh san hô đỏ', 'Đỏ thắm, cứng như đá.'],
+      ['rang', 'bien', 'hiem', 'Răng cá mập', 'Răng cưa sắc, dài bằng ngón tay.'],
+      ['ngocden', 'bien', 'hiemco', 'Ngọc trai đen', 'Đen óng ánh sắc xanh, tròn không tì vết.'],
+      ['quay', 'tho', 'thuong', 'Con quay gỗ', 'Quấn dây quật xuống là quay tít.'],
+      ['bi', 'tho', 'thuong', 'Bi ve', 'Viên bi thủy tinh có cánh hoa bên trong.'],
+      ['trong', 'tho', 'thuong', 'Trống bỏi', 'Xoay cán là hai hạt gõ tung tung.'],
+      ['dieu', 'tho', 'hiem', 'Diều giấy', 'Đuôi dài, gặp gió là lên.'],
+      ['tohe', 'tho', 'hiem', 'Tò he', 'Nặn bằng bột gạo, màu vẫn tươi.'],
+      ['den', 'tho', 'hiemco', 'Đèn ông sao', 'Năm cánh giấy bóng kính, vẫn còn cây nến.']
+    ].map(function (a) { return { id: a[0], set: a[1], r: a[2], name: a[3], desc: a[4] }; })
+  };
+  RELIC.byId = {}; RELIC.items.forEach(function (it) { RELIC.byId[it.id] = it; });
+  /* Bốc một món: chia trọng số bậc cho số món cùng bậc. */
+  function relicPick(rnd) {
+    var cnt = {}, tot = 0, r;
+    RELIC.items.forEach(function (it) { cnt[it.r] = (cnt[it.r] || 0) + 1; });
+    RELIC.items.forEach(function (it) { it.w = RELIC.tiers[it.r].w / cnt[it.r]; tot += it.w; });
+    r = (rnd || Math.random)() * tot;
+    for (var i = 0; i < RELIC.items.length; i++) { r -= RELIC.items[i].w; if (r < 0) return RELIC.items[i]; }
+    return RELIC.items[0];
+  }
   function points(found) {
     var p = 0;
     for (var id in found) if (byId[id]) p += RARITY[byId[id].r].pts;
@@ -577,6 +628,6 @@
   }
 
   root.CC = { SLOTS: SLOTS, WEATHER: WEATHER, DAYNIGHT: DAYNIGHT, TIDES: TIDES, dayOf: dayOf, tideAt: tideAt, tideLevel: tideLevel, RARITY: RARITY, REGIONS: REGIONS, SPECIES: SPECIES, JUNK: JUNK, ALL: ALL, byId: byId,
-    BAITS: BAITS, UPGRADES: UPGRADES, UPBYID: UPBYID, upMods: upMods, energyMax: energyMax, regenMs: regenMs, drinkCap: drinkCap, DECOS: DECOS, TANK: TANK, EVENT: EVENT, EVENT2: EVENT2, eventKind: eventKind, eventPick: eventPick, eventWeek: eventWeek, eventEnds: eventEnds, eventDrop: eventDrop, ENERGY: ENERGY, dayOfVN: dayOfVN, price: price,
+    BAITS: BAITS, UPGRADES: UPGRADES, UPBYID: UPBYID, upMods: upMods, energyMax: energyMax, regenMs: regenMs, drinkCap: drinkCap, DECOS: DECOS, TANK: TANK, EVENT: EVENT, EVENT2: EVENT2, eventKind: eventKind, eventPick: eventPick, eventWeek: eventWeek, eventEnds: eventEnds, eventDrop: eventDrop, ENERGY: ENERGY, RELIC: RELIC, relicPick: relicPick, dayOfVN: dayOfVN, price: price,
     slotOf: slotOf, weatherAt: weatherAt, eligible: eligible, condOk: condOk, rateOf: rateOf, pick: pick, roll: roll, speedOf: speedOf, zoneOf: zoneOf, points: points, hash: hash };
 })(typeof window !== 'undefined' ? window : globalThis);
