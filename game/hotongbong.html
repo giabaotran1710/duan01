@@ -345,6 +345,7 @@ function step(dt) {
 const BAL_R = 19, SH_R = 25, START_Y = -90;
 let state = 'menu', camY = 0, alt = 0, runBest = 0, nextY = 0, elapsed = 0, zoneIdx = 0, speed = 0;
 let camp = 0, campCool = 0, trap = null;
+let still = 0, stillAx = 0, stillAy = 0, flankCool = 0, flankSide = 1;
 let target = { x: 0, sy: 0 }, drag = null, parts = [], popAt = 0, balloonDead = false, idleT = 0, passedBest = false;
 const balloon = { t: 'c', x: 0, y: 0, r: BAL_R };
 const by0 = () => FH * .64;            // vị trí bóng trên màn (đơn vị logic)
@@ -466,7 +467,7 @@ function spawnNext() {
 /* ======================= Ván chơi ======================= */
 function reset() {
   bodies = []; events = []; parts = []; lastPat = '';
-  camY = START_Y - by0(); alt = 0; runBest = 0; elapsed = 0; zoneIdx = 0; balloonDead = false; passedBest = false; camp = 0; campCool = 0; trap = null;
+  camY = START_Y - by0(); alt = 0; runBest = 0; elapsed = 0; zoneIdx = 0; balloonDead = false; passedBest = false; camp = 0; campCool = 0; trap = null; still = 0; stillAx = target.x; stillAy = target.sy; flankCool = 0;
   balloon.x = 0; balloon.y = START_Y;
   shield = circle(0, START_Y - 110, SH_R, { kin: true, c: 'shield' });
   target.x = 0; target.sy = by0() - 110;
@@ -538,6 +539,20 @@ function update(dt) {
     const b1 = box(-half - 120, yb - 11, 240, 22, { kin: true, c: 'wall', vy: 110 }), b2 = box(half + 120, yb - 11, 240, 22, { kin: true, c: 'wall', vy: 110 });
     // thanh gỗ dài rơi từ trên xuống, nằm dưới hai thanh cố định: đỡ lên khiên rồi bị hai thanh cố định ép xuống
     trap = { bars: [b1, b2], plank: box(rr(-12, 12), yb + 50, 230, 14, { c: 'plank', a: rr(-.06, .06), dens: 2.5, fl: false, vy: 280, f: 1 }) };
+  }
+  // khiên đứng yên một chỗ quá lâu: đồ bay ngang từ mép vào, đúng tầm bóng, đỡ bằng cách dời khiên sang cạnh bóng
+  if (Math.hypot(target.x - stillAx, target.sy - stillAy) > 16) { stillAx = target.x; stillAy = target.sy; still = 0; } else still += dt;
+  if (flankCool > 0) flankCool -= dt;
+  if (still > 2.5 && flankCool <= 0) {
+    flankCool = 2.4 - Math.min(1, D.lv) * .8;
+    const sides = still > 6 ? [-1, 1] : [flankSide]; flankSide = -flankSide;
+    const vx0 = 240 + Math.min(1, D.lv) * 110;
+    for (const sd of sides) {
+      const t = (FW / 2 + 30) / vx0, x = sd * (FW / 2 + 30), y = balloon.y - speed * t - .5 * G * t * t * .93;
+      const o = { fl: false, vx: -sd * vx0, vy: 0 };
+      if (R() < .5) box(x, y, 28, 28, Object.assign({ w: rr(-3, 3) }, o)); else circle(x, y, 14, Object.assign({ c: 'ball', e: .5 }, o));
+      sfx('whoosh', { vol: .5, pitch: rr(.9, 1.1) });
+    }
   }
   // thanh gỗ rơi xuống nằm lên khiên đang che bóng, hai thanh cố định tới sau thì bóng bị ép vỡ
   if (trap) {
