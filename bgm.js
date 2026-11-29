@@ -12,7 +12,7 @@
   var me = document.currentScript;
 
   function WebLoop(src, volume) {
-    var ac = null, gain = null, buf = null, loading = false, src_ = null, want = false, o = {};
+    var ac = null, gain = null, buf = null, loading = false, src_ = null, want = false, muted = false, o = {};
     function ctx() {
       if (ac) return ac;
       try { ac = new (window.AudioContext || window.webkitAudioContext)(); gain = ac.createGain(); gain.gain.value = volume; gain.connect(ac.destination); } catch (e) { ac = null; }
@@ -31,7 +31,7 @@
     }
     function halt() { if (src_) { try { src_.stop(); } catch (e) {} try { src_.disconnect(); } catch (e) {} src_ = null; } }
     o.play = function () {
-      if (document.hidden) return;
+      if (document.hidden || muted) return;
       want = true;
       if (!ctx()) return;
       if (ac.state === 'suspended') { try { ac.resume(); } catch (e) {} }
@@ -41,6 +41,8 @@
     o.stop = function () { want = false; halt(); };
     o.suspend = function () { if (ac && ac.state === 'running') { try { ac.suspend(); } catch (e) {} } };
     o.resume = function () { if (ac && want && ac.state === 'suspended') { try { ac.resume(); } catch (e) {} } };
+    /* tắt/bật nhạc theo nút âm thanh của game: khi tắt thì dừng hẳn, các lần chạm sau không tự bật lại */
+    o.setMuted = function (m) { muted = !!m; if (muted) halt(); else if (want) o.play(); };
     o.playing = function () { return !!src_ && !!ac && ac.state === 'running'; };
     document.addEventListener('visibilitychange', function () { if (document.hidden) o.suspend(); else o.resume(); });
     window.addEventListener('pagehide', o.suspend);

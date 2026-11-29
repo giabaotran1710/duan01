@@ -43,6 +43,12 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .ico{width:42px;height:42px;border-radius:14px;border:0;background:rgba(10,6,24,.62);display:grid;place-items:center;padding:0}
 .ico svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .ico:active{transform:scale(.94)}
+.snd{color:var(--gold)}
+.snd .w{transition:opacity .2s}
+.snd .x{opacity:0;stroke:#ff8a7a}
+.snd.off{color:var(--muted)}
+.snd.off .w{opacity:0}
+.snd.off .x{opacity:1}
 .toast{position:absolute;left:0;right:0;top:22%;text-align:center;font:800 34px/1 var(--disp);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 24px rgba(0,0,0,.4);pointer-events:none;opacity:0;transform:scale(.7);transition:opacity .15s,transform .2s cubic-bezier(.3,1.6,.5,1)}
 .toast.on{opacity:1;transform:scale(1)}
 .toast small{display:block;font:700 14px var(--body);margin-top:6px;color:#efe8ff}
@@ -86,6 +92,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
       <span class="pill modeTag" id="modeTag" hidden>Khó</span>
       <div class="tbar" id="tbar"><i id="tb"></i></div>
       <div class="btns">
+        <button class="ico snd" id="sndBtn" aria-label="Tắt âm thanh" title="Tắt âm thanh" aria-pressed="false" data-no-scene><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="9" cy="8" rx="6" ry="2.2"/><path d="M3 8v8c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2V8"/><path d="M5.5 12.5l2 1.5M12.5 12.5l-2 1.5"/><path class="w" d="M18 9.5c1 .8 1.5 1.6 1.5 2.5s-.5 1.7-1.5 2.5M20.5 7c1.6 1.4 2.4 3 2.4 5s-.8 3.6-2.4 5"/><path class="x" d="M17.5 9.5l5 5M22.5 9.5l-5 5"/></svg></button>
         <button class="ico" id="restartBtn" aria-label="Chơi lại từ đầu" title="Chơi lại từ đầu" data-no-scene><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
         <button class="ico" id="helpBtn" aria-label="Cách chơi" title="Cách chơi" data-no-scene><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8"/><path d="M12 17h.01"/></svg></button>
       </div>
@@ -865,7 +872,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   }
 
   // ================= LƯU =================
-  let save = (function () { try { const s = JSON.parse(localStorage.getItem(SAVE)); if (s && typeof s.best === 'number') return s; } catch (e) {} return { best: 0, seenHelp: false }; })();
+  let save = (function () { try { const s = JSON.parse(localStorage.getItem(SAVE)); if (s && typeof s.best === 'number') return s; } catch (e) {} return { best: 0, seenHelp: false, mute: false }; })();
   // ba chế độ: 'thuong', 'kho' và 'sieu'; kỷ lục và bảng xếp hạng tính riêng
   let mode = save.mode === 'kho' || save.mode === 'sieu' ? save.mode : 'thuong';
   const hard = () => mode === 'kho' || mode === 'sieu';
@@ -884,6 +891,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   // ================= ÂM THANH =================
   let ac = null;
   function tone(f, d, vol, type, delay, f2) {
+    if (save.mute) return;
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       if (ac.state === 'suspended') ac.resume();
@@ -1169,6 +1177,14 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   $('modeThuong').onclick = () => setMode('thuong');
   $('modeKho').onclick = () => setMode('kho');
   $('modeSieu').onclick = () => setMode('sieu');
+  function paintSnd() {
+    const b = $('sndBtn'), off = !!save.mute;
+    b.classList.toggle('off', off); b.setAttribute('aria-pressed', off ? 'true' : 'false');
+    b.setAttribute('aria-label', off ? 'Bật âm thanh' : 'Tắt âm thanh'); b.title = b.getAttribute('aria-label');
+    if (window.__bgm && window.__bgm.setMuted) window.__bgm.setMuted(off);
+  }
+  $('sndBtn').onclick = () => { save.mute = !save.mute; store(); paintSnd(); if (!save.mute) sfx.good(); };
+  paintSnd();
   $('helpBtn').onclick = () => { if (st === 'idle') { closeAll(); layer('help', true); } else pauseGame('help'); };
   $('helpClose').onclick = () => { save.seenHelp = true; store(); resize(); if (st === 'idle') { closeAll(); showOver(true); } else resumeGame(); };
   $('resumeBtn').onclick = resumeGame;
