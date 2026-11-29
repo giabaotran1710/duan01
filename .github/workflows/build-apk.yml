@@ -1,0 +1,36 @@
+name: Build APK
+
+# Dựng bản APK cài trực tiếp (không đưa lên Google Play).
+# Chạy tay: tab Actions > Build APK > Run workflow. File APK nằm ở phần Artifacts của lần chạy.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      # Giữ khoá ký debug giữa các lần dựng để bản sau cài đè được lên bản trước
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        working-directory: android
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GiaBaoGames-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
