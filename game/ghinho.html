@@ -248,6 +248,7 @@
 <link rel="stylesheet" href="../footer.css?v=20261027174003">
 </head>
 <script src="../fx.js?v=20261112a"></script>
+<script src="../icons/icons.js?v=20261201b"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Coiny&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style id="theme-gachbong">
@@ -283,6 +284,9 @@ h1{
 .mode-btn.mode-normal{background:var(--teal); border-color:var(--teal-d); color:var(--cream)}
 .mode-btn.mode-hard{background:var(--red); border-color:var(--red-d); color:#fff; box-shadow:none}
 .mode-btn.mode-ultra{background:var(--ink); border-color:var(--ochre); color:var(--ochre); box-shadow:none; animation:none}
+.mode-btn.mode-icon{background:#4b2f8f; border-color:#2e1c5c; color:#f3ecff; box-shadow:none}
+.gi-face{display:inline-flex;line-height:0;filter:drop-shadow(0 1px 0 rgba(255,255,255,.7)) drop-shadow(0 2px 2px rgba(0,0,0,.18))}
+#target-emoji .gi-face{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
 #timer-bar-wrap{background:var(--wall-2); height:8px; border-radius:2px; box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
 #timer-bar{background:repeating-linear-gradient(90deg,var(--ochre) 0 12px,#e8bb5c 12px 24px); border-radius:2px}
 #phase-label{font-family:inherit; font-weight:900; font-size:15px; letter-spacing:.02em; color:var(--ochre)}
@@ -559,13 +563,13 @@ const SET_NAMES = Object.keys(EMOJI_SETS);
 let mode = 'normal';
 let currentSetIndex = 0;
 
-function gridSize()   { return mode==='hard' ? 6 : mode==='ultra' ? 7 : 5; }
-function totalCards() { return mode==='hard' ? 36 : mode==='ultra' ? 49 : 25; }
-function memorySecs() { return mode==='hard' ? 30 : mode==='ultra' ? 60 : 20; }
+function gridSize()   { return mode==='hard' || mode==='icon' ? 6 : mode==='ultra' ? 7 : 5; }
+function totalCards() { return mode==='hard' || mode==='icon' ? 36 : mode==='ultra' ? 49 : 25; }
+function memorySecs() { return mode==='hard' || mode==='icon' ? 30 : mode==='ultra' ? 60 : 20; }
 
 // Card font size per mode (same visual size across all)
 function cardFont() {
-  return mode==='ultra' ? 'clamp(20px,5.5vw,35px)': mode==='hard' ? 'clamp(30px,5.5vw,48px)' : 'clamp(37px,5.5vw,55px)';}
+  return mode==='ultra' ? 'clamp(20px,5.5vw,35px)': mode==='hard' || mode==='icon' ? 'clamp(30px,5.5vw,48px)' : 'clamp(37px,5.5vw,55px)';}
 
 let board=[], cardWraps=[];
 let phase='idle';
@@ -577,7 +581,7 @@ let timerInterval=null;
 // ── Cycle mode: normal → hard → ultra → normal ────────────────────────────────
 function cycleMode() {
   if (phase !== 'idle') return;
-  const order = ['normal','hard','ultra'];
+  const order = ['normal','hard','ultra','icon'];
   mode = order[(order.indexOf(mode)+1) % order.length];
   updateModeButton();
   refreshGridPreview();
@@ -585,8 +589,9 @@ function cycleMode() {
 
 function updateModeButton() {
   const btn = document.getElementById('btn-mode');
-  const labels = { normal:'BÌNH THƯỜNG', hard:'🔥 KHÓ', ultra:'💀 SIÊU KHÓ' };
+  const labels = { normal:'BÌNH THƯỜNG', hard:'🔥 KHÓ', ultra:'💀 SIÊU KHÓ', icon:'BIỂU TƯỢNG' };
   btn.textContent = labels[mode];
+  if (mode === 'icon' && window.GI) btn.insertAdjacentHTML('afterbegin', GI.svg('gem', { grad: ['#fff3b0', '#ffcb4d'], size: 14 }) + ' ');
   btn.className = 'mode-btn mode-' + mode;
   const subtitles = {
     normal: '',
@@ -597,6 +602,7 @@ function updateModeButton() {
 }
 
 function refreshGridPreview() {
+  if (mode === 'icon') { buildGrid(iconPool()); return; }
   const src = mode==='ultra' ? [...FLAGS_EMOJIS]
             : mode==='hard'  ? [...EMOJI_SETS[SET_NAMES[currentSetIndex % SET_NAMES.length]]]
             : [...EMOJIS];
@@ -604,6 +610,25 @@ function refreshGridPreview() {
     const j=Math.floor(Math.random()*(i+1)); [src[i],src[j]]=[src[j],src[i]];
   }
   buildGrid(src.slice(0, totalCards()));
+}
+// ── Bộ biểu tượng: lấy từ kho icon dùng chung, mỗi ô tô một cặp màu đậm cho nổi trên gạch men trắng ──
+const ICON_COLORS = [['#ff4f7b','#9b2fd6'],['#14b8c4','#14605c'],['#ffb020','#d9480f'],['#3fbf5f','#0f766e'],
+  ['#3b82f6','#5b21b6'],['#ec4899','#be123c'],['#334155','#0f172a'],['#f97316','#b91c1c'],['#8b5cf6','#312e81']];
+// bỏ các icon gần trùng hình nhau để không bắt người chơi phân biệt hai hình giống hệt
+const ICON_SKIP = { 'heart-suit':1, 'mushroom-food':1, 'heart-empty':1, 'star-empty':1, 'star-half':1, 'minus':1, 'zoom-out':1, 'unlock':1, 'next':1, 'redo':1, 'upload':1, 'debuff':1, 'trophy-star':1, 'stars3':1, 'heal':1, 'lightbulb':1 };
+function iconPool() {
+  const names = window.GI ? GI.list().filter(n => !ICON_SKIP[n]) : [];
+  for (let i=names.length-1; i>0; i--) { const j=Math.floor(Math.random()*(i+1)); [names[i],names[j]]=[names[j],names[i]]; }
+  return names.slice(0, totalCards()).map((n, i) => 'gi:' + n + ':' + ((i * 5 + Math.floor(Math.random() * 3)) % ICON_COLORS.length));
+}
+function faceNode(item) {
+  if (typeof item === 'string' && item.startsWith('gi:') && window.GI) {
+    const p = item.split(':'), sp = document.createElement('span');
+    sp.className = 'gi-face';
+    sp.innerHTML = GI.svg(p[1], { grad: ICON_COLORS[+p[2]] || ICON_COLORS[0] });
+    return sp;
+  }
+  return document.createTextNode(item);
 }
 // ── Pick emoji set ─────────────────────────────────────────────────────────────
 function pickSet() {
@@ -614,6 +639,7 @@ function pickSet() {
     }
     return { name: 'Cờ các Quốc gia', emojis: pool.slice(0, totalCards()) };
   }
+  if (mode === 'icon') return { name: 'Biểu tượng game', emojis: iconPool() };
   if (mode === 'hard') {
     const name = SET_NAMES[currentSetIndex % SET_NAMES.length];
     currentSetIndex++;
@@ -660,7 +686,7 @@ function buildGrid(emojis) {
       coord.className = 'coord';
       coord.textContent = `${r+1},${c+1}`;
       front.appendChild(coord);
-      front.appendChild(document.createTextNode(board[idx]));
+      front.appendChild(faceNode(board[idx]));
       const back = document.createElement('div');
       back.className = 'card-face card-back';
       back.textContent = '?';
@@ -799,7 +825,7 @@ function nextQuestion() {
   targetIdx=pool[Math.floor(Math.random()*pool.length)];
   revealedIndices.add(targetIdx);
   round++; updateStats();
-  document.getElementById('target-emoji').textContent=board[targetIdx];
+  { const te=document.getElementById('target-emoji'); te.textContent=''; te.appendChild(faceNode(board[targetIdx])); }
   if (window.SFX) SFX.play('tick');
   document.getElementById('s-round2').textContent=round;
   document.getElementById('target-box').classList.add('active');
