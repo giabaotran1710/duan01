@@ -43,6 +43,9 @@ body.idle #scoreBox,body.idle #hud .play-only{opacity:0}
   padding:calc(24px + var(--st)) 24px calc(54px + var(--sb));text-align:center;pointer-events:none}
 .screen.show{display:flex;animation:fade .35s ease both}
 @keyframes fade{from{opacity:0}}
+.screen.show .card{animation:cardUp .5s cubic-bezier(.22,1.2,.36,1) both}
+@keyframes cardUp{from{opacity:0;transform:translateY(46px) scale(.94)}}
+@media (prefers-reduced-motion:reduce){.screen.show .card{animation:none}}
 .screen > *{pointer-events:auto}
 .title{font-size:clamp(50px,15vw,74px);font-weight:800;line-height:.95;letter-spacing:.02em;margin:0;
   text-shadow:0 6px 24px rgba(0,0,0,.25)}
@@ -117,6 +120,7 @@ body.idle #scoreBox,body.idle #hud .play-only{opacity:0}
 </section>
 
 <footer class="tbFooter">Version: D20261027174003 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<script src="../fx.js?v=20261112a"></script>
 <script src="../scores.js?v=20261116a"></script>
 <script>
 (() => {
@@ -256,7 +260,9 @@ body.idle #scoreBox,body.idle #hud .play-only{opacity:0}
       if (!silent) { Snd.place(); vibrate(6); }
     }
     delete placed.off; delete placed.dir;
+    placed.land = 0;
     S.stack.push(placed);
+    landFx(placed, Math.abs(delta) <= PERFECT_TOL, silent);
     S.mover = null;
     S.score++;
     const sc = $('score'); sc.textContent = S.score; sc.classList.remove('bump'); void sc.offsetWidth; sc.classList.add('bump');
@@ -264,6 +270,25 @@ body.idle #scoreBox,body.idle #hud .play-only{opacity:0}
     spawn();
   }
 
+  // khối đáp xuống: lún nhẹ rồi nảy lên (chỉ dịch dọc, tắt khi giảm chuyển động)
+  const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function landOff(b) {
+    if (b.land == null || RM.matches) return 0;
+    const t = b.land;
+    return -7 * Math.exp(-t * 8) * Math.cos(t * 26) * (t < .5 ? 1 : 0);
+  }
+  function landFx(b, perfect, silent) {
+    if (silent || !window.FX) return;
+    const q = P((b.x0 + b.x1) / 2, b.y, (b.z0 + b.z1) / 2);
+    if (perfect) {
+      FX.ring(q[0], q[1], 'rgba(255,255,255,.9)', 60 + Math.min(S.combo, 6) * 8, 3);
+      FX.burst(q[0], q[1], { n: 10 + Math.min(S.combo, 6) * 2, colors: ['#fff', '#ffe08a', '#a5f3fc'], shapes: ['star'], size: 6, speed: 200, gravity: 260, life: .7 });
+      FX.shake(cv, 2 + Math.min(S.combo, 5) * .6, 220);
+    } else {
+      FX.burst(q[0], q[1], { n: 8, colors: ['#ffffffcc', '#ffffff88'], size: 4, speed: 130, gravity: 200, life: .45 });
+      FX.shake(cv, 3, 180);
+    }
+  }
   function lose() {
     const m = S.mover;
     S.debris.push({ b: Object.assign({}, m), vy: 0, vr: 1, axis: S.axis, rot: 0, life: 0, whole: true });
@@ -271,6 +296,7 @@ body.idle #scoreBox,body.idle #hud .play-only{opacity:0}
     S.mode = 'over';
     S.overT = 0;
     Snd.fail(); vibrate([20, 40, 30]);
+    if (window.FX) { FX.shake(cv, 12, 480); const q = P((m.x0 + m.x1) / 2, m.y, (m.z0 + m.z1) / 2); FX.burst(q[0], q[1], { n: 18, colors: ['#ff8a8a', '#ffd0d0', '#fff'], speed: 240, gravity: 420, size: 6, life: .8 }); }
     hideCombo();
     $('tapHint').classList.remove('show');
     // thu nhỏ để thấy cả tháp
@@ -359,7 +385,7 @@ body.idle #scoreBox,body.idle #hud .play-only{opacity:0}
     box(b0, 2000, -2000);
     // mảnh rơi phía sau tháp vẽ trước
     for (const d of S.debris) if (behind(d)) drawDebris(d);
-    for (let i = 1; i < S.stack.length; i++) box(S.stack[i], SLAB, S.stack[i].y - SLAB);
+    for (let i = 1; i < S.stack.length; i++) { const sb = S.stack[i]; box(sb, SLAB, sb.y - SLAB + landOff(sb)); }
     for (const r of S.ripples) drawRipple(r);
     if (S.mover) box(S.mover, SLAB, S.mover.y - SLAB);
     for (const d of S.debris) if (!behind(d)) drawDebris(d);
@@ -402,6 +428,7 @@ body.idle #scoreBox,body.idle #hud .play-only{opacity:0}
       if (d.axis === 'x') { d.b.x0 += k; d.b.x1 += k; } else { d.b.z0 += k; d.b.z1 += k; }
     }
     S.debris = S.debris.filter(d => d.life < 1.6);
+    for (const b of S.stack) if (b.land != null) { b.land += dt; if (b.land > .5) b.land = null; }
     for (const r of S.ripples) {
       if (r.t === 0) burst(r.b);
       r.t += dt;

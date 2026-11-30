@@ -55,6 +55,7 @@
   const choose = arr => arr[(Math.random()*arr.length)|0];
   const lerpAngle = (a,b,t) => a + (mod(b-a+Math.PI,Math.PI*2)-Math.PI)*t;
 
+  const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const state = {
     mode:'loading', raf:0, lastTs:0, width:0, height:0, dpr:1, baseZoom:1, time:0, clock:0,
     score:0, best:Number(store.get('fish-best',0))||0, elapsed:0, worldSeed:Math.random()*1000,
@@ -389,6 +390,7 @@
     if(killer)killer.chomp=1;
     state.best=Math.max(state.best,Math.floor(state.score)); store.set('fish-best',state.best);
     if(window.Scores)Scores.submit('fishsurvival',Math.floor(state.score));
+    if(!RM){ state.particles.push({kind:'ring',x:p.x,y:p.y,r:p.size*.5,grow:p.size*5,life:.7,max:.7,color:'255,110,130'}); state.particles.push({kind:'ring',x:p.x,y:p.y,r:p.size*.3,grow:p.size*3,life:.5,max:.5,color:'127,238,255'}); }
     burst(p.x,p.y,'#7feeff',26); burst(p.x,p.y,'#ff8a9a',10); bubbleBurst(p.x,p.y,14);
     state.shake=16; state.flash=1; state.input.stick=null;
     tone(160,.55,'sawtooth',.05,55); tone(90,.4,'triangle',.05,40,.05);
@@ -548,7 +550,7 @@
     const c=Math.cos(p.angle); if(c>.15)p.facing=1; else if(c<-.15)p.facing=-1;
     p.flip += (p.facing-p.flip)*Math.min(1,dt*9);
     p.phase += dt*(4.2+sp/Math.max(30,p.size)*1.8);
-    p.chomp=Math.max(0,p.chomp-dt*5);
+    p.chomp=Math.max(0,p.chomp-dt*5); p.pulse=Math.max(0,(p.pulse||0)-dt*4.5);
     if((dashing||sp>speedBase(p.size)*.95) && Math.random()<dt*(dashing?38:8)){
       const bx=p.x-Math.cos(p.angle)*p.size*.55, by=p.y-Math.sin(p.angle)*p.size*.55;
       state.particles.push({kind:'bubble',x:bx+rand(-4,4),y:by+rand(-4,4),vx:-p.vx*.1,vy:rand(-20,-5),r:rand(1.5,3.5)*Math.max(1,p.size/90),life:rand(.5,1),max:1});
@@ -717,7 +719,11 @@
     // khối lượng tăng theo bình phương kích cỡ con mồi: cá bé cho ít, cá gần bằng mình cho nhiều
     const gk=CONFIG.growK+.22*Math.max(0,1-p.size/200);   // đầu ván lớn nhanh, về sau chậm dần
     p.size=Math.sqrt(p.size*p.size+f.size*f.size*gk);
-    p.chomp=1;
+    p.chomp=1; p.pulse=Math.min(1.6,(p.pulse||0)+.5+Math.min(.5,f.size/Math.max(1,p.size)));
+    if(!RM){
+      state.particles.push({kind:'gulp',x:f.x,y:f.y,fx:f.x,fy:f.y,f:{sp:f.sp,role:f.role,hue:f.hue,size:f.size,angle:f.angle,flip:f.flip,phase:f.phase},life:.26,max:.26});
+      if(ui.score.animate)ui.score.animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:240,easing:'cubic-bezier(.22,.9,.3,1)'});
+    }
     state.score+=gain; state.stats.eaten++;
     const col=fishColor(f);
     burst(f.x,f.y,col,10); bubbleBurst(f.x,f.y,4);
@@ -729,7 +735,8 @@
     const lvl=levelOf(p.size);
     if(lvl>state.level){
       state.level=lvl; state.stats.maxLevel=Math.max(state.stats.maxLevel,lvl);
-      banner('TIẾN HÓA','Cấp '+lvl,'level');
+      banner('TIẾN HÓA','Cấp '+lvl,'level'); p.pulse=2.2;
+      if(!RM&&ui.level.animate)ui.level.animate([{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.34,1.56,.64,1)'});
       state.particles.push({kind:'ring',x:p.x,y:p.y,r:p.size*.7,grow:p.size*4,life:.8,max:.8,color:'255,215,106'});
       state.particles.push({kind:'ring',x:p.x,y:p.y,r:p.size*.4,grow:p.size*2.8,life:.6,max:.6,color:'140,240,255'});
       [523,659,784,1047].forEach((fq,i)=>tone(fq,.18,'triangle',.035,0,i*.07));
@@ -888,6 +895,10 @@
     for(const q of state.particles){
       q.life-=dt;
       if(q.kind==='ring'){ q.r+=q.grow*dt; continue; }
+      if(q.kind==='gulp'){
+        const pl=state.player; if(pl){ const k=1-Math.max(0,q.life/q.max), e=k*k; q.x=q.fx+(pl.x+Math.cos(pl.angle)*pl.size*.45-q.fx)*e; q.y=q.fy+(pl.y+Math.sin(pl.angle)*pl.size*.45-q.fy)*e; }
+        continue;
+      }
       q.x+=q.vx*dt; q.y+=q.vy*dt;
       if(q.kind==='bubble'){ q.vy-=40*dt; q.vx*=.96; q.x+=Math.sin(q.life*9)*dt*10; }
       else { q.vy+=25*dt; q.vx*=.985; q.vy*=.985; }
@@ -1192,11 +1203,13 @@
     const depth=depthFactor(p.y);
     drawGlow(SPR.glowCyan,x,y,s*1.5,(.16+depth*.34)*fade,true);
     const dashing=state.clock<state.dash.until;
+    const pu=p.pulse||0, sx=1+.1*Math.min(1,pu)+(pu>1?.06*(pu-1):0);
     if(dashing)drawGlow(SPR.glowGold,x,y,s*1.3,.35,true);
     const inv=!p.dead && state.clock<state.invulnUntil;
     ctx.save();
     ctx.globalAlpha=fade*(inv?.55+.45*Math.abs(Math.sin(state.time*9)):1);
     const ratio=clamp(p.speed/(speedBase(p.size)*1.1),0,1.6);
+    if(!RM&&pu>0){ ctx.translate(x,y); ctx.scale(sx,sx); ctx.translate(-x,-y); }
     FA.drawFish(ctx,'hero',x,y,s,{angle:drawAngle(p),flip:p.flip,phase:p.phase,amp:.02+.05*ratio,dpr:state.dpr});
     ctx.restore();
     if(p.stun>0){ drawGlow(SPR.glowRed,x,y,s*1.2,.3,true); }
@@ -1213,7 +1226,10 @@
     const cam=state.camera, z=cam.zoom, w=state.width, h=state.height;
     for(const q of state.particles){
       const x=(q.x-cam.x)*z+w/2, y=(q.y-cam.y)*z+h/2, a=Math.max(0,q.life/q.max);
-      if(q.kind==='ring'){
+      if(q.kind==='gulp'){
+        const g=q.f, sc=Math.max(.05,a)*(.6+.4*a), gs=g.size*z*sc;
+        if(gs>1.5){ ctx.globalAlpha=Math.min(1,a*1.6); if(g.role==='jelly')FA.drawJelly(ctx,x,y,gs,{phase:g.phase,hue:g.hue,alpha:.9}); else FA.drawFish(ctx,speciesImg(g),x,y,gs,{angle:g.angle+(1-a)*3,flip:g.flip,phase:g.phase+(1-a)*10,amp:.05,dpr:state.dpr}); }
+      }else if(q.kind==='ring'){
         ctx.globalAlpha=a; ctx.strokeStyle=`rgba(${q.color},1)`; ctx.lineWidth=Math.max(1.5,4*a);
         ctx.beginPath(); ctx.arc(x,y,q.r*z,0,Math.PI*2); ctx.stroke();
       }else if(q.kind==='bubble'){

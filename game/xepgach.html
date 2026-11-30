@@ -153,6 +153,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
 <footer class="tbFooter">Version: D20261102110000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 <script src="../scores.js?v=20261116a"></script>
+<script src="../fx.js?v=20261112a"></script>
+<script src="../motion.js?v=20261130a"></script>
 <script>
 (() => {
   'use strict';
@@ -226,7 +228,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
   // ---------- Trạng thái ----------
   const G = {
-    mode: 'menu', paused: false,
+    mode: 'menu', paused: false, off: { x: 0, y: 0 }, pop: 0, drop: {}, spawnT: 1,
     grid: null, cur: null, hold: null, canHold: true, queue: [], bag: [],
     score: 0, lines: 0, level: 1, combo: -1, b2b: false,
     fall: 0, lock: 0, resets: 0, lowest: 0,
@@ -256,7 +258,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   function spawn(type) {
     const p = { type: type || nextType(), rot: 0, x: 3, y: HIDDEN - 1 };
     if (p.type === 'I') p.y = HIDDEN - 2;
-    G.cur = p; G.fall = 0; G.lock = 0; G.resets = 0; G.lowest = p.y;
+    G.cur = p; G.fall = 0; G.lock = 0; G.resets = 0; G.lowest = p.y; G.off = { x: 0, y: 0 }; G.pop = 0; G.spawnT = 0;
     if (!fits(p)) { gameOver(); return; }
     if (fits(p, p.rot, p.x, p.y + 1)) p.y++;   // hiện ra ngay ở hàng trên cùng
   }
@@ -265,14 +267,18 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
     G.grid = Array.from({ length: ROWS }, emptyRow);
     G.queue = []; G.bag = []; G.hold = null; G.canHold = true;
     G.score = 0; G.lines = 0; G.level = 1; G.combo = -1; G.b2b = false;
-    G.fx = []; G.texts = []; G.clearing = null; G.shake = 0;
+    G.fx = []; G.texts = []; G.clearing = null; G.shake = 0; G.off = { x: 0, y: 0 }; G.pop = 0; G.drop = {}; G.spawnT = 1; lastScore = 0; lastLevel = 1;
     spawn();
     syncHud();
   }
+  let lastScore = 0, lastLevel = 1;
   function syncHud() {
     $('sScore').textContent = G.score.toLocaleString('vi-VN');
     $('sLevel').textContent = G.level;
     $('sLines').textContent = G.lines;
+    if (G.score - lastScore >= 100) Motion.pop($('sScore'), { scale: 1.2 });
+    if (G.level > lastLevel) Motion.pop($('sLevel'), { scale: 1.4, ms: 360 });
+    lastScore = G.score; lastLevel = G.level;
   }
   const gravity = () => Math.pow(Math.max(.8 - (G.level - 1) * .007, .05), G.level - 1);   // giây mỗi hàng
 
@@ -284,7 +290,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   }
   function move(dx) {
     if (!canAct()) return false;
-    if (fits(G.cur, G.cur.rot, G.cur.x + dx, G.cur.y)) { G.cur.x += dx; touchLock(); Snd.move(); return true; }
+    if (fits(G.cur, G.cur.rot, G.cur.x + dx, G.cur.y)) { G.cur.x += dx; G.off.x -= dx; touchLock(); Snd.move(); return true; }
     return false;
   }
   function rotate(dir) {
@@ -294,6 +300,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
     for (const [kx, ky] of table) {
       if (fits(G.cur, to, G.cur.x + kx, G.cur.y - ky)) {
         G.cur.x += kx; G.cur.y -= ky; G.cur.rot = to; G.cur.lastRot = true;
+        G.off.x -= kx * .6; G.pop = 1;
         touchLock(); Snd.rot();
         return;
       }
@@ -301,7 +308,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   }
   function softStep() {
     if (!canAct()) return false;
-    if (fits(G.cur, G.cur.rot, G.cur.x, G.cur.y + 1)) { G.cur.y++; G.score += 1; G.fall = 0; syncHud(); return true; }
+    if (fits(G.cur, G.cur.rot, G.cur.x, G.cur.y + 1)) { G.cur.y++; G.off.y -= .6; G.score += 1; G.fall = 0; syncHud(); return true; }
     return false;
   }
   function hardDrop() {
@@ -333,6 +340,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
       if (cy >= HIDDEN) above = false;
     }
     G.cur = null;
+    G.fx.push({ kind: 'land', cells: cells(p).filter(q => q[1] >= HIDDEN), t: 0, life: .26 });
     if (above) { gameOver(); return; }
     const full = [];
     for (let r = 0; r < ROWS; r++) if (G.grid[r].every(Boolean)) full.push(r);
@@ -364,10 +372,15 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
     G.lines += n;
     G.level = Math.floor(G.lines / 10) + 1;
     if (G.level > before) { setTimeout(() => { pushText('CẤP ' + G.level, 'Tốc độ tăng', '#9fe8ff', true); Snd.level(); }, 380); }
-    if (n >= 4) G.shake = .3;
+    if (n >= 4) {
+      G.shake = .3;
+      if (L) { const r = cv.getBoundingClientRect(); FX.burst(r.left + (L.x0 + L.bw / 2) * r.width / W, r.top + (L.y0 + L.bh * .4) * r.height / H, { n: 26, colors: ['#ffd84a', '#fff', '#9fe8ff'], speed: 360, shape: 'star', size: 8 }); }
+    }
   }
   function finishClear() {
     const rows = G.clearing.rows;
+    G.drop = {};
+    for (let r = 0; r < ROWS; r++) if (!rows.includes(r)) { const n = rows.filter(q => q > r).length; if (n) G.drop[r + n] = n; }
     G.grid = G.grid.filter((_, r) => !rows.includes(r));
     while (G.grid.length < ROWS) G.grid.unshift(emptyRow());
     G.clearing = null;
@@ -408,6 +421,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
     for (const t of G.texts) t.t += dt;
     G.texts = G.texts.filter(t => t.t < 1.3);
     G.shake = Math.max(0, G.shake - dt);
+    if (G.off) { const k = Math.exp(-dt * 26); G.off.x *= k; G.off.y *= k; G.pop = Math.max(0, G.pop - dt * 7); G.spawnT = Math.min(1, G.spawnT + dt * 9); }
+    for (const r in G.drop) { G.drop[r] *= Math.exp(-dt * 14); if (G.drop[r] < .02) delete G.drop[r]; }
     if (G.mode === 'over') { G.overT += dt; return; }
     if (G.mode !== 'play' || G.paused) return;
     if (G.clearing) { G.clearing.t += dt; if (G.clearing.t > .32) finishClear(); return; }
@@ -418,7 +433,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
     if (!grounded) {
       G.fall += dt;
       while (G.fall >= g && !onGround()) {
-        G.fall -= g; G.cur.y++;
+        G.fall -= g; G.cur.y++; G.off.y -= 1;
         if (G.softHeld) { G.score++; syncHud(); }
         if (G.cur.y > G.lowest) { G.lowest = G.cur.y; G.resets = 0; }
       }
@@ -546,7 +561,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
     for (let r = HIDDEN; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       const t = G.grid[r][c]; if (!t) continue;
       const grey = overK > 0 && (ROWS - r) / (ROWS - HIDDEN) < overK;
-      mino(x0 + c * cs, cellY(r), cs, COLORS[t], grey ? .4 : 1);
+      mino(x0 + c * cs, cellY(r) - (G.drop[r] || 0) * cs, cs, COLORS[t], grey ? .4 : 1);
     }
     // hàng đang phá: loé trắng rồi thu lại
     if (G.clearing) {
@@ -565,7 +580,11 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
       if (gy !== G.cur.y) for (const [cx, cy] of cells(G.cur, G.cur.rot, G.cur.x, gy)) ghostMino(x0 + cx * cs, cellY(cy), cs, col);
       // khối sắp khoá thì nhấp nháy nhẹ
       const lockA = onGround() ? .75 + .25 * Math.cos(G.lock / LOCK_DELAY * Math.PI * 4) : 1;
-      for (const [cx, cy] of cells(G.cur)) mino(x0 + cx * cs, cellY(cy), cs, col, lockA);
+      const ox = Motion.reduced ? 0 : G.off.x, oy = Motion.reduced ? 0 : G.off.y, ps = Motion.reduced ? 0 : G.pop, sa = Motion.reduced ? 1 : .35 + .65 * G.spawnT;
+      for (const [cx, cy] of cells(G.cur)) {
+        const px = x0 + (cx + ox) * cs, py = cellY(cy + oy);
+        if (ps > 0) { const z = 1 + .14 * ps, o = (z - 1) * cs / 2; mino(px - o, py - o, cs * z, col, lockA); } else mino(px, py, cs, col, lockA * sa);
+      }
     }
     // vệt thả nhanh
     for (const f of G.fx) if (f.kind === 'trail') {
@@ -574,6 +593,12 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
       const g = ctx.createLinearGradient(0, top, 0, bot);
       g.addColorStop(0, `rgba(${INK},0)`); g.addColorStop(1, `rgba(${INK},${.3 * a})`);
       ctx.fillStyle = g; ctx.fillRect(x0 + f.x * cs + cs * .12, top, cs * .76, bot - top);
+    }
+    // ô vừa đặt xuống: viền loé nở ra
+    if (!Motion.reduced) for (const f of G.fx) if (f.kind === 'land') {
+      const k = f.t / f.life, e = cs * (.1 + .35 * k);
+      ctx.strokeStyle = `rgba(${INK},${(.7 * (1 - k)).toFixed(3)})`; ctx.lineWidth = 2;
+      for (const [cx, cy] of f.cells) ctx.strokeRect(x0 + cx * cs - e, cellY(cy) - e, cs + e * 2, cs + e * 2);
     }
     ctx.restore();
 

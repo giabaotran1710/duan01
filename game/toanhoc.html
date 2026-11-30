@@ -138,7 +138,12 @@ button:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
 .tile .n{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;border-radius:12px;background:var(--pri);color:#fff;font:900 13px/24px var(--body);text-align:center;padding:0 6px;text-shadow:none}
 
 .layer{position:fixed;inset:0;background:rgba(43,35,80,.38);display:none;align-items:center;justify-content:center;padding:16px;z-index:50;backdrop-filter:blur(3px)}
-.layer.on{display:flex}
+.layer.on{display:flex;animation:lfade .2s ease-out}
+.layer.on .panel{animation:panelIn .38s cubic-bezier(.3,1.4,.5,1)}
+.layer.sheet.on .panel{animation:sheetIn .3s cubic-bezier(.22,.9,.3,1)}
+@keyframes lfade{from{opacity:0}}
+@keyframes panelIn{from{transform:translateY(24px) scale(.88);opacity:0}}
+@keyframes sheetIn{from{transform:translateY(40px)}}
 .panel{background:#fff;border-radius:28px;padding:22px 18px;width:100%;max-width:400px;max-height:90vh;overflow:auto;text-align:center;box-shadow:0 18px 50px rgba(43,35,80,.25)}
 .panel h2{margin:0 0 6px;font:800 26px/1.15 var(--head);color:var(--ink)}
 .panel p{color:var(--ink2)}
@@ -197,7 +202,7 @@ button:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
   .round{flex:1}
 }
 
-@media (prefers-reduced-motion:reduce){.pop,.tgt.ok,.cell.empty.want,.confetti{animation:none;display:none}}
+@media (prefers-reduced-motion:reduce){.layer.on,.layer.on .panel{animation:none!important}.pop,.tgt.ok,.cell.empty.want,.confetti{animation:none;display:none}}
 </style>
 <link rel="stylesheet" href="../footer.css?v=20261027174003">
 </head>
@@ -276,6 +281,8 @@ button:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
 </div>
 
 <footer class="tbFooter">Version: D20261120230000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<script src="../motion.js?v=20261130a"></script>
+<script src="../fx.js?v=20261112a"></script>
 <script src="../scores.js?v=20261116a"></script>
 <script src="toanhoc-core.js?v=3"></script>
 <script src="toanhoc-levels.js?v=3"></script>
@@ -295,6 +302,31 @@ button:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
     return { tut: {}, seenHelp: false, solved: { de: 0, thuong: 0, kho: 0 } };
   }
   function store() { try { localStorage.setItem(SAVE, JSON.stringify(save)); } catch (e) {} }
+  // thẻ bay giữa khay và ô: ghost nhân bản bay từ rect cũ tới phần tử đích, đích ẩn đến khi tới nơi
+  let flyN = 0;
+  function flyTo(from, target, o) {
+    o = o || {};
+    if (!from || !target || Motion.reduced || !target.animate) return;
+    const to = target.getBoundingClientRect();
+    if (!to.width) return;
+    const g = target.cloneNode(true);
+    g.classList.remove('pop', 'want'); g.removeAttribute('data-k'); g.removeAttribute('data-c'); g.setAttribute('aria-hidden', 'true'); g.tabIndex = -1;
+    g.style.cssText = 'position:fixed;margin:0;z-index:40;pointer-events:none;left:' + to.left + 'px;top:' + to.top + 'px;width:' + to.width + 'px;height:' + to.height + 'px;transition:none;opacity:1;visibility:visible';
+    document.body.appendChild(g);
+    target.style.visibility = 'hidden';
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    const sc = from.width / to.width, my = o.arc == null ? -26 : o.arc;
+    const my_ = ++flyN;
+    const a = g.animate([
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')' },
+      { transform: 'translate(' + dx * .4 + 'px,' + (dy * .4 + my) + 'px) scale(1.12)', offset: .55, easing: 'ease-in' },
+      { transform: 'translate(0,0) scale(1)' }
+    ], { duration: o.ms || 280, easing: 'cubic-bezier(.3,.1,.4,1)' });
+    const end = () => { g.remove(); target.style.visibility = ''; if (o.land) o.land(target); };
+    a.onfinish = end; a.oncancel = end;
+  }
+  let wasBad = false;
+  let flyFrom = null, flyK = -1, flyBack = null;
   const WEIGHT = { de: 1, thuong: 2, kho: 3 };
   // Điểm: mỗi đề ngẫu nhiên đã giải không dùng gợi ý, Dễ 1, Thường 2, Khó 3
   function score() { return save.solved.de * 1 + save.solved.thuong * 2 + save.solved.kho * 3; }
@@ -338,7 +370,9 @@ button:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
     $('tkSub').textContent = mode.kind === 'tut' ? LEVELS[mode.idx].name : 'Ngẫu nhiên · +' + WEIGHT[lv.tier] + ' điểm';
     $('hint').textContent = mode.kind === 'tut' ? LEVELS[mode.idx].hint : RAND_HINT;
     $('slotTxt').textContent = slots.length;
+    wasBad = false; flyFrom = null; flyBack = null; flyK = -1;
     update();
+    enterLevel();
   }
   function firstAvail(kind) {
     const ks = Object.keys(left).filter(c => left[c] > 0);
@@ -361,6 +395,14 @@ button:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
   }
 
   // ---------- vẽ ----------
+  // các toa trượt vào lần lượt, khay thẻ nảy lên
+  function enterLevel() {
+    if (Motion.reduced) return;
+    const nodes = $('chain').children;
+    for (let i = 0; i < nodes.length; i++) nodes[i].animate([{ transform: 'translateX(26px)', opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 300, delay: i * 55, easing: Motion.EASE_OUT, fill: 'backwards' });
+    const tl = $('tray').children;
+    for (let i = 0; i < tl.length; i++) tl[i].animate([{ transform: 'translateY(22px) scale(.8)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1 }], { duration: 340, delay: 120 + i * 40, easing: Motion.SPRING, fill: 'backwards' });
+  }
   function node(cls) { const d = document.createElement('div'); d.className = 'node' + (cls ? ' ' + cls : ''); return d; }
   function pill(v, dead) {
     const p = document.createElement('div');
@@ -471,6 +513,22 @@ button:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
   function update() {
     const ev = C.evaluate(lv, fill);
     render(ev); renderTray();
+    if (flyFrom && flyK >= 0) {
+      const el = $('chain').querySelector('.cell[data-k="' + flyK + '"]');
+      if (el) { el.classList.remove('pop'); flyTo(flyFrom, el, { land: e => { Motion.squash(e, 0, 0, { ms: 160, k: .1 }); } }); }
+    } else if (flyBack) {
+      const t = $('tray').querySelector('.tile[data-c="' + flyBack.c + '"]');
+      if (t) flyTo(flyBack.rect, t, { ms: 240, arc: 18 });
+    }
+    flyFrom = null; flyK = -1; flyBack = null;
+    const bad = ev.broke >= 0 || (ev.full && !ev.win);
+    if (bad && !wasBad && !Motion.reduced) {
+      FX.shake($('chain'), 5, 340);
+      const t = $('chain').querySelector('.tgt.bad'), pl = $('chain').querySelector('.pill.dead');
+      const el = t || pl;
+      if (el) { const c = FX.center(el); FX.ring(c.x, c.y, '#ef4444', 44, 3); FX.burst(c.x, c.y, { n: 8, colors: ['#ef4444', '#fecaca'], size: 4, speed: 140, gravity: 260, life: .5 }); }
+    }
+    wasBad = bad;
     const used = fill.filter(c => c != null).length;
     $('usedTxt').textContent = used;
     $('bestTxt').textContent = score();
@@ -507,8 +565,15 @@ button:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
     document.body.appendChild(box);
     setTimeout(() => box.remove(), 2200);
   }
+  function winFx() {
+    if (Motion.reduced) return;
+    const cells = $('chain').querySelectorAll('.cell, .src, .opb');
+    cells.forEach((el, i) => Motion.pop(el, { delay: i * 70, scale: 1.2 }));
+    const t = $('chain').querySelector('.tgt');
+    if (t) { const c = FX.center(t); setTimeout(() => { FX.ring(c.x, c.y, '#22c55e', 70, 4); FX.burst(c.x, c.y, { n: 22, colors: ['#22c55e', '#f59e0b', '#ec4899', '#8b5cf6'], shapes: ['star', 'circle'], size: 6, speed: 260, life: .9 }); }, Math.min(cells.length, 8) * 70); }
+  }
   function onWin() {
-    sfx.win(); confetti();
+    sfx.win(); confetti(); winFx();
     let title = 'Chính xác!', next = 'Đề tiếp', why = '';
     if (mode.kind === 'tut') {
       save.tut[mode.idx] = 1;
@@ -530,6 +595,7 @@ button:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
   }
 
   // ---------- thao tác ----------
+  function trayRect(c) { const t = $('tray').querySelector('.tile[data-c="' + c + '"]'); return t ? t.getBoundingClientRect() : null; }
   function place(k, c) {
     if (fill[k] != null) left[fill[k]]++;
     fill[k] = c; left[c]--; lastPlaced = k;
@@ -538,6 +604,7 @@ button:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
     const b = e.target.closest('.cell[data-k]'); if (!b || won) return;
     const k = +b.dataset.k;
     if (fill[k] != null) {
+      flyBack = { c: fill[k], rect: b.getBoundingClientRect() };
       left[fill[k]]++; sel = fill[k]; fill[k] = undefined; sfx.lift();
       update(); return;
     }
@@ -553,6 +620,7 @@ button:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
         return;
       }
     }
+    flyFrom = trayRect(sel); flyK = k;
     place(k, sel); sfx.place();
     if (!left[sel]) sel = firstAvail(kindOf(sel));
     update();
@@ -563,7 +631,7 @@ button:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
     sel = c;
     // chỉ còn đúng một ô trống hợp loại thì đặt luôn
     const free = slots.map((s, k) => k).filter(k => fill[k] == null && slots[k].kind === kindOf(c));
-    if (free.length === 1) { place(free[0], c); sfx.place(); if (!left[c]) sel = firstAvail(kindOf(c)); update(); return; }
+    if (free.length === 1) { flyFrom = b.getBoundingClientRect(); flyK = free[0]; place(free[0], c); sfx.place(); if (!left[c]) sel = firstAvail(kindOf(c)); update(); return; }
     update();
   });
   $('resetBtn').addEventListener('click', () => { if (lv) loadLevel(lv); });
@@ -577,6 +645,7 @@ button:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
       if (j >= 0) { left[fill[j]]++; fill[j] = undefined; }
     }
     if (mode.kind === 'rand') hintUsed = true;
+    flyFrom = $('hintBtn').getBoundingClientRect(); flyK = h.slot;
     place(h.slot, h.card); sfx.place();
     sel = firstAvail(slots.find((s, k) => fill[k] == null) ? slots.find((s, k) => fill[k] == null).kind : undefined);
     update();

@@ -6,6 +6,8 @@
 <script src="../scene.js" data-game="colorCode"></script>
 <link rel="stylesheet" href="../rotate-lock.css?v=20261128b">
 <script src="../rotate-lock.js?v=20261128b" data-mode="none"></script>
+<script src="../motion.js?v=20261130a"></script>
+<script src="../fx.js?v=20261112a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
 <title>Giải mã sắc màu</title>
@@ -1063,6 +1065,7 @@
 .guess-row-wrapper .guess-row{
   width:100%;
 }
+  @media (prefers-reduced-motion: reduce){ .guess-row, .tray-slot.pop, .tray.shake{ animation:none; } }
 </style>
 <link rel="stylesheet" href="../footer.css?v=20261027174003">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -1599,6 +1602,8 @@ let ending = false;
     return pool.slice(0, CODE_LENGTH);
   }
 
+  let lastSlotRects = null;
+
   function newGame(){
 
   secret = pickUniqueSecret();
@@ -1657,7 +1662,15 @@ let ending = false;
 
     tray.push(i);
     soundPick();
-    renderTray(true);
+    const sw = paletteEl.children[i];
+    const sr = sw ? sw.getBoundingClientRect() : null;
+    renderTray(!window.Motion);
+    if(window.Motion && sr){
+      const slot = traySlotsEl.children[tray.length - 1];
+      const r = slot.getBoundingClientRect();
+      Motion.slide(slot, sr.left + sr.width/2 - (r.left + r.width/2), sr.top + sr.height/2 - (r.top + r.height/2), { ms: 230 });
+      Motion.pop(sw, { scale: .86, ms: 200 });
+    }
   }
 
   function onRemoveFromTray(idx){
@@ -1858,6 +1871,7 @@ document.querySelectorAll('.guess-row.latest').forEach(row => {
 
     dots.appendChild(d);
   });
+  const dotEls = Array.from(dots.children);
 
   /*
    * Cho phép bấm vào guess-dots để mở/đóng info
@@ -1918,6 +1932,17 @@ document.querySelectorAll('.guess-row.latest').forEach(row => {
   boardEl.appendChild(wrapper);
 
   /*
+   * Các chấm bay từ khay chọn xuống hàng đoán mới
+   */
+  if(window.Motion && lastSlotRects){
+    dotEls.forEach((d, k) => {
+      const a = lastSlotRects[k], b = d.getBoundingClientRect();
+      if(a) Motion.slide(d, a.left + a.width/2 - (b.left + b.width/2), a.top + a.height/2 - (b.top + b.height/2), { ms: 300, delay: k * 40 });
+    });
+  }
+  lastSlotRects = null;
+
+  /*
    * Tự cuộn tới lượt mới nhất
    */
   requestAnimationFrame(() => {
@@ -1941,6 +1966,11 @@ document.querySelectorAll('.guess-row.latest').forEach(row => {
     p.classList.add(
       'lit-' + kind
     );
+    if(window.Motion) Motion.pop(p, { scale: 1.7, ms: 280 });
+    if(window.FX && kind === 'exact'){
+      const c = FX.center(p);
+      FX.burst(c.x, c.y, { n: 7, colors: ['#5dffa0', '#fff'], speed: 120, gravity: 120, size: 3.5, life: .45 });
+    }
 
     if(kind === 'exact'){
       soundExact();
@@ -1992,6 +2022,7 @@ function onConfirm(){
 
   const guess = tray.slice();
   const result = scoreGuess(guess);
+  lastSlotRects = Array.from(traySlotsEl.children).map(el => el.getBoundingClientRect());
   
 
   attemptsUsed++;
@@ -2073,6 +2104,21 @@ overlayCard.classList.add(
     });
 
     overlay.classList.add('show');
+    if(window.FX && !FX.reduced()){
+      const sc = overlayCard.getBoundingClientRect();
+      if(won){
+        FX.rain({ n: 80, colors: ['#ff5d8f','#ffd166','#5dffa0','#6ea8ff','#c88bff'], shapes: ['square','circle','star'] });
+        FX.burst(innerWidth/2, sc.top + 40, { n: 40, colors: ['#ffd166','#fff','#5dffa0'], speed: 380, gravity: 300, size: 7, life: 1.1, shapes: ['star','circle'] });
+        FX.ring(innerWidth/2, sc.top + sc.height/2, '#5dffa0', 150, 5);
+      } else {
+        FX.shake(document.body, 8, 380);
+        FX.ring(innerWidth/2, sc.top + sc.height/2, '#ff5470', 130, 5);
+      }
+      if(overlayCard.animate) overlayCard.animate([{ transform: 'translateY(-16px) scale(.9)' }, { transform: 'translateY(0) scale(1.03)', offset: .6 }, { transform: 'translateY(0) scale(1)' }], { duration: 480, easing: 'cubic-bezier(.22,.9,.3,1)' });
+      Array.from(revealDots.children).forEach((d, k) => {
+        if(d.animate) d.animate([{ transform: 'scale(0) rotate(-120deg)', opacity: 0 }, { transform: 'scale(1.25) rotate(8deg)', opacity: 1, offset: .65 }, { transform: 'scale(1) rotate(0)', opacity: 1 }], { duration: 460, delay: 200 + k * 110, easing: 'ease-out', fill: 'backwards' });
+      });
+    }
   }
 
   confirmBtn.addEventListener('click', onConfirm);

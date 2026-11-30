@@ -152,6 +152,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <footer class="tbFooter">Version: D20261125001000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 <script src="../landscape.js?v=20261128b"></script>
 <script src="../scores.js?v=20261116a"></script>
+<script src="../fx.js?v=20261112a"></script>
+<script src="../motion.js?v=20261130a"></script>
 <script>
 (function () {
   'use strict';
@@ -911,7 +913,9 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   // ================= TRẠNG THÁI =================
   const cv = $('cv'), ctx = cv.getContext('2d');
   let P = null, st = 'idle', lives = 3, caught = 0, paused = true, stT = 0, tm = 0, shake = 0, parts = [], card = null, lastWhy = '';
-  let scale = 1, dpr = 1;
+  let scale = 1, dpr = 1, flash = 0, flashCol = '255,91,91', prevLives = 3;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  function toClient(x, y) { const r = cv.getBoundingClientRect(); return [r.left + x / W * r.width, r.top + y / H * r.height]; }
   function resize() {
     const vw = window.innerWidth, vh = window.innerHeight;
     let cw = vw, ch = vh;
@@ -936,7 +940,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     updHud();
   }
   function start() {
-    lives = 3; caught = 0; parts = []; shake = 0;
+    lives = 3; caught = 0; parts = []; shake = 0; flash = 0;
     closeAll(); paused = false; newParade();
   }
   // Chống xem lại: trang web không thể biết máy đang quay màn hình, nên làm cho việc quay rồi dừng để soi video vô ích.
@@ -985,12 +989,16 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
       const p = kidPos(k);
       for (let i = 0; i < 36; i++) parts.push({ x: p.x, y: p.y - 100 * p.s, vx: rnd(-420, 420), vy: rnd(-650, -200), life: rnd(.7, 1.2), t: 0, col: pick(['#ffd166', '#ff7a45', '#6fe08f', '#7fd8ff', '#ff6bb5']) });
       sfx.good();
+      { const q = toClient(p.x, p.y - 100 * p.s); FX.ring(q[0], q[1], '#ffd166', 90, 5); FX.burst(q[0], q[1], { n: 14, colors: ['#ffd166', '#6fe08f', '#fff'], speed: 300, shape: 'star', size: 7 }); }
+      flash = .3; flashCol = '255,209,102'; Motion.pop($('count'), { scale: 1.25 });
       if (caught > bestOf(mode)) { if (sieu()) save.bestSieu = caught; else if (hard()) save.bestKho = caught; else save.best = caught; store(); submitScore(); }
       toast(pick(['Bắt được!', 'Tinh mắt!', 'Chuẩn!']), 'good', WHY[P.kind]);
       updHud();
     } else {
       // chọn sai: đoàn chạy vụt đi mất, không được chọn lại
-      k.tried = 1; lives--; shake = .35; sfx.bad(); lastWhy = 'chạm nhầm';
+      k.tried = 1; k.triedAt = tm; lives--; shake = .35; sfx.bad(); lastWhy = 'chạm nhầm';
+      { const p = kidPos(k), q = toClient(p.x, p.y - 100 * p.s); FX.ring(q[0], q[1], '#ff5b5b', 80, 5); FX.burst(q[0], q[1], { n: 10, colors: ['#ff5b5b', '#ffb4a8'], speed: 240, size: 6 }); FX.shake($('box'), 7, 360); }
+      flash = .4; flashCol = '255,91,91';
       toast('Chọn sai!', 'bad', 'Đoàn chạy vụt đi mất');
       updHud();
       st = 'rush'; stT = 0;
@@ -1016,6 +1024,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   function update(dt) {
     tm += dt; stT += dt;
     if (shake > 0) shake = Math.max(0, shake - dt);
+    if (flash > 0) flash = Math.max(0, flash - dt);
     for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 1300 * dt; }
     parts = parts.filter(p => p.t < p.life);
     if (!P) return;
@@ -1084,17 +1093,23 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
       }
       for (const [k, p] of marks) {
         if (k.tried) {
-          const s = p.s; c.strokeStyle = '#ff5b5b'; c.lineWidth = 7 * s; c.lineCap = 'round';
-          const cx = p.x, cy = p.y - 210 * s;
+          const q = RM.matches ? 1 : Math.min(1, (tm - (k.triedAt || 0)) / .22), ez = q >= 1 ? 1 : 1 + 2.7 * Math.pow(q - 1, 3) + 1.7 * Math.pow(q - 1, 2);
+          const s = p.s * Math.max(.01, ez); c.strokeStyle = '#ff5b5b'; c.lineWidth = 7 * s; c.lineCap = 'round';
+          const cx = p.x, cy = p.y - 210 * p.s;
           c.beginPath(); c.moveTo(cx - 14 * s, cy - 14 * s); c.lineTo(cx + 14 * s, cy + 14 * s); c.moveTo(cx + 14 * s, cy - 14 * s); c.lineTo(cx - 14 * s, cy + 14 * s); c.stroke();
         }
         if (k.odd && st === 'catch') {
-          c.strokeStyle = 'rgba(255,209,102,.95)'; c.lineWidth = 6; c.beginPath(); c.ellipse(p.x, p.y - 95 * p.s, 62 * p.s, 120 * p.s, 0, 0, TAU); c.stroke();
+          c.strokeStyle = 'rgba(255,209,102,.95)'; c.lineWidth = 6; c.beginPath(); c.ellipse(p.x, p.y - 95 * p.s, 62 * p.s * (RM.matches ? 1 : 1 + .5 * Math.max(0, 1 - stT / .3)), 120 * p.s * (RM.matches ? 1 : 1 + .25 * Math.max(0, 1 - stT / .3)), 0, 0, TAU); c.stroke();
         }
       }
     }
     for (const p of parts) { c.globalAlpha = 1 - p.t / p.life; c.fillStyle = p.col; c.fillRect(p.x - 6, p.y - 6, 12, 12); }
     c.globalAlpha = 1;
+    if (st === 'rush' && !RM.matches) {
+      const a = Math.min(1, stT / .25) * .5; c.strokeStyle = 'rgba(255,255,255,' + a.toFixed(2) + ')'; c.lineWidth = 3; c.lineCap = 'round';
+      for (let i = 0; i < 9; i++) { const yy = (i * 97 + 40) % H, xx = ((tm * 2600 + i * 311) % (W + 300)) - 150, ln = 140 + (i % 3) * 60; c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx + ln, yy); c.stroke(); }
+    }
+    if (flash > 0 && !RM.matches) { c.fillStyle = 'rgba(' + flashCol + ',' + (flash * .45).toFixed(3) + ')'; c.fillRect(-20, 0, W + 40, H); }
     if (st === 'card' && card) drawCard(c);
   }
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -1102,6 +1117,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     const a = Math.min(1, stT / .2);
     c.globalAlpha = a * .6; c.fillStyle = '#06030f'; c.fillRect(-20, 0, W + 40, H); c.globalAlpha = a;
     const w = 760, h = 560, x = (W - w) / 2, y = (H - h) / 2 + 30;
+    const q = RM.matches ? 1 : Math.min(1, stT / .3), ez = q >= 1 ? 1 : 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2);
+    c.save(); c.translate(W / 2, y + h / 2); c.scale(.85 + .15 * ez, .85 + .15 * ez); c.translate(-W / 2, -(y + h / 2));
     rr(c, x, y, w, h, 34); c.fillStyle = '#251a4a'; c.fill(); c.lineWidth = 3; c.strokeStyle = card.win ? '#6fe08f' : '#ff6b5b'; c.stroke();
     c.textAlign = 'center'; c.fillStyle = card.win ? '#6fe08f' : '#ff8a7a';
     c.font = '800 54px "Baloo 2","Be Vietnam Pro",sans-serif';
@@ -1118,12 +1135,14 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     c.fillStyle = '#ffd166'; c.fillText('Kẻ lạc đoàn', x + w - 205, y + 512);
     c.font = '600 20px "Be Vietnam Pro",sans-serif'; c.fillStyle = 'rgba(255,255,255,.5)';
     if (stT > .5) c.fillText('Chạm để đi tiếp', W / 2, y + h - 12 + 50);
-    c.globalAlpha = 1; c.textAlign = 'start';
+    c.restore(); c.globalAlpha = 1; c.textAlign = 'start';
   }
 
   // ================= GIAO DIỆN =================
   function updHud() {
     $('hearts').innerHTML = [0, 1, 2].map(i => `<i class="${i < lives ? 'on' : ''}">♥</i>`).join('');
+    if (lives < prevLives && !RM.matches) { const h = $('hearts').children[lives]; if (h && h.animate) h.animate([{ transform: 'scale(1.7) rotate(-12deg)', opacity: 1 }, { transform: 'scale(.8)', opacity: .5, offset: .5 }, { transform: 'scale(1)', opacity: .22 }], { duration: 480, easing: 'ease-out' }); }
+    prevLives = lives;
     $('count').textContent = 'Đoàn ' + caught + (bestOf(mode) ? ' · KL ' + bestOf(mode) : '');
     $('modeTag').hidden = !hard(); $('modeTag').textContent = sieu() ? 'Siêu khó' : 'Khó';
   }
@@ -1166,6 +1185,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     $('againBtn').textContent = first ? 'Bắt đầu' : 'Chơi lại';
     refreshModes();
     layer('over', true);
+    { const pn = document.querySelector('#over .panel'); if (pn && pn.animate && !RM.matches) pn.animate([{ transform: 'scale(.88) translateY(16px)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 320, easing: Motion.SPRING }); }
     submitScore();
   }
 
