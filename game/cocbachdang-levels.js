@@ -1,4 +1,4 @@
-/* Trận cọc Bạch Đằng: 20 ải, kiểm bằng node tool/cocbachdang-solver.js.
+/* Chiến lược cắm cọc: 20 ải, kiểm bằng node tool/cocbachdang-solver.js.
    map 7x9: '.' nước, '#' bờ/đá, 'B' thuyền ta, n/f/s thuyền giặc thường/nhanh/lâu thuyền,
    N/F/S viện binh (lượt xuất hiện trong wave), ^ > v < dòng chảy. sol: một lời giải (U R D L, W chờ, P cắm cọc). */
 (function (r) {
@@ -60,7 +60,7 @@
   { name: 'Nước triều lên', tip: 'Mỗi lượt đi thừa đều có thể làm lệch nhịp cả đoàn giặc.',
     T: 12, K: 3, wave: [3], sol: 'LUPDRPRPRLLL',
     map: ['..f.N..', '#..s...', '###....', '##>....', '##.....', '###....', '##.....', '###.#..', '....B..'] },
-  { name: 'Trận cọc Bạch Đằng', tip: 'Trận cuối cần mọi bài học, hãy dụ cả bốn thuyền giặc vào bãi cọc khi nước rút.',
+  { name: 'Trận cọc cuối cùng', tip: 'Trận cuối cần mọi bài học, hãy dụ cả bốn thuyền giặc vào bãi cọc khi nước rút.',
     T: 12, K: 4, wave: [3], sol: 'RRDPDDPRPRPU',
     map: ['.nnN...', 'f......', '#>#.#..', '#..##..', '#..B...', '#....<#', '#....#.', '##.....', '##....#'] }
   ];

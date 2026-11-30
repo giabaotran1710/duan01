@@ -1,4 +1,4 @@
-// Máy giải Trận cọc Bạch Đằng: đếm số cách thắng và tìm một lời giải cho từng ải.
+// Máy giải Chiến lược cắm cọc: đếm số cách thắng và tìm một lời giải cho từng ải.
 // Chạy: node tool/cocbachdang-solver.js            (kiểm mọi ải trong game/cocbachdang-levels.js)
 //       node tool/cocbachdang-solver.js gen <seed>  (sinh thử ải ngẫu nhiên để chọn)
 const C = require('../game/cocbachdang-core.js');

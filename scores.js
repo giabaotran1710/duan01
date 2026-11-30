@@ -71,7 +71,7 @@
     { id: 'cauca', name: 'Câu cá', fmt: v => v.toLocaleString('vi-VN') + ' điểm sưu tầm' },
     { id: 'bowling', name: 'Bowling', fmt: v => v + ' điểm' },
     { id: 'hotongbong', name: 'Hộ tống bóng bay', fmt: v => v.toLocaleString('vi-VN') + ' m' },
-    { id: 'cocbachdang', name: 'Trận cọc Bạch Đằng', fmt: v => v + ' ★' },
+    { id: 'cocbachdang', name: 'Chiến lược cắm cọc', fmt: v => v + ' ★' },
     { id: 'thongthai', name: 'Thông thái trắc nghiệm', fmt: v => v.toLocaleString('vi-VN') + ' điểm' },
   ];
   const gameInfo = id => GAMES.find(g => g.id === id);
