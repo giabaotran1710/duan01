@@ -28,7 +28,7 @@ NGARE.story({
 - `loc`: nha, cho, song, songcong, dong, doi, luytre, ngo, dinh.
 - `w` (thời tiết): cloud, wind, rain, rainbow, drip (mưa lác đác sau mưa).
 - `who`: ba (bà), ti (Tí), ong (ông lão đánh cá). Người chơi tự có mặt; mèo mướp tự đi theo nếu có đồ `meo`.
-- `o` (hình thêm): fire (bếp lửa/nến), lion (múa lân), kids (lũ trẻ cầm đèn), kite, float (đèn trôi sông), boat (đò có ông lão), ff: số đom đóm, mieu (miếu), moon (trăng rằm to), dog (chó Vện), boats (thuyền giấy trên bậu), treelamp (đèn ông sao trên cây đa), phao (pháo hoa, chỉ đêm), dao (cây đào), chu (chữ Phúc trên cửa), nome (không vẽ người chơi), cat: 'tree' (mèo trên cây ổi).
+- `o` (hình thêm): fire (bếp lửa/nến), lion (múa lân), kids (lũ trẻ cầm đèn), kite, float (đèn trôi sông), boat (đò có ông lão), ff: số đom đóm, mieu (miếu), moon (trăng rằm to), dog (chó Vện), boats (thuyền giấy trên bậu), treelamp (đèn ông sao trên cây đa), phao (pháo hoa, chỉ đêm), dao (cây đào), chu (chữ Phúc trên cửa), nome (không vẽ người chơi), cat: 'tree' (mèo trên cây ổi), lua (cánh đồng `dong` thành lúa chín vàng, có gốc rạ), rom (đống rơm), trau (con trâu đứng cạnh người chơi).
 - Tối đa 5 lựa chọn mỗi cảnh (nên 3, cảnh cuối 3–4). Lựa chọn khóa vẫn hiện, ghi rõ còn thiếu gì: đó chính là "hệ quả" của lựa chọn trước.
 
 ## Nguyên tắc viết
