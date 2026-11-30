@@ -61,6 +61,20 @@ BANKS = {
     'whoosh':  [SW+'3.wav', SW+'7.wav'],
     'bump':    [UI+'error_006.ogg'],
     'win':     [jw('HIT04')], 'lose': [jw('PIZZA01')],
+    # tiếng kêu từng con thú khi chạm vào quân, tải từ tiengdong.com vào <thư mục bộ âm>/td/<loài>.mp3 (xem NGUON.txt)
+    'thu_rat': [('td/rat.mp3', {'off': 101.62, 'len': 1.0})],
+    'thu_cat': [('td/cat.mp3', {'off': 174.17, 'len': 1.1})],
+    'thu_dog': [('td/dog.mp3', {'off': 0, 'len': 0.75})],
+    'thu_wolf': [('td/wolf.mp3', {'off': 23.01, 'len': 1.6})],
+    'thu_leopard': [('td/leopard.mp3', {'off': 101.37, 'len': 1.2})],
+    'thu_tiger': [('td/tiger.mp3', {'off': 14.42, 'len': 1.2})],
+    'thu_lion': [('td/lion.mp3', {'off': 22.87, 'len': 1.5})],
+    'thu_elephant': [('td/elephant.mp3', {'off': 5.16, 'len': 1.5})],
+    'thu_bear': [('td/bear.mp3', {'off': 11.79, 'len': 1.2})],
+    'thu_eagle': [('td/eagle.mp3', {'off': 17.21, 'len': 1.1})],
+    'thu_crocodile': [('td/crocodile.mp3', {'off': 49.92, 'len': 1.2})],
+    'thu_owl': [('td/owl.mp3', {'off': 46.2, 'len': 1.2})],
+    'thu_snake': [('td/snake.mp3', {'off': 2.76, 'len': 1.2})],
   },
   # Ngăn cản đến đích: quân gỗ đi, đặt thanh chắn gỗ
   'barricade': {
