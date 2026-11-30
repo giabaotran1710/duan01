@@ -625,7 +625,7 @@ body.night-mode .hint-line{color:#d8e8ff}
 
 <script>
 const canvas = document.getElementById("gameCanvas");
-const ctx = canvas.getContext("2d");
+let ctx = canvas.getContext("2d");
 
 const levelText = document.getElementById("levelText");
 const movesText = document.getElementById("movesText");
@@ -2017,14 +2017,33 @@ function updateWinParticles(dt){
   winParticles = winParticles.filter(p=>p.life > 0);
 }
 
+// Vẽ sẵn các phần đứng yên (nền trời, hồ băng, vật cản) vào ảnh phụ rồi chỉ dán lên mỗi khung hình.
+// Đổ bóng mờ của gò tuyết và bờ ván rất nặng nếu vẽ lại 60 lần mỗi giây.
+const staticLayers = {};
+function cachedLayer(name, extraKey, paint){
+  const key = [W,H,dpr,layout.x,layout.y,layout.w,layout.h,layout.tile,extraKey].join("|");
+  let L = staticLayers[name];
+  if(!L || L.key !== key){
+    if(!L){ L = staticLayers[name] = { cv: document.createElement("canvas"), key: "" }; }
+    L.cv.width = canvas.width; L.cv.height = canvas.height;
+    const real = ctx;
+    ctx = L.cv.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    try{ paint(); } finally { ctx = real; }
+    L.key = key;
+  }
+  const c = ctx;
+  c.save(); c.setTransform(1,0,0,1,0,0); c.drawImage(L.cv,0,0); c.restore();
+}
+
 function draw(){
   ctx.clearRect(0,0,W,H);
 
-  drawBackground();
+  cachedLayer("bg", "", drawBackground);
 drawNightSky();
 
   // Bề mặt băng nằm dưới tất cả vật thể chính
-  drawIceField();
+  cachedLayer("ice", (moving?1:0)+"|"+(hardNightMode?1:0)+"|"+rows+"|"+cols+"|"+iceLines.length, drawIceField);
   drawGlassCracks();
 
   // Dấu trượt nằm trên băng nhưng dưới người
@@ -2035,7 +2054,7 @@ drawDevGuide();
 
 // Vật thể trên mặt sân
 drawExit();
-drawObstacles();
+cachedLayer("obs", grid.map(r=>Array.isArray(r)?r.join(""):r).join("/"), drawObstacles);
 
 // Nhân vật phải nằm trên mặt băng
 drawPlayer();
