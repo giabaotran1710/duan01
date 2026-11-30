@@ -858,6 +858,8 @@ lastRedMove = null;
     grassMap.clear();
     turnValue.textContent = state.turn === 'blue' ? 'XANH' : 'ĐỎ';
     turnValue.className = 'turnValue ' + state.turn;
+    // nhớ chỗ đứng cũ của từng con để sau khi vẽ lại cho nó chạy sang ô mới
+    const before = window.Motion ? Motion.record(boardEl, '.piece[data-id]', e => e.dataset.id) : null;
     boardEl.innerHTML = '';
     const selected = state.pieces.find(p => p.id === state.selectedId) || null;
     const moves = state.legal;
@@ -900,6 +902,7 @@ lastRedMove = null;
           const def = pieceDefs[piece.type];
           const node = document.createElement('div');
           node.className = 'piece ' + piece.side;
+          node.dataset.id = piece.id;
           if (piece.stunned > 0) node.classList.add('stunned');
           if (piece.asleep > 0) node.classList.add('asleep');
           const hidden = isHiddenPiece(piece);
@@ -931,6 +934,7 @@ lastRedMove = null;
         boardEl.appendChild(cell);
       }
     }
+    if (before) Motion.play(boardEl, '.piece[data-id]', e => e.dataset.id, before, { ms: 240 });
   }
 
   function clearSelection(msg, doRender = true) {

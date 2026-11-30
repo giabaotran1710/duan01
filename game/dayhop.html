@@ -924,6 +924,7 @@ body{
     <div class="loading-sub">Vui lòng chờ</div>
 </div>
 
+  <script src="../motion.js?v=20261130a"></script>
   <script src="level-worker.js"></script>
   <script>
     (function() {
@@ -1826,6 +1827,7 @@ else
         const nextCell = getCell(nr, nc);
 
         if (nextCell === '#') return;
+        let pushed = false, landed = false;
 
         if (isBox(nextCell)) {
           const nnr = nr + dr, nnc = nc + dc;
@@ -1843,6 +1845,7 @@ else
           if (!boxWasOnTarget && beyondIsTarget) {
     beep(750, 0.12, "triangle");
 }
+          pushed = true; landed = beyondIsTarget;
 
           const playerWasOnTarget = currentCell === '+';
           const nextWasTarget = nextCell === '*' || nextCell === '.';
@@ -1866,8 +1869,26 @@ beep(170, 0.08, "square");
         }
 
         render();
+        animateStep(nr, nc, dr, dc, pushed, landed);
         updateInfo();
         checkWin();
+      }
+
+      // Người và hộp trượt từ ô cũ sang ô mới thay vì nhảy cóc; hộp vào đích thì nảy lên
+      function animateStep(r, c, dr, dc, pushed, landed) {
+        if (!window.Motion) return;
+        const cols = boardData[0].length;
+        const cellAt = (y, x) => boardEl.children[y * cols + x];
+        const pc = cellAt(r, c), pe = pc && pc.querySelector('.entity');
+        if (!pe) return;
+        const step = pc.offsetWidth + 2;
+        Motion.slide(pe, -dc * step, -dr * step, { ms: pushed ? 130 : 105 });
+        Motion.squash(pe, dc, dr, { ms: 150, delay: pushed ? 60 : 40, k: pushed ? .18 : .1 });
+        if (!pushed) return;
+        const bc = cellAt(r + dr, c + dc), be = bc && bc.querySelector('.entity');
+        if (!be) return;
+        Motion.slide(be, -dc * step, -dr * step, { ms: 130 });
+        if (landed) { Motion.pop(be, { delay: 120, scale: 1.2 }); Motion.pop(bc, { delay: 120, scale: 1.06 }); }
       }
 
      function checkWin() {

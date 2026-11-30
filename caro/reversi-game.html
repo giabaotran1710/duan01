@@ -79,7 +79,10 @@
   .cell:active:not(.occupied){transform:scale(.9);}
   .cell.ai-move{animation:ai-drop .35s ease-out;}
   @keyframes ai-drop{0%{transform:scale(0);opacity:0;}60%{transform:scale(1.2);}100%{transform:scale(1);opacity:1;}}
-  .piece{width:80%;height:80%;border-radius:50%;animation:piece-in .28s ease-out;}
+  .piece{width:80%;height:80%;border-radius:50%;}
+  .piece.new{animation:piece-in .28s ease-out;}
+  .ended .cell.loser .piece{opacity:.45;transition:opacity .6s .3s;}
+  @media (prefers-reduced-motion:reduce){.piece.new,.cell.ai-move{animation:none;}}
   @keyframes piece-in{from{transform:scale(.4) rotateY(90deg);}}
   .piece.red{background:radial-gradient(circle at 50% 50%,transparent 0 46%,rgba(255,255,255,.18) 47% 52%,transparent 53%),radial-gradient(circle at 35% 28%,#ff9fa3 0 10%,#e4404b 36%,#8e1520 85%);
     box-shadow:0 3px 0 #5c0a12,0 5px 8px rgba(0,0,0,.45);}
@@ -234,6 +237,7 @@
   <footer class="tbFooter">Version: D20261122160000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 </div>
 
+<script src="../motion.js?v=20261130a"></script>
 <script src="reversi-ai.js"></script>
 <script>
 const SIZE = 10;
@@ -281,6 +285,7 @@ function initBoard() {
   history = [];
   cells = [];
   boardEl.innerHTML = '';
+  boardEl.classList.remove('ended');
   aiThinking.classList.remove('show');
 
   for (let r = 0; r < SIZE; r++) {
@@ -312,7 +317,7 @@ function handleClick(r, c) {
   history.push(board.map(row => [...row]));
   board[r][c] = currentPlayer;
   applyCapturesFrom(r, c, board);
-  renderBoard();
+  renderMove(r, c, history[history.length - 1]);
   updateScores();
 
   if (isBoardFull()) { endGame(); return; }
@@ -386,7 +391,7 @@ function scheduleAI() {
         history.push(board.map(r => [...r]));
         board[move[0]][move[1]] = aiPlayer;
         applyCapturesFrom(move[0], move[1], board);
-        renderBoard();
+        renderMove(move[0], move[1], history[history.length - 1]);
         updateScores();
         const cell = getCell(move[0], move[1]);
         cell.classList.add('ai-move');
@@ -429,6 +434,39 @@ function renderBoard() {
       }
     }
   }
+}
+
+// Quân mới rơi xuống, các quân bị ăn lật lần lượt từ quân vừa đặt ra ngoài (đổi màu giữa lúc lật)
+function renderMove(r, c, prev) {
+  renderBoard();
+  const np = getCell(r, c).querySelector('.piece');
+  if (np) np.classList.add('new');
+  if (!window.Motion || Motion.reduced) return;
+  const list = [];
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+    if (prev[y][x] && prev[y][x] !== board[y][x]) {
+      const p = getCell(y, x).querySelector('.piece');
+      if (p) list.push({ el: p, r: y, c: x });
+    }
+  }
+  Motion.wave(list, { r, c }, (p, delay) => {
+    const nowCls = p.className, oldCls = 'piece ' + (p.classList.contains('red') ? 'blue' : 'red');
+    p.className = oldCls;
+    Motion.flip(p, 140 + delay, () => { if (p.className === oldCls) p.className = nowCls; }, { ms: 300 });
+  }, 70);
+}
+
+// Kết thúc: quân bên thắng nảy lan từ giữa bàn, bên thua mờ đi
+function celebrate(winner) {
+  const boardEl = cells[0] && cells[0].parentElement;
+  if (boardEl) boardEl.classList.add('ended');
+  const list = [];
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+    const cell = getCell(y, x), p = cell.querySelector('.piece');
+    if (!p || !winner) continue;
+    if (board[y][x] === winner) list.push({ el: p, r: y, c: x }); else cell.classList.add('loser');
+  }
+  if (window.Motion) Motion.wave(list, { r: (SIZE - 1) / 2, c: (SIZE - 1) / 2 }, (p, delay) => Motion.pop(p, { delay: 250 + delay, scale: 1.25, ms: 320 }), 60);
 }
 
 function updateScores() {
@@ -505,6 +543,7 @@ function endGame() {
     statusBar.className='status-bar draw';
     statusBar.textContent=` HÒA CỜ!`;
   }
+  celebrate(red>blue ? 1 : blue>red ? 2 : 0);
 }
 
 // ── CONTROLS ──────────────────────────────────────────────────────────────────
