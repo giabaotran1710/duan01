@@ -14,7 +14,7 @@
   var A = function (k, d) { var v = me.getAttribute('data-' + k); return v == null || v === '' ? d : v; };
   var POS = A('pos', 'tr'), POS_L = A('pos-land', POS), SHAPE = A('shape', 'round');
   var COLOR = A('color', 'rgba(15,23,42,.72)'), INK = A('ink', '#fff');
-  var DX = +A('x', 0) || 0, DY = +A('y', 0) || 0;
+  var DX0 = +A('x', 0) || 0, DY0 = +A('y', 0) || 0;
   var HOME = new URL('./', me.src).href;
 
   var css = '' +
@@ -38,13 +38,14 @@
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>';
 
-  function place(b) {
+  function place(b, force) {
     var land = window.innerWidth > window.innerHeight;
-    var p = land ? POS_L : POS;
+    var p = force || (land ? POS_L : POS);
     var st = b.style;
     st.top = st.bottom = st.left = st.right = st.transform = '';
     b.classList.remove('hb-l', 'hb-r', 'hb-t0', 'hb-b0');
     var tab = SHAPE === 'tab', g = tab ? 0 : 10;
+    var DX = force ? 0 : DX0, DY = force ? 0 : DY0;
     var sT = 'env(safe-area-inset-top,0px)', sB = 'env(safe-area-inset-bottom,0px)';
     var sL = 'env(safe-area-inset-left,0px)', sR = 'env(safe-area-inset-right,0px)';
     var v = function (s, n) { return 'calc(' + s + ' + ' + n + 'px)'; };
@@ -62,6 +63,46 @@
       if (k === 'l') st.left = v(sL, g + 4 + DX); else st.right = v(sR, g + 4 + DX);
       if (tab) b.classList.add(h === 't' ? 'hb-t0' : 'hb-b0');
     }
+  }
+
+  // Đếm số phần tử của game nằm dưới nút (chữ, nút, ô, hình có nền). Canvas không đếm được nên bỏ qua.
+  function covered(b) {
+    var r = b.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, seen = [];
+    var x0 = r.left - 3, y0 = r.top - 3, w = r.width + 6, h = r.height + 6;
+    for (var i = 0; i <= 4; i++) for (var j = 0; j <= 4; j++) {
+      var x = x0 + w * i / 4, y = y0 + h * j / 4;
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      var list = document.elementsFromPoint(x, y);
+      for (var k = 0; k < list.length; k++) {
+        var e = list[k];
+        if (e === b || b.contains(e) || e === document.documentElement || e === document.body || e.tagName === 'CANVAS') continue;
+        var er = e.getBoundingClientRect(), cs = getComputedStyle(e);
+        if (er.width > W * 0.9 && er.height > H * 0.8) continue;
+        if (cs.pointerEvents === 'none' || +cs.opacity < 0.05) continue;
+        var own = false;
+        for (var n = e.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.textContent.trim()) { own = true; break; }
+        var bg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none';
+        if (own || bg || /^(BUTTON|INPUT|IMG|SVG|SELECT|A|VIDEO)$/i.test(e.tagName)) { if (seen.indexOf(e) < 0) seen.push(e); }
+        break;
+      }
+    }
+    return seen.length;
+  }
+  var ORDER = ['tl', 'tr', 'bl', 'br', 'tc', 'bc', 'lb', 'rb', 'lt', 'rt'];
+  // Nút đang đè lên thứ gì của game thì tìm chỗ trống khác, ưu tiên chỗ khai báo ban đầu.
+  function avoid(b) {
+    if (b.classList.contains('hb-armed') || window.__hbNoAvoid) return;
+    place(b);
+    if (!covered(b)) return;
+    var land = window.innerWidth > window.innerHeight, best = null, bestN = 1e9, i, n;
+    var first = land ? POS_L : POS, list = [first].concat(ORDER);
+    for (i = 0; i < list.length; i++) {
+      place(b, list[i]);
+      n = covered(b);
+      if (n < bestN) { bestN = n; best = list[i]; }
+      if (!n) break;
+    }
+    place(b, best);
   }
 
   function init() {
@@ -99,9 +140,14 @@
       go();
     });
     document.body.appendChild(b);
-    place(b);
-    window.addEventListener('resize', function () { place(b); });
-    window.addEventListener('orientationchange', function () { setTimeout(function () { place(b); }, 120); });
+    window.__hbPlace = function (p) { place(b, p); var r = b.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
+    avoid(b);
+    var again = function () { avoid(b); };
+    setTimeout(again, 500); setTimeout(again, 1500);
+    setInterval(again, 1500);
+    window.addEventListener('resize', again);
+    window.addEventListener('orientationchange', function () { setTimeout(again, 150); });
+    document.addEventListener('click', function () { setTimeout(again, 350); }, true);
   }
   if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
 })();
