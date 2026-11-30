@@ -413,6 +413,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   }
   // Siêu khó: đồ cầm (đèn lồng, ngôi sao) tự phát sáng nên vẽ sau lớp tối; ghi lại phép biến đổi để vẽ bù
   function putItem(c, lk, hx, hy, tm, ph, extra, back) {
+    if (back && extra && extra.early) return; // đã vẽ sớm ở đầu drawKid
     if (extra && extra.defer) extra.defer.push({ m: c.getTransform(), lk, hx, hy, tm, ph, back });
     else drawItem(c, lk, hx, hy, tm, ph);
   }
@@ -435,6 +436,31 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * TAU / 5; c.moveTo(0, 0); c.lineTo(27 * Math.cos(a), 27 * Math.sin(a)); }
     c.stroke();
     sp = { glow, cv }; starCache.set(key, sp);
+    return sp;
+  }
+  const LAN_R = 52, lanCache = new Map();
+  function lanternSprite(col, gl, m) {
+    const px = Math.min(4, Math.max(.5, Math.ceil(Math.hypot(m.a, m.b) * 4) / 4));
+    const key = col + '|' + gl.toFixed(2) + '|' + px;
+    let sp = lanCache.get(key);
+    if (sp) return sp;
+    if (lanCache.size > 80) lanCache.clear();
+    const n = Math.ceil(LAN_R * 2 * px), k = n / (LAN_R * 2);
+    const mk = () => { const cv = document.createElement('canvas'); cv.width = cv.height = n; const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, LAN_R * k, LAN_R * k); c.lineCap = 'round'; c.lineJoin = 'round'; return [cv, c]; };
+    const [glow, gc] = mk(), [cv, c] = mk();
+    const g = gc.createRadialGradient(0, 0, 4, 0, 0, 50); g.addColorStop(0, `rgba(255,150,90,${Math.min(1, .5 * gl)})`); g.addColorStop(1, 'rgba(255,120,60,0)');
+    gc.fillStyle = g; gc.beginPath(); gc.arc(0, 0, 50, 0, TAU); gc.fill();
+    c.beginPath(); c.ellipse(0, 0, 20, 22, 0, 0, TAU); fs(c, col, 2.6);
+    c.save(); c.beginPath(); c.ellipse(0, 0, 20, 22, 0, 0, TAU); c.clip();
+    c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(-22, -24, 13, 48);
+    c.fillStyle = `rgba(255,240,200,${Math.min(.8, .3 * gl)})`; c.beginPath(); c.ellipse(6, -4, 6, 14, 0, 0, TAU); c.fill();
+    c.fillStyle = '#ffd166'; c.fillRect(-22, -2, 44, 5);
+    c.restore();
+    c.strokeStyle = 'rgba(70,15,10,.5)'; c.lineWidth = 1.6;
+    for (const q of [.38, .75]) { c.beginPath(); c.ellipse(0, 0, q * 20, 22, 0, 0, TAU); c.stroke(); }
+    rrp(c, -10, -27, 20, 7, 2); fs(c, '#ffd166', 1.8);
+    rrp(c, -10, 20, 20, 7, 2); fs(c, '#ffd166', 1.8);
+    sp = { glow, cv }; lanCache.set(key, sp);
     return sp;
   }
   // vẽ đồ cầm; (hx,hy) là vị trí bàn tay
@@ -466,21 +492,13 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     } else if (it.t === 'long') {
       const lx = tx + 12 + sway * 40, ly = ty + 24;
       seg(c, tx, ty, lx, ly - 22, 1.2, '#5a3a1a');
-      const g = c.createRadialGradient(lx, ly, 4, lx, ly, 50); g.addColorStop(0, `rgba(255,150,90,${Math.min(1, .5 * gl)})`); g.addColorStop(1, 'rgba(255,120,60,0)');
-      c.fillStyle = g; c.beginPath(); c.arc(lx, ly, 50, 0, TAU); c.fill();
+      const sp = lanternSprite(col, gl, c.getTransform()), R2 = LAN_R * 2;
+      c.drawImage(sp.glow, lx - LAN_R, ly - LAN_R, R2, R2);
       // tua
       seg(c, lx, ly + 24, lx + sway * 30, ly + 34, 1.4, '#ffd166');
       c.beginPath(); c.moveTo(lx - 4 + sway * 30, ly + 33); c.lineTo(lx + 4 + sway * 30, ly + 33); c.lineTo(lx + 6 + sway * 40, ly + 50); c.lineTo(lx - 6 + sway * 40, ly + 50); c.closePath(); fs(c, col, 1.6);
-      c.beginPath(); c.ellipse(lx, ly, 20, 22, 0, 0, TAU); fs(c, col, 2.6);
-      c.save(); c.beginPath(); c.ellipse(lx, ly, 20, 22, 0, 0, TAU); c.clip();
-      c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(lx - 22, ly - 24, 13, 48);
-      c.fillStyle = `rgba(255,240,200,${Math.min(.8, .3 * gl)})`; c.beginPath(); c.ellipse(lx + 6, ly - 4, 6, 14, 0, 0, TAU); c.fill();
-      c.fillStyle = '#ffd166'; c.fillRect(lx - 22, ly - 2, 44, 5);
-      c.restore();
-      c.strokeStyle = 'rgba(70,15,10,.5)'; c.lineWidth = 1.6;
-      for (const k of [.38, .75]) { c.beginPath(); c.ellipse(lx, ly, k * 20, 22, 0, 0, TAU); c.stroke(); }
-      rrp(c, lx - 10, ly - 27, 20, 7, 2); fs(c, '#ffd166', 1.8);
-      rrp(c, lx - 10, ly + 20, 20, 7, 2); fs(c, '#ffd166', 1.8);
+      // thân đèn lồng (vỏ, nếp, vòng tre, hai nắp) vẽ sẵn thành ảnh
+      c.drawImage(sp.cv, lx - LAN_R, ly - LAN_R, R2, R2);
     } else if (it.t === 'co') {
       const wv = Math.sin(tm * 6 + ph), wv2 = Math.sin(tm * 6 + ph + 1.4);
       c.beginPath(); c.moveTo(tx, ty);
@@ -761,6 +779,26 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
       c.beginPath(); c.arc(9, -101 + bob, 2.6, 0, TAU); fs(c, sash, 1.3);
     }
   }
+  // Siêu khó: phủ tối thân người bằng cách pha màu ngay lúc vẽ (60% màu gốc, 40% màu đêm), không cần lớp phụ cả khung hình
+  const tintCache = new Map(), probe = document.createElement('canvas').getContext('2d');
+  const FSD = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'fillStyle'), SSD = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'strokeStyle');
+  function tintCol(v) {
+    let r = tintCache.get(v);
+    if (r) return r;
+    probe.fillStyle = '#000'; probe.fillStyle = v;
+    const q = probe.fillStyle; let R, G, B, A = 1;
+    if (q[0] === '#') { R = parseInt(q.slice(1, 3), 16); G = parseInt(q.slice(3, 5), 16); B = parseInt(q.slice(5, 7), 16); }
+    else { const m = q.match(/[\d.]+/g); R = +m[0]; G = +m[1]; B = +m[2]; if (m.length > 3) A = +m[3]; }
+    r = `rgba(${Math.round(R * .6 + 8 * .4)},${Math.round(G * .6 + 5 * .4)},${Math.round(B * .6 + 26 * .4)},${A})`;
+    if (tintCache.size > 600) tintCache.clear();
+    tintCache.set(v, r);
+    return r;
+  }
+  function tintOn(c) {
+    Object.defineProperty(c, 'fillStyle', { configurable: true, get() { return FSD.get.call(c); }, set(v) { FSD.set.call(c, typeof v === 'string' ? tintCol(v) : v); } });
+    Object.defineProperty(c, 'strokeStyle', { configurable: true, get() { return SSD.get.call(c); }, set(v) { SSD.set.call(c, typeof v === 'string' ? tintCol(v) : v); } });
+  }
+  function tintOff(c) { delete c.fillStyle; delete c.strokeStyle; }
   // một bạn trong đoàn: (x,y) là chân, s là cỡ, ph là pha bước (1 = hai bước), tm là thời gian
   function drawKid(c, k, x, y, s, ph, tm, extra) {
     const lk = k.look, sc = s * (lk.hs || 1), kp = k.col || 0;
@@ -773,6 +811,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     const [shirt, shirtD] = sleeves(lk), pc = lk.outfit === 'aodai' ? '#efe8f4' : lk.pants;
     const backHand = lk.hand < 0, drum = lk.item.t === 'trong', noItem = lk.item.t === 'none';
     const hy = -74 + bob, shY = -92 + bob;
+    // Siêu khó: đồ cầm tay kia nằm sau người nên vẽ trước thân, và không bị phủ tối
+    if (backHand && extra && extra.early) { tintOff(c); drawItem(c, lk, -16, hy, tm, kp); tintOn(c); }
     // chân: đùi trong ống quần, cẳng chân, tất, giày; chân đưa ra sau thì gập gối
     const leg = (hx, ang, pants, near) => {
       const hipY = -50 + bob * .4, bend = Math.max(0, -ang) * 1.1 + .08;
@@ -1072,7 +1112,6 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
       if (stT > (card.win ? 2.2 : 3.2)) nextAfterCard();
     }
   }
-  let kcv = null;
   function draw() {
     const c = ctx;
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -1080,36 +1119,26 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     const sx = shake > 0 ? Math.sin(tm * 90) * 10 * shake : 0;
     c.setTransform(scale, 0, 0, scale, sx * scale, 0);
     if (P && !hidden()) {
-      // Siêu khó: từng hàng vẽ lên lớp riêng rồi phủ tối, đồ cầm phát sáng vẽ đè lên ngay sau hàng đó
+      // Siêu khó: thân người pha màu tối ngay lúc vẽ, đồ cầm phát sáng vẽ đè lên ngay sau hàng đó
       // (làm theo từng hàng để cán đèn của hàng sau không xuyên qua người hàng trước)
       const dark = sieu();
-      let kc = c;
-      if (dark) {
-        kcv = kcv || document.createElement('canvas');
-        if (kcv.width !== cv.width || kcv.height !== cv.height) { kcv.width = cv.width; kcv.height = cv.height; }
-        kc = kcv.getContext('2d');
-      }
       const marks = [];
       for (let r = 2; r >= 0; r--) {
-        let defer = null;
-        if (dark) { kc.setTransform(1, 0, 0, 1, 0, 0); kc.clearRect(0, 0, kcv.width, kcv.height); kc.setTransform(scale, 0, 0, scale, sx * scale, 0); defer = []; }
+        const defer = dark ? [] : null;
+        if (dark) tintOn(c);
         for (let i = P.kids.length - 1; i >= 0; i--) {
           const k = P.kids[i]; if (k.row !== r) continue;
           const p = kidPos(k);
           if (p.x < -120 || p.x > W + 120) continue;
           const ph = st === 'walk' ? kidPhase(k) : (st === 'catch' && k.odd ? tm * 2 : kidPhase(k));
           const hop = k.hop ? Math.sin((1 - k.hop) * Math.PI * 2.5) * 40 * k.hop : 0;
-          drawKid(kc, k, p.x, p.y, p.s, ph, tm, { blink: k.blinkAt < 0, hop: Math.max(0, hop), flip: P.rowRtl[k.row], defer });
+          drawKid(c, k, p.x, p.y, p.s, ph, tm, { blink: k.blinkAt < 0, hop: Math.max(0, hop), flip: P.rowRtl[k.row], defer, early: dark });
           marks.push([k, p]);
         }
-        if (defer) {
-          kc.setTransform(1, 0, 0, 1, 0, 0); kc.globalCompositeOperation = 'source-atop';
-          kc.fillStyle = 'rgba(8,5,26,.4)'; kc.fillRect(0, 0, kcv.width, kcv.height); kc.globalCompositeOperation = 'source-over';
-          // đồ cầm bằng tay kia nằm sau người: vẽ trước lớp các bạn để thân che lên; đồ cầm tay trước vẽ đè lên sau
-          const putD = d => { c.save(); c.setTransform(d.m); c.lineCap = 'round'; c.lineJoin = 'round'; drawItem(c, d.lk, d.hx, d.hy, d.tm, d.ph); c.restore(); };
-          for (const d of defer) if (d.back) putD(d);
-          c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(kcv, 0, 0); c.restore();
-          for (const d of defer) if (!d.back) putD(d);
+        if (dark) {
+          tintOff(c);
+          // đồ cầm tay trước vẽ đè lên sau người
+          for (const d of defer) { c.save(); c.setTransform(d.m); c.lineCap = 'round'; c.lineJoin = 'round'; drawItem(c, d.lk, d.hx, d.hy, d.tm, d.ph); c.restore(); }
         }
       }
       for (const [k, p] of marks) {
