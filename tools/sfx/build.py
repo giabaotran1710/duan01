@@ -1,6 +1,8 @@
 """Dựng tệp âm riêng cho từng game: audio/sfx/<game>.mp3 + <game>.json (bảng cắt).
 Chạy:  python3 tools/sfx/build.py <thư mục chứa x/ và x2/ (các bộ âm CC0 đã giải nén)> [tên game ...]
-Cần ffmpeg và numpy. Danh sách tiếng chọn cho từng game nằm ở banks.py, nguồn tải ở audio/sfx/NGUON.txt."""
+Cần ffmpeg và numpy. Danh sách tiếng chọn cho từng game nằm ở banks.py, nguồn tải ở audio/sfx/NGUON.txt.
+Tuỳ chọn mỗi mục (banks.py): off, len, db; af = bộ lọc ffmpeg (vd 'lowpass=f=3000', 'areverse');
+pre = cắt nguồn chính trước khi trộn; mix = [(đường/dẫn, {at, off, len, db, af}), ...] trộn thêm tiếng khác."""
 import sys, os, json, subprocess, numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 from banks import BANKS
@@ -12,14 +14,25 @@ MAXLEN = dict(tap=.25, select=.3, tick=.2, undo=.35, place=.45, move=.45, captur
               dice=.95, splash=.7, jump=.5, shoot=.5, gate=.8)
 GAP = 0.12
 
-def load(p):
-    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True)
+def load(p, af=None):
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR)] + (['-af', af] if af else []) + ['-f', 'f32le', '-'], capture_output=True)
     if r.returncode: raise SystemExit('Không đọc được ' + p + '\n' + r.stderr.decode())
     return np.frombuffer(r.stdout, dtype=np.float32).astype(np.float64)
 
-def clip(src, name, opt):
-    x = load(src)
+def layer(x, p, o):
+    # trộn thêm một tiếng vào x: bắt đầu tại o['at'] giây của x, cắt từ o['off'], dài tối đa o['len'], chỉnh o['db']
+    y = load(p, o.get('af'))[int(o.get('off', 0) * SR):]
+    if 'len' in o: y = y[:int(o['len'] * SR)]
+    a = int(o.get('at', 0) * SR)
+    if len(x) < a + len(y): x = np.concatenate([x, np.zeros(a + len(y) - len(x))])
+    x[a:a + len(y)] += y * 10 ** (o.get('db', 0) / 20)
+    return x
+
+def clip(src, name, opt, base=''):
+    x = load(src, opt.get('af'))
     if 'off' in opt: x = x[int(opt['off'] * SR):]
+    if 'pre' in opt: x = x[:int(opt['pre'] * SR)].copy()
+    for p, o in opt.get('mix', []): x = layer(x, os.path.join(base, p), o)
     a = np.abs(x); m = a.max()
     if m <= 0: raise SystemExit('Tiếng câm: ' + src)
     idx = np.where(a > m * 0.03)[0]
@@ -41,7 +54,7 @@ def build(game, base):
         idx[name] = []
         for it in items:
             p, opt = (it, {}) if isinstance(it, str) else it
-            y = clip(os.path.join(base, p), name, opt)
+            y = clip(os.path.join(base, p), name, opt, base)
             parts.append(y); parts.append(np.zeros(int(GAP * SR)))
             idx[name].append([round(t + 0.0, 3), round(len(y) / SR, 3)])
             t += (len(y) + int(GAP * SR)) / SR

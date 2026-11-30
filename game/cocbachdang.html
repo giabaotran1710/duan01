@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<script src="../maintenance.js?v=20261123a" data-game="cocbachdang"></script>
+<script src="../scene.js" data-game="cocbachdang"></script>
+<script src="../sfx.js?v=20261125a" data-bank="cocbachdang"></script>
+<link rel="stylesheet" href="../rotate-lock.css?v=20261128b">
+<script src="../rotate-lock.js?v=20261128b"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a1410">
+<title>Trận cọc Bạch Đằng</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap">
+<style>
+/* Kế hoạch thiết kế: TẤM BẢN ĐỒ TRẬN SƠN MÀI.
+   - Nền sơn mài đen nâu, viền vàng son; bàn cờ là khúc sông nhìn từ trên, thuyền vẽ nghiêng 3/4.
+   - Không có thanh nút trên cùng: tên ải là dải lụa đỏ treo lệch trái; cột đo nước bằng tre đứng dọc mép trái bàn.
+   - Lệnh "Cắm cọc / Chờ" mọc ra ngay quanh thuyền ta khi chạm vào thuyền, không nằm ở khay dưới.
+   - Lùi / Đánh lại / Gợi ý là ba con dấu son đóng nghiêng ở chân trang, mỗi dấu một góc nghiêng.
+   - Bản đồ ải: dòng sông uốn khúc chảy dọc, mỗi ải là một đồn bên bờ.
+   Màu: sơn đen #1a1410, son đỏ #9b2a1c, vàng son #e8b44a, ngà #f3e2bf, nước #1d4f5c, bùn #6b5235. */
+:root{
+  --lac:#1a1410; --lac2:#2a1d15; --red:#9b2a1c; --red2:#c2412c; --gold:#e8b44a; --ivory:#f3e2bf; --ink:#2a1a10;
+  --serif:'Playfair Display',Georgia,serif; --ui:'Be Vietnam Pro',system-ui,sans-serif;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px); --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--lac)}
+body{font:600 15px/1.45 var(--ui);color:var(--ivory);touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#cv{position:fixed;inset:0;display:block;width:100%;height:100%}
+
+/* ---------- Dải lụa tên ải ---------- */
+#ban{position:fixed;z-index:4;top:calc(var(--st));left:calc(64px + var(--sl));padding:8px 16px 12px 14px;
+  background:linear-gradient(180deg,#7d2016,#a8321f 70%,#8a2617);color:var(--ivory);
+  clip-path:polygon(0 0,100% 0,100% 100%,52% 82%,0 100%);min-width:150px;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+#ban b{display:block;font:800 12px/1 var(--ui);letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+#ban span{display:block;font:800 18px/1.15 var(--serif);margin-top:3px;padding-bottom:6px}
+/* bó cọc còn lại */
+#stk{position:fixed;z-index:4;top:calc(10px + var(--st));right:calc(12px + var(--sr));display:flex;align-items:flex-end;gap:3px;
+  padding:6px 10px 6px 8px;border:1.5px solid rgba(232,180,74,.55);border-radius:6px 18px 6px 18px;background:rgba(26,20,16,.78)}
+#stk i{display:block;width:7px;height:26px;background:linear-gradient(90deg,#8a5a2b,#c48a4a 45%,#7a4c22);clip-path:polygon(50% 0,100% 22%,100% 100%,0 100%,0 22%);transition:opacity .25s,transform .25s}
+#stk i.used{opacity:.18;transform:translateY(4px)}
+#stk em{font:800 11px/1 var(--ui);font-style:normal;color:var(--gold);margin-left:6px;letter-spacing:.05em;align-self:center}
+#snd{position:fixed;z-index:4;top:calc(52px + var(--st));right:calc(12px + var(--sr));width:34px;height:34px;border-radius:50%;
+  border:1.5px solid rgba(232,180,74,.5);background:rgba(26,20,16,.7);display:grid;place-items:center}
+#snd svg{width:18px;height:18px}
+#map{position:fixed;z-index:4;top:calc(52px + var(--st));right:calc(52px + var(--sr));height:34px;padding:0 12px;border-radius:17px;
+  border:1.5px solid rgba(232,180,74,.5);background:rgba(26,20,16,.7);font:700 12px/1 var(--ui);color:var(--gold)}
+
+/* ---------- Lời nhắc + con dấu ---------- */
+#hint{position:fixed;z-index:4;left:calc(16px + var(--sl));right:calc(16px + var(--sr));bottom:calc(74px + var(--sb));text-align:center;
+  font:600 13.5px/1.35 var(--ui);color:#e9d6ae;pointer-events:none;min-height:36px;display:flex;align-items:center;justify-content:center}
+#hint.bad{color:#ff9b85}#hint.good{color:#ffe08a}
+#seals{position:fixed;z-index:4;bottom:calc(12px + var(--sb));left:50%;transform:translateX(-50%);display:flex;gap:18px;align-items:center}
+.seal{width:56px;height:52px;border-radius:7px;background:var(--red);color:#fbe7c4;border:2px solid #f0c9a0;outline:2px solid var(--red);outline-offset:-6px;
+  font:800 12.5px/1.05 var(--ui);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 3px 0 #4d140c;transition:transform .12s,opacity .2s}
+.seal svg{width:18px;height:18px}
+.seal:nth-child(1){transform:rotate(-5deg)}.seal:nth-child(2){transform:rotate(3deg);width:62px}.seal:nth-child(3){transform:rotate(-2deg)}
+.seal:active{transform:scale(.92)}
+.seal[disabled]{opacity:.35;pointer-events:none}
+
+/* ---------- Lệnh quanh thuyền ---------- */
+#radial{position:fixed;z-index:6;pointer-events:none}
+#radial button{position:absolute;pointer-events:auto;width:88px;height:40px;margin:-20px 0 0 -44px;white-space:nowrap;border-radius:20px;
+  background:#f3e2bf;color:#3b1d10;font:800 12.5px/1 var(--ui);border:2px solid #7a4c22;box-shadow:0 3px 0 #5a3517;
+  display:flex;align-items:center;justify-content:center;gap:5px;animation:rIn .22s cubic-bezier(.3,1.5,.5,1) both}
+#radial button.on{background:#ffcf5a;border-color:#9b2a1c;color:#5a1408}
+#radial button[disabled]{opacity:.45}
+#radial svg{width:16px;height:16px}
+@keyframes rIn{from{opacity:0;transform:scale(.4)}}
+
+/* ---------- Bản đồ ải ---------- */
+#menu{position:fixed;inset:0;z-index:10;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;
+  background:radial-gradient(120% 70% at 50% 0%,#3a2418 0%,#1a1410 60%) fixed;padding:calc(18px + var(--st)) 16px calc(30px + var(--sb))}
+#menu h1{margin:22px 0 2px;text-align:center;font:900 36px/1.05 var(--serif);color:var(--gold);letter-spacing:.01em;text-shadow:0 3px 0 #5a1d10}
+#menu .sub{text-align:center;color:#cdb68a;font-size:13.5px;margin:6px auto 0;max-width:340px}
+#menu .tot{display:flex;justify-content:center;gap:10px;margin:14px 0 6px}
+#menu .tot button,#menu .tot span{height:38px;padding:0 16px;border-radius:19px;font:800 13.5px/38px var(--ui)}
+#menu .tot span{border:1.5px solid rgba(232,180,74,.45);color:var(--gold)}
+#menu .tot button{background:var(--red);color:#fbe7c4;box-shadow:0 3px 0 #4d140c}
+#menu .tot button.alt{background:transparent;border:1.5px solid rgba(243,226,191,.4);color:var(--ivory);box-shadow:none}
+.river{position:relative;max-width:380px;margin:10px auto 0}
+.river svg.flow{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0}
+.chap{position:relative;z-index:1;margin:6px 0 2px;text-align:center;font:800 12px/1 var(--ui);letter-spacing:.18em;color:#d9a441;text-transform:uppercase}
+.chap small{display:block;font:600 12px/1.4 var(--ui);letter-spacing:0;text-transform:none;color:#a99472;margin-top:4px}
+.node{position:relative;z-index:1;display:block;width:64px;height:64px;margin:0 auto;border-radius:50%;
+  background:#2a1d15;border:3px solid #6b4a2a;color:var(--ivory);font:900 22px/1 var(--serif);transition:transform .15s}
+.node .st{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);font:800 12px/1 var(--ui);color:#ffcf5a;letter-spacing:1px;white-space:nowrap}
+.node .st i{font-style:normal;opacity:.25}.node .st i.f{opacity:1}
+.node.done{background:#3a2418;border-color:var(--gold)}
+.node.next{background:var(--red);border-color:#ffcf5a;animation:nPulse 1.6s ease-in-out infinite}
+.node.lock{opacity:.4;pointer-events:none}
+.node:active{transform:scale(.92)}
+@keyframes nPulse{50%{box-shadow:0 0 0 8px rgba(255,207,90,.18)}}
+
+/* ---------- Thẻ (giới thiệu ải, kết quả, luật) ---------- */
+.veil{position:fixed;inset:0;z-index:20;background:rgba(10,7,5,.62);display:grid;place-items:center;padding:20px}
+.card{width:min(360px,100%);background:#f3e2bf;color:var(--ink);border-radius:4px;padding:22px 20px 18px;position:relative;
+  box-shadow:0 0 0 2px #7a4c22,0 0 0 8px #2a1d15,0 0 0 10px #e8b44a,0 18px 40px rgba(0,0,0,.5);animation:cIn .35s cubic-bezier(.2,1.3,.4,1) both;max-height:calc(100% - 20px);overflow:auto}
+@keyframes cIn{from{opacity:0;transform:translateY(24px) scale(.94)}}
+.card h2{margin:0;font:900 26px/1.1 var(--serif);color:#7d2016}
+.card .k{font:800 11px/1 var(--ui);letter-spacing:.18em;color:#9b6a2c;text-transform:uppercase;margin-bottom:6px}
+.card p{margin:10px 0 0;font:500 14.5px/1.5 var(--ui)}
+.card .fig{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px;background:#e8d3a6;border-radius:4px;font:600 13px/1.4 var(--ui)}
+.card .fig canvas{flex:none;width:56px;height:56px}
+.card .row{display:flex;gap:10px;margin-top:18px}
+.card .row button{flex:1;height:46px;border-radius:4px;background:#9b2a1c;color:#fbe7c4;font:800 15px/1 var(--ui);box-shadow:0 3px 0 #4d140c}
+.card .row button.alt{background:transparent;color:#7d2016;border:2px solid #b78b57;box-shadow:none}
+.card .stars{display:flex;justify-content:center;gap:10px;margin:14px 0 2px}
+.card .stars i{font-style:normal;font-size:40px;line-height:1;color:#c9b089;transform:scale(.4);opacity:0;transition:transform .35s cubic-bezier(.3,1.8,.5,1),opacity .2s}
+.card .stars i.f{color:#d8901d;text-shadow:0 2px 0 #7a4c22}
+.card .stars i.in{transform:scale(1);opacity:1}
+.card ol{margin:10px 0 0;padding-left:20px;font:500 14px/1.5 var(--ui)}
+.card ol li{margin:4px 0}
+.card .legend{display:grid;grid-template-columns:44px 1fr;gap:8px 10px;align-items:center;margin-top:12px;font:500 13px/1.4 var(--ui)}
+.card .legend canvas{width:44px;height:44px}
+.card .x{position:absolute;top:8px;right:10px;width:34px;height:34px;font:800 20px/1 var(--ui);color:#7d2016}
+@media (prefers-reduced-motion:reduce){.card,#radial button{animation:none}.node.next{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="ban" hidden><b id="banK">Ải 1</b><span id="banN">Cọc đầu tiên</span></div>
+<div id="stk" hidden aria-label="Số cọc"></div>
+<button id="snd" hidden aria-label="Bật tắt âm thanh"></button>
+<button id="map" hidden data-no-scene>Bản đồ</button>
+<div id="hint" hidden></div>
+<div id="seals" hidden>
+  <button class="seal" id="bUndo" aria-label="Lùi một lượt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12"/></svg>Lùi</button>
+  <button class="seal" id="bReset" aria-label="Đánh lại ải"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>Đánh lại</button>
+  <button class="seal" id="bHint" aria-label="Gợi ý"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/></svg>Gợi ý</button>
+</div>
+<div id="radial" hidden></div>
+
+<div id="menu">
+  <h1>Trận cọc<br>Bạch Đằng</h1>
+  <p class="sub">Cắm cọc lúc nước lớn, nhử thuyền giặc vào bãi. Nước rút, thuyền nào nằm trên cọc là vỡ.</p>
+  <div class="tot"><span id="totStars">0 ★</span><button id="bPlay">Ra trận</button><button class="alt" id="bRules">Cách đánh</button></div>
+  <div class="river" id="river"></div>
+</div>
+
+<div class="veil" id="veil" hidden><div class="card" id="card"></div></div>
+
+<script src="cocbachdang-core.js?v=20261130a"></script>
+<script src="cocbachdang-levels.js?v=20261130a"></script>
+<script src="../scores.js?v=20261116a"></script>
+<script>
+(function () {
+'use strict';
+const C = window.CBD, LV = window.CBD_LEVELS;
+const $ = id => document.getElementById(id);
+const cv = $('cv'), cx = cv.getContext('2d');
+const SAVE = 'cocbachdang_v1';
+let save = { st: [], snd: 1 };
+try { const o = JSON.parse(localStorage.getItem(SAVE)); if (o && Array.isArray(o.st)) save = Object.assign(save, o); } catch (e) {}
+function persist() { try { localStorage.setItem(SAVE, JSON.stringify(save)); } catch (e) {} }
+const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (window.SFX) SFX.gate(() => !!save.snd);
+const sfx = (n, o) => { try { if (window.SFX) SFX.play(n, o); } catch (e) {} };
+
+const CHAPS = [
+  { at: 0, name: 'Cọc tre', sub: 'Thuyền chiến đuổi theo thuyền ta từng ô một' },
+  { at: 5, name: 'Thuyền nhẹ', sub: 'Đi hai ô mỗi lượt' },
+  { at: 8, name: 'Lâu thuyền', sub: 'To, chậm, chỉ đi ở lượt chẵn' },
+  { at: 11, name: 'Viện binh', sub: 'Thuyền mới tràn vào cửa sông giữa trận' },
+  { at: 14, name: 'Dòng xiết', sub: 'Nước đẩy mọi thuyền theo mũi tên' },
+  { at: 17, name: 'Đại chiến', sub: 'Đủ cả các thế trận' }
+];
+const NEWEL = { 5: 'f', 8: 's', 11: 'R', 14: '~' };
+
+// ================= Kích thước và lớp vẽ sẵn =================
+let W = 0, H = 0, DPR = 1, cs = 40, bx = 0, by = 0, gx = 0;
+let g = null, s = null, lvi = 0, hist = [], undos = 0, hinted = false;
+let layers = null, spr = null, disp = null, ebb = 0, phase = 'menu', sel = null, prev = null, plog = null, radialOn = false;
+let queue = [], cur = null, parts = [], shake = 0, flash = 0, t0 = performance.now();
+
+function mk(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * DPR)); c.height = Math.max(1, Math.ceil(h * DPR)); const x = c.getContext('2d'); x.scale(DPR, DPR); return [c, x]; }
+
+function layout() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (!g) return;
+  const top = 92, bot = 128, gauge = 40;
+  cs = Math.floor(Math.min((W - 24 - gauge) / g.W, (H - top - bot) / g.H, 68));
+  const bw = cs * g.W, bh = cs * g.H;
+  bx = Math.round(gauge + 10 + (W - gauge - 10 - bw) / 2);
+  by = Math.round(top + (H - top - bot - bh) / 2);
+  gx = bx - gauge + 4;
+  buildLayers(); buildSprites(); snapDisp();
+  if (radialOn) placeRadial();
+}
+
+function rng(seed) { return () => ((seed = (seed * 16807) % 2147483647) / 2147483647); }
+
+function isWater(i) { return !g.wall[i]; }
+function buildLayers() {
+  const bw = cs * g.W, bh = cs * g.H, r = rng(lvi * 97 + 13);
+  const [wc, wx] = mk(bw, bh), [mc, mx] = mk(bw, bh), [lc, lx] = mk(bw + 16, bh + 16);
+  // bùn (lộ ra khi nước rút)
+  mx.fillStyle = '#6b5235'; mx.fillRect(0, 0, bw, bh);
+  for (let k = 0; k < 90; k++) { mx.fillStyle = r() < .5 ? 'rgba(40,28,16,.22)' : 'rgba(150,120,80,.18)'; mx.beginPath(); mx.ellipse(r() * bw, r() * bh, 4 + r() * cs * .4, 2 + r() * cs * .2, r() * 3, 0, 7); mx.fill(); }
+  mx.strokeStyle = 'rgba(35,22,12,.35)'; mx.lineWidth = 1;
+  for (let k = 0; k < 26; k++) { let x = r() * bw, y = r() * bh; mx.beginPath(); mx.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (r() - .5) * cs * .6; y += (r() - .5) * cs * .6; mx.lineTo(x, y); } mx.stroke(); }
+  mx.fillStyle = 'rgba(120,170,180,.25)'; for (let k = 0; k < 14; k++) { mx.beginPath(); mx.ellipse(r() * bw, r() * bh, cs * .3, cs * .12, 0, 0, 7); mx.fill(); }
+  // nước lớn
+  const gr = wx.createLinearGradient(0, 0, 0, bh); gr.addColorStop(0, '#163f4d'); gr.addColorStop(1, '#1f5664');
+  wx.fillStyle = gr; wx.fillRect(0, 0, bw, bh);
+  wx.strokeStyle = 'rgba(190,230,230,.07)'; wx.lineWidth = 1;
+  for (let x = 1; x < g.W; x++) { wx.beginPath(); wx.moveTo(x * cs + .5, 0); wx.lineTo(x * cs + .5, bh); wx.stroke(); }
+  for (let y = 1; y < g.H; y++) { wx.beginPath(); wx.moveTo(0, y * cs + .5); wx.lineTo(bw, y * cs + .5); wx.stroke(); }
+  wx.strokeStyle = 'rgba(200,240,240,.12)'; wx.lineWidth = 1.2;
+  for (let k = 0; k < 40; k++) { const x = r() * bw, y = r() * bh, l = cs * (.2 + r() * .3); wx.beginPath(); wx.moveTo(x, y); wx.quadraticCurveTo(x + l / 2, y - 3, x + l, y); wx.stroke(); }
+  // cửa sông phía trên
+  const sea = wx.createLinearGradient(0, 0, 0, cs * 1.2); sea.addColorStop(0, 'rgba(120,190,200,.22)'); sea.addColorStop(1, 'rgba(120,190,200,0)');
+  wx.fillStyle = sea; wx.fillRect(0, 0, bw, cs * 1.2);
+  // dòng chảy: mũi tên vẽ lên cả nước lẫn bùn
+  for (let i = 0; i < g.W * g.H; i++) if (g.flow[i] >= 0) for (const [x2, a] of [[wx, .5], [mx, .3]]) {
+    const cxp = (i % g.W + .5) * cs, cyp = (((i / g.W) | 0) + .5) * cs;
+    x2.save(); x2.translate(cxp, cyp); x2.rotate(g.flow[i] * Math.PI / 2);
+    x2.strokeStyle = 'rgba(220,250,245,' + a + ')'; x2.lineWidth = Math.max(2, cs * .06); x2.lineCap = 'round'; x2.lineJoin = 'round';
+    for (const o of [-.22, .08]) { x2.beginPath(); x2.moveTo(-cs * .2, cs * (o + .14)); x2.lineTo(0, cs * o); x2.lineTo(cs * .2, cs * (o + .14)); x2.stroke(); }
+    x2.restore();
+  }
+  // bờ và đá
+  lx.translate(8, 8);
+  for (let i = 0; i < g.W * g.H; i++) {
+    if (!g.wall[i]) continue;
+    const x = (i % g.W) * cs, y = ((i / g.W) | 0) * cs;
+    const n = [0, 1, 2, 3].map(d => C.nb(g, i, d) >= 0 ? 1 : 0); // ô kề là nước
+    const edge = (i % g.W === 0 || i % g.W === g.W - 1);
+    const rock = !edge && n.reduce((a, b) => a + b, 0) >= 3;
+    if (rock) {
+      lx.fillStyle = 'rgba(0,0,0,.25)'; lx.beginPath(); lx.ellipse(x + cs * .52, y + cs * .62, cs * .44, cs * .3, 0, 0, 7); lx.fill();
+      lx.fillStyle = '#5d5a52'; lx.beginPath(); lx.moveTo(x + cs * .12, y + cs * .7); lx.lineTo(x + cs * .22, y + cs * .32); lx.lineTo(x + cs * .48, y + cs * .16); lx.lineTo(x + cs * .8, y + cs * .3); lx.lineTo(x + cs * .9, y + cs * .7); lx.closePath(); lx.fill();
+      lx.fillStyle = '#87827a'; lx.beginPath(); lx.moveTo(x + cs * .22, y + cs * .32); lx.lineTo(x + cs * .48, y + cs * .16); lx.lineTo(x + cs * .62, y + cs * .45); lx.lineTo(x + cs * .3, y + cs * .5); lx.closePath(); lx.fill();
+      lx.fillStyle = '#4f7a3a'; lx.beginPath(); lx.ellipse(x + cs * .7, y + cs * .28, cs * .12, cs * .06, -.4, 0, 7); lx.fill();
+      continue;
+    }
+    lx.fillStyle = '#c2a46b'; lx.fillRect(x - 3, y - 3, cs + 6, cs + 6);
+  }
+  for (let i = 0; i < g.W * g.H; i++) {
+    if (!g.wall[i]) continue;
+    const x = (i % g.W) * cs, y = ((i / g.W) | 0) * cs;
+    const n = [0, 1, 2, 3].map(d => C.nb(g, i, d) >= 0 ? 1 : 0);
+    const edge = (i % g.W === 0 || i % g.W === g.W - 1);
+    if (!edge && n.reduce((a, b) => a + b, 0) >= 3) continue;
+    lx.fillStyle = '#3d5a2c'; lx.fillRect(x + (n[3] ? 2 : -1), y + (n[0] ? 2 : -1), cs - (n[3] ? 2 : -1) - (n[1] ? 2 : -1), cs - (n[0] ? 2 : -1) - (n[2] ? 2 : -1));
+    for (let k = 0; k < 5; k++) { // lau sậy
+      const px = x + cs * (.15 + r() * .7), py = y + cs * (.3 + r() * .6);
+      lx.strokeStyle = r() < .5 ? '#6f8f3e' : '#95a852'; lx.lineWidth = 1.4;
+      lx.beginPath(); lx.moveTo(px, py); lx.lineTo(px - 2, py - cs * .22); lx.moveTo(px, py); lx.lineTo(px + 3, py - cs * .18); lx.stroke();
+    }
+    if (r() < .25) { lx.fillStyle = '#2c4420'; lx.beginPath(); lx.arc(x + cs * (.3 + r() * .4), y + cs * (.3 + r() * .4), cs * .16, 0, 7); lx.fill(); }
+  }
+  // viền vàng son
+  lx.strokeStyle = '#e8b44a'; lx.lineWidth = 2; lx.strokeRect(-5, -5, bw + 10, bh + 10);
+  lx.strokeStyle = 'rgba(232,180,74,.35)'; lx.lineWidth = 1; lx.strokeRect(-8.5, -8.5, bw + 17, bh + 17);
+  // cột đo nước bằng tre
+  const gh = bh, [pc, px] = mk(30, gh + 20);
+  px.fillStyle = '#8f7a3e'; px.fillRect(9, 6, 12, gh + 8);
+  const pg = px.createLinearGradient(9, 0, 21, 0); pg.addColorStop(0, '#6b5a22'); pg.addColorStop(.4, '#c8b064'); pg.addColorStop(1, '#5d4c1c');
+  px.fillStyle = pg; px.fillRect(9, 6, 12, gh + 8);
+  for (let k = 0; k <= g.T; k++) { const yy = 10 + gh * k / g.T; px.fillStyle = '#3e3110'; px.fillRect(7, yy - 1, 16, 2.5); }
+  // nền trang (sơn mài, bụi vàng)
+  const [bc, bxx] = mk(W, H); const r2 = rng(7);
+  const bgG = bxx.createRadialGradient(W / 2, H * .35, 10, W / 2, H * .35, Math.max(W, H)); bgG.addColorStop(0, '#2e2018'); bgG.addColorStop(1, '#120d0a');
+  bxx.fillStyle = bgG; bxx.fillRect(0, 0, W, H);
+  for (let k = 0; k < 160; k++) { bxx.fillStyle = 'rgba(232,180,74,' + (r2() * .18) + ')'; bxx.fillRect(r2() * W, r2() * H, 1 + r2() * 1.5, 1 + r2() * 1.5); }
+  bxx.strokeStyle = 'rgba(232,180,74,.12)'; bxx.lineWidth = 1;
+  for (let k = 0; k < 5; k++) { const yy = H * (.2 + k * .17); bxx.beginPath(); bxx.moveTo(0, yy); for (let x = 0; x <= W; x += 20) bxx.lineTo(x, yy + Math.sin(x / 40 + k) * 6); bxx.stroke(); }
+  layers = { water: wc, mud: mc, land: lc, pole: pc, bg: bc };
+}
+
+// ================= Sprite thuyền và cọc =================
+function buildSprites() {
+  const S = Math.ceil(cs * 1.6);
+  function sp(fn, scale) { const sz = Math.ceil(S * (scale || 1)); const [c, x] = mk(sz, sz); x.translate(sz / 2, sz * .62); x.scale(cs / 60 * (scale || 1), cs / 60 * (scale || 1)); fn(x); return { c, sz }; }
+  function shadowEl(x, w) { x.fillStyle = 'rgba(0,0,0,.28)'; x.beginPath(); x.ellipse(0, 9, w, 6, 0, 0, 7); x.fill(); }
+  function hull(x, len, h, c1, c2, rim) {
+    x.fillStyle = c1; x.beginPath(); x.moveTo(-len, -h * .6); x.quadraticCurveTo(-len * .7, h, 0, h); x.quadraticCurveTo(len * .7, h, len * 1.08, -h * .9); x.lineTo(len * .9, -h * .2); x.lineTo(-len * .9, -h * .2); x.closePath(); x.fill();
+    x.fillStyle = c2; x.beginPath(); x.moveTo(-len * .9, -h * .2); x.lineTo(len * .9, -h * .2); x.lineTo(len * .8, h * .15); x.lineTo(-len * .8, h * .15); x.closePath(); x.fill();
+    x.strokeStyle = rim; x.lineWidth = 2; x.beginPath(); x.moveTo(-len, -h * .6); x.lineTo(-len * .9, -h * .2); x.lineTo(len * .9, -h * .2); x.lineTo(len * 1.08, -h * .9); x.stroke();
+  }
+  function junk(x, mx, top, bot, wid, col) {
+    x.strokeStyle = '#2a1a10'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(mx, 0); x.lineTo(mx, top - 4); x.stroke();
+    x.fillStyle = col; x.beginPath(); x.moveTo(mx + 1, top); x.quadraticCurveTo(mx + wid * 1.15, (top + bot) / 2, mx + wid * .9, bot); x.lineTo(mx + 1, bot); x.closePath(); x.fill();
+    x.strokeStyle = 'rgba(30,10,5,.55)'; x.lineWidth = 1.3;
+    for (let k = 1; k < 5; k++) { const yy = top + (bot - top) * k / 5; x.beginPath(); x.moveTo(mx + 1, yy); x.lineTo(mx + wid * (1 - Math.abs(k / 5 - .5) * .3), yy - 2); x.stroke(); }
+  }
+  const wake = (x, w) => { x.strokeStyle = 'rgba(220,245,245,.45)'; x.lineWidth = 1.6; x.beginPath(); x.ellipse(0, 8, w, 5, 0, .2, Math.PI - .2); x.stroke(); };
+  const boat = sp(x => {
+    shadowEl(x, 24); wake(x, 25);
+    hull(x, 22, 9, '#b8893f', '#d9b066', '#6d4a1d');
+    x.strokeStyle = 'rgba(90,60,20,.5)'; x.lineWidth = 1; for (let k = -16; k < 18; k += 5) { x.beginPath(); x.moveTo(k, -2); x.lineTo(k + 3, 8); x.stroke(); }
+    // người chèo đội nón lá
+    x.fillStyle = '#3b4a5a'; x.fillRect(-4, -18, 8, 16);
+    x.fillStyle = '#e9c9a0'; x.beginPath(); x.arc(0, -21, 3.6, 0, 7); x.fill();
+    x.fillStyle = '#f1dfa8'; x.beginPath(); x.moveTo(-10, -21); x.lineTo(0, -31); x.lineTo(10, -21); x.closePath(); x.fill();
+    x.strokeStyle = '#a3874a'; x.lineWidth = 1; x.stroke();
+    x.strokeStyle = '#6d4a1d'; x.lineWidth = 2.2; x.beginPath(); x.moveTo(6, -14); x.lineTo(18, 10); x.stroke();
+    // cờ vàng
+    x.strokeStyle = '#2a1a10'; x.lineWidth = 1.8; x.beginPath(); x.moveTo(-14, -2); x.lineTo(-14, -34); x.stroke();
+    x.fillStyle = '#ffcf3a'; x.beginPath(); x.moveTo(-14, -34); x.quadraticCurveTo(-3, -31, -1, -28); x.quadraticCurveTo(-6, -25, -14, -24); x.closePath(); x.fill();
+  });
+  const ship = sp(x => {
+    shadowEl(x, 28); wake(x, 29);
+    hull(x, 26, 11, '#4a2417', '#6b3522', '#d9a441');
+    x.fillStyle = '#3a1a10'; x.fillRect(8, -12, 12, 9);
+    junk(x, -4, -46, -6, 22, '#b3261e');
+    x.fillStyle = '#1b1b1b'; x.beginPath(); x.moveTo(-4, -50); x.lineTo(-16, -47); x.lineTo(-4, -44); x.fill();
+    x.fillStyle = '#e8b44a'; x.beginPath(); x.arc(26, -8, 2.4, 0, 7); x.fill();
+  });
+  const fast = sp(x => {
+    shadowEl(x, 26); wake(x, 30);
+    x.strokeStyle = '#3a2214'; x.lineWidth = 1.6;
+    for (let k = -14; k <= 14; k += 7) { x.beginPath(); x.moveTo(k, 2); x.lineTo(k - 6, 13); x.stroke(); }
+    hull(x, 25, 7, '#5a2a14', '#7c3d1c', '#e8b44a');
+    junk(x, 2, -34, -4, 15, '#e0662a');
+    x.fillStyle = '#1b1b1b'; x.beginPath(); x.moveTo(2, -38); x.lineTo(-8, -35); x.lineTo(2, -32); x.fill();
+  });
+  const big = sp(x => {
+    shadowEl(x, 32); wake(x, 33);
+    hull(x, 30, 13, '#3d1d12', '#5e2c1b', '#d9a441');
+    // hai tầng lầu, mái cong
+    x.fillStyle = '#7a3b22'; x.fillRect(-18, -22, 30, 18);
+    x.fillStyle = '#2a1a10'; x.beginPath(); x.moveTo(-24, -22); x.quadraticCurveTo(-3, -28, 18, -22); x.lineTo(14, -26); x.quadraticCurveTo(-3, -31, -20, -26); x.closePath(); x.fill();
+    x.fillStyle = '#8f4a2a'; x.fillRect(-13, -38, 20, 12);
+    x.fillStyle = '#2a1a10'; x.beginPath(); x.moveTo(-18, -38); x.quadraticCurveTo(-3, -44, 12, -38); x.lineTo(8, -42); x.quadraticCurveTo(-3, -47, -14, -42); x.closePath(); x.fill();
+    x.fillStyle = '#f0c060'; for (let k = -14; k < 10; k += 7) x.fillRect(k, -17, 3.5, 4);
+    x.strokeStyle = '#2a1a10'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(20, -4); x.lineTo(20, -40); x.stroke();
+    x.fillStyle = '#b3261e'; x.beginPath(); x.moveTo(20, -40); x.lineTo(32, -37); x.lineTo(20, -33); x.fill();
+  }, 1.15);
+  const stake = sp(x => {
+    x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(2, 10, 9, 4, 0, 0, 7); x.fill();
+    for (const [ox, h, w] of [[-6, 30, 5], [5, 36, 6], [0, 24, 5]]) {
+      const gr = x.createLinearGradient(ox - w, 0, ox + w, 0); gr.addColorStop(0, '#5a3a1a'); gr.addColorStop(.45, '#a8763e'); gr.addColorStop(1, '#4a2e14');
+      x.fillStyle = gr; x.beginPath(); x.moveTo(ox - w, 10); x.lineTo(ox - w, -h + 10); x.lineTo(ox, -h - 2); x.lineTo(ox + w, -h + 10); x.lineTo(ox + w, 10); x.closePath(); x.fill();
+      x.fillStyle = '#2b2b2e'; x.beginPath(); x.moveTo(ox - w + .5, -h + 9); x.lineTo(ox, -h - 2); x.lineTo(ox + w - .5, -h + 9); x.closePath(); x.fill();
+    }
+  });
+  // vòng gợn nước của cọc chìm
+  const [rc, rx] = mk(cs, cs);
+  rx.strokeStyle = 'rgba(220,245,240,.5)'; rx.lineWidth = 1.5; rx.beginPath(); rx.ellipse(cs / 2, cs * .55, cs * .3, cs * .12, 0, 0, 7); rx.stroke();
+  rx.strokeStyle = 'rgba(220,245,240,.25)'; rx.beginPath(); rx.ellipse(cs / 2, cs * .55, cs * .42, cs * .18, 0, 0, 7); rx.stroke();
+  rx.fillStyle = 'rgba(40,24,12,.55)'; for (const ox of [-.12, .06, .16]) { rx.beginPath(); rx.moveTo(cs * (.5 + ox) - 3, cs * .55); rx.lineTo(cs * (.5 + ox), cs * .4); rx.lineTo(cs * (.5 + ox) + 3, cs * .55); rx.fill(); }
+  spr = { boat, n: ship, f: fast, s: big, stake, ripple: rc };
+}
+
+// ================= Hiển thị thực thể =================
+function cc(i) { return { x: bx + (i % g.W + .5) * cs, y: by + (((i / g.W) | 0) + .5) * cs }; }
+function snapDisp() {
+  if (!g || !s) return;
+  const b = cc(s.boat);
+  const old = disp;
+  disp = { boat: { x: b.x, y: b.y, face: old ? old.boat.face : 1, bob: 0 }, ships: s.ships.map((o, k) => {
+    const p = o.p >= 0 ? cc(o.p) : (o.spawn >= 0 ? cc(o.spawn) : { x: 0, y: 0 });
+    const f = old && old.ships[k] ? old.ships[k].face : (o.h === 3 ? -1 : 1);
+    return { x: p.x, y: p.y, face: f, a: o.p >= 0 ? 1 : 0, tilt: o.dead ? .45 * f : 0, sink: o.dead ? 1 : 0, dead: o.dead };
+  }), stakes: s.stakes.map(i => ({ i, drop: 0 })) };
+}
+
+// ================= Hàng đợi hoạt ảnh =================
+const ease = t => 1 - Math.pow(1 - t, 3);
+function tween(dur, fn, done) { queue.push({ dur: RM ? Math.min(dur, 60) : dur, fn, done, t: 0 }); }
+function wait(dur, done) { tween(dur, () => {}, done); }
+function moveEnt(e, to, dur, faceOk) {
+  let from;
+  tween(dur, k => { if (!from) { from = { x: e.x, y: e.y }; if (faceOk && Math.abs(to.x - from.x) > 1) e.face = to.x < from.x ? -1 : 1; } const q = ease(k); e.x = from.x + (to.x - from.x) * q; e.y = from.y + (to.y - from.y) * q; });
+}
+function burst(x, y, n, col, sp) {
+  if (RM) n = Math.ceil(n / 3);
+  for (let k = 0; k < n && parts.length < 90; k++) { const a = Math.random() * Math.PI * 2, v = (sp || 90) * (.4 + Math.random()); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: .6 + Math.random() * .4, t: 0, col, r: 1.5 + Math.random() * 2.5 }); }
+}
+function playLog(log, after) {
+  for (const ev of log) {
+    if (ev.e === 'boat') { tween(1, () => sfx('move')); moveEnt(disp.boat, cc(ev.to), 190, true); }
+    else if (ev.e === 'stake') {
+      const st = { i: ev.at, drop: 1 }; disp.stakes.push(st);
+      tween(260, k => { st.drop = 1 - ease(k); }, () => { sfx('place'); shake = 4; const p = cc(ev.at); burst(p.x, p.y + cs * .2, 10, '#cfe9ea', 70); });
+      wait(90);
+    }
+    else if (ev.e === 'drift') { const e = ev.who < 0 ? disp.boat : disp.ships[ev.who]; tween(1, () => sfx('splash', { vol: .6 })); moveEnt(e, cc(ev.to), 220, false); }
+    else if (ev.e === 'mv') moveEnt(disp.ships[ev.s], cc(ev.to), 120, true);
+    else if (ev.e === 'spawn') { const e = disp.ships[ev.s], p = cc(ev.at); e.x = p.x; e.y = p.y - cs * .7; e.a = 0; tween(1, () => sfx('whoosh')); tween(300, k => { e.a = k; e.y = p.y - cs * .7 * (1 - ease(k)); }); }
+    else if (ev.e === 'caught') { tween(1, () => { sfx('boom'); shake = 10; flash = .6; burst(disp.boat.x, disp.boat.y, 24, '#e0b070', 140); }); tween(380, k => { disp.boat.tilt = k * .9; }); }
+  }
+  if (s.t >= g.T && s.over !== -1) {
+    tween(1, () => { sfx('level'); setHint('Nước rút!', 'good'); });
+    tween(1200, k => { ebb = ease(k); });
+    for (const ev of log) if (ev.e === 'sink') {
+      const e = disp.ships[ev.s];
+      tween(1, () => { sfx('boom'); shake = 7; burst(e.x, e.y, 22, '#a8763e', 130); });
+      tween(420, k => { e.tilt = ease(k) * .45 * e.face; e.sink = ease(k); });
+    }
+    if (s.over === -2) {
+      tween(1, () => sfx('warn'));
+      tween(700, k => { disp.ships.forEach((e, i) => { if (!s.ships[i].dead && s.ships[i].p >= 0) { e.y -= 2.2; e.a = 1 - k; } }); });
+    }
+    wait(380);
+  }
+  tween(1, () => {}, after);
+}
+
+// ================= Trạng thái ván =================
+function startLevel(i, intro) {
+  lvi = i; g = C.parse(LV[i]); s = C.initState(g); hist = []; undos = 0; hinted = false; ebb = 0; sel = null; prev = null; plog = null;
+  queue = []; cur = null; parts = []; disp = null;
+  layout(); phase = 'play';
+  $('menu').hidden = true; ['ban', 'stk', 'snd', 'map', 'hint', 'seals'].forEach(k => $(k).hidden = false);
+  $('banK').textContent = 'Ải ' + (i + 1); $('banN').textContent = LV[i].name;
+  closeRadial(); refreshUI();
+  setHint('Chạm ô kề bên để đi, chạm vào thuyền ta để cắm cọc hoặc chờ.');
+  if (intro) showIntro();
+}
+function refreshUI() {
+  const stk = $('stk'); let h = '';
+  for (let k = 0; k < g.K; k++) h += '<i class="' + (k < g.K - s.left ? 'used' : '') + '"></i>';
+  stk.innerHTML = h + '<em>' + s.left + ' CỌC</em>';
+  $('bUndo').disabled = !hist.length || phase !== 'play';
+  $('bHint').disabled = phase !== 'play' || !LV[lvi].sol;
+  $('snd').innerHTML = save.snd
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="#e8b44a" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#e8b44a"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="#e8b44a" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#e8b44a"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
+}
+function setHint(t, cls) { const h = $('hint'); h.textContent = t; h.className = cls || ''; }
+
+function computePreview(a) {
+  const t = C.clone(s), log = []; C.step(g, t, a, log); prev = t; plog = log;
+  const left = g.T - t.t;
+  if (t.over === -1) { setHint('Không được! Thuyền ta sẽ bị bắt.', 'bad'); sfx('warn', { vol: .7 }); }
+  else if (t.over === 1) setHint('Nước rút đúng lúc: cả đoàn giặc mắc cọc! Chạm lần nữa.', 'good');
+  else if (t.over === -2) { const n = t.ships.filter(o => !o.dead).length; setHint('Nước rút nhưng còn ' + n + ' thuyền giặc thoát.', 'bad'); }
+  else setHint((a === 5 ? 'Cắm cọc tại đây. ' : a === 4 ? 'Đứng chờ một lượt. ' : '') + 'Còn ' + left + ' lượt tới lúc nước rút. Chạm lần nữa để ra lệnh.');
+}
+function choose(a) {
+  if (phase !== 'play' || queue.length || cur) return;
+  if (!C.legal(g, s, a)) { if (a === 5) setHint(s.left ? 'Chỗ này đã có cọc.' : 'Hết cọc rồi.', 'bad'); return; }
+  if (sel === a) { commit(a); return; }
+  sel = a; sfx('select'); computePreview(a);
+  if (radialOn) placeRadial();
+}
+function commit(a) {
+  hist.push(C.clone(s)); sel = null; prev = null; plog = null; closeRadial();
+  const log = []; C.step(g, s, a, log);
+  phase = 'anim'; refreshUI();
+  playLog(log, () => {
+    snapDisp();
+    if (s.over === 1) { phase = 'end'; win(); }
+    else if (s.over) { phase = 'end'; lose(); }
+    else { phase = 'play'; setHint('Còn ' + (g.T - s.t) + ' lượt tới lúc nước rút.'); }
+    refreshUI();
+  });
+}
+function undo() {
+  if (!hist.length || queue.length || cur) return;
+  s = hist.pop(); undos++; ebb = 0; sel = null; prev = null; closeRadial(); snapDisp(); disp.boat.tilt = 0;
+  phase = 'play'; $('veil').hidden = true; sfx('undo'); refreshUI(); setHint('Lùi lại một lượt.');
+}
+function restart() { $('veil').hidden = true; sfx('tap'); startLevel(lvi, false); }
+function hint() {
+  const sol = LV[lvi].sol; if (!sol || phase !== 'play') return;
+  // còn đi đúng lời giải mẫu thì chỉ bước kế, lệch rồi thì bảo lùi
+  let ok = true; const t = C.initState(g);
+  const done = hist.length;
+  for (let k = 0; k < done; k++) { const a = 'URDLWP'.indexOf(sol[k]); C.step(g, t, a); }
+  if (C.key(t) !== C.key(s)) ok = false;
+  hinted = true; sfx('tap');
+  if (!ok) { setHint('Thế trận đã khác cách giải mẫu. Hãy lùi lại vài lượt rồi xem gợi ý.', 'bad'); return; }
+  const a = 'URDLWP'.indexOf(sol[done]);
+  if (a === 4 || a === 5) openRadial(); else closeRadial();
+  sel = null; choose(a);
+  setHint('Gợi ý: ' + ['đi lên', 'sang phải', 'đi xuống', 'sang trái', 'đứng chờ', 'cắm cọc tại chỗ'][a] + '. Chạm lần nữa để ra lệnh.', 'good');
+}
+
+function starsNow() { return hinted ? 1 : undos === 0 ? 3 : undos <= 3 ? 2 : 1; }
+function win() {
+  sfx('win');
+  const st = starsNow(), old = save.st[lvi] || 0;
+  if (st > old) save.st[lvi] = st; persist();
+  const tot = save.st.reduce((a, b) => a + (b || 0), 0);
+  try { if (window.Scores && tot > 0) Scores.submit('cocbachdang', tot); } catch (e) {}
+  const last = lvi === LV.length - 1;
+  card('<div class="k">Ải ' + (lvi + 1) + ' · Toàn thắng</div><h2>' + LV[lvi].name + '</h2>' +
+    '<div class="stars">' + [1, 2, 3].map(k => '<i class="' + (k <= st ? 'f' : '') + '">★</i>').join('') + '</div>' +
+    '<p style="text-align:center">' + (hinted ? 'Đã dùng gợi ý.' : undos ? 'Lùi ' + undos + ' lượt. Không lùi lượt nào để được 3 sao.' : 'Không lùi lượt nào, đúng mưu tính từ đầu!') + '</p>' +
+    (last ? '<p style="text-align:center">Bạn đã phá tan mọi đoàn thuyền giặc trên sông Bạch Đằng.</p>' : '') +
+    '<div class="row"><button class="alt" data-a="map">Bản đồ</button>' + (last ? '' : '<button data-a="next">Ải tiếp</button>') + '</div>');
+  const is = document.querySelectorAll('.card .stars i'); is.forEach((e, k) => setTimeout(() => e.classList.add('in'), 200 + k * 180));
+}
+function lose() {
+  sfx('lose');
+  const caught = s.over === -1;
+  card('<div class="k">Ải ' + (lvi + 1) + '</div><h2>' + (caught ? 'Thuyền ta bị bắt' : 'Giặc thoát khỏi bãi cọc') + '</h2>' +
+    '<p>' + (caught ? 'Thuyền giặc đã áp sát. Hãy giữ khoảng cách, nhất là với thuyền nhẹ đi hai ô.' : 'Nước rút mà vẫn còn thuyền giặc không nằm trên cọc. Mỗi cây cọc phải đón đúng một chiếc thuyền vào đúng lượt cuối.') + '</p>' +
+    '<div class="row"><button class="alt" data-a="undo">Lùi 1 lượt</button><button data-a="restart">Đánh lại</button></div>');
+}
+function card(html) { $('card').innerHTML = html; $('veil').hidden = false; }
+
+// ================= Thẻ giới thiệu, luật =================
+function figure(kind) {
+  const c = document.createElement('canvas'); c.width = 112; c.height = 112;
+  const x = c.getContext('2d'); x.fillStyle = '#1f5664'; x.fillRect(0, 0, 112, 112);
+  const sp2 = kind === 'B' ? spr.boat : kind === 'P' ? spr.stake : spr[kind];
+  if (sp2) { const k = 100 / sp2.sz; x.drawImage(sp2.c, 56 - sp2.sz * k / 2, 66 - sp2.sz * .62 * k, sp2.sz * k, sp2.sz * k); }
+  if (kind === '~') { x.strokeStyle = '#dff'; x.lineWidth = 7; x.lineCap = 'round'; for (const o of [30, 62]) { x.beginPath(); x.moveTo(30, o + 18); x.lineTo(56, o); x.lineTo(82, o + 18); x.stroke(); } }
+  if (kind === 'R') { x.fillStyle = '#b3261e'; x.beginPath(); x.moveTo(40, 20); x.lineTo(80, 32); x.lineTo(40, 44); x.fill(); x.fillStyle = '#2a1a10'; x.fillRect(36, 18, 5, 76); x.fillStyle = '#fff'; x.font = '800 22px sans-serif'; x.fillText('3', 50, 40); }
+  return c;
+}
+function showIntro() {
+  const lv = LV[lvi], ne = NEWEL[lvi];
+  const txt = { f: 'Thuyền nhẹ đi hai ô mỗi lượt. Đứng cách nó ít nhất ba ô.', s: 'Lâu thuyền chỉ đi ở lượt chẵn, lượt lẻ thì đứng yên (có dấu neo).', R: 'Cờ đỏ ở cửa sông báo viện binh: số trên cờ là số lượt nữa thuyền mới tới.', '~': 'Dòng xiết đẩy thuyền ta lẫn thuyền giặc thêm một ô theo mũi tên sau khi đi.' }[ne];
+  card('<div class="k">Ải ' + (lvi + 1) + ' · ' + g.T + ' lượt · ' + g.K + ' cọc</div><h2>' + lv.name + '</h2><p>' + (lv.tip || '') + '</p>' +
+    (txt ? '<div class="fig" id="figBox"><span>' + txt + '</span></div>' : '') +
+    '<div class="row"><button class="alt" data-a="rules">Cách đánh</button><button data-a="close">Vào trận</button></div>');
+  if (txt) $('figBox').prepend(figure(ne === 'R' ? 'R' : ne));
+}
+function showRules(fromMenu) {
+  const need = !spr; if (need) { g = C.parse(LV[0]); cs = 44; DPR = Math.min(2, devicePixelRatio || 1); buildSprites(); }
+  card('<button class="x" data-a="close" aria-label="Đóng">×</button><div class="k">Binh pháp</div><h2>Cách đánh</h2><ol>' +
+    '<li>Mỗi lượt, thuyền ta <b>đi một ô</b>, <b>đứng chờ</b>, hoặc <b>cắm cọc</b> ngay chỗ đang đứng.</li>' +
+    '<li>Rồi thuyền giặc đuổi theo bằng đường ngắn nhất. Giặc chạm thuyền ta là thua.</li>' +
+    '<li>Cọc chìm dưới nước lớn nên giặc không thấy. Hết số lượt thì <b>nước rút</b>: thuyền giặc nào nằm trên cọc thì vỡ.</li>' +
+    '<li>Phải phá hết thuyền giặc. Số cọc vừa đủ, không dư cây nào.</li>' +
+    '<li>Chạm một ô để <b>xem trước</b> giặc sẽ đi đâu, chạm lần nữa mới ra lệnh. Khi có nhiều đường bằng nhau, giặc giữ hướng đang đi.</li></ol>' +
+    '<div class="legend" id="lg"></div><div class="row"><button data-a="close">Đã hiểu</button></div>');
+  const lg = $('lg');
+  for (const [k, t] of [['B', 'Thuyền ta'], ['P', 'Cọc (lộ ra khi nước rút)'], ['n', 'Thuyền chiến: đi 1 ô'], ['f', 'Thuyền nhẹ: đi 2 ô'], ['s', 'Lâu thuyền: chỉ đi lượt chẵn']]) { const c = figure(k); lg.appendChild(c); const sp = document.createElement('span'); sp.textContent = t; lg.appendChild(sp); }
+  if (need) { g = null; spr = null; }
+}
+$('veil').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a; sfx('tap');
+  if (a === 'close') $('veil').hidden = true;
+  else if (a === 'rules') showRules();
+  else if (a === 'next') { $('veil').hidden = true; go(() => startLevel(lvi + 1, true)); }
+  else if (a === 'map') { $('veil').hidden = true; go(openMenu); }
+  else if (a === 'undo') undo();
+  else if (a === 'restart') restart();
+});
+function go(fn) { if (window.sceneTransition) window.sceneTransition(fn); else fn(); }
+
+// ================= Bản đồ ải =================
+function openMenu() {
+  phase = 'menu'; closeRadial();
+  ['ban', 'stk', 'snd', 'map', 'hint', 'seals'].forEach(k => $(k).hidden = true);
+  const m = $('menu'); m.hidden = false;
+  const tot = save.st.reduce((a, b) => a + (b || 0), 0);
+  $('totStars').textContent = tot + ' / ' + LV.length * 3 + ' ★';
+  const next = firstOpen();
+  let h = '', ci = 0;
+  for (let i = 0; i < LV.length; i++) {
+    if (CHAPS[ci] && CHAPS[ci].at === i) { h += '<div class="chap">' + CHAPS[ci].name + '<small>' + CHAPS[ci].sub + '</small></div>'; ci++; }
+    const st = save.st[i] || 0, open = i === 0 || save.st[i - 1] > 0 || st > 0;
+    const off = Math.round(Math.sin(i * 1.15) * 90);
+    h += '<div style="height:88px;display:flex;align-items:center;justify-content:center"><button class="node ' + (st ? 'done' : '') + (i === next ? ' next' : '') + (open ? '' : ' lock') + '" data-l="' + i + '" style="transform:translateX(' + off + 'px)" aria-label="Ải ' + (i + 1) + '">' + (i + 1) +
+      '<span class="st">' + [1, 2, 3].map(k => '<i class="' + (k <= st ? 'f' : '') + '">★</i>').join('') + '</span></button></div>';
+  }
+  const rv = $('river'); rv.innerHTML = h;
+  // dòng sông nối các đồn
+  requestAnimationFrame(() => {
+    const nodes = [...rv.querySelectorAll('.node')], rb = rv.getBoundingClientRect();
+    const pts = nodes.map(n => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2 - rb.left, r.top + r.height / 2 - rb.top]; });
+    let d = 'M' + pts[0][0] + ' ' + (pts[0][1] - 60);
+    for (let k = 0; k < pts.length; k++) { const p = pts[k], q = pts[k - 1] || [p[0], p[1] - 60]; const my = (q[1] + p[1]) / 2; d += ' C' + q[0] + ' ' + my + ' ' + p[0] + ' ' + my + ' ' + p[0] + ' ' + p[1]; }
+    const sv = '<svg class="flow" viewBox="0 0 ' + rb.width + ' ' + rv.scrollHeight + '" preserveAspectRatio="none" style="height:' + rv.scrollHeight + 'px"><path d="' + d + '" fill="none" stroke="#1f5664" stroke-width="26" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#3f8590" stroke-width="2" stroke-dasharray="6 14" opacity=".7"/></svg>';
+    rv.insertAdjacentHTML('afterbegin', sv);
+    const nb = rv.querySelector('.node.next'); if (nb && !openMenu.scrolled) { openMenu.scrolled = 1; nb.scrollIntoView({ block: 'center' }); }
+  });
+}
+function firstOpen() { for (let i = 0; i < LV.length; i++) if (!save.st[i]) return i; return LV.length - 1; }
+$('river').addEventListener('click', e => { const b = e.target.closest('.node'); if (!b) return; sfx('tap'); const i = +b.dataset.l; go(() => startLevel(i, true)); });
+$('bPlay').addEventListener('click', () => { sfx('tap'); go(() => startLevel(firstOpen(), true)); });
+$('bRules').addEventListener('click', () => { sfx('tap'); showRules(true); });
+$('map').addEventListener('click', () => { sfx('tap'); go(openMenu); });
+$('snd').addEventListener('click', () => { save.snd = save.snd ? 0 : 1; persist(); refreshUI(); sfx('tap'); });
+$('bUndo').addEventListener('click', undo);
+$('bReset').addEventListener('click', restart);
+$('bHint').addEventListener('click', hint);
+
+// ================= Lệnh quanh thuyền =================
+function openRadial() {
+  radialOn = true; const r = $('radial'); r.hidden = false;
+  r.innerHTML = '<button data-r="5"><svg viewBox="0 0 24 24" fill="#7a4c22"><path d="M10 2h4v4h-4zM11 6h2v13l-1 3-1-3z"/></svg>Cắm cọc</button><button data-r="4"><svg viewBox="0 0 24 24" fill="none" stroke="#7a4c22" stroke-width="2.4" stroke-linecap="round"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9"/></svg>Chờ</button>';
+  placeRadial();
+}
+function placeRadial() {
+  const r = $('radial'); if (!radialOn) return;
+  const p = cc(s.boat), up = p.y - cs * 1.05 > by - 10;
+  const y = up ? p.y - cs * 1.05 : p.y + cs * 1.05;
+  const bs = r.querySelectorAll('button');
+  const x1 = Math.max(50, Math.min(W - 148, p.x - 47));
+  bs[0].style.left = x1 + 'px'; bs[0].style.top = y + 'px';
+  bs[1].style.left = (x1 + 94) + 'px'; bs[1].style.top = y + 'px';
+  bs[0].classList.toggle('on', sel === 5); bs[1].classList.toggle('on', sel === 4);
+  bs[0].disabled = !C.legal(g, s, 5);
+  bs[0].lastChild.textContent = sel === 5 ? 'Chắc chắn' : 'Cắm cọc';
+  bs[1].lastChild.textContent = sel === 4 ? 'Chắc chắn' : 'Chờ';
+}
+function closeRadial() { radialOn = false; $('radial').hidden = true; }
+$('radial').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) choose(+b.dataset.r); });
+
+// ================= Nhập liệu =================
+cv.addEventListener('pointerdown', e => {
+  if (!$('veil').hidden || phase !== 'play' || queue.length || cur || !g) return;
+  const x = Math.floor((e.clientX - bx) / cs), y = Math.floor((e.clientY - by) / cs);
+  if (x < 0 || y < 0 || x >= g.W || y >= g.H) { sel = null; prev = null; closeRadial(); setHint('Còn ' + (g.T - s.t) + ' lượt tới lúc nước rút.'); return; }
+  const i = y * g.W + x;
+  if (i === s.boat) { if (radialOn) { closeRadial(); sel = null; prev = null; } else { sel = null; prev = null; openRadial(); sfx('select'); setHint('Cắm cọc ngay tại đây, hoặc đứng chờ một lượt.'); } return; }
+  const bx0 = s.boat % g.W, by0 = (s.boat / g.W) | 0;
+  const d = [[0, -1], [1, 0], [0, 1], [-1, 0]].findIndex(([dx, dy]) => bx0 + dx === x && by0 + dy === y);
+  if (d < 0) { sel = null; prev = null; closeRadial(); setHint('Chỉ đi được sang ô kề bên.'); return; }
+  closeRadial();
+  if (!C.legal(g, s, d)) { setHint(g.wall[i] ? 'Bờ sông, không đi được.' : 'Có thuyền giặc ở đó.', 'bad'); return; }
+  choose(d);
+});
+addEventListener('keydown', e => {
+  if (phase !== 'play' || !$('veil').hidden) { if (e.key === 'Enter' && !$('veil').hidden) { const b = $('card').querySelector('.row button:last-child'); if (b) b.click(); } return; }
+  const k = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 4, W: 4, p: 5, P: 5, c: 5, C: 5 }[e.key];
+  if (k !== undefined) { e.preventDefault(); if (k >= 4) openRadial(); choose(k); }
+  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (sel !== null) choose(sel); }
+  else if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') undo();
+});
+addEventListener('resize', () => { layout(); if (phase === 'menu') openMenu(); });
+
+// ================= Vẽ =================
+function drawShipSprite(o, e, k, ghost) {
+  const sp2 = spr[o.k]; if (!sp2) return;
+  cx.save(); cx.translate(e.x, e.y + cs * .12 + e.sink * cs * .18);
+  if (e.tilt) cx.rotate(e.tilt);
+  cx.scale(e.face < 0 ? -1 : 1, 1);
+  cx.globalAlpha = (ghost ? .42 : 1) * (e.a == null ? 1 : e.a) * (1 - e.sink * .25);
+  const bob = ghost || e.sink ? 0 : Math.sin(now * .002 + k * 1.7) * cs * .025;
+  cx.drawImage(sp2.c, -sp2.sz / 2, -sp2.sz * .62 + bob, sp2.sz, sp2.sz);
+  cx.restore();
+}
+let now = 0;
+function frame(tm) {
+  const dt = Math.min(.05, (tm - (frame.l || tm)) / 1000); frame.l = tm; now = tm;
+  // hàng đợi
+  if (!cur && queue.length) cur = queue.shift();
+  while (cur) {
+    cur.t += dt * 1000; const k = Math.min(1, cur.t / Math.max(1, cur.dur));
+    cur.fn(k);
+    if (k >= 1) { const d = cur.done; cur = queue.shift() || null; if (d) d(); if (cur && cur.dur > 1) break; } else break;
+  }
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (phase === 'menu' || !g || !layers) { cx.fillStyle = '#1a1410'; cx.fillRect(0, 0, W, H); requestAnimationFrame(frame); return; }
+  cx.drawImage(layers.bg, 0, 0, W, H);
+  let sx = 0, sy = 0; if (shake > .2) { sx = (Math.random() - .5) * shake; sy = (Math.random() - .5) * shake; shake *= .86; }
+  cx.save(); cx.translate(sx, sy);
+  const bw = cs * g.W, bh = cs * g.H;
+  cx.drawImage(layers.mud, bx, by, bw, bh);
+  cx.globalAlpha = 1 - ebb * .82; cx.drawImage(layers.water, bx, by, bw, bh); cx.globalAlpha = 1;
+  // ánh nước trôi nhẹ (vài nét)
+  if (!RM && ebb < .9) {
+    cx.strokeStyle = 'rgba(210,240,240,' + (.14 * (1 - ebb)) + ')'; cx.lineWidth = 1.2; cx.beginPath();
+    for (let k = 0; k < 12; k++) { const yy = by + ((k * 0.618 % 1) * bh + now * .008 * (1 + k % 3)) % bh, xx = bx + (k * 0.37 % 1) * (bw - cs * .6); cx.moveTo(xx, yy); cx.quadraticCurveTo(xx + cs * .2, yy - 2, xx + cs * .4, yy); }
+    cx.stroke();
+  }
+  cx.drawImage(layers.land, bx - 8, by - 8, bw + 16, bh + 16);
+  // viện binh sắp tới
+  s.ships.forEach((o, k) => { if (o.p >= 0 || o.dead || o.spawn == null || o.spawn < 0) return; if (disp.ships[k].a > 0) return; const p = cc(o.spawn), n = Math.max(0, o.at - s.t);
+    cx.fillStyle = '#2a1a10'; cx.fillRect(p.x - cs * .2, p.y - cs * .38, 3, cs * .7);
+    cx.fillStyle = '#b3261e'; cx.beginPath(); cx.moveTo(p.x - cs * .2 + 3, p.y - cs * .38); cx.lineTo(p.x + cs * .28, p.y - cs * .22); cx.lineTo(p.x - cs * .2 + 3, p.y - cs * .06); cx.fill();
+    cx.fillStyle = '#fbe7c4'; cx.font = '800 ' + Math.round(cs * .26) + 'px "Be Vietnam Pro",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(n, p.x + cs * .02, p.y - cs * .22); });
+  // cọc
+  for (const st of disp.stakes) {
+    const p = cc(st.i);
+    if (ebb > .05 || st.drop > 0) { const sp2 = spr.stake; cx.globalAlpha = st.drop > 0 ? 1 - st.drop * .3 : Math.min(1, .25 + ebb); cx.drawImage(sp2.c, p.x - sp2.sz / 2, p.y + cs * .12 - sp2.sz * .62 - st.drop * cs * 1.2 + (1 - ebb) * cs * .14 * (st.drop > 0 ? 0 : 1), sp2.sz, sp2.sz); cx.globalAlpha = 1; }
+    if (ebb < .95 && st.drop <= 0) { cx.globalAlpha = 1 - ebb; cx.drawImage(spr.ripple, p.x - cs / 2, p.y - cs / 2, cs, cs); cx.globalAlpha = 1; }
+  }
+  // ô có thể đi
+  if (phase === 'play' && !queue.length && !cur) {
+    for (let d = 0; d < 4; d++) {
+      if (!C.legal(g, s, d)) continue;
+      const j = C.nb(g, s.boat, d), p = cc(j), on = sel === d;
+      cx.fillStyle = on ? 'rgba(255,207,90,.28)' : 'rgba(243,226,191,.1)'; cx.fillRect(p.x - cs / 2 + 2, p.y - cs / 2 + 2, cs - 4, cs - 4);
+      cx.strokeStyle = on ? '#ffcf5a' : 'rgba(243,226,191,.45)'; cx.lineWidth = on ? 2.5 : 1.2; cx.setLineDash(on ? [] : [4, 4]); cx.strokeRect(p.x - cs / 2 + 3, p.y - cs / 2 + 3, cs - 6, cs - 6); cx.setLineDash([]);
+    }
+  }
+  // xem trước: đường đi của giặc
+  if (prev && plog) {
+    cx.lineWidth = 2.5; cx.lineCap = 'round'; cx.setLineDash([5, 6]); cx.lineDashOffset = -now * .02;
+    const paths = {};
+    for (const ev of plog) if ((ev.e === 'mv' || (ev.e === 'drift' && ev.who >= 0))) { const k = ev.s != null ? ev.s : ev.who; (paths[k] = paths[k] || [ev.from]).push(ev.to); }
+    for (const k in paths) { cx.strokeStyle = 'rgba(255,120,95,.9)'; cx.beginPath(); paths[k].forEach((i, n) => { const p = cc(i); n ? cx.lineTo(p.x, p.y) : cx.moveTo(p.x, p.y); }); cx.stroke(); }
+    cx.setLineDash([]);
+    prev.ships.forEach((o, k) => { if (o.p < 0) return; const moved = paths[k] || plog.some(ev => ev.e === 'spawn' && ev.s === k); if (!moved) return; const p = cc(o.p); drawShipSprite(o, { x: p.x, y: p.y, face: o.h === 3 ? -1 : o.h === 1 ? 1 : disp.ships[k].face, a: 1, sink: 0, tilt: 0 }, k, true); });
+    if (prev.over === -1) { const p = cc(prev.boat); cx.strokeStyle = '#ff5a3c'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(p.x - cs * .25, p.y - cs * .25); cx.lineTo(p.x + cs * .25, p.y + cs * .25); cx.moveTo(p.x + cs * .25, p.y - cs * .25); cx.lineTo(p.x - cs * .25, p.y + cs * .25); cx.stroke(); }
+    if (sel === 5) { const p = cc(s.boat); cx.globalAlpha = .55; cx.drawImage(spr.ripple, p.x - cs / 2, p.y - cs / 2, cs, cs); cx.globalAlpha = 1; }
+  }
+  // thuyền: vẽ theo hàng từ trên xuống
+  const ents = [];
+  s.ships.forEach((o, k) => { const e = disp.ships[k]; if (e.a > 0 || (o.p >= 0 && !o.dead)) ents.push({ y: e.y, f: () => {
+    drawShipSprite(o, e, k, false);
+    if (o.k === 's' && !s.over && o.p >= 0 && (s.t + 1) % 2 === 1 && phase === 'play') { cx.fillStyle = '#ffe08a'; cx.font = '800 ' + Math.round(cs * .24) + 'px "Be Vietnam Pro",sans-serif'; cx.textAlign = 'center'; cx.fillText('⚓', e.x + cs * .36, e.y - cs * .34); }
+  } }); });
+  ents.push({ y: disp.boat.y, f: () => { const e = disp.boat, sp2 = spr.boat; cx.save(); cx.translate(e.x, e.y + cs * .12); if (e.tilt) cx.rotate(e.tilt); cx.scale(e.face < 0 ? -1 : 1, 1); cx.globalAlpha = 1 - (e.tilt || 0) * .5; cx.drawImage(sp2.c, -sp2.sz / 2, -sp2.sz * .62 + (RM ? 0 : Math.sin(now * .0026) * cs * .03), sp2.sz, sp2.sz); cx.restore();
+    if (sel !== null && prev && sel < 4) { const p = cc(prev.boat); cx.globalAlpha = .4; cx.drawImage(sp2.c, p.x - sp2.sz / 2, p.y + cs * .12 - sp2.sz * .62, sp2.sz, sp2.sz); cx.globalAlpha = 1; } } });
+  ents.sort((a, b) => a.y - b.y).forEach(o => o.f());
+  // hạt
+  for (let k = parts.length - 1; k >= 0; k--) { const p = parts[k]; p.t += dt; if (p.t > p.life) { parts.splice(k, 1); continue; } p.vy += 260 * dt; p.x += p.vx * dt; p.y += p.vy * dt; cx.globalAlpha = 1 - p.t / p.life; cx.fillStyle = p.col; cx.fillRect(p.x, p.y, p.r, p.r); }
+  cx.globalAlpha = 1;
+  cx.restore();
+  // cột đo nước
+  const ph = bh; cx.drawImage(layers.pole, gx, by - 10, 30, ph + 20);
+  const lvl = ebb > 0 ? 0 : (g.T - s.t) / g.T, wy = by + ph * (1 - lvl);
+  cx.fillStyle = 'rgba(60,150,170,.75)'; cx.fillRect(gx + 2, wy, 26, by + ph - wy);
+  cx.fillStyle = 'rgba(200,240,245,.9)'; cx.fillRect(gx + 2, wy - 1.5, 26, 2.5);
+  cx.fillStyle = '#e8b44a'; cx.font = '800 11px "Be Vietnam Pro",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
+  cx.fillText('NƯỚC', gx + 15, by - 30); cx.font = '900 20px "Playfair Display",serif'; cx.fillStyle = '#f3e2bf'; cx.fillText(Math.max(0, g.T - s.t), gx + 15, by - 13);
+  if (flash > .01) { cx.fillStyle = 'rgba(255,90,60,' + flash * .4 + ')'; cx.fillRect(0, 0, W, H); flash *= .9; }
+  requestAnimationFrame(frame);
+}
+
+// ================= Khởi động =================
+addEventListener('rotatelock', e => { if (e.detail && !e.detail.locked) layout(); });
+layout(); refreshUI && (g = null);
+openMenu();
+requestAnimationFrame(frame);
+})();
+</script>
+<script src="../home-btn.js?v=20261130d" defer data-pos="tl" data-shape="leaf" data-color="#7d2016e6" data-ink="#f3e2bf"></script>
+<script src="../activity.js?v=20261103ban" defer></script>
+</body>
+</html>
