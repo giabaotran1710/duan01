@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script src="../maintenance.js?v=20261123a" data-game="ngare"></script>
+<script src="../scene.js" data-game="ngare"></script>
+<title>Ngã rẽ mùa hè</title>
+<link rel="icon" href="../favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#3a2617; --paper:#f6ead0; --paper2:#ead8b2; --wood:#a8703f; --wood2:#7d4f2a; --wood3:#5c3719;
+  --leaf:#5c9a3e; --sky:#cfe6f0; --night:#121a3a;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink);background:#2c3a26;
+  background-image:radial-gradient(#ffffff10 1px,transparent 1px);background-size:6px 6px;user-select:none}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto auto 1fr;max-width:560px;margin:0 auto}
+canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+
+/* Sân khấu pixel */
+#stage{position:relative;border-bottom:4px solid var(--wood3)}
+#cv{width:100%;aspect-ratio:160/100}
+#tools{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;display:flex;gap:6px}
+#tools button{width:38px;height:38px;border:2px solid var(--wood3);background:var(--paper);border-radius:3px;
+  box-shadow:2px 2px 0 var(--wood3);display:grid;place-items:center;cursor:pointer;color:var(--wood2)}
+#tools button:active{transform:translate(2px,2px);box-shadow:none}
+#tools svg{width:22px;height:22px}
+#day{position:absolute;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:4px;align-items:center;
+  background:#0006;padding:4px 8px;border-radius:2px}
+#day i{width:8px;height:8px;background:#fff3;display:block}
+#day i.on{background:#ffd76a;box-shadow:0 0 0 1px #7a4b12}
+#day i.now{background:#fff;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{background:#ffd76a}}
+
+/* Mảnh giấy kể chuyện */
+#paper{position:relative;margin:-26px 12px 0;background:var(--paper);padding:14px 16px 12px;border:2px solid var(--wood3);
+  box-shadow:4px 4px 0 #0005;transform:rotate(-.6deg);z-index:2;min-height:96px}
+#paper::before,#paper::after{content:'';position:absolute;top:-7px;width:26px;height:12px;background:#e8d68ecc;border:1px solid #b89a4a66}
+#paper::before{left:18px;transform:rotate(-8deg)}#paper::after{right:18px;transform:rotate(6deg)}
+#where{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9a5a2a;margin-bottom:4px}
+#txt{font-size:15px;line-height:1.5;font-weight:500;min-height:3em}
+#txt .res{display:block;font-style:italic;color:#5a3a20}
+#txt .tag{display:inline-block;font-size:11px;font-weight:800;font-style:normal;background:#9a5a2a;color:#fff7e0;padding:1px 6px;margin-right:6px;transform:translateY(-1px)}
+#gains{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.gain{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;background:#fff8e6;border:1.5px dashed #b48a52;padding:2px 8px 2px 4px;animation:pop .35s cubic-bezier(.3,1.6,.5,1) both}
+.gain canvas,.gain svg{width:20px;height:20px}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+
+/* Cột biển chỉ đường */
+#post{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:9px;padding:14px 10px calc(70px + env(safe-area-inset-bottom));overflow:hidden}
+#post::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:16px;margin-left:-8px;
+  background:linear-gradient(90deg,var(--wood3),var(--wood) 40%,var(--wood2));box-shadow:0 0 0 2px #2b1a0c}
+#cap{position:relative;align-self:center;display:flex;gap:10px;background:var(--wood2);border:2px solid #2b1a0c;padding:4px 10px;color:#fbe9c4;font-weight:800;font-size:13px;box-shadow:3px 3px 0 #0004}
+#cap span{display:flex;align-items:center;gap:3px}
+#cap svg{width:16px;height:16px}
+#cap span.up{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.5)}}
+.arm{position:relative;width:78%;min-height:52px;border:0;font:inherit;color:#fff4dc;cursor:pointer;text-align:left;
+  padding:8px 34px 8px 16px;background:repeating-linear-gradient(0deg,#0000 0 5px,#0000001a 5px 6px),linear-gradient(var(--wood),var(--wood2));
+  filter:drop-shadow(3px 3px 0 #2b1a0c);animation:armIn .4s cubic-bezier(.2,1.4,.5,1) both;animation-delay:calc(var(--i)*70ms);
+  display:flex;flex-direction:column;justify-content:center;transition:transform .15s}
+.arm.r{align-self:flex-end;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%);transform:rotate(1.2deg);transform-origin:left}
+.arm.l{align-self:flex-start;clip-path:polygon(22px 0,100% 0,100% 100%,22px 100%,0 50%);padding:8px 16px 8px 34px;text-align:right;transform:rotate(-1.2deg);transform-origin:right}
+.arm::after{content:'';position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;background:#3a240f;box-shadow:inset 1px 1px #8a6a4a}
+.arm.r::after{left:8px}.arm.l::after{right:8px}
+.arm b{font-size:15px;font-weight:700;text-shadow:1px 1px 0 #3a1f08}
+.arm small{font-size:11px;font-weight:700;color:#ffe0a0;opacity:.9;display:flex;gap:4px;align-items:center}
+.arm.l small{justify-content:flex-end}
+.arm small svg{width:13px;height:13px}
+.arm:active{transform:scale(.97)}
+.arm.lock{background:repeating-linear-gradient(0deg,#0000 0 5px,#0000001a 5px 6px),linear-gradient(#8a8070,#625a4c);color:#e8e0d0;cursor:not-allowed}
+.arm.go{background:repeating-linear-gradient(0deg,#0000 0 5px,#0000001a 5px 6px),linear-gradient(#6aa84a,#3e7a2c)}
+.arm.chosen{animation:glow .6s ease-out both}
+.arm.drop{animation:drop .5s ease-in both}
+.arm.shake{animation:shake .35s}
+@keyframes armIn{from{opacity:0;transform:scaleX(.2)}}
+@keyframes drop{to{transform:translateY(60px) rotate(18deg);opacity:0}}
+@keyframes glow{40%{filter:drop-shadow(3px 3px 0 #2b1a0c) brightness(1.35)}}
+@keyframes shake{25%{translate:-6px}75%{translate:6px}}
+
+/* Túi đồ: chiếc túi vải đặt dưới chân cột */
+#bag{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;align-items:center;
+  background:#d9c49a;border:2px solid var(--wood3);padding:5px 10px 5px 8px;border-radius:14px 14px 6px 6px;box-shadow:3px 3px 0 #0005;z-index:3;min-height:42px}
+#bag>em{font-style:normal;font-size:11px;font-weight:800;color:#6a4520;margin-right:4px}
+#bag canvas{width:28px;height:28px;background:#f6ead0;border:1px solid #a88a5a}
+#bag .none{font-size:12px;color:#8a6a40}
+
+/* Tấm bưu thiếp kết thúc + sổ kỷ niệm */
+.sheet{position:fixed;inset:0;background:#0d1124d8;display:none;align-items:center;justify-content:center;padding:16px;z-index:20;overflow:auto}
+.sheet.on{display:flex}
+.card{position:relative;background:var(--paper);border:3px solid var(--wood3);box-shadow:6px 6px 0 #000a;max-width:440px;width:100%;padding:12px;animation:cardIn .5s cubic-bezier(.2,1.3,.5,1)}
+@keyframes cardIn{from{transform:translateY(40px) rotate(-4deg);opacity:0}}
+.card canvas{width:100%;aspect-ratio:160/100;border:2px solid var(--wood3)}
+.card h2{font-size:22px;font-weight:800;margin:10px 0 4px}
+.card p{font-size:14.5px;line-height:1.55}
+.card .epi{margin-top:8px;font-weight:700;color:#7a4a1e}
+.stamp{position:absolute;right:16px;top:16px;background:#c8432f;color:#fff3dc;font-weight:800;font-size:12px;padding:6px 8px;transform:rotate(8deg);border:2px dashed #fff3dc;box-shadow:0 0 0 3px #c8432f}
+.stamp.old{background:#6a6a6a;box-shadow:0 0 0 3px #6a6a6a}
+.trail{margin-top:10px;font-size:12px;color:#6a4a2a;line-height:1.6}
+.trail b{font-weight:700}
+.row{display:flex;gap:10px;margin-top:12px}
+.btn{flex:1;border:2px solid var(--wood3);background:var(--wood);color:#fff4dc;font:inherit;font-weight:800;font-size:14px;padding:11px 8px;cursor:pointer;box-shadow:3px 3px 0 var(--wood3)}
+.btn.alt{background:var(--paper2);color:var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:none}
+#album .card{max-width:520px}
+#album h2{display:flex;justify-content:space-between;align-items:baseline}
+#album h2 small{font-size:13px;color:#8a5a2a}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.pc{background:#fff8e6;border:2px solid #b48a52;padding:4px;font-size:11px;font-weight:700;line-height:1.3;cursor:default}
+.pc canvas{border:1px solid #a88a5a}
+.pc.lk{background:#5a4c3c;color:#e8d8b8;border-color:#3a2c1c}
+.pc .q{aspect-ratio:160/100;display:grid;place-items:center;background:#3a2e22;font-size:26px;color:#a8946c;font-weight:800}
+.pc i{display:block;font-style:normal;font-weight:500;font-size:10px;opacity:.85;margin-top:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Màn ngang: sân khấu bên trái, giấy + cột biển bên phải */
+@media (orientation:landscape) and (max-height:620px){
+  #app{max-width:none;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);grid-template-rows:auto 1fr}
+  #stage{grid-row:1 / 3;border-bottom:0;border-right:4px solid var(--wood3);display:flex;align-items:center;background:#1d2a18}
+  #cv{width:100%;max-height:100vh;object-fit:contain}
+  #paper{margin:12px 12px 0;min-height:0}
+  #post{padding-bottom:62px;gap:7px}
+  .arm{min-height:44px}
+  #bag{left:12px;transform:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="stage">
+    <canvas id="cv" class="px" width="160" height="100" aria-label="Khung cảnh"></canvas>
+    <div id="day" aria-hidden="true"></div>
+    <div id="tools">
+      <button id="bAlbum" aria-label="Sổ kỷ niệm" title="Sổ kỷ niệm"></button>
+      <button id="bSnd" aria-label="Âm thanh" title="Âm thanh"></button>
+    </div>
+  </section>
+  <section id="paper" aria-live="polite">
+    <div id="where"></div>
+    <div id="txt"></div>
+    <div id="gains"></div>
+  </section>
+  <section id="post">
+    <div id="cap"></div>
+  </section>
+</div>
+<div id="bag"></div>
+
+<div class="sheet" id="ending"><div class="card">
+  <span class="stamp" id="eStamp"></span>
+  <canvas id="eCv" class="px" width="160" height="100"></canvas>
+  <h2 id="eT"></h2><p id="eP"></p><p class="epi" id="eEpi"></p>
+  <div class="trail" id="eTrail"></div>
+  <div class="row"><button class="btn" id="eAgain">Sống lại ngày này</button><button class="btn alt" id="eAlbum">Sổ kỷ niệm</button></div>
+</div></div>
+
+<div class="sheet" id="album"><div class="card">
+  <h2>Sổ kỷ niệm <small id="aCount"></small></h2>
+  <div class="grid" id="aGrid"></div>
+  <div class="row"><button class="btn" id="aClose">Đóng sổ</button></div>
+</div></div>
+
+<script src="../sfx.js?v=20261125a" data-bank="ngare"></script>
+<script src="../icons/icons.js?v=20261201d"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const W = 160, H = 100;
+const sfx = (n, o) => { try { if (window.SFX) SFX.play(n, o); } catch (e) {} };
+const gi = (n, o) => window.GI ? GI.svg(n, o) : '';
+
+/* ===== Lưu ===== */
+const KEY = 'ngare_v1';
+let save = { e: {}, snd: true, runs: 0 };
+try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+if (window.SFX) SFX.gate(() => save.snd);
+
+/* ===== Đồ vật (vẽ pixel 8x8) ===== */
+const ITEMS = {
+  banh: { n: 'Bánh gai', p: { g: '#2f6b2a', G: '#4f9a3a', l: '#e9e2c0' }, r: ['..gggg..', '.gGGGGg.', 'gGGllGGg', 'gGllllGg', 'gGllllGg', 'gGGllGGg', '.gGGGGg.', '..gggg..'] },
+  dieu: { n: 'Cánh diều', p: { r: '#d8402e', y: '#ffd24a', w: '#fff' }, r: ['...r....', '..rrr...', '.rryrr..', 'rrryrrr.', '.rryrr..', '..rrr...', '...r....', '...w.w..'] },
+  den:  { n: 'Đèn lồng giấy', p: { k: '#3a2410', r: '#a8261c', R: '#e2452e', y: '#ffd24a' }, r: ['...kk...', '..rrrr..', '.rRRRRr.', '.rRyyRr.', '.rRyyRr.', '.rRRRRr.', '..rrrr..', '...yy...'] },
+  can:  { n: 'Cần câu của ông', p: { b: '#8a5a2a', w: '#dfe6ee', o: '#e2452e' }, r: ['.......b', '......bw', '.....b.w', '....b..w', '...b...w', '..b....w', '.b.....o', 'b.......'] },
+  meo:  { n: 'Mèo mướp con', p: { o: '#e09a4a', K: '#2a1a10', p: '#f07a8a', s: '#b86a2a' }, r: ['o.....o.', 'oo...oo.', 'ooooooo.', 'oKosoKo.', 'ooopooo.', '.osooso.', '..ooooo.', '........'] },
+  thu:  { n: 'Lá thư cũ', p: { w: '#f3e6c2', W: '#a88a5a', r: '#c8432f' }, r: ['........', 'WWWWWWWW', 'WwwwwwwW', 'WWwwwwWW', 'WwWwrWwW', 'WwwWWwwW', 'WWWWWWWW', '........'] },
+  ca:   { n: 'Cá rô', p: { b: '#6a8a5a', B: '#3e5a34', k: '#111', y: '#e8d07a' }, r: ['........', '...bbb..', '.bbbbbbB', 'bkbbbbBB', 'yyyybbbB', '..yyy...', '........', '........'] },
+};
+function itemCanvas(id) {
+  const c = document.createElement('canvas'); c.width = c.height = 8; c.className = 'px';
+  const it = ITEMS[id], x = c.getContext('2d');
+  it.r.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') { x.fillStyle = it.p[ch]; x.fillRect(i, j, 1, 1); } }));
+  c.title = it.n; return c;
+}
+
+/* ===== Cốt truyện: một ngày hè ở quê bà ===== */
+const TIME = ['Sáng sớm', 'Buổi trưa', 'Buổi chiều', 'Hoàng hôn', 'Đêm'];
+const PLACE = { nha: 'Nhà bà', cho: 'Chợ phiên', song: 'Bờ sông', songcong: 'Khúc sông cong', dong: 'Cánh đồng', doi: 'Đồi cây đa', luytre: 'Lũy tre', ngo: 'Ngõ nhỏ', dinh: 'Sân đình' };
+const STAT = { than: ['heart', 'Thân thiết', 'lua'], tomo: ['compass', 'Tò mò', 'vang'], yen: ['leaf', 'Bình yên', 'la'] };
+
+const N = {
+  sang: { t: 0, loc: 'nha', who: ['ba'], text: 'Tiếng gà gáy ngoài ngõ. Mùa hè này bạn về quê ở với bà. Bà quẩy đôi quang gánh ra cổng: “Bà đi chợ phiên đây, cháu đi cùng hay ở nhà?”', ch: [
+    { l: 'Đi chợ cùng bà', eff: { than: 1 }, res: 'Bà cười tít mắt, dắt bạn đi trên bờ ruộng còn đọng sương.', go: 'cho' },
+    { l: 'Ở nhà trông vườn', eff: { yen: 1 }, res: 'Bà dặn nhớ cho gà ăn. Khu vườn yên ắng, chỉ nghe tiếng ve.', go: 'vuon' },
+    { l: 'Lẻn ra bờ sông', eff: { tomo: 1 }, res: 'Bạn khép cổng thật khẽ. Con đường đất dẫn về phía có tiếng nước chảy.', go: 'song' } ] },
+  cho: { t: 0, loc: 'cho', who: ['ba'], text: 'Chợ phiên đông vui, hàng nào cũng gọi mời. Bà dúi vào tay bạn mấy đồng tiền lẻ: “Cháu thích gì thì mua, nhưng chỉ đủ một món thôi nhé.”', ch: [
+    { l: 'Mua chiếc bánh gai', give: 'banh', res: 'Bánh còn ấm, thơm mùi lá chuối. Bạn để dành, biết đâu lát nữa cần.', go: 'trua' },
+    { l: 'Mua một cánh diều giấy', give: 'dieu', res: 'Ông bán diều chọn cho bạn cánh diều vẽ con cá chép đỏ: “Chiều lên đồi mà thả, gió to lắm.”', go: 'trua' },
+    { l: 'Mua chiếc đèn lồng giấy', give: 'den', res: 'Cô bán hàng gấp đèn lại cho gọn: “Tối nay làng có hội đấy cháu.”', go: 'trua' } ] },
+  vuon: { t: 0, loc: 'nha', who: [], cat: 'tree', text: 'Vườn nhà bà có cây ổi, chiếc võng và cái kho nhỏ. Trên cành ổi, một con mèo mướp con kêu meo meo, không dám xuống.', ch: [
+    { l: 'Trèo lên đỡ mèo xuống', give: 'meo', eff: { than: 1 }, res: 'Bạn trầy đầu gối một chút, nhưng mèo con đã nằm gọn trong lòng. Nó quyết định theo bạn cả ngày.', go: 'trua' },
+    { l: 'Lục cái kho nhỏ', give: 'can', eff: { tomo: 1 }, res: 'Sau đống nong nia là chiếc cần câu tre của ông, dây vẫn còn tốt.', go: 'trua' },
+    { l: 'Nằm võng nghe ve', eff: { yen: 2 }, res: 'Gió lùa qua tán ổi, bạn thiu thiu ngủ. Lúc tỉnh dậy, mèo con đã tự trèo xuống từ bao giờ.', go: 'trua' } ] },
+  song: { t: 0, loc: 'song', who: ['ti'], text: 'Sương còn phủ mặt sông. Một cậu bé đội nón lá đang loay hoay với tấm lưới mắc vào cọc tre.', ch: [
+    { l: 'Xắn quần xuống giúp', flag: 'ti', eff: { than: 1 }, res: 'Cậu bé tên Tí. Gỡ được lưới, Tí cười toe: “Tối nay ra đình chơi với tớ nhé!”', go: 'trua' },
+    { l: 'Ngồi ngắm sương tan', eff: { yen: 1 }, res: 'Mặt trời lên, sương tan thành những sợi khói mỏng. Bạn thấy lòng nhẹ hẳn.', go: 'trua' },
+    { l: 'Lần theo dấu chân lạ trên cát', flag: 'dau', eff: { tomo: 1 }, res: 'Dấu chân nhỏ xíu, ba ngón, dẫn vào lũy tre rồi mất hút. Bạn ghi nhớ chỗ đó.', go: 'trua' } ] },
+  trua: { t: 1, loc: 'nha', who: ['ba'], text: 'Trưa. Mâm cơm có canh cua, cà pháo. Bà nhìn ra phía đồi xa: “Ngày xưa ông cháu hay lên đồi thả diều, rồi ra khúc sông cong câu cá.”', ch: [
+    { l: 'Hỏi bà thêm chuyện về ông', flag: 'chuyen', eff: { than: 1 }, res: 'Bà kể ông từng giấu một hộp thiếc trên cây đa đầu đồi. “Chẳng biết bây giờ còn không.”', go: 'chieu' },
+    { l: 'Ăn vội rồi chạy ra đồng', eff: { tomo: 1 }, res: 'Bà chỉ kịp gọi với theo: “Đội nón vào cháu ơi!”', go: 'chieu' },
+    { l: 'Ở lại rửa bát giúp bà', eff: { yen: 1, than: 1 }, res: 'Nước giếng mát lạnh. Bà xoa đầu bạn, bảo cháu lớn thật rồi.', go: 'chieu' } ] },
+  chieu: { t: 2, loc: 'dong', who: [], text: 'Chiều, gió thổi rạp cánh đồng lúa. Từ đây có ba lối: lên đồi, ra khúc sông cong, hay theo đàn cò vào lũy tre.', ch: [
+    { l: 'Lên đồi lộng gió', res: 'Con dốc đất đỏ dẫn lên đồi, gió mỗi lúc một mạnh.', go: 'doi' },
+    { l: 'Ra khúc sông cong', res: 'Bạn men theo bờ ruộng, nghe tiếng mái chèo khua nước đâu đó.', go: 'songcong' },
+    { l: 'Theo đàn cò vào lũy tre', eff: { tomo: 1 }, res: 'Đàn cò trắng sà xuống rồi bay vụt vào lũy tre xanh thẫm.', go: 'luytre' } ] },
+  doi: { t: 2, loc: 'doi', who: [], text: 'Đỉnh đồi có cây đa già, gió thổi ù ù bên tai. Cả làng nằm gọn dưới chân bạn.', ch: [
+    { l: 'Thả cánh diều', need: { it: 'dieu' }, flag: 'bay', eff: { yen: 1 }, res: 'Cánh diều cá chép vút lên, lượn mãi trên nền trời. Bạn buộc dây vào rễ đa, ngồi ngắm tới mỏi cổ.', go: 'hoanghon' },
+    { l: 'Trèo lên cây đa', give: 'thu', eff: { tomo: 1 }, res: s => (s.f.chuyen ? 'Đúng như bà kể! ' : '') + 'Trong hốc cây có một hộp thiếc gỉ, bên trong là lá thư cũ đề tên bà, chưa từng được gửi.', go: 'hoanghon' },
+    { l: 'Nằm trên cỏ đếm mây', eff: { yen: 2 }, res: 'Bạn đếm được bốn mươi hai đám mây. Có một đám trông giống hệt con mèo.', go: 'hoanghon' } ] },
+  songcong: { t: 2, loc: 'songcong', who: ['ong'], text: 'Khúc sông cong nước chảy lững lờ. Một ông lão đánh cá ngồi vá lưới cạnh con đò nhỏ.', ch: [
+    { l: 'Thả cần câu', need: { it: 'can' }, give: 'ca', res: 'Phao chìm nghỉm. Bạn kéo lên một con cá rô to bằng bàn tay! Ông lão gật gù khen.', go: 'hoanghon' },
+    { l: 'Mời ông lão miếng bánh gai', need: { it: 'banh' }, take: 'banh', flag: 'ongla', eff: { than: 1 }, res: 'Ông lão cảm ơn rối rít: “Tối nay ông chèo đò qua đây, cháu muốn đi thì ra bến nhé.”', go: 'hoanghon' },
+    { l: 'Ném đá thia lia', eff: { yen: 1 }, res: 'Hòn đá nảy năm lần trên mặt nước. Ông lão bảo: “Giỏi hơn ông hồi bé đấy.”', go: 'hoanghon' } ] },
+  luytre: { t: 2, loc: 'luytre', who: [], text: 'Lũy tre rì rào, nắng lọt qua thành từng đốm. Sâu bên trong có tiếng ai đó cười khúc khích.', ch: [
+    { l: 'Gọi lớn: “Ai đó?”', flag: 'ti', eff: { than: 1 }, res: 'Tí nhảy ra từ sau bụi tre: “Bị phát hiện rồi!” Hai đứa chơi trốn tìm tới mỏi chân, Tí rủ tối ra đình chơi.', go: 'hoanghon' },
+    { l: 'Rẽ vào lối mòn nhỏ', flag: 'mieu', eff: { tomo: 1 }, res: s => 'Lối mòn dẫn tới một ngôi miếu nhỏ phủ rêu, quanh miếu là bãi cỏ lấm tấm hoa dại.' + (s.f.dau ? ' Dấu chân ba ngón sáng nay cũng dừng ở đây!' : ''), go: 'hoanghon' },
+    { l: 'Về trước khi trời tối', eff: { yen: 1 }, res: 'Trên đường về bạn nhặt được chiếc lông cò trắng muốt.', go: 'hoanghon' } ] },
+  hoanghon: { t: 3, loc: 'ngo', who: s => s.f.ti ? ['ti'] : ['ba'], text: s => 'Hoàng hôn nhuộm tím ngõ nhỏ. Tiếng trống đình vọng lại từ xa.' + (s.f.ti ? ' Tí đứng đầu ngõ vẫy tay gọi bạn.' : ' Bà đã thắp đèn dầu trong nhà.') + ' Tối nay bạn sẽ ở đâu?', ch: [
+    { l: 'Ra sân đình xem hội', res: 'Tiếng trống mỗi lúc một gần, mùi bánh rán thơm lừng.', go: 'hoi' },
+    { l: 'Ở nhà với bà', res: 'Bà rót cho bạn bát nước chè xanh còn nóng.', go: 'demnha' },
+    { l: 'Ra bờ sông khi trời tối', res: 'Mặt sông lặng như gương, soi những vì sao đầu tiên.', go: 'demsong' } ] },
+  hoi: { t: 4, loc: 'dinh', who: s => s.f.ti ? ['ti'] : [], text: 'Sân đình sáng rực đèn. Lũ trẻ xếp thành hàng dài, tiếng trống lân rộn ràng khắp xóm.', ch: [
+    { l: 'Thắp đèn lồng, nhập đoàn rước', need: { it: 'den' }, end: 'ruoc' },
+    { l: 'Đi tìm Tí giữa đám đông', need: { f: 'ti' }, end: 'ban' },
+    { l: 'Đứng xem múa lân', end: 'lan' } ] },
+  demnha: { t: 4, loc: 'nha', who: ['ba'], text: 'Trong nhà chỉ có ngọn đèn dầu và tiếng dế ngoài hiên. Bà ngồi têm trầu, thỉnh thoảng nhìn bạn cười.', ch: [
+    { l: 'Đưa bà lá thư cũ', need: { it: 'thu' }, end: 'thu' },
+    { l: 'Nướng cá cùng bà', need: { it: 'ca' }, end: 'canuong' },
+    { l: 'Nằm nghe bà kể chuyện', end: 'ke' },
+    { l: 'Đi ngủ sớm', end: s => s.f.bay ? 'mo' : 'ngu' } ] },
+  demsong: { t: 4, loc: 'song', who: [], text: 'Đêm. Đom đóm bay lập lòe trên những bụi cỏ ven sông, tiếng ếch gọi nhau ngoài đồng.', ch: [
+    { l: 'Thả đèn lồng xuống sông', need: { it: 'den' }, end: 'hoadang' },
+    { l: 'Ra bến chờ đò ông lão', need: { f: 'ongla' }, end: 'thuyen' },
+    { l: 'Đi theo con đom đóm sáng nhất', need: { st: 'tomo', v: 3 }, end: 'bimat' },
+    { l: 'Ngồi ngắm đom đóm', end: 'domdom' } ] },
+};
+const NEEDF = { ti: 'quen Tí', ongla: 'hứa với ông lão' };
+
+const ENDS = {
+  ruoc:   { n: 'Đêm rước đèn', loc: 'dinh', t: 4, o: { kids: 1 }, hint: 'Có đèn lồng khi tới hội làng', p: 'Chiếc đèn lồng của bạn đung đưa giữa hàng trăm ánh đèn khác. Bạn đi vòng quanh làng, hát theo lũ trẻ những bài đồng dao chưa từng nghe. Đêm ấy cả làng như một dòng sông ánh sáng.' },
+  ban:    { n: 'Người bạn mới', loc: 'dinh', t: 4, o: { who: ['ti'] }, hint: 'Làm quen một cậu bé đội nón lá', p: 'Tí kéo bạn vào đội lân, dúi cho chiếc trống con. Hai đứa đánh sai nhịp suốt, nhưng cười nhiều hơn bất cứ ai. Lúc chia tay, Tí hỏi: “Hè sau cậu lại về chứ?”' },
+  lan:    { n: 'Tiếng trống lân', loc: 'dinh', t: 4, o: { lion: 1 }, hint: 'Ra sân đình xem hội', p: 'Con lân vàng nhảy lên vai người cầm đầu, cả sân đình reo hò. Bạn nép sau cột đình, tim đập theo từng nhịp trống. Một đêm hội thật trọn vẹn.' },
+  thu:    { n: 'Lá thư của ông', loc: 'nha', t: 4, o: { who: ['ba'] }, hint: 'Tìm thứ ông giấu trên cây đa', p: 'Bà đeo kính, đọc chậm từng dòng. Đọc xong bà gấp lá thư lại, im lặng rất lâu rồi mỉm cười: “Ông cháu vẫn vụng về như thế.” Đêm ấy bà kể về ông tới tận khuya.' },
+  canuong:{ n: 'Bữa cá nướng', loc: 'nha', t: 4, o: { who: ['ba'], fire: 1 }, hint: 'Mang cá về cho bà', p: 'Bà nướng con cá rô trên bếp than hồng, rắc chút muối ớt. Hai bà cháu ngồi bên hiên vừa ăn vừa nghe ếch nhái. Món ngon nhất mùa hè.' },
+  ke:     { n: 'Chuyện bà kể', loc: 'nha', t: 4, o: { who: ['ba'] }, hint: 'Ở nhà với bà buổi tối', p: 'Bà kể chuyện Thạch Sanh, rồi chuyện ngôi làng hồi bà còn con gái. Giọng bà đều đều như tiếng quạt nan. Bạn ngủ thiếp đi khi câu chuyện còn dang dở.' },
+  mo:     { n: 'Giấc mơ cánh diều', loc: 'doi', t: 0, o: { kite: 1, nome: 1 }, hint: 'Thả diều rồi đi ngủ sớm', p: 'Bạn mơ mình cưỡi trên cánh diều cá chép, bay qua đồi, qua sông, qua mái đình. Sáng hôm sau, cánh diều vẫn còn mắc trên cây đa đầu đồi, đợi bạn quay lại.' },
+  ngu:    { n: 'Một giấc tới sáng', loc: 'nha', t: 0, o: { nome: 1 }, hint: 'Đi ngủ sớm', p: 'Bạn đặt lưng xuống chiếu là ngủ say. Ngày hôm nay chẳng có gì đặc biệt, và có lẽ chính điều đó làm nó dễ chịu.' },
+  hoadang:{ n: 'Hoa đăng trôi sông', loc: 'song', t: 4, o: { float: 1 }, hint: 'Mang đèn lồng ra bờ sông', p: 'Bạn thắp đèn rồi nhẹ tay đặt xuống nước. Ánh đèn nhỏ trôi xa dần theo dòng, mang theo một điều ước bạn không kể với ai.' },
+  thuyen: { n: 'Chuyến đò đêm', loc: 'song', t: 4, o: { boat: 1, nome: 1 }, hint: 'Giúp đỡ ông lão đánh cá', p: 'Ông lão chèo đò đưa bạn ra giữa sông. Trăng tròn vành vạnh, mặt nước sóng sánh ánh bạc. Ông kể ngày trẻ từng chở cả làng đi hội bằng chính con đò này.' },
+  bimat:  { n: 'Cánh đồng đom đóm', loc: 'luytre', t: 4, o: { ff: 70, mieu: 1 }, hint: 'Tò mò đủ nhiều trong một ngày', p: 'Con đom đóm dẫn bạn xuyên qua lũy tre, tới bãi cỏ trước ngôi miếu cũ. Ở đó có hàng nghìn đom đóm, sáng như sao rơi xuống đất. Đây sẽ là bí mật của riêng bạn.' },
+  domdom: { n: 'Đom đóm ven sông', loc: 'song', t: 4, o: { ff: 26 }, hint: 'Ra bờ sông buổi tối', p: s => 'Bạn ngồi bó gối trên bờ sông, đếm từng đốm sáng chớp tắt. Gió mát, trời đầy sao. Một buổi tối không cần gì thêm.' + (s && s.it.meo ? ' Mèo mướp cuộn tròn ngủ trên chân bạn.' : '') },
+};
+const END_IDS = Object.keys(ENDS);
+
+/* ===== Vẽ cảnh pixel ===== */
+const cv = $('cv'), cx = cv.getContext('2d');
+const L = document.createElement('canvas'); L.width = W; L.height = H; const lx = L.getContext('2d');
+const OLD = document.createElement('canvas'); OLD.width = W; OLD.height = H; const ox = OLD.getContext('2d');
+const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+function blob(c, x, y, r, col) { for (let d = -r; d <= r; d++) { const w = Math.round(Math.sqrt(r * r - d * d)); R(c, x - w, y + d, w * 2, 1, col); } }
+function spr(c, rows, x, y, pal, flip) {
+  for (let j = 0; j < rows.length; j++) { const r = rows[j]; for (let i = 0; i < r.length; i++) { const k = r[i]; if (k === '.') continue; c.fillStyle = pal[k]; c.fillRect(Math.round(x) + (flip ? r.length - 1 - i : i), Math.round(y) + j, 1, 1); } }
+}
+function rnd(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+const SP = {
+  me: { r: ['..hhh..', '.hhhhh.', '.hssshh', '..sss..', '.ttttt.', 't.ttt.t', 's.ttt.s', '..ppp..', '..p.p..', '..p.p..', '..f.f..'], p: { h: '#2b1d14', s: '#f2c29b', t: '#e8574a', p: '#3b5ba8', f: '#2b1d14' } },
+  ba: { r: ['..ggg..', '.ggggg.', '.gsssg.', '..sss..', '.bbbbb.', 'b.bbb.b', 's.bbb.s', '..bbb..', '..kkk..', '..kkk..', '..f.f..'], p: { g: '#d6d6d0', s: '#e8b48c', b: '#8a5a3c', k: '#2a2a2a', f: '#2b1d14' } },
+  ti: { r: ['...y...', '.yyyyy.', 'yyyyyyy', '.hsssh.', '..sss..', '.wwwww.', 's.www.s', '..nnn..', '..n.n..', '..f.f..'], p: { y: '#e6c56a', h: '#2b1d14', s: '#d9a070', w: '#f4f4ee', n: '#3c6a3a', f: '#2b1d14' } },
+  ong: { r: ['.yyyyy.', 'yyyyyyy', '.gsssg.', '..sgs..', '.cccc..', 'c.ccc.c', 's.ccc.s', '..ccc..', '..kkk..', '..k.k..', '..f.f..'], p: { y: '#d8b860', g: '#e0e0dc', s: '#c88a5c', c: '#4a6a8a', k: '#2a2a2a', f: '#2b1d14' } },
+  meo: { r: ['o.o....', 'ooo...o', 'ooooo.o', 'ooooooo', '.o..o..'], p: { o: '#e09a4a' } },
+  npc: { r: ['..hhh..', '.hsssh.', '..sss..', '.ccccc.', 'c.ccc.c', '..ccc..', '..k.k..', '..k.k..'], p: { h: '#2b1d14', s: '#e8b48c', c: '#5a7ac8', k: '#2a2a2a' } },
+};
+const SKY = [['#a9cfe8', '#f8d9c8'], ['#4ea4e6', '#c4e6fa'], ['#86b8de', '#f4d9a8'], ['#4a3480', '#f28a52'], ['#0b1230', '#26305c']];
+const TINT = [['#ffc8dc', .1], null, ['#ffb060', .12], ['#a8406a', .3], ['#101c58', .58]];
+const lerp = (a, b, k) => { const p = s => [1, 3, 5].map(i => parseInt(s.substr(i, 2), 16)); const A = p(a), B = p(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',') + ')'; };
+
+function hills(c, y0, amp, col, seed) { for (let x = 0; x < W; x++) { const h = Math.round(y0 - Math.sin(x * .045 + seed) * amp - Math.sin(x * .12 + seed * 2) * amp * .4); R(c, x, h, 1, H - h, col); } }
+const hillY = x => Math.round(94 - x * .32 - Math.sin(x * .04) * 4);
+
+function sky(c, t, f) {
+  const [a, b] = SKY[t];
+  for (let y = 0; y < 70; y += 4) R(c, 0, y, W, 4, lerp(a, b, Math.min(1, y / 62)));
+  if (t === 4) { const r = rnd(7); for (let i = 0; i < 40; i++) { const x = r() * W | 0, y = r() * 50 | 0; if ((i + (f >> 3)) % 9) R(c, x, y, 1, 1, i % 5 ? '#c8d0ff' : '#fff'); } blob(c, 30, 16, 6, '#fff3c4'); blob(c, 28, 15, 2, '#efe0a8'); }
+  else {
+    const sun = [[22, 34, '#fff2c8'], [80, 10, '#fff8d8'], [128, 22, '#ffe7a8'], [128, 50, '#ffb066']][t];
+    blob(c, sun[0], sun[1], t === 3 ? 9 : 6, sun[2]);
+    if (t !== 3) for (let i = 0; i < 3; i++) { const x = ((i * 61 + f * .15) % (W + 40)) - 20, y = 8 + i * 9; blob(c, x, y, 4, '#ffffffcc'); blob(c, x + 6, y + 1, 3, '#ffffffcc'); blob(c, x - 6, y + 1, 3, '#ffffffcc'); }
+  }
+}
+
+function drawLoc(c, loc, t, s, o, f) {
+  const far = '#8db99a', mid = '#6a9e5c';
+  if (loc === 'nha') {
+    hills(c, 54, 5, far, 1); hills(c, 62, 3, mid, 3);
+    R(c, 0, 64, W, 36, '#79b24f'); R(c, 0, 76, W, 24, '#c8a46a');
+    for (let i = 0; i < 30; i++) R(c, (i * 37) % W, 78 + (i * 13) % 20, 2, 1, '#b08c56');
+    R(c, 82, 52, 56, 24, '#e9d6ad'); R(c, 82, 72, 56, 4, '#cdb48a');
+    for (let k = 0; k < 13; k++) R(c, 92 - k * 1.3, 39 + k, 36 + k * 2.6, 1, k % 3 === 2 ? '#8f3322' : '#b9472f');
+    R(c, 90, 38, 40, 2, '#6e2618');
+    R(c, 104, 58, 12, 18, '#5a3a24'); R(c, 106, 60, 8, 16, '#2a1a10');
+    [88, 123].forEach(x => { R(c, x, 58, 9, 7, '#5a3a24'); R(c, x + 1, 59, 7, 5, t >= 3 ? '#ffd77a' : '#3a2a1a'); R(c, x + 4, 59, 1, 5, '#5a3a24'); });
+    R(c, 24, 50, 4, 26, '#6b4a2e'); blob(c, 26, 42, 13, '#3f8a3a'); blob(c, 21, 38, 6, '#5fae4a'); blob(c, 33, 46, 5, '#4f9a3e');
+    [[18, 44], [30, 40], [34, 49], [22, 50]].forEach(([x, y]) => R(c, x, y, 2, 2, '#d8e070'));
+    if (o.cat === 'tree') spr(c, SP.meo.r, 28, 37, SP.meo.p);
+    R(c, 58, 58, 2, 18, '#6b4a2e'); for (let x = 28; x <= 58; x++) R(c, x, 60 + Math.round(Math.sin((x - 28) / 30 * Math.PI) * 4), 1, 1, '#c84a3a');
+    for (let x = 0; x < 74; x += 6) R(c, x, 70, 2, 8, '#a88a50'); R(c, 0, 72, 74, 1, '#a88a50');
+    if (t < 4) { R(c, 66 + (f >> 4) % 3, 86, 4, 3, '#fff'); R(c, 69 + (f >> 4) % 3, 85, 1, 1, '#d8402e'); }
+    if (o.fire) { R(c, 46, 86, 10, 3, '#5a3a24'); }
+  } else if (loc === 'cho') {
+    hills(c, 56, 4, far, 2); R(c, 0, 62, W, 38, '#c9a46a');
+    const cols = [['#d8402e', '#fff'], ['#3a6ac8', '#fff'], ['#e8b830', '#5a9a3a'], ['#e87a30', '#fff']];
+    for (let k = 0; k < 4; k++) {
+      const x = 4 + k * 40; R(c, x + 1, 50, 2, 24, '#6b4a2e'); R(c, x + 31, 50, 2, 24, '#6b4a2e');
+      for (let i = 0; i < 34; i += 4) R(c, x + i, 46, 4, 8 + (i / 4 % 2), cols[k][(i / 4) % 2]);
+      R(c, x + 2, 66, 30, 8, '#8a5a3c'); const r = rnd(k + 3);
+      for (let i = 0; i < 9; i++) R(c, x + 4 + i * 3, 64 - (i % 2), 2, 2, ['#f08a30', '#6ab04a', '#e8d84a', '#c8402e'][(i + k) % 4]);
+    }
+    [[20, '#5a7ac8'], [50, '#c86a8a'], [100, '#6a9a5a'], [140, '#c8a03a']].forEach(([x, col], i) => spr(c, SP.npc.r, x, 78 + (i % 2) * 3, Object.assign({}, SP.npc.p, { c: col }), i % 2));
+  } else if (loc === 'song' || loc === 'songcong') {
+    hills(c, 52, 5, far, 4); R(c, 0, 58, W, 8, '#6aa24e');
+    for (let x = 0; x < W; x++) { const top = loc === 'songcong' ? 66 + Math.round(Math.sin(x * .04) * 4) : 66; R(c, x, top, 1, 90 - top, '#4a8fc0'); }
+    for (let y = 70; y < 90; y += 5) R(c, 0, y, W, 1, '#5aa0cf');
+    for (let i = 0; i < 14; i++) R(c, (i * 29 + f * (i % 3 + 1) * .3) % W, 68 + (i * 7) % 20, 5, 1, '#a8d8f2');
+    R(c, 0, 90, W, 10, '#dcc48e'); for (let i = 0; i < 20; i++) R(c, (i * 41) % W, 92 + (i * 3) % 7, 1, 1, '#b89a64');
+    for (let i = 0; i < 6; i++) { const x = 2 + i * 4; R(c, x, 26 + (i % 3) * 4, 2, 66, '#5d9a3c'); for (let y = 32; y < 90; y += 8) R(c, x, y, 2, 1, '#3e7a2a'); }
+    blob(c, 8, 26, 9, '#4f8a3a'); blob(c, 20, 30, 7, '#5fa04a');
+    [116, 124, 132].forEach(x => R(c, x, 70, 1, 12, '#8a6a3a'));
+    if (loc === 'songcong' || o.boat) {
+      const bx = o.boat ? 70 + Math.sin(f * .05) * 2 : 120, by = o.boat ? 76 : 84;
+      R(c, bx, by, 30, 3, '#5a3a24'); R(c, bx + 3, by + 3, 24, 2, '#3a2414'); R(c, bx - 2, by - 1, 3, 2, '#5a3a24'); R(c, bx + 29, by - 1, 3, 2, '#5a3a24');
+      if (o.boat) { spr(c, SP.ong.r, bx + 20, by - 11, SP.ong.p); spr(c, SP.me.r, bx + 6, by - 11, SP.me.p); R(c, bx + 26, by - 12, 1, 16, '#8a6a3a'); }
+    }
+  } else if (loc === 'dong') {
+    hills(c, 52, 6, far, 5); R(c, 0, 60, W, 40, '#8cc44f');
+    for (let y = 62, k = 0; y < H; k++, y += 2 + k * .6) R(c, 0, y, W, 1, '#6aa83c');
+    for (let y = 64; y < H; y += 3) for (let x = (y * 7) % 9; x < W; x += 9) R(c, x + Math.round(Math.sin(f * .1 + y) * 1), y - 1, 1, 2, '#a8d86a');
+    R(c, 40, 88, 120, 3, '#b89a5a'); R(c, 0, 92, 50, 3, '#b89a5a');
+    for (let i = 0; i < 5; i++) { const x = ((i * 23 + f * .5) % (W + 30)) - 10, y = 20 + Math.sin(i + f * .08) * 3 + i * 3; const w = (f >> 2) % 2; R(c, x, y, 2, 1, '#fff'); R(c, x - 2, y - 1 + w, 2, 1, '#fff'); R(c, x + 2, y - 1 + w, 2, 1, '#fff'); }
+  } else if (loc === 'doi') {
+    hills(c, 66, 4, far, 6);
+    for (let x = 0; x < W; x++) { const y = hillY(x); R(c, x, y, 1, H - y, '#78b04f'); R(c, x, y, 1, 1, '#9ad06a'); }
+    for (let i = 0; i < 18; i++) { const x = (i * 17) % W; R(c, x, hillY(x) + 4 + (i % 5), 1, 2, '#5a9a3a'); }
+    R(c, 125, 34, 7, 30, '#5a3d26'); for (let i = 0; i < 4; i++) R(c, 118 + i * 6, 44, 1, 20, '#6b4a2e');
+    blob(c, 128, 28, 16, '#3c7f36'); blob(c, 114, 34, 9, '#468a3c'); blob(c, 142, 34, 9, '#468a3c'); blob(c, 124, 22, 7, '#56a046');
+  } else if (loc === 'luytre') {
+    R(c, 0, 0, W, H, '#2a4f28');
+    for (let i = 0; i < 22; i++) { const x = i * 7.5 + (i % 3); R(c, x, 0, 2, 92, i % 2 ? '#5d9a3c' : '#4a8432'); for (let y = 6 + (i % 4) * 2; y < 90; y += 9) R(c, x - 1, y, 4, 1, '#2e6022'); }
+    for (let i = 0; i < 16; i++) blob(c, (i * 23) % W, 6 + (i * 11) % 20, 5, i % 2 ? '#3e7a2c' : '#4f8f36');
+    R(c, 0, 86, W, 14, '#4a6a2a'); R(c, 50, 88, 60, 12, '#a8885a');
+    if (t < 3) for (let i = 0; i < 5; i++) { c.fillStyle = '#fff8c022'; c.beginPath(); const x = 20 + i * 30; c.moveTo(x, 0); c.lineTo(x + 6, 0); c.lineTo(x + 26, 90); c.lineTo(x + 18, 90); c.fill(); }
+    if (o.mieu || s.f.mieu) { R(c, 104, 70, 22, 16, '#a8a08a'); R(c, 101, 64, 28, 6, '#8f3322'); R(c, 99, 64, 3, 2, '#8f3322'); R(c, 128, 64, 3, 2, '#8f3322'); R(c, 112, 75, 6, 11, '#3a2a1a'); R(c, 104, 82, 6, 4, '#5a8a3a'); }
+  } else if (loc === 'ngo') {
+    hills(c, 50, 4, far, 7);
+    R(c, 0, 60, W, 40, '#c9a46a');
+    c.fillStyle = '#d8b880'; c.beginPath(); c.moveTo(70, 60); c.lineTo(90, 60); c.lineTo(130, H); c.lineTo(30, H); c.fill();
+    [[0, 54], [106, 54]].forEach(([x]) => { R(c, x, 46, 54, 44, '#b9a58a'); for (let y = 48; y < 90; y += 4) for (let k = (y / 4 % 2) * 4; k < 54; k += 8) R(c, x + k, y, 1, 4, '#9a8670'); for (let y = 48; y < 90; y += 4) R(c, x, y, 54, 1, '#9a8670'); R(c, x, 44, 54, 3, '#8a7660'); });
+    blob(c, 20, 40, 10, '#4f8a3a'); blob(c, 140, 38, 12, '#4f8a3a'); blob(c, 30, 42, 6, '#5fa04a');
+    R(c, 74, 50, 2, 12, '#8a6a3a'); R(c, 84, 50, 2, 12, '#8a6a3a'); R(c, 72, 49, 16, 2, '#8a6a3a');
+    [[50, 52], [108, 52]].forEach(([x, y]) => { R(c, x + 1, y - 2, 1, 2, '#3a2410'); R(c, x, y, 3, 4, '#c8302a'); });
+  } else if (loc === 'dinh') {
+    hills(c, 50, 3, far, 8);
+    R(c, 0, 70, W, 30, '#c9a070'); for (let y = 72; y < H; y += 5) R(c, 0, y, W, 1, '#b08a5a'); for (let x = 0; x < W; x += 10) R(c, x, 70, 1, 30, '#b08a5a');
+    R(c, 28, 48, 104, 22, '#8a3a26'); for (let x = 36; x < 130; x += 16) R(c, x, 48, 4, 22, '#b0402a');
+    R(c, 70, 54, 20, 16, '#3a1a10');
+    R(c, 20, 38, 120, 10, '#5a4a3a'); for (let k = 0; k < 4; k++) { R(c, 16 - k, 38 - k, 6, 1, '#5a4a3a'); R(c, 138 + k, 38 - k, 6, 1, '#5a4a3a'); }
+    R(c, 30, 34, 100, 4, '#4a3a2c'); R(c, 76, 30, 8, 4, '#c8a040');
+    for (let x = 0; x < W; x++) R(c, x, 22 + Math.round(Math.sin(x / W * Math.PI) * 8), 1, 1, '#3a2a1a');
+    for (let x = 6; x < W; x += 12) R(c, x, 23 + Math.round(Math.sin(x / W * Math.PI) * 8), 3, 4, '#c8302a');
+    const crowd = [[8, '#5a7ac8'], [24, '#c86a8a'], [132, '#6a9a5a'], [148, '#c8a03a']];
+    crowd.forEach(([x, col], i) => spr(c, SP.npc.r, x, 82 + (i % 2) * 2, Object.assign({}, SP.npc.p, { c: col }), i % 2));
+    if (o.lion) { const j = Math.abs(Math.sin(f * .2)) * 5; R(c, 96, 70 - j, 18, 10, '#e8b830'); R(c, 96, 68 - j, 8, 4, '#d8402e'); R(c, 100, 72 - j, 2, 2, '#111'); R(c, 108, 78, 3, 8, '#d8402e'); R(c, 100, 80, 3, 6, '#2a2a2a'); }
+    if (o.kids) for (let i = 0; i < 5; i++) { const x = ((i * 22 + f * .6) % 120) + 20; spr(c, SP.npc.r, x, 80, Object.assign({}, SP.npc.p, { c: ['#e8574a', '#3a8ac8', '#e8b830', '#6aa84a', '#c86ab8'][i] })); }
+  }
+}
+
+/* vị trí đứng của từng người theo cảnh */
+const FOOT = { nha: 86, cho: 88, song: 92, songcong: 92, dong: 89, luytre: 91, ngo: 92, dinh: 92 };
+function people(c, loc, s, o, f, who) {
+  const stand = (k, x, flip) => { const sp = SP[k]; const y = (loc === 'doi' ? hillY(x + 3) + 1 : FOOT[loc]) - sp.r.length; spr(c, sp.r, x, y, sp.p, flip); };
+  const xMe = { nha: 62, cho: 70, song: 56, songcong: 70, dong: 70, doi: 92, luytre: 74, ngo: 74, dinh: 60 }[loc];
+  if (!o.nome) stand('me', xMe, false);
+  (who || []).forEach((k, i) => stand(k, xMe + (i % 2 ? -14 : 14) * (i + 1), true));
+  if (s.it.meo && !o.nome && o.cat !== 'tree') { const y = (loc === 'doi' ? hillY(xMe - 7) + 1 : FOOT[loc]) - 5; spr(c, SP.meo.r, xMe - 9, y, SP.meo.p, (f >> 4) % 2); }
+}
+
+function lights(c, loc, t, s, o, f) {
+  const glow = (x, y, col, r) => { c.globalAlpha = .22; blob(c, x, y, r || 4, col); c.globalAlpha = 1; R(c, x, y, 1, 1, '#fff'); };
+  if (t >= 3) {
+    if (loc === 'nha') [92, 127].forEach(x => glow(x, 61, '#ffd77a', 6));
+    if (loc === 'ngo') [[51, 54], [109, 54]].forEach(([x, y]) => glow(x, y, '#ff9a5a', 5));
+    if (loc === 'dinh') for (let x = 6; x < W; x += 12) glow(x + 1, 25 + Math.round(Math.sin(x / W * Math.PI) * 8), '#ff8a4a', 4);
+  }
+  if (t === 4) {
+    if (loc === 'song' || loc === 'songcong') for (let i = 0; i < 5; i++) { c.globalAlpha = .5; R(c, 26 - i * 2 + Math.sin(f * .1 + i) * 2, 68 + i * 4, 8 + i * 4, 1, '#fff3c4'); c.globalAlpha = 1; }
+    if (o.fire) { glow(51, 85, '#ff6a2a', 7); R(c, 49 + (f % 3), 84, 2, 2, '#ffd24a'); }
+    if (o.kids) for (let i = 0; i < 5; i++) { const x = ((i * 22 + f * .6) % 120) + 20; R(c, x + 6, 74, 1, 5, '#3a2410'); glow(x + 6, 74, '#ff7a3a', 4); }
+    if (o.float) for (let i = 0; i < 6; i++) { const x = (i * 29 + f * .25) % (W + 10) - 5, y = 70 + (i * 5) % 16; R(c, x, y, 4, 2, '#e2452e'); glow(x + 2, y - 1, '#ffb05a', 5); }
+    const n = o.ff || (loc === 'song' || loc === 'luytre' || loc === 'dong' ? 12 : 0);
+    for (let i = 0; i < n; i++) { if ((i * 7 + (f >> 2)) % 5 === 0) continue; const x = (i * 37 + Math.sin(f * .03 + i) * 12) % W, y = 46 + (i * 13) % 44 + Math.cos(f * .04 + i * 2) * 4; glow(Math.abs(x), y, '#d8ff6a', 2); }
+  }
+  if (o.kite || (s.f.bay && t >= 2 && t < 4 && loc !== 'luytre')) {
+    const kx = 46 + Math.sin(f * .05) * 6, ky = 14 + Math.cos(f * .07) * 3;
+    spr(c, ITEMS.dieu.r, kx, ky, ITEMS.dieu.p);
+    if (loc === 'doi') { c.globalAlpha = .7; for (let k = 0; k < 1; k += .03) R(c, kx + 3 + (120 - kx) * k, ky + 8 + (50 - ky) * k + Math.sin(k * 3) * 4, 1, 1, '#fff'); c.globalAlpha = 1; }
+  }
+}
+
+function render(c, view, f) {
+  const { loc, t, s, o, who } = view;
+  sky(c, t, f);
+  lx.clearRect(0, 0, W, H);
+  drawLoc(lx, loc, t, s, o, f);
+  people(lx, loc, s, o, f, who);
+  const tn = TINT[t];
+  if (tn) { lx.globalCompositeOperation = 'source-atop'; lx.globalAlpha = tn[1]; R(lx, 0, 0, W, H, tn[0]); lx.globalAlpha = 1; lx.globalCompositeOperation = 'source-over'; }
+  c.drawImage(L, 0, 0);
+  lights(c, loc, t, s, o, f);
+}
+
+/* ===== Trạng thái ván ===== */
+let S, view, frame = 0, trans = null, phase = 'title', busy = false;
+const ORDER = []; for (let y = 0; y < H; y += 10) for (let x = 0; x < W; x += 10) ORDER.push([x, y]);
+ORDER.sort(() => Math.random() - .5);
+function newRun() { S = { node: 'sang', st: { than: 0, tomo: 0, yen: 0 }, it: {}, f: {}, path: [] }; }
+const val = (v, s) => typeof v === 'function' ? v(s) : v;
+function setView(v) { ox.drawImage(cv, 0, 0); trans = { t0: performance.now() }; view = v; }
+
+let last = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (document.hidden || now - last < 90) return; last = now; frame++;
+  if (!view) return;
+  render(cx, view, frame);
+  if (trans) {
+    const p = (now - trans.t0) / 520;
+    if (p >= 1) trans = null; else { const k = Math.max(0, Math.floor(p * ORDER.length)); for (let i = k; i < ORDER.length; i++) { const [x, y] = ORDER[i]; cx.drawImage(OLD, x, y, 10, 10, x, y, 10, 10); } }
+  }
+}
+
+/* ===== Giao diện ===== */
+const post = $('post'), cap = $('cap');
+function dayBar(t) { $('day').innerHTML = TIME.map((n, i) => '<i class="' + (i < t ? 'on' : i === t ? 'now' : '') + '" title="' + n + '"></i>').join(''); }
+function drawCap(up) {
+  cap.innerHTML = Object.keys(STAT).map(k => '<span data-k="' + k + '" title="' + STAT[k][1] + '">' + gi(STAT[k][0], { grad: STAT[k][2] }) + S.st[k] + '</span>').join('');
+  (up || []).forEach(k => { const e = cap.querySelector('[data-k="' + k + '"]'); if (e) e.classList.add('up'); });
+}
+function drawBag() {
+  const b = $('bag'); b.innerHTML = '<em>Túi</em>';
+  const ids = Object.keys(S.it);
+  if (!ids.length) b.insertAdjacentHTML('beforeend', '<span class="none">chưa có gì</span>');
+  ids.forEach(id => b.appendChild(itemCanvas(id)));
+}
+function clearArms() { post.querySelectorAll('.arm').forEach(a => a.remove()); }
+function addArm(i, label, sub, cls, fn) {
+  const b = document.createElement('button');
+  b.className = 'arm ' + (i % 2 ? 'l' : 'r') + (cls ? ' ' + cls : '');
+  b.style.setProperty('--i', i);
+  b.innerHTML = '<b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '');
+  b.onclick = () => fn(b);
+  post.appendChild(b); return b;
+}
+function needOk(n) { if (!n) return true; if (n.it) return !!S.it[n.it]; if (n.f) return !!S.f[n.f]; if (n.st) return S.st[n.st] >= n.v; return true; }
+function needTxt(n) { if (n.it) return 'Cần: ' + ITEMS[n.it].n; if (n.f) return 'Cần: ' + NEEDF[n.f]; return 'Cần: ' + STAT[n.st][1] + ' ' + n.v; }
+
+let typer = null;
+function typeText(html, plain) {
+  const el = $('txt'); clearInterval(typer);
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { el.innerHTML = html; return; }
+  let i = 0; el.textContent = '';
+  typer = setInterval(() => { i += 2; el.textContent = plain.slice(0, i); if (i >= plain.length) { clearInterval(typer); el.innerHTML = html; } }, 18);
+}
+$('paper').onclick = () => { if (typer) { clearInterval(typer); typer = null; const el = $('txt'); if (el.dataset.html) el.innerHTML = el.dataset.html; } };
+function setText(html) { const d = document.createElement('div'); d.innerHTML = html; $('txt').dataset.html = html; typeText(html, d.textContent); }
+
+/* Màn mở đầu: cảnh sân nhà lúc rạng sáng, cột biển là menu */
+function title() {
+  phase = 'title'; newRun();
+  setView({ loc: 'nha', t: 0, s: S, o: {}, who: ['ba'] }); dayBar(-1);
+  $('where').textContent = 'Một ngày hè ở quê bà';
+  const n = Object.keys(save.e).length;
+  setText('<b style="font-size:22px;font-weight:800;display:block;line-height:1.2">Ngã rẽ mùa hè</b>Mỗi lựa chọn mở ra một ngả đường, mỗi ngả đường dẫn tới một đêm khác nhau. Ngày hôm nay sẽ kết thúc ra sao?');
+  $('gains').innerHTML = ''; cap.style.visibility = 'hidden'; $('bag').style.display = 'none';
+  clearArms();
+  addArm(0, 'Bắt đầu một ngày', n ? 'Đã sống qua ' + (save.runs || 0) + ' ngày' : 'Khoảng 3 phút', 'go', () => { sfx('flip'); start(); });
+  addArm(1, 'Sổ kỷ niệm', gi('book', { size: 13 }) + n + '/' + END_IDS.length + ' kết thúc', '', () => { sfx('tap'); album(); });
+}
+function start() { phase = 'play'; newRun(); cap.style.visibility = ''; $('bag').style.display = ''; drawCap(); drawBag(); show('sang'); }
+
+function show(id) {
+  const nd = N[id]; S.node = id; busy = false;
+  setView({ loc: nd.loc, t: nd.t, s: S, o: { cat: nd.cat && !S.it.meo ? nd.cat : '' }, who: val(nd.who, S) });
+  dayBar(nd.t);
+  $('where').textContent = TIME[nd.t] + ' · ' + PLACE[nd.loc];
+  setText(val(nd.text, S)); $('gains').innerHTML = '';
+  clearArms();
+  nd.ch.forEach((ch, i) => {
+    const ok = needOk(ch.need);
+    const sub = ch.need ? (ok ? gi('unlock', { size: 13 }) + needTxt(ch.need).replace('Cần', 'Nhờ có') : gi('lock', { size: 13 }) + needTxt(ch.need)) : '';
+    addArm(i, ch.l, sub, ok ? '' : 'lock', b => ok ? pick(nd, ch, b) : (sfx('bad'), b.classList.remove('shake'), void b.offsetWidth, b.classList.add('shake')));
+  });
+}
+
+function pick(nd, ch, el) {
+  if (busy) return; busy = true; sfx('flip');
+  post.querySelectorAll('.arm').forEach(a => a.classList.add(a === el ? 'chosen' : 'drop'));
+  S.path.push(ch.l);
+  const up = [];
+  Object.entries(ch.eff || {}).forEach(([k, v]) => { S.st[k] += v; up.push(k); });
+  if (ch.flag) S.f[ch.flag] = 1;
+  if (ch.take) delete S.it[ch.take];
+  if (ch.give) S.it[ch.give] = 1;
+  if (ch.end) { setTimeout(() => ending(val(ch.end, S)), 520); return; }
+  setTimeout(() => {
+    drawCap(up); drawBag();
+    setText('<span class="res"><span class="tag">Hệ quả</span> ' + val(ch.res, S) + '</span>');
+    const g = $('gains'); g.innerHTML = '';
+    if (ch.take) g.insertAdjacentHTML('beforeend', '<span class="gain" style="opacity:.75">− ' + ITEMS[ch.take].n + '</span>');
+    if (ch.give) { const s = document.createElement('span'); s.className = 'gain'; s.appendChild(itemCanvas(ch.give)); s.append('+ ' + ITEMS[ch.give].n); g.appendChild(s); }
+    Object.entries(ch.eff || {}).forEach(([k, v], i) => g.insertAdjacentHTML('beforeend', '<span class="gain" style="animation-delay:' + (i + 1) * 90 + 'ms">' + gi(STAT[k][0], { grad: STAT[k][2] }) + '+' + v + ' ' + STAT[k][1] + '</span>'));
+    if (ch.give) sfx('coin'); else if (ch.eff || ch.flag) sfx('ok');
+    clearArms();
+    const nx = N[ch.go];
+    addArm(0, 'Đi tiếp', TIME[nx.t] + ' · ' + PLACE[nx.loc], 'go', () => { sfx('flip'); show(ch.go); });
+  }, 480);
+}
+
+function topStat() {
+  const e = Object.entries(S.st).sort((a, b) => b[1] - a[1]);
+  if (e[0][1] === e[1][1]) return 'Một ngày cân bằng, có đủ cả niềm vui, sự tò mò và yên ả.';
+  return { than: 'Hôm nay bạn là đứa cháu ấm áp, ai gặp cũng quý.', tomo: 'Hôm nay bạn là nhà thám hiểm nhỏ của làng.', yen: 'Hôm nay bạn sống chậm, nghe được cả tiếng ve.' }[e[0][0]];
+}
+function endView(id, s) { const e = ENDS[id]; return { loc: e.loc, t: e.t, s: s || { it: {}, f: {}, st: {} }, o: e.o, who: e.o.who || [] }; }
+let endTimer = null;
+function ending(id) {
+  phase = 'end'; const e = ENDS[id], first = !save.e[id];
+  save.e[id] = (save.e[id] || 0) + 1; save.runs = (save.runs || 0) + 1; store();
+  setView(endView(id, S)); dayBar(5);
+  const n = Object.keys(save.e).length;
+  $('eStamp').textContent = first ? 'Mới! ' + n + '/' + END_IDS.length : n + '/' + END_IDS.length;
+  $('eStamp').className = 'stamp' + (first ? '' : ' old');
+  $('eT').textContent = e.n; $('eP').textContent = val(e.p, S); $('eEpi').textContent = topStat();
+  $('eTrail').innerHTML = '<b>Con đường của bạn:</b> ' + S.path.join(' → ');
+  $('ending').classList.add('on');
+  sfx(first ? 'win' : 'level');
+  const ec = $('eCv').getContext('2d'), v = endView(id, S); let f = 0;
+  clearInterval(endTimer); endTimer = setInterval(() => { if (!$('ending').classList.contains('on')) return clearInterval(endTimer); render(ec, v, f++); }, 100);
+  if (n === END_IDS.length && first) setTimeout(() => { $('eEpi').textContent += ' Bạn đã sống trọn mọi ngả rẽ của mùa hè này!'; }, 300);
+}
+$('eAgain').onclick = () => { sfx('flip'); $('ending').classList.remove('on'); start(); };
+$('eAlbum').onclick = () => { $('ending').classList.remove('on'); album(); };
+
+function album() {
+  const g = $('aGrid'); g.innerHTML = '';
+  $('aCount').textContent = Object.keys(save.e).length + '/' + END_IDS.length;
+  END_IDS.forEach(id => {
+    const e = ENDS[id], d = document.createElement('div');
+    if (save.e[id]) {
+      d.className = 'pc'; const c = document.createElement('canvas'); c.width = W; c.height = H; c.className = 'px'; c.style.width = '100%';
+      render(c.getContext('2d'), endView(id), 40); d.appendChild(c); d.append(e.n);
+    } else { d.className = 'pc lk'; d.innerHTML = '<div class="q">?</div>???<i>' + e.hint + '</i>'; }
+    g.appendChild(d);
+  });
+  $('album').classList.add('on');
+}
+$('aClose').onclick = () => { sfx('tap'); $('album').classList.remove('on'); if (phase === 'end' || phase === 'title') title(); };
+$('bAlbum').onclick = () => { sfx('tap'); album(); };
+$('bAlbum').innerHTML = gi('book', { grad: 'vang' });
+function sndIcon() { $('bSnd').innerHTML = gi(save.snd ? 'sound' : 'mute'); }
+$('bSnd').onclick = () => { save.snd = !save.snd; store(); sndIcon(); sfx('tap'); };
+sndIcon();
+
+title();
+requestAnimationFrame(loop);
+})();
+</script>
+<script src="../home-btn.js?v=20261201a" defer data-pos="tl" data-shape="tab" data-color="#7d4f2ae6" data-ink="#fbe9c4"></script>
+<script src="../activity.js?v=20261103ban" defer></script>
+</body>
+</html>

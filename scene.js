@@ -58,6 +58,7 @@
     bowling: ['iris', '#140e2a', '#ff4f9a', '#3de3ff'],
     hotongbong: ['iris', '#5bb6f5', '#fde3c1', '#ff5a5f'],
     cocbachdang: ['curtain', '#1a1410', '#7a2418', '#e8b44a'],
+    ngare: ['tiles', '#2c3a26', '#a8703f', '#ffd76a'],
     thongthai: ['blinds', '#0d2320', '#1c3b4f', '#f4c04e'],
     demsao: ['iris', '#020617', '#312e81', '#fde68a'],
     bongnay: ['iris', '#7c2d12', '#ea580c', '#fed7aa'],
