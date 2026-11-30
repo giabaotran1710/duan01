@@ -37,6 +37,15 @@
     '.hb-tab.hb-t0{border-radius:0 0 12px 12px;border-top:0}.hb-tab.hb-b0{border-radius:12px 12px 0 0;border-bottom:0}' +
     '@media (prefers-reduced-motion:reduce){.hb-home{transition:none}}';
 
+  /* Icon lấy từ kho icon dùng chung (icons/icons.js) cho đồng bộ với các nút khác; chưa có kho thì tự nạp, trong lúc chờ dùng hình nét cũ. */
+  var ICONS_SRC = new URL('icons/icons.js?v=20261201c', me.src).href;
+  function useGI(b) { var s = b.querySelector('svg'); if (window.GI && s) s.outerHTML = GI.svg('home'); }
+  function needGI(b) {
+    if (window.GI) return useGI(b);
+    var t = document.querySelector('script[src*="icons/icons.js"]');
+    if (!t) { t = document.createElement('script'); t.src = ICONS_SRC; document.head.appendChild(t); }
+    t.addEventListener('load', function () { useGI(b); });
+  }
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>';
 
@@ -138,6 +147,7 @@
     b.style.setProperty('--hb-c', COLOR);
     b.style.setProperty('--hb-i', INK);
     b.innerHTML = ICON + '<span class="hb-t">' + (SHAPE === 'chip' ? 'Trang chủ' : 'Về trang chủ?') + '</span>';
+    needGI(b);
     var t = null;
     var stop = function (e) { e.stopPropagation(); };
     ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend'].forEach(function (ev) {
