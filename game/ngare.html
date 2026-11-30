@@ -108,6 +108,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 #album .card{max-width:520px}
 #album h2{display:flex;justify-content:space-between;align-items:baseline}
 #album h2 small{font-size:13px;color:#8a5a2a}
+.ah{grid-column:1/-1;font-size:15px;font-weight:800;margin-top:6px;border-bottom:2px dashed #b48a52;padding-bottom:2px}.ah small{color:#8a5a2a;font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .pc{background:#fff8e6;border:2px solid #b48a52;padding:4px;font-size:11px;font-weight:700;line-height:1.3;cursor:default}
 .pc canvas{border:1px solid #a88a5a}
@@ -122,7 +123,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   #stage{grid-row:1 / 3;border-bottom:0;border-right:4px solid var(--wood3);display:flex;align-items:center;background:#1d2a18}
   #cv{width:100%;max-height:100vh;object-fit:contain}
   #paper{margin:12px 12px 0;min-height:0}
-  #post{padding-bottom:62px;gap:7px}
+  #post{padding-bottom:62px;gap:7px;overflow-y:auto}
   .arm{min-height:44px}
   #bag{left:12px;transform:none}
 }
@@ -154,7 +155,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   <canvas id="eCv" class="px" width="160" height="100"></canvas>
   <h2 id="eT"></h2><p id="eP"></p><p class="epi" id="eEpi"></p>
   <div class="trail" id="eTrail"></div>
-  <div class="row"><button class="btn" id="eAgain">Sống lại ngày này</button><button class="btn alt" id="eAlbum">Sổ kỷ niệm</button></div>
+  <div class="row"><button class="btn" id="eAgain">Đi lại từ đầu</button><button class="btn alt" id="eAlbum">Sổ kỷ niệm</button></div>
 </div></div>
 
 <div class="sheet" id="album"><div class="card">
@@ -274,7 +275,108 @@ const ENDS = {
   bimat:  { n: 'Cánh đồng đom đóm', loc: 'luytre', t: 4, o: { ff: 70, mieu: 1 }, hint: 'Tò mò đủ nhiều trong một ngày', p: 'Con đom đóm dẫn bạn xuyên qua lũy tre, tới bãi cỏ trước ngôi miếu cũ. Ở đó có hàng nghìn đom đóm, sáng như sao rơi xuống đất. Đây sẽ là bí mật của riêng bạn.' },
   domdom: { n: 'Đom đóm ven sông', loc: 'song', t: 4, o: { ff: 26 }, hint: 'Ra bờ sông buổi tối', p: s => 'Bạn ngồi bó gối trên bờ sông, đếm từng đốm sáng chớp tắt. Gió mát, trời đầy sao. Một buổi tối không cần gì thêm.' + (s && s.it.meo ? ' Mèo mướp cuộn tròn ngủ trên chân bạn.' : '') },
 };
+
+/* ===== Câu chuyện 2: Ngày giông về ===== */
+Object.assign(ITEMS, {
+  ao:  { n: 'Áo mưa', p: { g: '#2a7a5a', G: '#4ab88a' }, r: ['..gggg..', '.gGGGGg.', 'gGGGGGGg', 'gGgGGgGg', '.gGGGGg.', '.gGGGGg.', '.gGGGGg.', '.gggggg.'] },
+  pin: { n: 'Đèn pin', p: { y: '#fff3a0', K: '#3a3a4a', G: '#8a8aa0' }, r: ['........', 'yy......', 'yyKKKKKK', 'yyKGKKKK', 'yyKKKKKK', 'yy......', '........', '........'] },
+  thuyen: { n: 'Thuyền giấy', p: { w: '#fff', W: '#b8c4dc' }, r: ['........', '...w....', '...ww...', '...www..', 'wwwwwwww', '.wWWWWw.', '..wwww..', '........'] },
+  sao: { n: 'Đèn ông sao', p: { r: '#c8302a', R: '#e8574a', y: '#ffd24a' }, r: ['...r....', '...rr...', 'rrrRRrrr', '.rRyyRr.', '..RyyR..', '.rR..Rr.', '.r....r.', '........'] },
+  cachep: { n: 'Đèn cá chép', p: { o: '#e8742a', O: '#ffb05a', K: '#111' }, r: ['........', '.oo....o', 'oOOooooo', 'oKOOOOoo', 'oOOooooo', '.oo....o', '........', '........'] },
+  banhdeo: { n: 'Bánh dẻo', p: { w: '#d8d0c0', W: '#f4efe4' }, r: ['..wwww..', '.wWWWWw.', 'wWwWWwWw', 'wWWwwWWw', 'wWWwwWWw', 'wWwWWwWw', '.wWWWWw.', '..wwww..'] },
+  mat: { n: 'Mặt nạ ông Địa', p: { p: '#f4c48a', K: '#2a1a10', R: '#c8302a', w: '#fff' }, r: ['.pppppp.', 'pppppppp', 'pKKppKKp', 'pppppppp', 'pRRRRRRp', 'ppRwwRpp', '.pRRRRp.', '..pppp..'] },
+  tohe: { n: 'Tò he con gà', p: { y: '#ffd24a', r: '#d8402e', K: '#111', g: '#4aa84a', b: '#8a5a2a' }, r: ['..r.....', '.yyy....', '.yKy..g.', 'yyyyy.gg', '.yyyyyyg', '..yyyyy.', '...b.b..', '...b.b..'] },
+});
+NEEDF.vien = 'đã tìm thấy Vện'; NEEDF.cuudo = 'đã giúp ông lão';
+
+Object.assign(N, {
+  g_sang: { t: 0, w: 'cloud', loc: 'nha', who: ['ba'], text: 'Trời oi bức, chuồn chuồn bay thấp sát sân. Đài báo chiều nay có giông lớn. Bà đứng nhìn đống thóc đang phơi, thở dài lo lắng.', ch: [
+    { l: 'Phụ bà gom thóc vào bao', flag: 'thoc', eff: { than: 1 }, res: 'Hai bà cháu xúc thóc tới đẫm mồ hôi. Bao cuối cùng vừa buộc xong thì gió nổi.', go: 'g_trua' },
+    { l: 'Chạy sang mượn áo mưa', give: 'ao', res: 'Cô hàng xóm đưa chiếc áo mưa xanh: “Cầm lấy, lát nữa còn dùng đấy.”', go: 'g_trua' },
+    { l: 'Lục kho tìm đèn pin', give: 'pin', eff: { tomo: 1 }, res: 'Chiếc đèn pin cũ vẫn sáng, chỉ hơi chập chờn. Bà dặn: “Cất kỹ nhé, tối có khi mất điện.”', go: 'g_trua' } ] },
+  g_trua: { t: 1, w: 'wind', loc: 'ngo', who: ['ti'], text: 'Trưa, gió thổi mạnh, lá tre bay đầy ngõ. Tí chạy tới hớt hải: “Con Vện nhà tớ sổng chuồng chạy ra đồng rồi!”', ch: [
+    { l: 'Đi tìm Vện cùng Tí', flag: 'ti', eff: { than: 1 }, res: 'Hai đứa cắm đầu chạy ra đồng, mây đen kéo tới sau lưng.', go: 'g_dong' },
+    { l: 'Ra bờ sông xem nước lên', eff: { tomo: 1 }, res: 'Bạn hứa sẽ để ý giúp Tí, rồi chạy về phía bờ sông.', go: 'g_song' },
+    { l: 'Về nhà đóng cửa sổ', eff: { yen: 1 }, res: 'Bạn chốt từng cánh cửa. Vừa xong thì hạt mưa đầu tiên rơi lộp độp.', go: 'g_nha' } ] },
+  g_dong: { t: 2, w: 'rain', loc: 'dong', who: ['ti'], text: 'Mưa ào xuống cánh đồng, trắng xóa cả một vùng. Có tiếng sủa vọng ra từ chiếc chòi canh vịt phía xa.', ch: [
+    { l: 'Mặc áo mưa chạy tới chòi', need: { it: 'ao' }, flag: 'vien', eff: { than: 1 }, res: 'Vện co ro trong chòi, run bần bật. Bạn trùm áo mưa cho nó, Tí ôm chặt nó vào lòng.', go: 'g_tanh' },
+    { l: 'Gọi to tên Vện', flag: 'vien', res: 'Nghe tiếng gọi, Vện lóp ngóp chạy ra, lấm lem bùn từ đầu tới đuôi. Cả ba ướt như chuột lột.', go: 'g_tanh' },
+    { l: 'Trú tạm dưới gốc cây', eff: { tomo: 1 }, res: 'Bác Tư đi ngang gọi giật: “Có sấm thì đừng đứng dưới cây!” rồi kéo hai đứa vào chòi. Vện không có ở đó.', go: 'g_tanh' } ] },
+  g_song: { t: 2, w: 'rain', loc: 'song', who: [], text: 'Nước sông dâng đục ngầu, cuốn theo cả bèo và cành cây. Con đò của ông lão bị đứt dây, đang trôi dần ra giữa dòng.', ch: [
+    { l: 'Chiếu đèn pin làm hiệu', need: { it: 'pin' }, flag: 'cuudo', eff: { tomo: 1 }, res: 'Ánh đèn pin lóe giữa màn mưa. Mấy chú trong xóm nhìn thấy, chạy ra kéo đò vào bờ kịp lúc.', go: 'g_tanh' },
+    { l: 'Chạy đi gọi người lớn', flag: 'cuudo', eff: { than: 1 }, res: 'Bạn chạy như bay về xóm. Mấy chú kéo được con đò vào bờ, ông lão cảm ơn bạn mãi.', go: 'g_tanh' },
+    { l: 'Đứng trên gò cao quan sát', eff: { yen: 1 }, res: 'Một lúc sau, chính ông lão bơi ra kéo được đò vào. Ông vẫy tay ra hiệu bạn mau về nhà.', go: 'g_tanh' } ] },
+  g_nha: { t: 2, w: 'rain', loc: 'nha', who: ['ba'], text: 'Mưa quất rào rào lên mái ngói. Một chỗ trên trần bắt đầu dột tong tong, nước chảy thành dòng qua sân.', ch: [
+    { l: 'Gấp thuyền giấy thả ngoài sân', give: 'thuyen', eff: { yen: 1 }, res: 'Chiếc thuyền giấy lênh đênh trên dòng nước qua sân rồi mắc vào chân rào. Bạn vớt nó về hong khô.', go: 'g_tanh' },
+    { l: 'Nghe bà kể chuyện bão năm xưa', flag: 'bao', eff: { than: 1 }, res: 'Bà kể năm Thìn bão lớn tốc cả mái đình, cả làng phải ngủ chung trong nhà thờ họ.', go: 'g_tanh' },
+    { l: 'Lấy chậu hứng nước dột', eff: { yen: 1, than: 1 }, res: 'Tiếng nước nhỏ tí tách vào chậu đều đều, nghe vui tai lạ.', go: 'g_tanh' } ] },
+  g_tanh: { t: 3, w: 'rainbow', loc: 'dong', who: [], text: s => 'Chiều muộn, mưa tạnh. Cầu vồng vắt ngang cánh đồng, ếch nhái kêu inh ỏi.' + (s.f.thoc ? ' Bà bảo may mà thóc đã cất kịp.' : ' Điện trong làng đã mất từ lâu.'), ch: [
+    { l: 'Bắt cá rô lóc lên bờ', give: 'ca', eff: { tomo: 1 }, res: 'Cá rô theo nước mưa lóc lên ruộng, nhảy lách tách. Bạn bắt được một con to nhất.', go: 'g_dem' },
+    { l: 'Giúp bà quét lá ngoài sân', eff: { than: 1, yen: 1 }, res: 'Sân đầy lá tre và cành khô. Quét xong, bà thưởng cho bạn củ khoai lùi.', go: 'g_dem' },
+    { l: 'Ngắm cầu vồng tới khi tắt', eff: { yen: 2 }, res: 'Bạn đếm đủ bảy màu, rồi nhìn từng màu nhạt dần vào nền trời.', go: 'g_dem' } ] },
+  g_dem: { t: 4, w: 'drip', loc: 'nha', o: { fire: 1 }, who: ['ba'], text: 'Đêm. Cả làng mất điện, chỉ còn tiếng ếch và mùi đất ẩm. Bà thắp ngọn nến nhỏ đặt giữa nhà.', ch: [
+    { l: 'Soi đèn pin làm bóng tay lên vách', need: { it: 'pin' }, end: 'bongtay' },
+    { l: 'Nướng cá rô trên bếp củi', need: { it: 'ca' }, end: 'caro' },
+    { l: 'Sang nhà Tí xem Vện', need: { f: 'vien' }, end: 'vien' },
+    { l: 'Mở cửa khi có tiếng gõ', need: { f: 'cuudo' }, end: 'anhhung' },
+    { l: 'Nằm nghe mưa đêm', end: s => s.f.bao ? 'namthin' : s.it.thuyen ? 'thuyengiay' : 'mua' } ] },
+
+  /* ===== Câu chuyện 3: Đêm Trung thu ===== */
+  tt_chieu: { t: 2, loc: 'nha', who: ['ba'], text: 'Rằm tháng Tám. Bà ngồi chẻ nan tre ngoài hiên: “Năm nay cháu muốn bà làm đèn gì?”', ch: [
+    { l: 'Đèn ông sao', give: 'sao', eff: { than: 1 }, res: 'Bà dán giấy bóng kính đỏ, đèn ông sao năm cánh sáng rực khi thắp nến.', go: 'tt_cho' },
+    { l: 'Đèn cá chép', give: 'cachep', eff: { yen: 1 }, res: 'Bà vẽ vảy cá thật khéo, chiếc đèn cá chép như sắp quẫy đuôi bơi đi.', go: 'tt_cho' },
+    { l: 'Tự tay làm lấy', give: 'sao', flag: 'tulam', eff: { tomo: 1 }, res: 'Đèn ông sao của bạn méo xẹo một cánh, nhưng bà bảo đẹp nhất xóm.', go: 'tt_cho' } ] },
+  tt_cho: { t: 3, loc: 'cho', who: ['ba'], text: 'Chợ chiều rằm bày đầy bánh nướng, bánh dẻo, mặt nạ giấy bồi và đầu lân đủ màu.', ch: [
+    { l: 'Mua bánh dẻo nhân đậu xanh', give: 'banhdeo', res: 'Chiếc bánh dẻo trắng ngần in hình con cá. Bạn định để dành ăn với bà.', go: 'tt_ngo' },
+    { l: 'Mua mặt nạ ông Địa', give: 'mat', eff: { tomo: 1 }, res: 'Mặt nạ cười toe toét, đeo vào ai nhìn cũng phải bật cười.', go: 'tt_ngo' },
+    { l: 'Xem ông cụ nặn tò he', give: 'tohe', eff: { yen: 1 }, res: 'Ông cụ nặn thoăn thoắt, rồi tặng bạn một chú gà tò he đỏ vàng.', go: 'tt_ngo' } ] },
+  tt_ngo: { t: 3, loc: 'ngo', who: ['ti'], text: 'Hoàng hôn. Tiếng trống “tùng dinh dinh” vang khắp ngõ. Tí và đám trẻ đang tập hợp, còn bà ngồi ở hiên nhìn theo.', ch: [
+    { l: 'Nhập đoàn rước đèn với Tí', flag: 'ti', eff: { than: 1 }, res: 'Đoàn rước đi vòng quanh xóm rồi kéo về sân đình.', go: 'tt_dinh' },
+    { l: 'Đưa bà ra bờ sông ngắm trăng', eff: { than: 1 }, res: 'Bà chống gậy đi chậm, bạn nắm tay bà dẫn ra bến sông.', go: 'tt_song' },
+    { l: 'Leo lên đồi đón trăng lên', eff: { tomo: 1 }, res: 'Bạn leo một mạch lên đồi, vừa kịp thấy vành trăng ló khỏi rặng tre.', go: 'tt_doi' } ] },
+  tt_dinh: { t: 4, loc: 'dinh', who: ['ti'], o: { lion: 1 }, text: 'Sân đình rực rỡ. Đội lân đang tìm người đóng ông Địa, các cụ bày mâm cỗ đầy bưởi, hồng và bánh nướng.', ch: [
+    { l: 'Đeo mặt nạ nhảy ông Địa', need: { it: 'mat' }, end: 'ongdia' },
+    { l: 'Mang đèn đi thi', need: { it: 'sao' }, end: s => s.f.tulam ? 'giaitulam' : 'thiden' },
+    { l: 'Ngồi chờ phá cỗ', end: 'phaco' } ] },
+  tt_song: { t: 4, loc: 'song', who: ['ba'], o: { moon: 1 }, text: 'Trăng rằm soi xuống mặt sông sáng như ban ngày. Bà chỉ lên trăng: “Thấy chú Cuội ngồi gốc cây đa không?”', ch: [
+    { l: 'Thả đèn cá chép xuống sông', need: { it: 'cachep' }, end: 'cachep' },
+    { l: 'Mời bà ăn bánh dẻo', need: { it: 'banhdeo' }, end: 'banhba' },
+    { l: 'Nghe trọn chuyện chú Cuội', end: 'cuoi' } ] },
+  tt_doi: { t: 4, loc: 'doi', who: [], o: { moon: 1 }, text: 'Đỉnh đồi lộng gió, trăng to như cái mâm bạc treo ngay trên ngọn đa. Dưới chân đồi, đèn đoàn rước lấp lánh như đom đóm.', ch: [
+    { l: 'Đặt chú gà tò he ngắm trăng cùng', need: { it: 'tohe' }, end: 'tohe' },
+    { l: 'Treo đèn lên cành đa', need: { it: 'sao' }, end: 'dentreo' },
+    { l: 'Nằm ngắm trăng một mình', end: 'mottrang' } ] },
+});
+
+Object.assign(ENDS, {
+  bongtay:  { sid: 'giong', n: 'Rạp chiếu bóng', loc: 'nha', t: 4, w: 'drip', o: { who: ['ba'], fire: 1 }, hint: 'Giữ đèn pin tới tối', p: 'Bạn chiếu đèn pin lên vách, đan tay thành con chó, con chim, con thỏ. Bà cười chảy cả nước mắt, còn chỉ bạn làm con cò. Mất điện mà vui hơn có điện.' },
+  caro:     { sid: 'giong', n: 'Cá rô sau mưa', loc: 'nha', t: 4, w: 'drip', o: { who: ['ba'], fire: 1 }, hint: 'Bắt cá khi mưa vừa tạnh', p: 'Con cá rô nướng trên bếp củi, da vàng giòn, thơm cả gian bếp. Ngoài kia trời vẫn rả rích, trong bếp thì ấm sực.' },
+  vien:     { sid: 'giong', n: 'Chú chó lấm bùn', loc: 'ngo', t: 4, w: 'drip', o: { who: ['ti'], dog: 1 }, hint: 'Đưa con Vện về nhà', p: 'Vện đã được tắm sạch, nằm cuộn trong ổ rơm. Thấy bạn, nó vẫy đuôi lia lịa rồi liếm tay bạn. Tí bảo từ nay Vện là chó của cả hai đứa.' },
+  anhhung:  { sid: 'giong', n: 'Người hùng của xóm', loc: 'nha', t: 4, w: 'drip', o: { who: ['ong'], fire: 1 }, hint: 'Cứu con đò bị nước cuốn', p: 'Ông lão đội mưa mang sang một xâu cá và nải chuối: “Cảm ơn cháu, không có cháu thì mất đò rồi.” Bà nhìn bạn, tự hào ra mặt.' },
+  namthin:  { sid: 'giong', n: 'Chuyện bão năm Thìn', loc: 'nha', t: 4, w: 'rain', o: { who: ['ba'], fire: 1 }, hint: 'Hỏi bà về những cơn bão cũ', p: 'Bà kể tiếp chuyện năm Thìn, cả làng nấu chung nồi cháo lớn, bọn trẻ ngủ thành dãy trên chiếu. “Bão thì sợ thật, nhưng người với người thương nhau hơn.”' },
+  thuyengiay:{ sid: 'giong', n: 'Hạm đội thuyền giấy', loc: 'nha', t: 0, o: { boats: 1, nome: 1 }, hint: 'Giữ lại chiếc thuyền giấy', p: 'Bạn ngủ quên với chiếc thuyền giấy trên tay. Sáng ra, bà đã gấp thêm cả chục chiếc, xếp thành hàng trên bậu cửa chờ bạn thả.' },
+  mua:      { sid: 'giong', n: 'Nghe mưa', loc: 'nha', t: 4, w: 'rain', o: { nome: 1 }, hint: 'Nằm nghe mưa đêm', p: 'Tiếng mưa trên mái ngói đều đều như ru. Bạn ngủ lúc nào không biết, mơ thấy mình đi trên cánh đồng sau mưa.' },
+  ongdia:   { sid: 'trungthu', n: 'Ông Địa nhí', loc: 'dinh', t: 4, o: { lion: 1, kids: 1 }, hint: 'Mua mặt nạ ở chợ chiều rằm', p: 'Bạn đeo mặt nạ, phe phẩy quạt mo, lắc lư dẫn đầu con lân. Cả sân đình cười nghiêng ngả. Đội lân xin bạn năm sau đóng ông Địa tiếp.' },
+  thiden:   { sid: 'trungthu', n: 'Hội thi đèn', loc: 'dinh', t: 4, o: { kids: 1 }, hint: 'Mang đèn ông sao đi thi', p: 'Chiếc đèn ông sao của bà được giải nhì, phần thưởng là một túi kẹo lạc. Bạn chạy ngay về khoe bà.' },
+  giaitulam:{ sid: 'trungthu', n: 'Giải đèn tự làm', loc: 'dinh', t: 4, o: { kids: 1, who: ['ti'] }, hint: 'Tự tay làm đèn rồi đi thi', p: 'Ban giám khảo phát hiện đèn của bạn là tự làm, dù méo một cánh. Họ trao riêng một giải “Đôi tay khéo nhất”. Đó là tấm giấy khen đầu tiên bạn treo ở nhà bà.' },
+  phaco:    { sid: 'trungthu', n: 'Phá cỗ', loc: 'dinh', t: 4, o: { kids: 1 }, hint: 'Ở lại sân đình tới lúc phá cỗ', p: 'Cụ trưởng thôn hô phá cỗ, lũ trẻ ùa vào. Bạn giành được múi bưởi to nhất và miếng bánh nướng thập cẩm. Trăng lên cao, sân đình vẫn rộn tiếng cười.' },
+  cachep:   { sid: 'trungthu', n: 'Cá chép vượt sông', loc: 'song', t: 4, o: { float: 1, moon: 1, who: ['ba'] }, hint: 'Có đèn cá chép khi ra bờ sông', p: 'Đèn cá chép trôi chầm chậm theo dòng, ánh nến lung linh trên mặt nước. Bà bảo cá chép vượt được sông thì hóa rồng, điều ước sẽ thành.' },
+  banhba:   { sid: 'trungthu', n: 'Miếng bánh chia đôi', loc: 'song', t: 4, o: { moon: 1, who: ['ba'] }, hint: 'Để dành bánh cho bà', p: 'Bạn bẻ chiếc bánh dẻo làm đôi, phần to đưa bà. Bà ăn chậm rãi, bảo ngọt hơn bánh của mọi năm. Hai bà cháu ngồi tới khi trăng lên đỉnh đầu.' },
+  cuoi:     { sid: 'trungthu', n: 'Chú Cuội', loc: 'song', t: 4, o: { moon: 1, who: ['ba'] }, hint: 'Ngắm trăng bên bà', p: 'Bà kể chuyện cây đa thần bay lên cung trăng, kéo theo chú Cuội. Bạn nheo mắt nhìn mãi và hình như thấy cả bóng cây đa thật.' },
+  tohe:     { sid: 'trungthu', n: 'Bạn tò he', loc: 'doi', t: 4, o: { moon: 1 }, hint: 'Mang tò he lên đồi', p: 'Bạn đặt chú gà tò he lên rễ đa, quay mặt về phía trăng. Hai đứa “ngắm trăng” cùng nhau, gió thổi mát rượi. Bạn kể cho tò he nghe hết chuyện mùa hè.' },
+  dentreo:  { sid: 'trungthu', n: 'Ngọn đèn trên đồi', loc: 'doi', t: 4, o: { moon: 1, treelamp: 1 }, hint: 'Mang đèn ông sao lên đồi', p: 'Bạn treo đèn ông sao lên cành đa. Từ dưới làng nhìn lên, ai cũng thấy một ngôi sao đỏ sáng trên đỉnh đồi. Bà bảo nhìn là biết cháu bà ở đó.' },
+  mottrang: { sid: 'trungthu', n: 'Trăng của riêng mình', loc: 'doi', t: 4, o: { moon: 1 }, hint: 'Lên đồi đón trăng', p: 'Không đèn, không bánh, chỉ có bạn và vầng trăng thật to. Tiếng trống dưới làng vọng lên xa xăm. Một Trung thu yên lặng mà bạn sẽ nhớ mãi.' },
+});
+
+Object.values(ENDS).forEach(e => { e.sid = e.sid || 'he'; });
+const STORIES = [
+  { id: 'he', n: 'Một ngày hè', start: 'sang' },
+  { id: 'giong', n: 'Ngày giông về', start: 'g_sang' },
+  { id: 'trungthu', n: 'Đêm Trung thu', start: 'tt_chieu' },
+];
 const END_IDS = Object.keys(ENDS);
+const endsOf = sid => END_IDS.filter(k => ENDS[k].sid === sid);
+const gotOf = sid => endsOf(sid).filter(k => save.e[k]).length;
 
 /* ===== Vẽ cảnh pixel ===== */
 const cv = $('cv'), cx = cv.getContext('2d');
@@ -292,6 +394,7 @@ const SP = {
   ba: { r: ['..ggg..', '.ggggg.', '.gsssg.', '..sss..', '.bbbbb.', 'b.bbb.b', 's.bbb.s', '..bbb..', '..kkk..', '..kkk..', '..f.f..'], p: { g: '#d6d6d0', s: '#e8b48c', b: '#8a5a3c', k: '#2a2a2a', f: '#2b1d14' } },
   ti: { r: ['...y...', '.yyyyy.', 'yyyyyyy', '.hsssh.', '..sss..', '.wwwww.', 's.www.s', '..nnn..', '..n.n..', '..f.f..'], p: { y: '#e6c56a', h: '#2b1d14', s: '#d9a070', w: '#f4f4ee', n: '#3c6a3a', f: '#2b1d14' } },
   ong: { r: ['.yyyyy.', 'yyyyyyy', '.gsssg.', '..sgs..', '.cccc..', 'c.ccc.c', 's.ccc.s', '..ccc..', '..kkk..', '..k.k..', '..f.f..'], p: { y: '#d8b860', g: '#e0e0dc', s: '#c88a5c', c: '#4a6a8a', k: '#2a2a2a', f: '#2b1d14' } },
+  cho: { r: ['.....bb.', 'b...bbbk', '.bbbbbb.', '.bbbbb..', '.b.b.b..'], p: { b: '#a8743a', k: '#2a1a10' } },
   meo: { r: ['o.o....', 'ooo...o', 'ooooo.o', 'ooooooo', '.o..o..'], p: { o: '#e09a4a' } },
   npc: { r: ['..hhh..', '.hsssh.', '..sss..', '.ccccc.', 'c.ccc.c', '..ccc..', '..k.k..', '..k.k..'], p: { h: '#2b1d14', s: '#e8b48c', c: '#5a7ac8', k: '#2a2a2a' } },
 };
@@ -302,9 +405,14 @@ const lerp = (a, b, k) => { const p = s => [1, 3, 5].map(i => parseInt(s.substr(
 function hills(c, y0, amp, col, seed) { for (let x = 0; x < W; x++) { const h = Math.round(y0 - Math.sin(x * .045 + seed) * amp - Math.sin(x * .12 + seed * 2) * amp * .4); R(c, x, h, 1, H - h, col); } }
 const hillY = x => Math.round(94 - x * .32 - Math.sin(x * .04) * 4);
 
-function sky(c, t, f) {
-  const [a, b] = SKY[t];
+function sky(c, t, f, w, o) {
+  o = o || {};
+  const gray = w === 'rain' || w === 'cloud' || w === 'wind';
+  const [a, b] = gray ? (t >= 3 ? ['#1a2034', '#3a4258'] : ['#5a6474', '#a4acb6']) : SKY[t];
   for (let y = 0; y < 70; y += 4) R(c, 0, y, W, 4, lerp(a, b, Math.min(1, y / 62)));
+  if (gray) { for (let i = 0; i < 5; i++) { const x = ((i * 43 + f * (w === 'wind' ? .8 : .2)) % (W + 50)) - 25, y = 6 + (i % 3) * 8; blob(c, x, y, 7, '#6a7282'); blob(c, x + 9, y + 2, 6, '#5a6272'); blob(c, x - 8, y + 2, 5, '#7a8292'); } return; }
+  if (w === 'rainbow') ['#e8574a', '#f0a040', '#f0e060', '#6ac06a', '#4a90e0', '#8a6ad0'].forEach((col, k) => { c.globalAlpha = .55; for (let x = 0; x < W; x++) { const r = 70 - k * 2, d = x - 80; if (Math.abs(d) < r) R(c, x, 74 - Math.sqrt(r * r - d * d), 1, 2, col); } c.globalAlpha = 1; });
+  if (t === 4 && o.moon) { const r = rnd(7); for (let i = 0; i < 30; i++) R(c, r() * W | 0, r() * 50 | 0, 1, 1, '#c8d0ff'); c.globalAlpha = .2; blob(c, 62, 20, 17, '#fff3c4'); c.globalAlpha = 1; blob(c, 62, 20, 12, '#fff6d0'); blob(c, 58, 17, 3, '#ece0b0'); blob(c, 66, 24, 2, '#ece0b0'); return; }
   if (t === 4) { const r = rnd(7); for (let i = 0; i < 40; i++) { const x = r() * W | 0, y = r() * 50 | 0; if ((i + (f >> 3)) % 9) R(c, x, y, 1, 1, i % 5 ? '#c8d0ff' : '#fff'); } blob(c, 30, 16, 6, '#fff3c4'); blob(c, 28, 15, 2, '#efe0a8'); }
   else {
     const sun = [[22, 34, '#fff2c8'], [80, 10, '#fff8d8'], [128, 22, '#ffe7a8'], [128, 50, '#ffb066']][t];
@@ -405,6 +513,8 @@ function people(c, loc, s, o, f, who) {
   const xMe = { nha: 62, cho: 70, song: 56, songcong: 70, dong: 70, doi: 92, luytre: 74, ngo: 74, dinh: 60 }[loc];
   if (!o.nome) stand('me', xMe, false);
   (who || []).forEach((k, i) => stand(k, xMe + (i % 2 ? -14 : 14) * (i + 1), true));
+  if (o.dog) spr(c, SP.cho.r, xMe - 12, FOOT[loc] - 5, SP.cho.p, (f >> 3) % 2);
+  if (o.boats) for (let i = 0; i < 5; i++) spr(c, ITEMS.thuyen.r, 84 + i * 10, 68, ITEMS.thuyen.p);
   if (s.it.meo && !o.nome && o.cat !== 'tree') { const y = (loc === 'doi' ? hillY(xMe - 7) + 1 : FOOT[loc]) - 5; spr(c, SP.meo.r, xMe - 9, y, SP.meo.p, (f >> 4) % 2); }
 }
 
@@ -423,6 +533,7 @@ function lights(c, loc, t, s, o, f) {
     const n = o.ff || (loc === 'song' || loc === 'luytre' || loc === 'dong' ? 12 : 0);
     for (let i = 0; i < n; i++) { if ((i * 7 + (f >> 2)) % 5 === 0) continue; const x = (i * 37 + Math.sin(f * .03 + i) * 12) % W, y = 46 + (i * 13) % 44 + Math.cos(f * .04 + i * 2) * 4; glow(Math.abs(x), y, '#d8ff6a', 2); }
   }
+  if (o.treelamp) { spr(c, ITEMS.sao.r, 112, 36 + Math.round(Math.sin(f * .1)), ITEMS.sao.p); c.globalAlpha = .25; blob(c, 116, 40, 8, '#ff7a4a'); c.globalAlpha = 1; }
   if (o.kite || (s.f.bay && t >= 2 && t < 4 && loc !== 'luytre')) {
     const kx = 46 + Math.sin(f * .05) * 6, ky = 14 + Math.cos(f * .07) * 3;
     spr(c, ITEMS.dieu.r, kx, ky, ITEMS.dieu.p);
@@ -430,23 +541,31 @@ function lights(c, loc, t, s, o, f) {
   }
 }
 
+function weather(c, w, t, f) {
+  if (w === 'rain') { c.globalAlpha = .55; for (let i = 0; i < 70; i++) R(c, (i * 37 + f * 2) % W, (i * 23 + f * 11) % H, 1, 4, '#cfe0ff'); c.globalAlpha = 1; }
+  if (w === 'drip') { c.globalAlpha = .45; for (let i = 0; i < 14; i++) R(c, (i * 53 + f) % W, (i * 31 + f * 6) % H, 1, 3, '#cfe0ff'); c.globalAlpha = 1; }
+  if (w === 'wind') for (let i = 0; i < 12; i++) R(c, (i * 41 + f * 5) % W, (i * 17 + Math.sin(f * .3 + i) * 6 + 40) % H, 2, 1, i % 2 ? '#7ab04a' : '#c8a040');
+}
 function render(c, view, f) {
-  const { loc, t, s, o, who } = view;
-  sky(c, t, f);
+  const { loc, t, s, o, who, w } = view;
+  sky(c, t, f, w, o);
   lx.clearRect(0, 0, W, H);
   drawLoc(lx, loc, t, s, o, f);
   people(lx, loc, s, o, f, who);
   const tn = TINT[t];
-  if (tn) { lx.globalCompositeOperation = 'source-atop'; lx.globalAlpha = tn[1]; R(lx, 0, 0, W, H, tn[0]); lx.globalAlpha = 1; lx.globalCompositeOperation = 'source-over'; }
+  const tint = (col, a) => { lx.globalCompositeOperation = 'source-atop'; lx.globalAlpha = a; R(lx, 0, 0, W, H, col); lx.globalAlpha = 1; lx.globalCompositeOperation = 'source-over'; };
+  if (tn) tint(tn[0], tn[1]);
+  if (w === 'rain' || w === 'cloud' || w === 'wind') tint('#3a4a66', w === 'rain' ? .3 : .14);
   c.drawImage(L, 0, 0);
   lights(c, loc, t, s, o, f);
+  weather(c, w, t, f);
 }
 
 /* ===== Trạng thái ván ===== */
 let S, view, frame = 0, trans = null, phase = 'title', busy = false;
 const ORDER = []; for (let y = 0; y < H; y += 10) for (let x = 0; x < W; x += 10) ORDER.push([x, y]);
 ORDER.sort(() => Math.random() - .5);
-function newRun() { S = { node: 'sang', st: { than: 0, tomo: 0, yen: 0 }, it: {}, f: {}, path: [] }; }
+function newRun(sid) { sid = sid || 'he'; S = { sid, node: STORIES.find(x => x.id === sid).start, st: { than: 0, tomo: 0, yen: 0 }, it: {}, f: {}, path: [] }; }
 const val = (v, s) => typeof v === 'function' ? v(s) : v;
 function setView(v) { ox.drawImage(cv, 0, 0); trans = { t0: performance.now() }; view = v; }
 
@@ -503,17 +622,17 @@ function title() {
   setView({ loc: 'nha', t: 0, s: S, o: {}, who: ['ba'] }); dayBar(-1);
   $('where').textContent = 'Một ngày hè ở quê bà';
   const n = Object.keys(save.e).length;
-  setText('<b style="font-size:22px;font-weight:800;display:block;line-height:1.2">Ngã rẽ mùa hè</b>Mỗi lựa chọn mở ra một ngả đường, mỗi ngả đường dẫn tới một đêm khác nhau. Ngày hôm nay sẽ kết thúc ra sao?');
+  setText('<b style="font-size:22px;font-weight:800;display:block;line-height:1.2">Ngã rẽ mùa hè</b>Ba câu chuyện ở quê bà. Mỗi lựa chọn mở ra một ngả đường, mỗi ngả đường dẫn tới một kết thúc khác nhau.');
   $('gains').innerHTML = ''; cap.style.visibility = 'hidden'; $('bag').style.display = 'none';
   clearArms();
-  addArm(0, 'Bắt đầu một ngày', n ? 'Đã sống qua ' + (save.runs || 0) + ' ngày' : 'Khoảng 3 phút', 'go', () => { sfx('flip'); start(); });
-  addArm(1, 'Sổ kỷ niệm', gi('book', { size: 13 }) + n + '/' + END_IDS.length + ' kết thúc', '', () => { sfx('tap'); album(); });
+  STORIES.forEach((st, i) => addArm(i, st.n, gotOf(st.id) + '/' + endsOf(st.id).length + ' kết thúc', i ? '' : 'go', () => { sfx('flip'); start(st.id); }));
+  addArm(STORIES.length, 'Sổ kỷ niệm', gi('book', { size: 13 }) + n + '/' + END_IDS.length + ' kết thúc', '', () => { sfx('tap'); album(); });
 }
-function start() { phase = 'play'; newRun(); cap.style.visibility = ''; $('bag').style.display = ''; drawCap(); drawBag(); show('sang'); }
+function start(sid) { phase = 'play'; newRun(sid); cap.style.visibility = ''; $('bag').style.display = ''; drawCap(); drawBag(); show(S.node); }
 
 function show(id) {
   const nd = N[id]; S.node = id; busy = false;
-  setView({ loc: nd.loc, t: nd.t, s: S, o: { cat: nd.cat && !S.it.meo ? nd.cat : '' }, who: val(nd.who, S) });
+  setView({ loc: nd.loc, t: nd.t, w: nd.w, s: S, o: Object.assign({ cat: nd.cat && !S.it.meo ? nd.cat : '' }, nd.o), who: val(nd.who, S) });
   dayBar(nd.t);
   $('where').textContent = TIME[nd.t] + ' · ' + PLACE[nd.loc];
   setText(val(nd.text, S)); $('gains').innerHTML = '';
@@ -554,14 +673,14 @@ function topStat() {
   if (e[0][1] === e[1][1]) return 'Một ngày cân bằng, có đủ cả niềm vui, sự tò mò và yên ả.';
   return { than: 'Hôm nay bạn là đứa cháu ấm áp, ai gặp cũng quý.', tomo: 'Hôm nay bạn là nhà thám hiểm nhỏ của làng.', yen: 'Hôm nay bạn sống chậm, nghe được cả tiếng ve.' }[e[0][0]];
 }
-function endView(id, s) { const e = ENDS[id]; return { loc: e.loc, t: e.t, s: s || { it: {}, f: {}, st: {} }, o: e.o, who: e.o.who || [] }; }
+function endView(id, s) { const e = ENDS[id]; return { loc: e.loc, t: e.t, w: e.w, s: s || { it: {}, f: {}, st: {} }, o: e.o, who: e.o.who || [] }; }
 let endTimer = null;
 function ending(id) {
   phase = 'end'; const e = ENDS[id], first = !save.e[id];
   save.e[id] = (save.e[id] || 0) + 1; save.runs = (save.runs || 0) + 1; store();
   setView(endView(id, S)); dayBar(5);
-  const n = Object.keys(save.e).length;
-  $('eStamp').textContent = first ? 'Mới! ' + n + '/' + END_IDS.length : n + '/' + END_IDS.length;
+  const tot = endsOf(e.sid).length, n = gotOf(e.sid);
+  $('eStamp').textContent = first ? 'Mới! ' + n + '/' + tot : n + '/' + tot;
   $('eStamp').className = 'stamp' + (first ? '' : ' old');
   $('eT').textContent = e.n; $('eP').textContent = val(e.p, S); $('eEpi').textContent = topStat();
   $('eTrail').innerHTML = '<b>Con đường của bạn:</b> ' + S.path.join(' → ');
@@ -569,16 +688,17 @@ function ending(id) {
   sfx(first ? 'win' : 'level');
   const ec = $('eCv').getContext('2d'), v = endView(id, S); let f = 0;
   clearInterval(endTimer); endTimer = setInterval(() => { if (!$('ending').classList.contains('on')) return clearInterval(endTimer); render(ec, v, f++); }, 100);
-  if (n === END_IDS.length && first) setTimeout(() => { $('eEpi').textContent += ' Bạn đã sống trọn mọi ngả rẽ của mùa hè này!'; }, 300);
+  if (n === tot && first) setTimeout(() => { $('eEpi').textContent += ' Bạn đã đi hết mọi ngả rẽ của câu chuyện này!'; }, 300);
 }
-$('eAgain').onclick = () => { sfx('flip'); $('ending').classList.remove('on'); start(); };
+$('eAgain').onclick = () => { sfx('flip'); $('ending').classList.remove('on'); start(S.sid); };
 $('eAlbum').onclick = () => { $('ending').classList.remove('on'); album(); };
 
 function album() {
   const g = $('aGrid'); g.innerHTML = '';
   $('aCount').textContent = Object.keys(save.e).length + '/' + END_IDS.length;
-  END_IDS.forEach(id => {
+  END_IDS.forEach((id, k) => {
     const e = ENDS[id], d = document.createElement('div');
+    if (!k || ENDS[END_IDS[k - 1]].sid !== e.sid) { const st = STORIES.find(x => x.id === e.sid); g.insertAdjacentHTML('beforeend', '<h3 class="ah">' + st.n + ' <small>' + gotOf(st.id) + '/' + endsOf(st.id).length + '</small></h3>'); }
     if (save.e[id]) {
       d.className = 'pc'; const c = document.createElement('canvas'); c.width = W; c.height = H; c.className = 'px'; c.style.width = '100%';
       render(c.getContext('2d'), endView(id), 40); d.appendChild(c); d.append(e.n);
