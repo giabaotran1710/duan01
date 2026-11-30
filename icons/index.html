@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kho icon 2D</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#120f1c;--bg2:#1d1830;--ink:#ece8ff;--dim:#9d96c0;--line:#2e2747;--acc:#b2eff0}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(120% 80% at 50% 110%,#2a1d4a 0,var(--bg) 60%);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 16px 60px}
+h1{margin:0;font-size:26px;letter-spacing:.3px;display:flex;align-items:center;gap:10px}
+.sub{color:var(--dim);margin:4px 0 18px}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 0;background:linear-gradient(var(--bg) 70%,transparent)}
+input[type=search]{flex:1 1 180px;min-width:0;background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 12px;font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:999px;padding:5px 10px 5px 6px;font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip i{width:16px;height:16px;border-radius:50%;display:block}
+.chip[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+label.sz{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:1.5px;color:var(--dim);margin:26px 0 10px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cell,92px),1fr));gap:6px}
+.ic{background:none;border:1px solid transparent;border-radius:12px;color:var(--ink);padding:12px 4px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit}
+.ic:hover,.ic:focus-visible{background:rgba(255,255,255,.04);border-color:var(--line);outline:none}
+.ic span{font-size:11.5px;color:var(--dim);text-align:center;line-height:1.2}
+.ic.sel{border-color:var(--acc)}
+#panel{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:#1b1630ee;backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:14px;display:none;gap:14px;align-items:center;box-shadow:0 10px 40px #0008}
+#panel.on{display:flex}
+#panel .big{flex:none;width:76px;height:76px;display:grid;place-items:center;background:var(--bg);border-radius:12px}
+#panel .txt{min-width:0;flex:1}
+#panel b{display:block}
+#panel code{display:block;font-size:12px;color:var(--acc);white-space:nowrap;overflow:auto;padding:6px 0}
+#panel .acts{display:flex;gap:6px;flex-wrap:wrap}
+#panel button{border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.guide{margin-top:34px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px}
+.guide pre{white-space:pre-wrap;color:var(--acc);font-size:12.5px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><i data-gi="chest" data-grad data-size="34"></i>Kho icon 2D</h1>
+  <p class="sub" id="count">Icon khối đặc tự vẽ bằng SVG, dùng chung cho mọi game. Bấm vào icon để lấy mã.</p>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Tìm icon (tim, kiếm, mèo...)">
+    <div class="chips" id="pals"></div>
+    <label class="sz">Cỡ <input type="range" id="sz" min="24" max="72" value="40"></label>
+  </div>
+  <div id="list"></div>
+  <div class="guide">
+    <b>Cách dùng trong game</b>
+    <pre>&lt;script src="../icons/icons.js"&gt;&lt;/script&gt;
+&lt;i data-gi="heart"&gt;&lt;/i&gt;                         màu theo chữ (color)
+&lt;i data-gi="sword" data-grad&gt;&lt;/i&gt;               gradient hồng - xanh ngọc - tím
+&lt;i data-gi="coin" data-grad="vang" data-size="32"&gt;&lt;/i&gt;
+&lt;i data-gi="star" data-grad="#ffffff,#ffd34d"&gt;&lt;/i&gt;   tự chọn màu
+GI.svg('heart', {grad:'lua', size:24})   GI.mount(vùng mới)   GI.draw(ctx, 'star', x, y, 32, 'vang')</pre>
+  </div>
+</div>
+<div id="panel" role="dialog" aria-label="Chi tiết icon">
+  <div class="big" id="pbig"></div>
+  <div class="txt"><b id="pname"></b><code id="pcode"></code>
+    <div class="acts"><button id="cp">Chép mã</button><button id="dl">Tải SVG</button><button id="px">Đóng</button></div>
+  </div>
+</div>
+<script src="icons.js?v=20261201"></script>
+<script>
+(function () {
+  var pal = 'mong', size = 40, sel = null;
+  var pals = [['mong', 'Mộng'], ['vang', 'Vàng'], ['lua', 'Lửa'], ['la', 'Lá'], ['bang', 'Băng'], ['dem', 'Đêm'], ['bac', 'Bạc'], ['', 'Một màu']];
+  var $ = function (id) { return document.getElementById(id); };
+  try { pal = localStorage.getItem('gi-pal') ?? pal; } catch (e) {}
+  $('pals').innerHTML = pals.map(function (p) {
+    var c = p[0] ? GI.pal[p[0]] : ['#ece8ff', '#ece8ff'];
+    return '<button class="chip" data-p="' + p[0] + '"><i style="background:linear-gradient(135deg,' + c.join(',') + ')"></i>' + p[1] + '</button>';
+  }).join('');
+  function draw() {
+    var q = $('q').value.trim().toLowerCase(), html = '', n = 0;
+    Object.keys(GI.cats).forEach(function (cat) {
+      var items = GI.list(cat).filter(function (k) { var i = GI.info(k); return !q || k.indexOf(q) >= 0 || i.label.toLowerCase().indexOf(q) >= 0; });
+      if (!items.length) return;
+      n += items.length;
+      html += '<h2>' + GI.cats[cat] + ' · ' + items.length + '</h2><div class="grid">' + items.map(function (k) {
+        return '<button class="ic' + (k === sel ? ' sel' : '') + '" data-k="' + k + '">' + GI.svg(k, { grad: pal || null, size: size }) + '<span>' + GI.info(k).label + '</span></button>';
+      }).join('') + '</div>';
+    });
+    $('list').innerHTML = html || '<p class="sub">Không có icon nào khớp.</p>';
+    $('count').textContent = GI.list().length + ' icon khối đặc tự vẽ bằng SVG, dùng chung cho mọi game. Bấm vào icon để lấy mã.';
+    document.querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.p === pal); });
+    document.documentElement.style.setProperty('--cell', Math.max(80, size + 44) + 'px');
+  }
+  function code(k) { return '<i data-gi="' + k + '"' + (pal ? (pal === 'mong' ? ' data-grad' : ' data-grad="' + pal + '"') : '') + '></i>'; }
+  function open(k) {
+    sel = k;
+    $('pbig').innerHTML = GI.svg(k, { grad: pal || null, size: 56 });
+    $('pname').textContent = GI.info(k).label + ' · ' + k;
+    $('pcode').textContent = code(k);
+    $('panel').classList.add('on');
+    document.querySelectorAll('.ic').forEach(function (b) { b.classList.toggle('sel', b.dataset.k === k); });
+  }
+  $('list').addEventListener('click', function (e) { var b = e.target.closest('.ic'); if (b) open(b.dataset.k); });
+  $('pals').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
+    pal = b.dataset.p; try { localStorage.setItem('gi-pal', pal); } catch (er) {}
+    draw(); if (sel) open(sel);
+  });
+  $('q').addEventListener('input', draw);
+  $('sz').addEventListener('input', function () { size = +this.value; draw(); });
+  $('px').onclick = function () { $('panel').classList.remove('on'); sel = null; draw(); };
+  $('cp').onclick = function () {
+    var t = code(sel), b = this;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Đã chép'; }, function () { b.textContent = 'Chép tay ở trên'; });
+    setTimeout(function () { b.textContent = 'Chép mã'; }, 1500);
+  };
+  $('dl').onclick = function () {
+    var s = GI.svg(sel, { grad: pal || null, size: 256 }).replace(/currentColor/g, '#ffffff');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' }));
+    a.download = sel + '.svg'; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  };
+  draw();
+})();
+</script>
+</body>
+</html>
