@@ -28,6 +28,8 @@ FSH  = 'x/fisheefects/'
 R5   = 'x/512/The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/'
 G5   = R5 + 'General Sounds/'
 
+TDB  = 'td/bachdang/'   # tiếng tải từ tiengdong.com cho Trận cọc Bạch Đằng (tên tệp gốc ở NGUON.txt)
+
 def jw(s): return J + 'jingles_' + s.rstrip('0123456789') + '/jingles_' + s + '.ogg'
 
 BANKS = {
@@ -298,5 +300,28 @@ BANKS = {
     'jump':   [('x/misc/balloon_inflate.ogg', {'len': .5, 'db': -6})],
     'tap':    [(UI+'click_002.ogg', {'db': -4})],
     'level':  [jw('PIZZA03')], 'lose': [jw('PIZZA05')],
+  },
+  # Trận cọc Bạch Đằng: thuyền nan chèo trên sông, đóng cọc gỗ, trống trận, cồng chiêng, nước triều
+  'cocbachdang': {
+    'move':   [(TDB+'cheo_thuyen.mp3', {'off': 2.36, 'len': .35, 'af': 'highpass=f=150,lowpass=f=4000', 'db': -4}),
+               (TDB+'cheo_thuyen.mp3', {'off': 7.96, 'len': .35, 'af': 'highpass=f=150,lowpass=f=4000', 'db': -4}),
+               (TDB+'cheo_thuyen.mp3', {'off': 12.40, 'len': .35, 'af': 'highpass=f=150,lowpass=f=4000', 'db': -4})],
+    'select': [(TDB+'go_mo.mp3', {'off': .78, 'len': .18, 'af': 'lowpass=f=3500', 'db': -8}), (WM+'wood_hit_06.ogg', {'af': 'lowpass=f=4000', 'db': -8})],
+    'place':  [(WM+'wood_hammer_01.ogg', {'mix': [(TDB+'trong_xungkich.mp3', {'off': 11.05, 'len': .25, 'af': 'lowpass=f=400', 'db': -8})]}),
+               (WM+'wood_hammer_02.ogg', {'mix': [(TDB+'trong_xungkich.mp3', {'off': 11.05, 'len': .25, 'af': 'lowpass=f=400', 'db': -8})]}),
+               (TDB+'chat_cay.mp3', {'off': .55, 'len': .4, 'af': 'lowpass=f=4000'})],
+    'tap':    [(WM+'wood_hit_09.ogg', {'af': 'lowpass=f=5000', 'db': -8})],
+    'undo':   [(WAT+'splash_10.ogg', {'af': 'areverse,lowpass=f=3500', 'db': -6})],
+    'warn':   [(TDB+'trong_xungkich.mp3', {'off': 11.05, 'len': .6, 'af': 'lowpass=f=1200'}),
+               (TDB+'trong_xungkich.mp3', {'off': 6.33, 'len': .45, 'af': 'lowpass=f=1200'})],
+    'level':  [(TDB+'chieng.mp3', {'off': 1.29, 'pre': 1.1, 'af': 'lowpass=f=3000,afade=t=out:st=2.15:d=0.2', 'db': -2,
+                'mix': [(TDB+'trong.mp3', {'off': 1.0, 'len': 1.1, 'at': .05, 'af': 'lowpass=f=1500', 'db': -6})]})],
+    'boom':   [(TDB+'chat_cay.mp3', {'off': 9.75, 'af': 'lowpass=f=4500', 'mix': [(TDB+'trong_xungkich.mp3', {'off': 21.15, 'len': .4, 'at': .04, 'af': 'lowpass=f=300', 'db': -10})]}),
+               (WM+'wood_breaking_01.ogg', {'af': 'lowpass=f=5000', 'mix': [(TDB+'trong_xungkich.mp3', {'off': 21.15, 'len': .4, 'af': 'lowpass=f=300', 'db': -6})]})],
+    'splash': [(WAT+'splash_04.ogg', {'af': 'lowpass=f=5000'}), (WAT+'splash_09.ogg', {'af': 'lowpass=f=5000'})],
+    'win':    [(TDB+'trong_xungkich.mp3', {'off': 20.98, 'af': 'lowpass=f=5000'})],
+    'lose':   [(TDB+'chieng.mp3', {'off': 1.29, 'pre': 1.7, 'af': 'asetrate=44100*0.7,aresample=44100,lowpass=f=1800',
+                'mix': [(TDB+'trong_xungkich.mp3', {'off': 23.3, 'len': 1.6, 'at': .1, 'af': 'lowpass=f=900', 'db': -3})]})],
+    'whoosh': [(WAT+'loop_water_01.ogg', {'len': .7, 'af': 'lowpass=f=4000', 'mix': [(SW+'7.wav', {'af': 'lowpass=f=3000', 'db': -4})]})],
   },
 }
