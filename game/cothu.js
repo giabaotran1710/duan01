@@ -944,6 +944,13 @@ lastRedMove = null;
     if (doRender) render(); else syncTurnUI();
   }
 
+  // Tiếng kêu của con vật khi chạm vào quân; quân còn nấp trong cỏ thì không kêu để khỏi lộ.
+  function animalCry(piece) {
+    if (!window.SFX || !piece) return;
+    if (upMode && !revealedIds.has(piece.id)) { SFX.play('select'); return; }
+    SFX.play('thu_' + piece.type, { vol: 0.9 });
+  }
+
  function onCellClick(x, y) {
     if (humanBusy || state.tideAnimating || state.winner || state.turn === AI_SIDE || aiThinking) return;
 
@@ -971,10 +978,11 @@ lastRedMove = null;
             }
             state.selectedId = clickedPiece.id;
             state.legal = legalMoves(clickedPiece);
-            if (window.SFX) SFX.play('select');
+            animalCry(clickedPiece);
             setStatus(`Đã chọn ${pieceDefs[clickedPiece.type].name}. Chạm ô sáng để đi.`);
             render();
         } else {
+            if (clickedPiece) animalCry(clickedPiece);
             setStatus(`Đến lượt ${sideName(state.turn)}. Hãy chọn quân của mình.`);
         }
         return;
@@ -1007,6 +1015,7 @@ lastRedMove = null;
         }
         state.selectedId = clickedPiece.id;
         state.legal = legalMoves(clickedPiece);
+        animalCry(clickedPiece);
         setStatus(`Đã chọn ${pieceDefs[clickedPiece.type].name}.`);
         render();
         return;
