@@ -1,0 +1,107 @@
+/* Nút về Trang chủ cho các game chưa có sẵn.
+ * Dùng: <script src="../home-btn.js?v=..." defer data-pos="tr" data-shape="tab" data-color="#3b82f6"></script>
+ *  data-pos      vị trí khi màn dọc: tl tr bl br (góc), lt lb rt rb (cạnh trái/phải, phần trên/dưới), tc bc (giữa trên/dưới)
+ *  data-pos-land vị trí khi màn ngang (bỏ trống thì dùng data-pos)
+ *  data-shape    round | tab | chip | square | leaf  (mỗi game một kiểu cho hợp chủ đề)
+ *  data-color    màu nền nút; data-ink màu biểu tượng
+ *  data-x / data-y  dịch thêm theo px (dương là vào trong màn)
+ * Bấm lần đầu nút mở ra "Về trang chủ?", bấm lần nữa trong 3 giây mới rời game, để không lỡ tay thoát giữa ván. */
+(function () {
+  'use strict';
+  var me = document.currentScript;
+  if (!me || window.__homeBtn) return;
+  window.__homeBtn = true;
+  var A = function (k, d) { var v = me.getAttribute('data-' + k); return v == null || v === '' ? d : v; };
+  var POS = A('pos', 'tr'), POS_L = A('pos-land', POS), SHAPE = A('shape', 'round');
+  var COLOR = A('color', 'rgba(15,23,42,.72)'), INK = A('ink', '#fff');
+  var DX = +A('x', 0) || 0, DY = +A('y', 0) || 0;
+  var HOME = new URL('./', me.src).href;
+
+  var css = '' +
+    '.hb-home{position:fixed;z-index:2147483000;display:flex;align-items:center;gap:6px;height:34px;min-width:34px;padding:0 8px;' +
+    'border:1.5px solid rgba(255,255,255,.5);background:var(--hb-c);color:var(--hb-i);font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;' +
+    'box-shadow:0 3px 10px rgba(0,0,0,.28);cursor:pointer;opacity:.82;-webkit-tap-highlight-color:transparent;touch-action:manipulation;' +
+    'transition:opacity .2s,transform .15s,padding .2s;box-sizing:border-box;user-select:none;-webkit-user-select:none}' +
+    '.hb-home:hover,.hb-home.hb-armed{opacity:1}.hb-home:active{transform:scale(.93)}' +
+    '.hb-home svg{width:18px;height:18px;flex:none;display:block}' +
+    '.hb-home .hb-t{display:none;white-space:nowrap}.hb-home.hb-armed .hb-t{display:inline}' +
+    '.hb-home.hb-chip .hb-t{display:inline;font-size:12px}' +
+    '.hb-round{border-radius:50%;padding:0;width:34px;justify-content:center}.hb-round.hb-armed{border-radius:17px;width:auto;padding:0 10px}' +
+    '.hb-square{border-radius:9px;justify-content:center}' +
+    '.hb-chip{border-radius:17px;padding:0 11px 0 9px}' +
+    '.hb-leaf{border-radius:16px 4px 16px 4px;justify-content:center}' +
+    '.hb-tab{border-radius:0;justify-content:center;height:38px;padding:0 9px}' +
+    '.hb-tab.hb-l{border-radius:0 12px 12px 0;border-left:0}.hb-tab.hb-r{border-radius:12px 0 0 12px;border-right:0}' +
+    '.hb-tab.hb-t0{border-radius:0 0 12px 12px;border-top:0}.hb-tab.hb-b0{border-radius:12px 12px 0 0;border-bottom:0}' +
+    '@media (prefers-reduced-motion:reduce){.hb-home{transition:none}}';
+
+  var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>';
+
+  function place(b) {
+    var land = window.innerWidth > window.innerHeight;
+    var p = land ? POS_L : POS;
+    var st = b.style;
+    st.top = st.bottom = st.left = st.right = st.transform = '';
+    b.classList.remove('hb-l', 'hb-r', 'hb-t0', 'hb-b0');
+    var tab = SHAPE === 'tab', g = tab ? 0 : 10;
+    var sT = 'env(safe-area-inset-top,0px)', sB = 'env(safe-area-inset-bottom,0px)';
+    var sL = 'env(safe-area-inset-left,0px)', sR = 'env(safe-area-inset-right,0px)';
+    var v = function (s, n) { return 'calc(' + s + ' + ' + n + 'px)'; };
+    var h = p.charAt(0), k = p.charAt(1);
+    if (p === 'tc' || p === 'bc') {
+      st.left = '50%'; st.transform = 'translateX(-50%)';
+      if (p === 'tc') { st.top = v(sT, g + DY); if (tab) b.classList.add('hb-t0'); }
+      else { st.bottom = v(sB, g + DY); if (tab) b.classList.add('hb-b0'); }
+    } else if (h === 'l' || h === 'r') {         // cạnh trái/phải: lt = trái, phía trên
+      if (h === 'l') { st.left = v(sL, g + DX); if (tab) b.classList.add('hb-l'); }
+      else { st.right = v(sR, g + DX); if (tab) b.classList.add('hb-r'); }
+      if (k === 't') st.top = 'calc(28% + ' + DY + 'px)'; else st.bottom = 'calc(28% + ' + DY + 'px)';
+    } else {                                     // góc: tl tr bl br
+      if (h === 't') st.top = v(sT, (tab ? 0 : g) + DY); else st.bottom = v(sB, (tab ? 0 : g) + DY);
+      if (k === 'l') st.left = v(sL, g + 4 + DX); else st.right = v(sR, g + 4 + DX);
+      if (tab) b.classList.add(h === 't' ? 'hb-t0' : 'hb-b0');
+    }
+  }
+
+  function init() {
+    if (document.querySelector('.hb-home')) return;
+    var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'hb-home hb-' + SHAPE;
+    b.setAttribute('data-no-scene', '');
+    b.setAttribute('aria-label', 'Về trang chủ');
+    b.title = 'Về trang chủ';
+    b.style.setProperty('--hb-c', COLOR);
+    b.style.setProperty('--hb-i', INK);
+    b.innerHTML = ICON + '<span class="hb-t">' + (SHAPE === 'chip' ? 'Trang chủ' : 'Về trang chủ?') + '</span>';
+    var t = null;
+    var stop = function (e) { e.stopPropagation(); };
+    ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend'].forEach(function (ev) {
+      b.addEventListener(ev, stop, { passive: true });
+    });
+    b.addEventListener('click', function (e) {
+      e.stopPropagation(); e.preventDefault();
+      if (!b.classList.contains('hb-armed')) {
+        b.classList.add('hb-armed');
+        if (SHAPE === 'chip') b.querySelector('.hb-t').textContent = 'Về trang chủ?';
+        clearTimeout(t);
+        t = setTimeout(function () {
+          b.classList.remove('hb-armed');
+          if (SHAPE === 'chip') b.querySelector('.hb-t').textContent = 'Trang chủ';
+        }, 3000);
+        return;
+      }
+      clearTimeout(t);
+      var go = function () { location.href = HOME; };
+      if (typeof window.sceneTransition === 'function') { try { window.sceneTransition(go); return; } catch (err) {} }
+      go();
+    });
+    document.body.appendChild(b);
+    place(b);
+    window.addEventListener('resize', function () { place(b); });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { place(b); }, 120); });
+  }
+  if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
+})();
