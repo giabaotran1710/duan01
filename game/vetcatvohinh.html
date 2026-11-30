@@ -64,14 +64,15 @@ h2{margin:0;font-family:Georgia,serif;font-size:32px}
 @keyframes newPop{from{opacity:0;transform:scale(.5)}}
 @media (prefers-reduced-motion:reduce){#sc.bump,#hitflash.on,#menu.show>*,#pause.show>*,#over.show>*,#over.show>.new.pop{animation:none}}
 </style><link rel="stylesheet" href="../footer.css?v=20261027174003">
+<script src="../icons/icons.js?v=20261201d"></script>
 </head><body>
 <div id="app">
  <header id="hud">
-  <button class="ib" id="bPause" aria-label="Tạm dừng"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+  <button class="ib" id="bPause" aria-label="Tạm dừng"><i data-gi="pause"></i></button>
   <div id="hearts"></div>
   <div id="lvl">MÀN<b id="lv">1</b></div>
   <div id="score"><span id="sc">0</span></div>
-  <button class="ib" id="bSnd" aria-label="Âm thanh"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wv" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#eef1ff" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <button class="ib" id="bSnd" aria-label="Âm thanh"><i data-gi="sound"></i></button>
  </header>
  <main id="board"><canvas id="cv"></canvas><div id="hitflash" aria-hidden="true"></div></main>
  <footer id="foot"><div id="hint"></div><div id="bar"><i></i></div></footer>
@@ -229,7 +230,7 @@ $('bAgain').onclick=()=>{Sfx.play('tap');startGame()};
 $('bPause').onclick=()=>{Sfx.play('tap');setPaused(true)};
 $('bRes').onclick=()=>{Sfx.play('tap');setPaused(false)};
 $('bMenu').onclick=$('bMenu2').onclick=goMenu;
-$('bSnd').onclick=()=>{St.d.snd=!St.d.snd;St.save();$('wv').style.display=St.d.snd?'':'none';Sfx.init();Sfx.play('tap')};
+$('bSnd').onclick=()=>{St.d.snd=!St.d.snd;St.save();$('bSnd').querySelector('[data-gi]').setAttribute('data-gi',St.d.snd?'sound':'mute');Sfx.init();Sfx.play('tap')};
 ['gesturestart','gesturechange','gestureend','contextmenu','dblclick'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 document.addEventListener('touchmove',e=>{if(e.target.closest('#board'))e.preventDefault()},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPaused(true)});
@@ -289,7 +290,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);ctx.d
 /* ---- loop ---- */
 let last=0;
 function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(dirty)layout();if(blocked||!cw)return;update(dt);draw()}
-St.load();$('wv').style.display=St.d.snd?'':'none';$('mB').textContent=St.d.best?`Kỷ lục: màn ${St.d.best} · ${St.d.bs} điểm`:'';
+St.load();$('bSnd').querySelector('[data-gi]').setAttribute('data-gi',St.d.snd?'sound':'mute');$('mB').textContent=St.d.best?`Kỷ lục: màn ${St.d.best} · ${St.d.bs} điểm`:'';
 syncHUD();$('bar').style.visibility='hidden';checkBlock();requestAnimationFrame(frame);
 </script><script src="../activity.js?v=20261103ban" defer></script>
 <footer class="tbFooter">Version: D20261027174003 &gt;&gt;&gt; developed by Tran Gia Bao</footer>

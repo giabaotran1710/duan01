@@ -38,7 +38,7 @@
     '@media (prefers-reduced-motion:reduce){.hb-home{transition:none}}';
 
   /* Icon lấy từ kho icon dùng chung (icons/icons.js) cho đồng bộ với các nút khác; chưa có kho thì tự nạp, trong lúc chờ dùng hình nét cũ. */
-  var ICONS_SRC = new URL('icons/icons.js?v=20261201c', me.src).href;
+  var ICONS_SRC = new URL('icons/icons.js?v=20261201d', me.src).href;
   function useGI(b) { var s = b.querySelector('svg'); if (window.GI && s) s.outerHTML = GI.svg('home'); }
   function needGI(b) {
     if (window.GI) return useGI(b);
