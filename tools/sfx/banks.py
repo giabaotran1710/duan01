@@ -324,7 +324,7 @@ BANKS = {
                 'mix': [(TDB+'trong_xungkich.mp3', {'off': 23.3, 'len': 1.6, 'at': .1, 'af': 'lowpass=f=900', 'db': -3})]})],
     'whoosh': [(WAT+'loop_water_01.ogg', {'len': .7, 'af': 'lowpass=f=4000', 'mix': [(SW+'7.wav', {'af': 'lowpass=f=3000', 'db': -4})]})],
   },
-  # Ngã rẽ mùa hè: lật trang khi chọn, steel drum nhẹ khi nhận đồ và khi mở kết thúc (tiếng lấy lại từ bộ Câu cá, Sudoku)
+  # Câu chuyện kỉ niệm: lật trang khi chọn, steel drum nhẹ khi nhận đồ và khi mở kết thúc (tiếng lấy lại từ bộ Câu cá, Sudoku)
   'ngare': {
     'flip':  [RPG+'bookFlip1.ogg', RPG+'bookFlip2.ogg'],
     'tap':   [(UI+'click_002.ogg', {'db': -4})],
