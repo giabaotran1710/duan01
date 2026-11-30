@@ -21,7 +21,9 @@
     '.hb-home{position:fixed;z-index:2147483000;display:flex;align-items:center;gap:6px;height:34px;min-width:34px;padding:0 8px;' +
     'border:1.5px solid rgba(255,255,255,.5);background:var(--hb-c);color:var(--hb-i);font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;' +
     'box-shadow:0 3px 10px rgba(0,0,0,.28);cursor:pointer;opacity:.82;-webkit-tap-highlight-color:transparent;touch-action:manipulation;' +
-    'transition:opacity .2s,transform .15s,padding .2s;box-sizing:border-box;user-select:none;-webkit-user-select:none}' +
+    'transition:opacity .2s,transform .15s,padding .2s;box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}' +
+    '.hb-home.hb-free{border-radius:14px !important;border:1.5px solid rgba(255,255,255,.5) !important;transform:none !important}' +
+    '.hb-home.hb-drag{opacity:1;transition:none;transform:scale(1.08) !important}' +
     '.hb-home:hover,.hb-home.hb-armed{opacity:1}.hb-home:active{transform:scale(.93)}' +
     '.hb-home svg{width:18px;height:18px;flex:none;display:block}' +
     '.hb-home .hb-t{display:none;white-space:nowrap}.hb-home.hb-armed .hb-t{display:inline}' +
@@ -90,8 +92,27 @@
   }
   var ORDER = ['tl', 'tr', 'bl', 'br', 'tc', 'bc', 'lb', 'rb', 'lt', 'rt'];
   // Nút đang đè lên thứ gì của game thì tìm chỗ trống khác, ưu tiên chỗ khai báo ban đầu.
+  // Vị trí người chơi tự kéo: nhớ theo hướng màn hình, dạng tỉ lệ để dùng được ở mọi khổ.
+  function skey() { return 'hb_pos_' + (window.innerWidth > window.innerHeight ? 'l' : 'p'); }
+  function saved() { try { var v = JSON.parse(localStorage.getItem(skey()) || 'null'); return v && isFinite(v.fx) && isFinite(v.fy) ? v : null; } catch (e) { return null; } }
+  function putFree(b, x, y) {
+    var W = window.innerWidth, H = window.innerHeight, r = b.getBoundingClientRect();
+    x = Math.max(0, Math.min(W - r.width, x)); y = Math.max(0, Math.min(H - r.height, y));
+    var st = b.style;
+    st.right = st.bottom = st.transform = ''; st.left = x + 'px'; st.top = y + 'px';
+    b.classList.remove('hb-l', 'hb-r', 'hb-t0', 'hb-b0'); b.classList.add('hb-free');
+    return [x, y, r.width, r.height];
+  }
+  function applySaved(b) {
+    var v = saved(); if (!v) return false;
+    var W = window.innerWidth, H = window.innerHeight, r = b.getBoundingClientRect();
+    putFree(b, v.fx * Math.max(1, W - r.width), v.fy * Math.max(1, H - r.height));
+    return true;
+  }
   function avoid(b) {
-    if (b.classList.contains('hb-armed') || window.__hbNoAvoid) return;
+    if (b.classList.contains('hb-armed') || b.classList.contains('hb-drag') || window.__hbNoAvoid) return;
+    if (applySaved(b)) return;
+    b.classList.remove('hb-free');
     place(b);
     if (!covered(b)) return;
     var land = window.innerWidth > window.innerHeight, best = null, bestN = 1e9, i, n;
@@ -122,10 +143,43 @@
     ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend'].forEach(function (ev) {
       b.addEventListener(ev, stop, { passive: true });
     });
+    var drag = null, moved = false, swallow = false;
+    b.addEventListener('pointerdown', function (e) {
+      if (e.button != null && e.button > 0) return;
+      var r = b.getBoundingClientRect();
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, on: false };
+      try { b.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    b.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if (!drag.on) {
+        if (dx * dx + dy * dy < 49) return;
+        drag.on = true; b.classList.add('hb-drag');
+        b.classList.remove('hb-armed'); clearTimeout(t);
+        if (SHAPE === 'chip') b.querySelector('.hb-t').textContent = 'Trang chủ';
+      }
+      e.preventDefault();
+      putFree(b, drag.ox + dx, drag.oy + dy);
+    });
+    var endDrag = function (e) {
+      if (!drag || (e && e.pointerId !== drag.id)) return;
+      var was = drag.on; drag = null;
+      try { b.releasePointerCapture(e.pointerId); } catch (err) {}
+      b.classList.remove('hb-drag');
+      if (!was) return;
+      swallow = true; setTimeout(function () { swallow = false; }, 350);
+      var r = b.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+      try { localStorage.setItem(skey(), JSON.stringify({ fx: r.left / Math.max(1, W - r.width), fy: r.top / Math.max(1, H - r.height) })); } catch (err) {}
+    };
+    b.addEventListener('pointerup', endDrag);
+    b.addEventListener('pointercancel', endDrag);
     b.addEventListener('click', function (e) {
       e.stopPropagation(); e.preventDefault();
+      if (swallow) return;
       if (!b.classList.contains('hb-armed')) {
         b.classList.add('hb-armed');
+        if (b.classList.contains('hb-free')) requestAnimationFrame(function () { var r = b.getBoundingClientRect(); putFree(b, r.left, r.top); });
         if (SHAPE === 'chip') b.querySelector('.hb-t').textContent = 'Về trang chủ?';
         clearTimeout(t);
         t = setTimeout(function () {
@@ -140,7 +194,7 @@
       go();
     });
     document.body.appendChild(b);
-    window.__hbPlace = function (p) { place(b, p); var r = b.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
+    window.__hbPlace = function (p) { b.classList.remove('hb-free'); place(b, p); var r = b.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
     avoid(b);
     var again = function () { avoid(b); };
     setTimeout(again, 500); setTimeout(again, 1500);
