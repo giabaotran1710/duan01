@@ -433,6 +433,13 @@
   A('board', 'domino', 'Domino', r(18, 4, 28, 56, 6), ln('M18 32H46', 3) + c(26, 14, 3) + c(38, 22, 3) + c(26, 42, 3) + c(38, 42, 3) + c(26, 52, 3) + c(38, 52, 3));
   A('board', 'tictactoe', 'Caro', ln('M24 6V58M40 6V58M6 24H58M6 40H58', 4) + ln('M8 8L18 18M18 8L8 18M27 27L37 37M37 27L27 37', 3.5) + ring(48, 48, 5, 3.5) + ring(48, 15, 5, 3.5));
 
+  A('ui', 'help', 'Trợ giúp', ln('M19 21C19 12 25 7 32 7C40 7 45 12 45 19C45 28 32 29 32 41', 8) + c(32, 54, 5));
+  A('ui', 'fullscreen-exit', 'Thu màn hình', ln('M23 8V23H8M41 8V23H56M56 41H41V56M8 41H23V56', 7));
+  A('ui', 'palette', 'Đổi màu', p('M32 6C17 6 6 17 6 31C6 45 17 57 30 57C34 57 36 54 33 50C31 47 33 43 37 43H44C52 43 58 37 58 29C58 16 46 6 32 6Z'),
+    c(18, 30, 4.5) + c(24, 18, 4.5) + c(38, 15, 4.5) + c(48, 26, 4.5));
+  A('ui', 'chart', 'Phân tích', r(7, 36, 12, 21, 3) + r(26, 24, 12, 33, 3) + r(45, 10, 12, 47, 3));
+  A('ui', 'send', 'Gửi', p('M6 8L58 32L6 56L14 32Z'), ln('M14 32H34', 3));
+  A('ui', 'handshake', 'Cầu hòa', p('M4 22L16 14L28 20L36 16L48 14L60 24V40L50 44L38 56C36 58 33 58 31 56L12 40L4 38Z'), ln('M28 20L20 30C18 33 22 36 25 34L34 27M36 32L44 40M32 37L39 44M28 42L33 47', 3));
   /* ---- vẽ ---- */
   var uid = 0;
   function paletteOf(g) {
@@ -498,6 +505,22 @@
 
   window.GI = { svg: svg, el: el, mount: mount, draw: draw, list: function (cat) { return ORDER.filter(function (n) { return !cat || I[n].cat === cat; }); },
     info: function (n) { return I[n] && { name: n, cat: I[n].cat, label: I[n].label }; }, cats: CATS, pal: PAL };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { mount(); });
-  else mount();
+  /* Thẻ [data-gi] canh giữa như chữ; đổi thuộc tính data-gi (vd. bật/tắt tiếng) thì icon tự vẽ lại */
+  try {
+    var st = document.createElement('style');
+    st.textContent = '[data-gi]{display:inline-flex;align-items:center;justify-content:center;line-height:0;vertical-align:middle}[data-gi]>svg.gi{vertical-align:0}';
+    (document.head || document.documentElement).appendChild(st);
+  } catch (er) {}
+  function start() {
+    mount();
+    if (window.MutationObserver) new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var m = ms[i];
+        if (m.type === 'attributes') mount(m.target.parentNode || document);
+        else for (var j = 0; j < m.addedNodes.length; j++) { var n = m.addedNodes[j]; if (n.nodeType === 1 && (n.hasAttribute('data-gi') || n.querySelector('[data-gi]'))) mount(n.parentNode || document); }
+      }
+    }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-gi', 'data-grad'] });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

@@ -39,7 +39,10 @@
     pause: '<path d="M8 5v14M16 5v14"/>', exit: '<path d="M9 4H5v16h4M14 8l5 4-5 4M19 12H9"/>', search: '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',
     snd: '<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>', mute: '<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>',
     star: '<path d="M12 2l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 9l6-1z"/>', cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/>' };
-  const ic = (n, c) => `<svg class="ic${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]}</svg>`;
+  // icon lấy từ kho icon dùng chung (icons/icons.js) cho đồng bộ với các game khác; thiếu kho thì dùng hình nét cũ
+  const GI_NAME = { pause: 'pause', exit: 'exit', search: 'search', snd: 'sound', mute: 'mute', star: 'star', cup: 'trophy' };
+  const ic = (n, c) => window.GI && GI_NAME[n] ? GI.svg(GI_NAME[n]).replace('class="gi ', 'class="ic gi ') :
+    `<svg class="ic${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]}</svg>`;
   function syncSnd() { $('bSnd').innerHTML = ic(store.snd ? 'snd' : 'mute'); }
   function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
   let toastT = null;
