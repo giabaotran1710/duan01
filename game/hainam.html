@@ -100,7 +100,7 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
 .layer{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(12,22,14,.62)}
 .layer.on{display:flex}
 .card{position:relative;width:min(400px,100%);max-height:calc(100dvh - 36px);overflow:auto;background:var(--paper);border-radius:6px 6px 14px 10px;padding:22px 20px 20px;
-  background-image:linear-gradient(var(--paperLine) 1px,transparent 1px);background-size:100% 26px;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .2s ease-out}
+  background-image:linear-gradient(var(--paperLine) 1px,transparent 1px);background-size:100% 26px;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .32s cubic-bezier(.3,1.4,.5,1)}
 .card h2{margin:0 0 6px;font:400 32px/1.15 var(--hand);color:var(--ink)}
 .card p{margin:6px 0;font:500 15px/1.5 var(--ui);color:var(--ink2)}
 .card .quote{font:400 21px/1.3 var(--hand);color:var(--red);background:rgba(200,55,45,.08);border-left:4px solid var(--red);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
@@ -143,7 +143,10 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
   .basket{width:92px;height:72px}
   .say{font-size:16px}
 }
-@media (prefers-reduced-motion:reduce){.sign .board,.rules li.broke,.basket.bump,.card,.mu.culprit .lift{animation:none}.mu .lift{transition:none}}
+@keyframes pop{from{transform:scale(.88) translateY(16px);opacity:0}}
+.layer.on{animation:lfade .25s ease-out}
+@keyframes lfade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.layer.on,.sign .board,.rules li.broke,.basket.bump,.card,.mu.culprit .lift{animation:none}.mu .lift{transition:none}}
 </style>
 <link rel="stylesheet" href="../footer.css?v=20261027174003">
 </head>
@@ -221,6 +224,7 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
 </div>
 
 <footer class="tbFooter">Version: D20261121140000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<script src="../fx.js?v=20261112a"></script>
 <script src="../scores.js?v=20261116a"></script>
 <script src="hainam-core.js?v=3"></script>
 <script>
@@ -232,6 +236,8 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
   const NS = 'http://www.w3.org/2000/svg';
 
   let save = load();
+  let gen = 0;
+  const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function load() {
     try { const s = JSON.parse(localStorage.getItem(SAVE)); if (s && s.best >= 0) return s; } catch (e) {}
     return { best: 0, cur: 1, seenHelp: false };
@@ -397,8 +403,42 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
     picked = lv.ms.map(() => false); seq = []; over = false;
     $('dayTxt').textContent = d;
     $('allrule').hidden = d > 3;
+    gen++;
     drawRules(); drawForest(); drawBasket();
+    growIn();
     say(d === 1 && !save.best ? 'Chạm vào cây nấm là hái luôn, nhìn cho kỹ nhé.' : 'Đọc kỹ sổ tay rồi hái đủ <b>' + lv.quota + ' cây</b> nhé.');
+  }
+  // nấm mọc lên lần lượt khi vào ngày mới
+  function growIn() {
+    if (RM.matches) return;
+    document.querySelectorAll('#forest .mu .lift').forEach((el, k) => {
+      if (!el.animate) return;
+      el.animate([{ transform: 'translateY(10px) scale(.2)', opacity: 0 }, { transform: 'translateY(-4px) scale(1.12)', opacity: 1, offset: .65 }, { transform: 'translateY(0) scale(1)', opacity: 1 }],
+        { duration: 380, delay: Math.min(k, 14) * 28, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'backwards' });
+    });
+  }
+  // nấm vừa hái bay theo đường cong vào giỏ
+  function fly(g, m, done) {
+    const lift = g.querySelector('.lift'), bk = $('basket');
+    if (RM.matches || !lift || !bk || !bk.animate) return done();
+    const a = lift.getBoundingClientRect(), b = bk.getBoundingClientRect();
+    if (!a.width) return done();
+    const ex = b.left + b.width * .5, ey = b.top + b.height * .35;
+    const sx = a.left + a.width / 2, sy = a.bottom;
+    const el = document.createElementNS(NS, 'svg');
+    el.setAttribute('viewBox', '-30 -60 60 66'); el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = 'position:fixed;left:' + (sx - 30) + 'px;top:' + (sy - 56) + 'px;width:60px;height:66px;z-index:30;pointer-events:none;overflow:visible;will-change:transform';
+    el.innerHTML = mushroom(m, { noShadow: true });
+    document.body.appendChild(el);
+    const dx = ex - sx, dy = ey - sy, up = Math.min(90, Math.abs(dy) * .5 + 40);
+    const an = el.animate([
+      { transform: 'translate(0,0) scale(1.1) rotate(0)' },
+      { transform: 'translate(' + dx * .45 + 'px,' + (dy * .3 - up) + 'px) scale(1.2) rotate(-12deg)', offset: .45, easing: 'ease-in' },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.45) rotate(18deg)' }
+    ], { duration: 420, easing: 'cubic-bezier(.3,.1,.5,1)', fill: 'forwards' });
+    let fin = false;
+    const end = () => { if (fin) return; fin = true; el.remove(); done(ex, ey); };
+    an.onfinish = end; an.oncancel = end;
   }
   function say(html) { $('say').innerHTML = html; }
 
@@ -424,14 +464,25 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
     const g = document.querySelector('.mu[data-i="' + i + '"]');
     let k = H.staticBreak(lv, i), kind = 'static';
     if (k < 0) { k = H.dynamicBreak(lv, i, picked, seq); kind = 'dyn'; }
-    if (k >= 0) { g.classList.add('culprit', 'bad'); return lose(k, i, kind); }
+    if (k >= 0) {
+      g.classList.add('culprit', 'bad');
+      if (window.FX) { const c = FX.center(g); FX.ring(c.x, c.y - 10, '#ff5a4a', 60, 4); FX.burst(c.x, c.y - 10, { n: 12, colors: ['#ff5a4a', '#ffd0c8', '#fff'], speed: 200, size: 5, life: .6 }); FX.shake($('forest'), 7, 380); }
+      return lose(k, i, kind);
+    }
     picked[i] = true; seq.push(i);
     g.classList.add('picked');
     g.setAttribute('aria-disabled', 'true');
-    drawBasket();
-    const b = $('basket'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+    const my = gen, mm = lv.ms[i];
+    const shown = seq.length;
+    const land = (ex, ey) => {
+      if (my !== gen) return;
+      drawBasket();
+      const b = $('basket'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+      if (ex != null && window.FX) { FX.burst(ex, ey, { n: 8, colors: ['#ffd36b', '#fff3c4', '#9cc46d'], size: 4, speed: 150, gravity: 300, life: .5, shapes: ['circle', 'star'] }); FX.text(ex, ey - 26, shown + '/' + lv.quota, { font: '400 22px var(--hand), system-ui', color: '#fff3c4', rise: 36, dur: 700 }); }
+    };
+    fly(g, mm, land);
     sfx('pick');
-    if (seq.length >= lv.quota) return setTimeout(win, 550);
+    if (seq.length >= lv.quota) return setTimeout(win, RM.matches ? 550 : 760);
     // kẹt: không còn cách nào hái đủ giỏ mà không phạm luật
     if (seq.length + H.maxPick(lv, picked, seq) < lv.quota) return setTimeout(() => lose(-1, i, 'stuck'), 500);
     const need = lv.quota - seq.length;
@@ -474,6 +525,7 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
     $('winTxt').innerHTML = 'Xong ngày ' + d + ' với ' + seq.length + ' cây nấm lành.' + (first ? ' Ngày xa nhất của bạn giờ là <b>ngày ' + d + '</b>.' : '');
     $('nextBtn').textContent = 'Sang ngày ' + (d + 1);
     $('win').classList.add('on');
+    if (window.FX) { FX.rain({ n: 50, colors: ['#ffd36b', '#e8902a', '#9cc46d', '#c8372d', '#fff3c4'], shapes: ['square', 'circle'], size: 8 }); const wa = $('winArt'); if (wa.animate && !RM.matches) wa.animate([{ transform: 'scale(.6) rotate(-6deg)' }, { transform: 'scale(1.12) rotate(3deg)', offset: .6 }, { transform: 'scale(1) rotate(0)' }], { duration: 560, delay: 120, easing: 'ease-out', fill: 'backwards' }); }
   }
 
   // ---------- âm thanh nhỏ (tổng hợp, không cần tệp) ----------

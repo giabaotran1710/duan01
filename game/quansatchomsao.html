@@ -454,6 +454,8 @@ canvas{background:var(--paper)}
   <footer class="tbFooter">Version: D20261102160000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 
 
+<script src="../fx.js?v=20261112a"></script>
+<script src="../motion.js?v=20261130a"></script>
 <script>
 /* =====================================================
    GAME: QUAN SÁT CHÒM SAO
@@ -827,7 +829,14 @@ if(speedLevel > 0){
 constellation.rotation += rotateSpeed * dt;
 
   const appear = clamp((t - constellation.birth) / 260, 0, 1);
-  const pulseScale = 1 + Math.sin(t * .002 + constellation.scalePulse) * .018;
+  let pulseScale = 1 + Math.sin(t * .002 + constellation.scalePulse) * .018;
+  const rm = Motion.reduced;
+  let leave = 0;
+  if(constellation.exitAt && !rm){
+    leave = clamp((t - constellation.exitAt) / (constellation.exitGood ? 280 : 420), 0, 1);
+    pulseScale *= constellation.exitGood ? 1 + .14 * leave : 1 - .1 * leave;
+  }
+  const fade = 1 - leave;
 
   const screenPoints = [];
 
@@ -835,13 +844,20 @@ constellation.rotation += rotateSpeed * dt;
     const a = p.angle + constellation.rotation;
     const x = constellation.cx + Math.cos(a) * p.radius * pulseScale;
     const y = constellation.cy + Math.sin(a) * p.radius * pulseScale;
-    screenPoints.push({ x, y, p });
+    const n = constellation.points.length, i = screenPoints.length;
+    // sao hiện lần lượt, nảy nhẹ; cả cụm vẫn hiện đủ trong cùng thời gian cũ
+    let k = 1;
+    if(!rm){ const lk = clamp(appear * 1.7 - (i / n) * .7, 0, 1); k = lk >= 1 ? 1 : 1 + 2.4 * Math.pow(lk - 1, 3) + 1.4 * Math.pow(lk - 1, 2); }
+    let glow = 0;
+    if(constellation.traceAt && !rm){ const g = (t - constellation.traceAt) / 380 - i / n * .6; glow = g > 0 && g < .5 ? Math.sin(g / .5 * Math.PI) : 0; }
+    screenPoints.push({ x, y, p, k, glow });
   }
 
-  drawBrassRing(constellation.cx, constellation.cy, constellation.rotation, .9*appear);
-  drawConstellationLines(screenPoints, appear);
-  drawConstellationStars(screenPoints, t, appear);
-  drawCenterCore(t, appear);
+  drawBrassRing(constellation.cx, constellation.cy, constellation.rotation, .9*appear*fade);
+  drawConstellationLines(screenPoints, appear*fade);
+  if(constellation.traceAt && !rm) drawTrace(screenPoints, (t - constellation.traceAt) / 360, fade);
+  drawConstellationStars(screenPoints, t, appear*fade);
+  drawCenterCore(t, appear*fade);
 }
 
 function drawConstellationGlow(points, appear){
@@ -873,7 +889,7 @@ function drawConstellationLines(points, appear){
   ctx.globalAlpha = .95 * appear;
   ctx.lineWidth = 2;
   ctx.lineJoin = "round";
-  ctx.strokeStyle = "#f3f0e6";
+  ctx.strokeStyle = (constellation && constellation.wrongAt && !Motion.reduced && performance.now() - constellation.wrongAt < 300) ? "#ff8a78" : "#f3f0e6";
   ctx.beginPath();
   ctx.moveTo(points[0].x, points[0].y);
   for(let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
@@ -886,9 +902,10 @@ function drawConstellationLines(points, appear){
 function drawConstellationStars(points, t, appear){
   for(const item of points){
     const {x, y, p} = item;
-    const r = p.starSize * .9;
+    const r = p.starSize * .9 * Math.max(.01, (item.k == null ? 1 : item.k)) * (1 + .5 * (item.glow || 0));
     ctx.save();
     ctx.globalAlpha = appear;
+    if(item.glow){ ctx.shadowColor = '#ecd08a'; ctx.shadowBlur = 18 * item.glow; }
     ctx.fillStyle = "#17305b";
     ctx.beginPath(); ctx.arc(x, y, r + 4, 0, Math.PI*2); ctx.fill();
     ctx.fillStyle = "#f3f0e6";
@@ -903,6 +920,23 @@ function drawConstellationStars(points, t, appear){
     ctx.stroke();
     ctx.restore();
   }
+}
+
+// vệt sáng chạy dọc các đường nối sau khi đếm đúng
+function drawTrace(pts, k, fade){
+  if(k < 0 || k > 1.3) return;
+  const n = pts.length, at = f => { f = ((f % 1) + 1) % 1; const u = f * n, i = Math.floor(u), a = pts[i % n], b = pts[(i + 1) % n], q = u - i; return [a.x + (b.x - a.x) * q, a.y + (b.y - a.y) * q]; };
+  ctx.save(); ctx.lineCap = "round"; ctx.strokeStyle = "#ffe6a0"; ctx.shadowColor = "#ecd08a"; ctx.shadowBlur = 12;
+  const head = Math.min(1, k);
+  for(let j = 0; j < 10; j++){
+    const f0 = head - (j + 1) * .035, f1 = head - j * .035;
+    if(f0 < 0) break;
+    const a = at(f0), b = at(f1);
+    ctx.globalAlpha = (1 - j / 10) * .9 * fade * (k > 1 ? clamp(1.3 - k, 0, 1) / .3 : 1);
+    ctx.lineWidth = 4 - j * .25;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function drawCenterCore(t, appear){
@@ -1022,12 +1056,16 @@ animateAccuracyBar(accuracy);
   }
 
   gameOverOverlay.classList.remove("hidden");
+  { const cd = gameOverOverlay.querySelector('.card'); if(cd && cd.animate && !Motion.reduced) cd.animate([{ transform: 'scale(.88) translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: Motion.SPRING }); }
 }
 
+let lastSec = -1;
 function updateUI(){
   scoreText.textContent = score;
   comboText.textContent = combo;
-  timeText.textContent = Math.ceil(remainTime);
+  const sec = Math.ceil(remainTime);
+  if(sec !== lastSec){ lastSec = sec; if(running && sec <= 5 && sec > 0) Motion.pop(timeText, { scale: 1.35, ms: 300 }); }
+  timeText.textContent = sec;
 
   
 }
@@ -1061,11 +1099,17 @@ if(correct){
 playCorrectSound();
     showFeedback("✓", "#7CFFB2");
     addBurst(constellation.cx, constellation.cy, true);
+    constellation.traceAt = constellation.exitAt0 = performance.now(); constellation.exitAt = constellation.traceAt + 200; constellation.exitGood = true;
+    answerFx(value, true);
+    FX.text(constellation.cx, constellation.cy - 20, "+" + (10 + comboBonus + speedBonus), { color: "#ecd08a", font: "800 28px Georgia,serif", rise: 70 });
+    if(combo > 0 && combo % 5 === 0) FX.text(constellation.cx, constellation.cy + 40, "Chuỗi x" + combo, { color: "#7CFFB2", font: "800 22px Georgia,serif", rise: 50, dur: 1100 });
  }else{
   combo = 0;
 playWrongSound();
   showFeedback("✕", "#FF6B6B");
   addBurst(constellation.cx, constellation.cy, false);
+  constellation.wrongAt = performance.now(); constellation.exitAt = constellation.wrongAt + 250; constellation.exitGood = false;
+  answerFx(value, false);
 }
 
   updateUI();
@@ -1080,6 +1124,23 @@ playWrongSound();
   roundLocked = false;
   setButtonsLocked(false);
 }, correct ? 320 : 520);
+}
+
+function answerFx(value, ok){
+  const btns = document.querySelectorAll(".answer-btn");
+  btns.forEach(b => {
+    const v = Number(b.dataset.answer), r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if(v === value){
+      if(ok){ Motion.pop(b, { scale: 1.2, ms: 280 }); FX.ring(cx, cy, "#7CFFB2", 46, 4); }
+      else { FX.shake(b, 7, 340); FX.ring(cx, cy, "#ff6b6b", 46, 4); }
+    }else if(!ok && v === constellation.count){
+      Motion.pop(b, { scale: 1.22, ms: 420, delay: 160 }); FX.ring(cx, cy, "#ecd08a", 50, 4);
+    }
+  });
+  Motion.pop(scoreText, { scale: ok ? 1.3 : 1 });
+  if(ok && combo > 1) Motion.pop(comboText, { scale: 1.4 });
+  if(!ok) FX.shake(canvas, 5, 300);
+  if(ok) FX.ring(constellation.cx, constellation.cy, "#ecd08a", Math.min(W, H) * .22, 3);
 }
 
 function showFeedback(text, color){

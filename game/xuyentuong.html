@@ -138,6 +138,8 @@ header h1 small{display:block;font:500 12px var(--body);color:var(--muted)}
 
 <footer class="tbFooter">Version: D20261113190000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 <script src="../scores.js?v=20261116a"></script>
+<script src="../fx.js?v=20261112a"></script>
+<script src="../motion.js?v=20261130a"></script>
 <script>
 (function () {
   'use strict';
@@ -360,6 +362,8 @@ header h1 small{display:block;font:500 12px var(--body);color:var(--muted)}
   let lives = 3, passed = 0, paused = true;
   let parts = [], shake = 0, flash = null, lastResult = '';
   const Z0 = 7.5, OBJ_ALPHA = .55;
+  let fl = 0, flc = '255,255,255', prevLives = 3, trayNew = false;
+  function fxAt() { const r = cv.getBoundingClientRect(); return [r.left + VX * r.width / CW, r.top + VY * r.height / CH]; }
 
   function newWall() {
     const o = cfgAt(passed);
@@ -370,7 +374,7 @@ header h1 small{display:block;font:500 12px var(--body);color:var(--muted)}
     setHint();
     st = 'go'; t = 0; phase = 0; z = Z0; held = -1; locked = null; usedLock = false;
     if (W.tray.length === 1) held = 0;
-    renderTray(); updLock(); updHud();
+    trayNew = true; renderTray(); updLock(); updHud();
   }
   // tư thế của vật theo "pha quay" (pha chỉ chạy khi chưa khóa)
   function pose(ph) {
@@ -396,6 +400,8 @@ header h1 small{display:block;font:500 12px var(--body);color:var(--muted)}
       st = 'pass'; stT = 0; passed++; sfx.pass(); if (perfect) sfx.perfect();
       toast(perfect ? 'Sát nút!' : 'Lọt!', perfect ? 'gold' : 'good', '');
       sparkle(perfect);
+      { const q = fxAt(); FX.ring(q[0], q[1], perfect ? '#ffd166' : '#9ff0c0', perfect ? 150 : 110, 5); FX.burst(q[0], q[1], { n: perfect ? 22 : 12, colors: perfect ? ['#ffd166', '#fff'] : ['#9ff0c0', '#fff'], speed: 320, shape: 'star', size: 7 }); }
+      fl = perfect ? .35 : .22; flc = perfect ? '255,209,102' : '159,240,192'; Motion.pop($('count'), { scale: 1.25 });
       updHud();
     } else {
       let why = 'Lệch góc ' + Math.round(angErr(p.th)) + '°';
@@ -409,6 +415,8 @@ header h1 small{display:block;font:500 12px var(--body);color:var(--muted)}
     if (navigator.vibrate) try { navigator.vibrate(120); } catch (e) {}
     toast('Kẹt!', 'bad', why);
     shatter();
+    { const q = fxAt(); FX.ring(q[0], q[1], '#ff6b5b', 120, 6); FX.shake(document.querySelector('.stage'), 8, 380); }
+    fl = .4; flc = '255,70,60';
     lives--; updHud();
   }
   function afterPass() { newWall(); }
@@ -600,6 +608,7 @@ header h1 small{display:block;font:500 12px var(--body);color:var(--muted)}
     }
     if (objFirst) drawWall(z, wallAlpha);
     drawParts(dt);
+    if (fl > 0) { cx.fillStyle = 'rgba(' + flc + ',' + (fl * .5).toFixed(3) + ')'; cx.fillRect(0, 0, CW, CH); fl = Math.max(0, fl - dt * .9); if (Motion.reduced) fl = 0; }
     // thanh khoảng cách
     if (st === 'go') {
       const p = Math.min(1, t / W.T), y = CH - 10;
@@ -649,7 +658,10 @@ header h1 small{display:block;font:500 12px var(--body);color:var(--muted)}
       b.disabled = !!locked || st !== 'go';
       b.onclick = () => choose(i);
       tr.appendChild(b);
+      if (i === held && !trayNew && b.animate && !Motion.reduced) b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14)', offset: .4 }, { transform: 'scale(1)' }], { duration: 240, easing: 'ease-out' });
+      if (trayNew && b.animate && !Motion.reduced) b.animate([{ transform: 'translateY(26px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, delay: i * 60, easing: Motion.SPRING, fill: 'backwards' });
     });
+    trayNew = false;
     $('trayInfo').textContent = W.tray.length > 1 ? W.tray.length + ' vật' : '';
   }
   function choose(i) {
@@ -663,6 +675,7 @@ header h1 small{display:block;font:500 12px var(--body);color:var(--muted)}
       if (held < 0) { toast('Chọn vật trước', 'bad', ''); return; }
       if (usedLock && !W.relock) return;
       locked = pose(phase); usedLock = true; sfx.lock();
+      { const q = fxAt(); FX.ring(q[0], q[1], '#7fe3ff', 70, 4); } Motion.squash($('lockBtn'), 0, 0, { ms: 220, k: .12 });
     }
     renderTray(); updLock();
   }
@@ -674,6 +687,8 @@ header h1 small{display:block;font:500 12px var(--body);color:var(--muted)}
   }
   function updHud() {
     $('hearts').innerHTML = [0, 1, 2].map(i => `<i class="${i < lives ? 'on' : ''}">♥</i>`).join('');
+    if (lives < prevLives && !Motion.reduced) { const h = $('hearts').children[lives]; if (h && h.animate) h.animate([{ transform: 'scale(1.7) rotate(-12deg)', opacity: 1 }, { transform: 'scale(.8)', opacity: .5, offset: .5 }, { transform: 'scale(1)', opacity: .22 }], { duration: 480, easing: 'ease-out' }); }
+    prevLives = lives;
     $('count').textContent = 'Tường ' + passed;
   }
   let toastT = 0;
@@ -687,7 +702,7 @@ header h1 small{display:block;font:500 12px var(--body);color:var(--muted)}
     $('hint').textContent = got.length ? 'Đang có: ' + got.join(', ').toLowerCase() + '.' : 'Chọn vật cùng hình với lỗ, rồi khóa góc lúc vật khớp lỗ. Lúc đầu được mở khóa để canh lại.';
   }
   function start() {
-    lives = 3; passed = 0; parts = [];
+    lives = 3; passed = 0; parts = []; fl = 0;
     closeAll(); paused = false; newWall();
   }
   function layer(id, on) { $(id).classList.toggle('on', on); }
@@ -704,6 +719,7 @@ header h1 small{display:block;font:500 12px var(--body);color:var(--muted)}
       : `Vượt <b>${passed}</b> bức tường.` + (passed > prev && passed > 0 ? ' <b>Kỷ lục mới!</b>' : ' Kỷ lục: ' + (save.best || 0) + '.') + `<br>Lần cuối: ${lastResult.toLowerCase()}.`;
     $('againBtn').textContent = first ? 'Bắt đầu' : 'Chơi lại';
     layer('over', true);
+    { const pn = document.querySelector('#over .panel'); if (pn && pn.animate && !Motion.reduced) pn.animate([{ transform: 'scale(.88) translateY(16px)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 320, easing: Motion.SPRING }); }
   }
 
   // ================= SỰ KIỆN =================

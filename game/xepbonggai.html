@@ -214,6 +214,11 @@ body{
   transform:translateY(2px) scale(.98);
 }
 
+#overlay .panel{animation:panelRise .6s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes panelRise{from{opacity:0;transform:translateY(34px) scale(.9)}}
+body.boardIn #boardWrap{animation:boardIn .55s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes boardIn{from{opacity:.2;transform:scale(.93)}}
+@media (prefers-reduced-motion:reduce){#overlay .panel,body.boardIn #boardWrap{animation:none}}
 #overlay{
   position:fixed;
   inset:0;
@@ -1000,6 +1005,8 @@ body.preStart #overlay{
 </div>
     <footer class="tbFooter">Version: D20261027174003 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 
+<script src="../motion.js?v=20261130a"></script>
+<script src="../fx.js?v=20261112a"></script>
 <script src="../scores.js?v=20261116a"></script>
 <script>
 const ROWS = 8;
@@ -3240,6 +3247,7 @@ async function animateDragRelease(direction, step, valid){
   await sleep(190);
 
   if(!valid){
+    if(window.FX) FX.shake(boardEl, 3, 200);
     canvasFx.shift = null;
     clearWrapGhosts();
     render();
@@ -3668,12 +3676,63 @@ metal3.stop(t + 0.40);
   
   
 
+/* ---- hiệu ứng phụ (hạt, chữ nổi, rung). FX tự tắt khi người dùng bật giảm chuyển động ---- */
+function boardScreenPt(row, col, size = 1){
+  const m = getGridMetrics(), r = boardEl.getBoundingClientRect();
+  return {
+    x: r.left + m.offsetX + col * m.pitchX + (size * m.cellW + (size - 1) * m.gapX) / 2,
+    y: r.top + m.offsetY + row * m.pitchY + (size * m.cellH + (size - 1) * m.gapY) / 2
+  };
+}
+function popFx(targets){
+  if(!window.FX || FX.reduced()) return;
+  const lim = Math.min(targets.length, 9);
+  for(let i = 0; i < lim; i++){
+    const p = targets[i], c = boardScreenPt(p.row, p.col, p.size), col = TYPE_COLORS[p.type] || TYPE_COLORS[0];
+    FX.burst(c.x, c.y, { n: 5, colors: [col[0], col[1], "#fff"], size: 4.5, speed: 170, gravity: 280, life: .5 });
+  }
+}
+function scoreFx(gain, combo, targets){
+  if(!window.FX) return;
+  Motion.pop(scoreEl, { scale: 1.25, ms: 300 });
+  const r = boardEl.getBoundingClientRect();
+  let x = r.left + r.width / 2, y = r.top + r.height / 2;
+  if(targets && targets.length){
+    const t = targets[Math.floor(targets.length / 2)], c = boardScreenPt(t.row, t.col, t.size);
+    x = c.x; y = c.y;
+  }
+  FX.text(x, y, "+" + gain, { color: "#fff6a8", font: "900 " + Math.min(34, 22 + combo * 3) + "px system-ui,sans-serif", dur: 800, rise: 46 });
+  if(combo >= 2){
+    FX.text(r.left + r.width / 2, r.top + r.height * .22, "COMBO ×" + combo, { color: "#ff7ae6", font: "900 " + Math.min(40, 26 + combo * 3) + "px system-ui,sans-serif", dur: 1000, rise: 40 });
+    FX.shake(boardEl, Math.min(7, 2 + combo), 260);
+    if(combo >= 3) FX.ring(r.left + r.width / 2, r.top + r.height / 2, "#ff7ae6", Math.min(r.width * .6, 120 + combo * 20), 4);
+  }
+}
+function itemFx(item, cell){
+  if(!window.FX) return;
+  const c = boardScreenPt(cell.row, cell.col), r = boardEl.getBoundingClientRect();
+  if(item === "bomb"){
+    FX.ring(c.x, c.y, "#ffb02e", r.width * .38, 6);
+    FX.burst(c.x, c.y, { n: 30, colors: ["#ffb02e", "#ff5050", "#fff1a8"], speed: 340, size: 7, life: .8 });
+    FX.shake(boardEl, 9, 420);
+  }else if(item === "hammer"){
+    FX.ring(c.x, c.y, "#fff", 70, 5);
+    FX.burst(c.x, c.y, { n: 14, colors: ["#fff", "#cfd8ff"], speed: 240, size: 5, life: .5 });
+    FX.shake(boardEl, 6, 300);
+  }else{
+    FX.ring(c.x, c.y, "#22dfff", 90, 4);
+    FX.burst(c.x, c.y, { n: 16, colors: ["#a8fbff", "#22dfff", "#fff"], shapes: ["star"], speed: 260, size: 6, life: .7 });
+    FX.shake(boardEl, 5, 280);
+  }
+}
+
 function popPieces(list){
   const targets = uniquePieces(list);
 
   if(targets.length === 0) return 0;
 
   playEeSound(0, 1);
+  popFx(targets);
 
   targets.sort((a, b) => {
     if(a.row !== b.row) return a.row - b.row;
@@ -3979,6 +4038,7 @@ async function useItemAtCell(cell){
     if(!trySpendCoins("BÚA")) return;
 
     clearActiveItem();
+    itemFx("hammer", cell);
 
     await destroyPiecesByItem(
       targets,
@@ -4005,6 +4065,7 @@ async function useItemAtCell(cell){
     if(!trySpendCoins("GAI")) return;
 
     clearActiveItem();
+    itemFx("spike", cell);
 
     await destroyPiecesByItem(
       targets,
@@ -4024,6 +4085,7 @@ async function useItemAtCell(cell){
     if(!trySpendCoins("BOM")) return;
 
     clearActiveItem();
+    itemFx("bomb", cell);
 
     await destroyPiecesByItem(
       targets,
@@ -4566,6 +4628,7 @@ async function resolveBoard(){
 
       
 
+      scoreFx(gain, combo, finalPopped);
       const popWait = popPieces(finalPopped);
 await sleep(popWait);
       if(gen !== gameGen) return;
@@ -4643,6 +4706,8 @@ updateCoins();
 
   document.body.classList.remove("preStart");
 overlay.style.display = "none";
+  document.body.classList.remove("boardIn"); void document.body.offsetWidth; document.body.classList.add("boardIn");
+  setTimeout(() => document.body.classList.remove("boardIn"), 700);
   resizeCanvas();
 startCanvasLoop();
   pauseBtn.textContent = "TẠM DỪNG";
