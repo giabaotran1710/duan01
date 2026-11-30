@@ -1,4 +1,4 @@
-/* Trận cọc Bạch Đằng: luật chơi dùng chung cho game và máy giải (tool/cocbachdang-solver.js).
+/* Chiến lược cắm cọc: luật chơi dùng chung cho game và máy giải (tool/cocbachdang-solver.js).
    Bàn W x H. Ô: '.' nước, '#' bờ/đá, '^' '>' 'v' '<' dòng chảy đẩy thuyền đứng trên đó trôi 1 ô theo hướng mũi tên.
    Mỗi lượt: thuyền ta đi 1 ô / chờ / cắm cọc tại chỗ -> viện binh xuất hiện -> thuyền giặc đuổi theo.
    Hết lượt T nước rút: giặc nằm trên cọc thì vỡ. Thắng khi toàn bộ giặc vỡ và thuyền ta còn nguyên. */

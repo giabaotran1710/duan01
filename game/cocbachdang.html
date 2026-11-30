@@ -9,7 +9,7 @@
 <script src="../rotate-lock.js?v=20261128b"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1a1410">
-<title>Trận cọc Bạch Đằng</title>
+<title>Chiến lược cắm cọc</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap">
 <style>
 /* Kế hoạch thiết kế: TẤM BẢN ĐỒ TRẬN SƠN MÀI.
@@ -118,6 +118,15 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .card .legend{display:grid;grid-template-columns:44px 1fr;gap:8px 10px;align-items:center;margin-top:12px;font:500 13px/1.4 var(--ui)}
 .card .legend canvas{width:44px;height:44px}
 .card .x{position:absolute;top:8px;right:10px;width:34px;height:34px;font:800 20px/1 var(--ui);color:#7d2016}
+.rand{display:block;width:min(340px,100%);margin:12px auto 4px;padding:12px 16px;border-radius:6px 22px 6px 22px;text-align:left;position:relative;
+  background:linear-gradient(135deg,#5a1a10,#9b2a1c);border:1.5px solid #e8b44a;box-shadow:0 4px 0 #3a0f08}
+.rand b{display:block;font:900 20px/1.1 var(--serif);color:#ffcf5a}
+.rand span{display:block;font:600 12.5px/1.4 var(--ui);color:#f3d7b0;margin-top:3px;padding-right:56px}
+.rand em{position:absolute;right:14px;top:50%;transform:translateY(-50%);font:800 13px/1 var(--ui);font-style:normal;color:#ffcf5a}
+.rand:active{transform:scale(.97)}
+.load{text-align:center}.load i{display:inline-block;width:10px;height:10px;margin:14px 4px 0;border-radius:50%;background:#9b2a1c;animation:ld 1s ease-in-out infinite}
+.load i:nth-child(2){animation-delay:.15s}.load i:nth-child(3){animation-delay:.3s}
+@keyframes ld{50%{transform:translateY(-8px);opacity:.4}}
 @media (prefers-reduced-motion:reduce){.card,#radial button{animation:none}.node.next{animation:none}}
 </style>
 </head>
@@ -137,16 +146,18 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 <div id="radial" hidden></div>
 
 <div id="menu">
-  <h1>Trận cọc<br>Bạch Đằng</h1>
+  <h1>Chiến lược<br>cắm cọc</h1>
   <p class="sub">Cắm cọc lúc nước lớn, nhử thuyền giặc vào bãi. Nước rút, thuyền nào nằm trên cọc là vỡ.</p>
   <div class="tot"><span id="totStars">0 ★</span><button id="bPlay">Ra trận</button><button class="alt" id="bRules">Cách đánh</button></div>
+  <button id="bRand" class="rand"><b>Ngẫu nhiên</b><span>Trận mới mỗi lần, mức Đại chiến, luôn có cách thắng</span><em id="randWins"></em></button>
   <div class="river" id="river"></div>
 </div>
 
 <div class="veil" id="veil" hidden><div class="card" id="card"></div></div>
 
-<script src="cocbachdang-core.js?v=20261130a"></script>
-<script src="cocbachdang-levels.js?v=20261130a"></script>
+<script src="cocbachdang-core.js?v=20261130b"></script>
+<script src="cocbachdang-levels.js?v=20261130b"></script>
+<script src="cocbachdang-gen.js?v=20261130b"></script>
 <script src="../scores.js?v=20261116a"></script>
 <script>
 (function () {
@@ -174,6 +185,8 @@ const NEWEL = { 5: 'f', 8: 's', 11: 'R', 14: '~' };
 
 // ================= Kích thước và lớp vẽ sẵn =================
 let W = 0, H = 0, DPR = 1, cs = 40, bx = 0, by = 0, gx = 0;
+let randLv = null, randReady = null, randPending = null, gw = null, gwBad = false, reqId = 0;
+const curLv = () => lvi < 0 ? randLv : LV[lvi];
 let g = null, s = null, lvi = 0, hist = [], undos = 0, hinted = false;
 let layers = null, spr = null, disp = null, ebb = 0, phase = 'menu', sel = null, prev = null, plog = null, radialOn = false;
 let queue = [], cur = null, parts = [], shake = 0, flash = 0, t0 = performance.now();
@@ -200,7 +213,7 @@ function rng(seed) { return () => ((seed = (seed * 16807) % 2147483647) / 214748
 
 function isWater(i) { return !g.wall[i]; }
 function buildLayers() {
-  const bw = cs * g.W, bh = cs * g.H, r = rng(lvi * 97 + 13);
+  const bw = cs * g.W, bh = cs * g.H, r = rng((lvi + 2) * 97 + 13);
   const [wc, wx] = mk(bw, bh), [mc, mx] = mk(bw, bh), [lc, lx] = mk(bw + 16, bh + 16);
   // bùn (lộ ra khi nước rút)
   mx.fillStyle = '#6b5235'; mx.fillRect(0, 0, bw, bh);
@@ -409,11 +422,11 @@ function playLog(log, after) {
 
 // ================= Trạng thái ván =================
 function startLevel(i, intro) {
-  lvi = i; g = C.parse(LV[i]); s = C.initState(g); hist = []; undos = 0; hinted = false; ebb = 0; sel = null; prev = null; plog = null;
+  lvi = i; const lv = curLv(); g = C.parse(lv); s = C.initState(g); hist = []; undos = 0; hinted = false; ebb = 0; sel = null; prev = null; plog = null;
   queue = []; cur = null; parts = []; disp = null;
   layout(); phase = 'play';
   $('menu').hidden = true; ['ban', 'stk', 'snd', 'map', 'hint', 'seals'].forEach(k => $(k).hidden = false);
-  $('banK').textContent = 'Ải ' + (i + 1); $('banN').textContent = LV[i].name;
+  $('banK').textContent = i < 0 ? 'Ngẫu nhiên · Đại chiến' : 'Ải ' + (i + 1); $('banN').textContent = lv.name;
   closeRadial(); refreshUI();
   setHint('Chạm ô kề bên để đi, chạm vào thuyền ta để cắm cọc hoặc chờ.');
   if (intro) showIntro();
@@ -423,7 +436,7 @@ function refreshUI() {
   for (let k = 0; k < g.K; k++) h += '<i class="' + (k < g.K - s.left ? 'used' : '') + '"></i>';
   stk.innerHTML = h + '<em>' + s.left + ' CỌC</em>';
   $('bUndo').disabled = !hist.length || phase !== 'play';
-  $('bHint').disabled = phase !== 'play' || !LV[lvi].sol;
+  $('bHint').disabled = phase !== 'play' || !curLv().sol;
   $('snd').innerHTML = save.snd
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="#e8b44a" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#e8b44a"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="#e8b44a" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#e8b44a"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
@@ -464,7 +477,7 @@ function undo() {
 }
 function restart() { $('veil').hidden = true; sfx('tap'); startLevel(lvi, false); }
 function hint() {
-  const sol = LV[lvi].sol; if (!sol || phase !== 'play') return;
+  const sol = curLv().sol; if (!sol || phase !== 'play') return;
   // còn đi đúng lời giải mẫu thì chỉ bước kế, lệch rồi thì bảo lùi
   let ok = true; const t = C.initState(g);
   const done = hist.length;
@@ -479,24 +492,32 @@ function hint() {
 }
 
 function starsNow() { return hinted ? 1 : undos === 0 ? 3 : undos <= 3 ? 2 : 1; }
+function totalScore() { return save.st.reduce((a, b) => a + (b || 0), 0) + 3 * (save.rw || 0); }
 function win() {
   sfx('win');
+  if (lvi < 0) {
+    save.rw = (save.rw || 0) + 1; persist();
+    try { if (window.Scores) Scores.submit('cocbachdang', totalScore()); } catch (e) {}
+    card('<div class="k">Ngẫu nhiên · Toàn thắng</div><h2>' + randLv.name + '</h2><p style="text-align:center">Đã thắng ' + save.rw + ' trận ngẫu nhiên.</p>' +
+      '<div class="row"><button class="alt" data-a="map">Bản đồ</button><button data-a="rand">Trận mới</button></div>');
+    return;
+  }
   const st = starsNow(), old = save.st[lvi] || 0;
   if (st > old) save.st[lvi] = st; persist();
-  const tot = save.st.reduce((a, b) => a + (b || 0), 0);
+  const tot = totalScore();
   try { if (window.Scores && tot > 0) Scores.submit('cocbachdang', tot); } catch (e) {}
   const last = lvi === LV.length - 1;
   card('<div class="k">Ải ' + (lvi + 1) + ' · Toàn thắng</div><h2>' + LV[lvi].name + '</h2>' +
     '<div class="stars">' + [1, 2, 3].map(k => '<i class="' + (k <= st ? 'f' : '') + '">★</i>').join('') + '</div>' +
     '<p style="text-align:center">' + (hinted ? 'Đã dùng gợi ý.' : undos ? 'Lùi ' + undos + ' lượt. Không lùi lượt nào để được 3 sao.' : 'Không lùi lượt nào, đúng mưu tính từ đầu!') + '</p>' +
-    (last ? '<p style="text-align:center">Bạn đã phá tan mọi đoàn thuyền giặc trên sông Bạch Đằng.</p>' : '') +
+    (last ? '<p style="text-align:center">Bạn đã phá tan mọi đoàn thuyền giặc. Thử sức tiếp ở chế độ Ngẫu nhiên!</p>' : '') +
     '<div class="row"><button class="alt" data-a="map">Bản đồ</button>' + (last ? '' : '<button data-a="next">Ải tiếp</button>') + '</div>');
   const is = document.querySelectorAll('.card .stars i'); is.forEach((e, k) => setTimeout(() => e.classList.add('in'), 200 + k * 180));
 }
 function lose() {
   sfx('lose');
   const caught = s.over === -1;
-  card('<div class="k">Ải ' + (lvi + 1) + '</div><h2>' + (caught ? 'Thuyền ta bị bắt' : 'Giặc thoát khỏi bãi cọc') + '</h2>' +
+  card('<div class="k">' + (lvi < 0 ? 'Ngẫu nhiên' : 'Ải ' + (lvi + 1)) + '</div><h2>' + (caught ? 'Thuyền ta bị bắt' : 'Giặc thoát khỏi bãi cọc') + '</h2>' +
     '<p>' + (caught ? 'Thuyền giặc đã áp sát. Hãy giữ khoảng cách, nhất là với thuyền nhẹ đi hai ô.' : 'Nước rút mà vẫn còn thuyền giặc không nằm trên cọc. Mỗi cây cọc phải đón đúng một chiếc thuyền vào đúng lượt cuối.') + '</p>' +
     '<div class="row"><button class="alt" data-a="undo">Lùi 1 lượt</button><button data-a="restart">Đánh lại</button></div>');
 }
@@ -513,9 +534,9 @@ function figure(kind) {
   return c;
 }
 function showIntro() {
-  const lv = LV[lvi], ne = NEWEL[lvi];
+  const lv = curLv(), ne = NEWEL[lvi];
   const txt = { f: 'Thuyền nhẹ đi hai ô mỗi lượt. Đứng cách nó ít nhất ba ô.', s: 'Lâu thuyền chỉ đi ở lượt chẵn, lượt lẻ thì đứng yên (có dấu neo).', R: 'Cờ đỏ ở cửa sông báo viện binh: số trên cờ là số lượt nữa thuyền mới tới.', '~': 'Dòng xiết đẩy thuyền ta lẫn thuyền giặc thêm một ô theo mũi tên sau khi đi.' }[ne];
-  card('<div class="k">Ải ' + (lvi + 1) + ' · ' + g.T + ' lượt · ' + g.K + ' cọc</div><h2>' + lv.name + '</h2><p>' + (lv.tip || '') + '</p>' +
+  card('<div class="k">' + (lvi < 0 ? 'Ngẫu nhiên' : 'Ải ' + (lvi + 1)) + ' · ' + g.T + ' lượt · ' + g.K + ' cọc</div><h2>' + lv.name + '</h2><p>' + (lv.tip || '') + '</p>' +
     (txt ? '<div class="fig" id="figBox"><span>' + txt + '</span></div>' : '') +
     '<div class="row"><button class="alt" data-a="rules">Cách đánh</button><button data-a="close">Vào trận</button></div>');
   if (txt) $('figBox').prepend(figure(ne === 'R' ? 'R' : ne));
@@ -538,6 +559,7 @@ $('veil').addEventListener('click', e => {
   const a = b.dataset.a; sfx('tap');
   if (a === 'close') $('veil').hidden = true;
   else if (a === 'rules') showRules();
+  else if (a === 'rand') { $('veil').hidden = true; startRandom(); }
   else if (a === 'next') { $('veil').hidden = true; go(() => startLevel(lvi + 1, true)); }
   else if (a === 'map') { $('veil').hidden = true; go(openMenu); }
   else if (a === 'undo') undo();
@@ -551,6 +573,8 @@ function openMenu() {
   ['ban', 'stk', 'snd', 'map', 'hint', 'seals'].forEach(k => $(k).hidden = true);
   const m = $('menu'); m.hidden = false;
   const tot = save.st.reduce((a, b) => a + (b || 0), 0);
+  $('randWins').textContent = save.rw ? save.rw + ' thắng' : '';
+  setTimeout(requestRand, 600);
   $('totStars').textContent = tot + ' / ' + LV.length * 3 + ' ★';
   const next = firstOpen();
   let h = '', ci = 0;
@@ -573,6 +597,40 @@ function openMenu() {
     const nb = rv.querySelector('.node.next'); if (nb && !openMenu.scrolled) { openMenu.scrolled = 1; nb.scrollIntoView({ block: 'center' }); }
   });
 }
+// ================= Chế độ Ngẫu nhiên =================
+const RNAMES = ['Cửa Nam Triệu', 'Ghềnh đá ngầm', 'Bãi sông Chanh', 'Lạch Yên Giang', 'Khúc quanh Rừng', 'Bến đò Kênh', 'Doi cát giữa dòng', 'Ngã ba Đá Bạc', 'Cửa lạch đêm', 'Bãi bồi Hà Nam', 'Đầm Vạn Kiếp', 'Bến Bình Than'];
+const RTIPS = ['Đọc kỹ từng con thuyền trước khi cắm cây cọc đầu tiên.', 'Mỗi cây cọc phải đón đúng một thuyền vào đúng lượt cuối.', 'Đừng vội, hãy xem trước nước đi của giặc trước khi ra lệnh.', 'Thuyền nhẹ, lâu thuyền và viện binh có nhịp riêng, tính sao cho cả đoàn cùng mắc cọc.'];
+function genMain(seed) { return window.CBDGen.generate(seed, 4000, 7); }
+function requestRand() {
+  if (randReady || randPending) return randPending;
+  const seed = (Math.random() * 4294967296) >>> 0, id = ++reqId;
+  randPending = new Promise(res => {
+    const fallback = () => setTimeout(() => res(genMain(seed)), 30);
+    if (gwBad || typeof Worker === 'undefined') { fallback(); return; }
+    try {
+      if (!gw) gw = new Worker('cocbachdang-gen.js?v=20261130b');
+      const w = gw;
+      const off = () => { w.removeEventListener('message', on); w.removeEventListener('error', err); };
+      const on = e => { if (e.data && e.data.id === id && e.data.lv) { off(); res(e.data.lv); } };
+      const err = e => { if (e && e.preventDefault) e.preventDefault(); off(); gwBad = true; gw = null; try { w.terminate(); } catch (x) {} fallback(); };
+      w.addEventListener('message', on); w.addEventListener('error', err);
+      w.postMessage({ id, seed, ms: 10000, minHard: 7 });
+    } catch (e) { gwBad = true; fallback(); }
+  }).then(lv => {
+    lv.name = RNAMES[(Math.random() * RNAMES.length) | 0]; lv.tip = RTIPS[(Math.random() * RTIPS.length) | 0];
+    randReady = lv; randPending = null; return lv;
+  });
+  return randPending;
+}
+function startRandom() {
+  sfx('tap');
+  const begin = () => { randLv = randReady; randReady = null; go(() => { startLevel(-1, true); requestRand(); }); };
+  if (randReady) { begin(); return; }
+  card('<div class="k">Ngẫu nhiên · Đại chiến</div><h2>Đang dàn trận…</h2><p>Quân sư đang bày một thế trận khó và kiểm chắc chắn có cách thắng.</p><div class="load"><i></i><i></i><i></i></div>');
+  requestRand().then(() => { if (!$('veil').hidden && $('card').querySelector('.load')) { $('veil').hidden = true; begin(); } });
+}
+$('bRand').addEventListener('click', startRandom);
+
 function firstOpen() { for (let i = 0; i < LV.length; i++) if (!save.st[i]) return i; return LV.length - 1; }
 $('river').addEventListener('click', e => { const b = e.target.closest('.node'); if (!b) return; sfx('tap'); const i = +b.dataset.l; go(() => startLevel(i, true)); });
 $('bPlay').addEventListener('click', () => { sfx('tap'); go(() => startLevel(firstOpen(), true)); });
