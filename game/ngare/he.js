@@ -2,7 +2,7 @@
    Sơ đồ nhánh:
    sang ─ cho (bánh gai | diều | đèn lồng) ─────────────┐
         ├ vuon (mèo | cần câu | võng | gác xép) ────────┤
-        ├ song (Tí | sương | dấu chân ba ngón) ─────────┤
+        ├ song (Tí | sương | dấu chân có màng) ─────────┤
         └ he_nuong ─ ngủ tiếp [he_nuong]                │
                     ├ vuon                              │
                     └ he_gac (sáo | sổ của ông | album [he_anh])
@@ -52,7 +52,7 @@ NGARE.story({
       { l: "Mua một cánh diều giấy", give: "dieu", res: "Ông bán diều chọn cho bạn cánh diều vẽ con cá chép đỏ: “Chiều lên đồi mà thả, gió to lắm.”", go: "trua" },
       { l: "Mua chiếc đèn lồng giấy", give: "den", res: "Cô bán hàng gấp đèn lại cho gọn: “Tối nay làng có hội đấy cháu.”", go: "trua" } ] },
     trua: { t: 1, loc: "nha", who: ["ba"], text: s => "Trưa. Mâm cơm có canh cua, cà pháo." + (s.it.he_sao ? " Thấy cây sáo trong cạp quần bạn, bà khựng lại một chút rồi mỉm cười." : "") + " Bà nhìn ra phía đồi xa: “Ngày xưa ông cháu hay lên đồi thả diều, rồi ra khúc sông cong câu cá.”", ch: [
-      { l: "Hỏi bà thêm chuyện về ông", flag: "chuyen", eff: { than: 1 }, res: s => (s.it.he_sao ? "Bà kể chiều nào ông cũng ngồi đầu đồi thổi sáo. " : "") + "Ông từng giấu một hộp thiếc trên cây đa đầu đồi. “Chẳng biết bây giờ còn không.”", go: "chieu" },
+      { l: "Hỏi bà thêm chuyện về ông", flag: "chuyen", eff: { than: 1 }, res: s => (s.it.he_sao ? "Bà kể chiều nào ông cũng ngồi đầu đồi thổi sáo, rồi kể cả chuyện ông từng giấu" : "Bà kể ông từng giấu") + " một hộp thiếc trên cây đa đầu đồi. “Chẳng biết bây giờ còn không.”", go: "chieu" },
       { l: "Ăn vội rồi chạy ra đồng", eff: { tomo: 1 }, res: "Bà chỉ kịp gọi với theo: “Đội nón vào cháu ơi!”", go: "chieu" },
       { l: "Ở lại rửa bát giúp bà", eff: { yen: 1, than: 1 }, res: "Nước giếng mát lạnh. Bà xoa đầu bạn, bảo cháu lớn thật rồi.", go: "chieu" },
       { l: "Đánh một giấc trưa trên võng", eff: { yen: 1 }, end: "he_ngutrua" } ] },
@@ -70,8 +70,8 @@ NGARE.story({
       { l: "Thổi cây sáo trúc của ông", need: { it: "he_sao" }, end: "he_sao" },
       { l: "Thu dây diều về", need: { f: "bay" }, end: "he_dieu" },
       { l: "Ngồi tới khi mặt trời lặn hẳn", eff: { yen: 1 }, end: "he_hh" },
-      { l: "Chạy xuống làng kẻo lỡ hội", eff: { than: 1 }, res: s => (s.f.bay ? "Bạn cuộn vội dây diều, " : "Bạn ") + "chạy một mạch xuống dốc, gió thổi lồng lộng sau lưng.", go: "hoanghon" } ] },
-    hoanghon: { t: 3, loc: "ngo", who: s => s.f.ti ? ['ti'] : ['ba'], text: s => 'Hoàng hôn nhuộm tím ngõ nhỏ. Tiếng trống đình vọng lại từ xa.' + (s.f.ti ? ' Tí đứng đầu ngõ vẫy tay gọi bạn.' : ' Bà đã thắp đèn dầu trong nhà.') + ' Tối nay bạn sẽ ở đâu?', ch: [
+      { l: "Chạy xuống làng trước khi trời tối", eff: { than: 1 }, res: s => (s.f.bay ? "Bạn cuộn vội dây diều, " : "Bạn ") + "chạy một mạch xuống dốc, gió thổi lồng lộng sau lưng.", go: "hoanghon" } ] },
+    hoanghon: { t: 3, loc: "ngo", who: s => s.f.ti ? ['ti'] : ['ba'], text: s => 'Hoàng hôn nhuộm tím ngõ nhỏ. Tiếng trống đình vọng lại từ xa.' + (s.f.ti ? ' Tí đứng đầu ngõ vẫy tay gọi bạn.' : ' Bà đứng ở cổng gọi bạn, trong nhà đèn dầu đã thắp.') + ' Tối nay bạn sẽ ở đâu?', ch: [
       { l: "Ra sân đình xem hội", res: "Tiếng trống mỗi lúc một gần, mùi bánh rán thơm lừng.", go: "hoi" },
       { l: "Ở nhà với bà", res: "Bà rót cho bạn bát nước chè xanh còn nóng.", go: "demnha" },
       { l: "Ra bờ sông khi trời tối", res: "Mặt sông lặng như gương, soi những vì sao đầu tiên.", go: "demsong" },
@@ -103,15 +103,15 @@ NGARE.story({
       { l: "Nằm ngửa thả trôi nhìn trời", eff: { yen: 2 }, res: "Bạn nằm ngửa để dòng nước nâng lên. Trời cao xanh tới chói mắt, một con diều hâu lượn vòng thật chậm.", go: "hoanghon" },
       { l: "Bơi mãi chẳng chịu lên bờ", eff: { tomo: 1 }, end: "he_tam" } ] },
     luytre: { t: 2, loc: "luytre", who: [], text: "Lũy tre rì rào, nắng lọt qua thành từng đốm. Sâu bên trong có tiếng ai đó cười khúc khích, và một lối mòn nhỏ lẩn vào bóng tre.", ch: [
-      { l: "Gọi lớn: “Ai đó?”", flag: "ti", eff: { than: 1 }, res: "Tí nhảy ra từ sau bụi tre: “Bị phát hiện rồi!” Hai đứa chơi trốn tìm tới mỏi chân, Tí rủ tối ra đình chơi.", go: "hoanghon" },
+      { l: "Gọi lớn: “Ai đó?”", flag: "ti", eff: { than: 1 }, res: "Cậu bé đội nón lá nhà bên nhảy ra từ sau bụi tre: “Bị phát hiện rồi!” Thì ra là Tí. Hai đứa chơi trốn tìm tới mỏi chân, Tí rủ tối ra đình chơi.", go: "hoanghon" },
       { l: "Rẽ vào lối mòn nhỏ", flag: "mieu", eff: { tomo: 1 }, res: "Lối mòn ngoằn ngoèo, lá tre khô lạo xạo dưới chân. Cuối lối thấp thoáng một mái ngói rêu phong.", go: "he_mieu" },
-      { l: "Tìm tiếp dấu chân ba ngón", need: { f: "dau" }, eff: { tomo: 1 }, res: "Bạn tìm lại đúng chỗ dấu chân mất hút sáng nay. Nó dẫn tiếp qua bụi tre, về phía có tiếng nước róc rách.", go: "he_raica" },
+      { l: "Tìm tiếp dấu chân có màng", need: { f: "dau" }, eff: { tomo: 1 }, res: "Bạn tìm lại đúng chỗ dấu chân mất hút sáng nay. Nó dẫn tiếp qua bụi tre, về phía có tiếng nước róc rách.", go: "he_raica" },
       { l: "Về trước khi trời tối", eff: { yen: 1 }, res: "Trên đường về bạn nhặt được chiếc lông cò trắng muốt.", go: "hoanghon" } ] },
     he_mieu: { t: 2, loc: "luytre", who: [], o: { mieu: 1 }, text: "Cuối lối mòn là một ngôi miếu nhỏ phủ rêu, mái ngói sứt vài viên. Lá tre khô rụng đầy sân, quanh miếu lấm tấm hoa dại màu tím.", ch: [
       { l: "Quét lá trước sân miếu", flag: "he_don", eff: { yen: 1 }, res: "Bạn bẻ một cành tre khô làm chổi, quét tới khi sân miếu sạch tinh. Mồ hôi nhễ nhại mà lòng thấy nhẹ lạ.", go: "hoanghon" },
       { l: "Đặt bánh gai lên bệ miếu", need: { it: "banh" }, take: "banh", flag: "he_cung", eff: { than: 1 }, res: "Bạn đặt chiếc bánh lên bệ đá, chắp tay như bà vẫn làm. Gió lùa qua lũy tre, nghe như có ai khẽ gật đầu.", go: "hoanghon" },
       { l: "Hái một bó hoa dại", flag: "he_hoa", eff: { than: 1 }, res: "Bạn hái một bó hoa tím nhỏ xíu, buộc bằng sợi cỏ, định bụng mang về tặng bà.", go: "hoanghon" } ] },
-    he_raica: { t: 2, loc: "song", who: [], o: { he_raica: 1 }, text: "Bên kia bụi tre là một con lạch nhỏ. Mắc trong tấm lưới rách ai bỏ quên là một con rái cá con ướt nhẹp, kêu chí chí. Thì ra dấu chân ba ngón là của nó!", ch: [
+    he_raica: { t: 2, loc: "song", who: [], o: { he_raica: 1 }, text: "Bên kia bụi tre là một con lạch nhỏ. Mắc trong tấm lưới rách ai bỏ quên là một con rái cá con ướt nhẹp, kêu chí chí. Thì ra dấu chân có màng là của nó!", ch: [
       { l: "Gỡ lưới thật chậm, thật khẽ", flag: "he_raica", eff: { than: 1 }, res: "Từng mắt lưới một. Rái cá con chui ra, ngoái lại nhìn bạn một cái rồi trườn xuống nước, mất hút.", go: "hoanghon" },
       { l: "Ngồi hát khẽ cho nó bớt sợ", flag: "he_raica", eff: { yen: 2 }, res: "Bạn hát bài “Bắc kim thang” thật nhỏ. Nó thôi giãy, nằm yên cho bạn gỡ, rồi lững thững xuống nước như chẳng vội gì.", go: "hoanghon" },
       { l: "Chạy đi gọi bác Tư ngoài ruộng", eff: { than: 1 }, end: "he_bactu" } ] },
@@ -127,7 +127,7 @@ NGARE.story({
     song: { t: 0, loc: "song", who: ["ti"], text: "Sương còn phủ mặt sông. Một cậu bé đội nón lá đang loay hoay với tấm lưới mắc vào cọc tre.", ch: [
       { l: "Xắn quần xuống giúp", flag: "ti", eff: { than: 1 }, res: "Cậu bé tên Tí. Gỡ được lưới, Tí cười toe: “Tối nay ra đình chơi với tớ nhé!”", go: "trua" },
       { l: "Ngồi ngắm sương tan", eff: { yen: 1 }, res: "Mặt trời lên, sương tan thành những sợi khói mỏng. Bạn thấy lòng nhẹ hẳn.", go: "trua" },
-      { l: "Lần theo dấu chân lạ trên cát", flag: "dau", eff: { tomo: 1 }, res: "Dấu chân nhỏ xíu, ba ngón, dẫn vào lũy tre rồi mất hút. Bạn ghi nhớ chỗ đó.", go: "trua" } ] },
+      { l: "Lần theo dấu chân lạ trên cát", flag: "dau", eff: { tomo: 1 }, res: "Dấu chân nhỏ xíu, giữa các ngón có màng, dẫn vào lũy tre rồi mất hút. Bạn ghi nhớ chỗ đó.", go: "trua" } ] },
   },
   ends: {
     ruoc: { n: "Đêm rước đèn", loc: "dinh", t: 4, o: { kids: 1 }, hint: "Có đèn lồng khi tới hội làng", p: "Chiếc đèn lồng của bạn đung đưa giữa hàng trăm ánh đèn khác. Bạn đi vòng quanh làng, hát theo lũ trẻ những bài đồng dao chưa từng nghe. Đêm ấy cả làng như một dòng sông ánh sáng." },
@@ -136,11 +136,11 @@ NGARE.story({
     thu: { n: "Lá thư của ông", loc: "nha", t: 4, o: { who: ["ba"] }, hint: "Tìm thứ ông giấu trên cây đa", p: s => "Bà đeo kính, đọc chậm từng dòng." + (s && s.f.he_so ? " Bạn kể về dòng chữ gạch chân trong sổ: “Đợi lúc thích hợp.” Bà bật cười, mắt rưng rưng." : "") + " Đọc xong bà gấp lá thư lại, im lặng rất lâu rồi mỉm cười: “Ông cháu vẫn vụng về như thế.” Đêm ấy bà kể về ông tới tận khuya." },
     canuong: { n: "Bữa cá nướng", loc: "nha", t: 4, o: { who: ["ba"], fire: 1 }, hint: "Mang cá về cho bà", p: "Bà nướng con cá rô trên bếp than hồng, rắc chút muối ớt. Hai bà cháu ngồi bên hiên vừa ăn vừa nghe ếch nhái. Món ngon nhất mùa hè." },
     ke: { n: "Chuyện bà kể", loc: "nha", t: 4, o: { who: ["ba"] }, hint: "Ở nhà với bà buổi tối", p: s => "Bà kể chuyện Thạch Sanh, rồi chuyện ngôi làng hồi bà còn con gái. Giọng bà đều đều như tiếng quạt nan." + (s && s.f.he_hoa ? " Mùi hoa dại thoang thoảng từ chiếc ống bơ trên bàn." : "") + " Bạn ngủ thiếp đi khi câu chuyện còn dang dở." },
-    mo: { n: "Giấc mơ cánh diều", loc: "doi", t: 0, o: { kite: 1, nome: 1 }, hint: "Thả diều rồi đi ngủ sớm", p: "Bạn mơ mình cưỡi trên cánh diều cá chép, bay qua đồi, qua sông, qua mái đình. Sáng hôm sau, cánh diều vẫn còn mắc trên cây đa đầu đồi, đợi bạn quay lại." },
+    mo: { n: "Giấc mơ cánh diều", loc: "doi", t: 0, o: { kite: 1, nome: 1 }, hint: "Thả diều rồi đi ngủ sớm", p: "Bạn mơ mình cưỡi trên cánh diều cá chép, bay qua đồi, qua sông, qua mái đình. Sáng hôm sau tỉnh dậy, cánh diều dựng ở góc nhà, đuôi còn vương mấy ngọn cỏ đồi, như vẫn chưa muốn thôi bay." },
     ngu: { n: "Một giấc tới sáng", loc: "nha", t: 0, o: { nome: 1 }, hint: "Đi ngủ sớm", p: "Bạn đặt lưng xuống chiếu là ngủ say. Ngày hôm nay chẳng có gì đặc biệt, và có lẽ chính điều đó làm nó dễ chịu." },
     hoadang: { n: "Hoa đăng trôi sông", loc: "song", t: 4, o: { float: 1 }, hint: "Mang đèn lồng ra bờ sông", p: "Bạn thắp đèn rồi nhẹ tay đặt xuống nước. Ánh đèn nhỏ trôi xa dần theo dòng, mang theo một điều ước bạn không kể với ai." },
-    thuyen: { n: "Chuyến đò đêm", loc: "song", t: 4, o: { boat: 1, nome: 1 }, hint: "Giúp đỡ ông lão đánh cá", p: "Ông lão chèo đò đưa bạn ra giữa sông. Trăng tròn vành vạnh, mặt nước sóng sánh ánh bạc. Ông kể ngày trẻ từng chở cả làng đi hội bằng chính con đò này." },
-    bimat: { n: "Cánh đồng đom đóm", loc: "luytre", t: 4, o: { ff: 70, mieu: 1 }, hint: "Tò mò đủ nhiều, hoặc quay lại chốn bí mật", p: "Con đom đóm dẫn bạn xuyên qua lũy tre, tới bãi cỏ trước ngôi miếu cũ. Ở đó có hàng nghìn đom đóm, sáng như sao rơi xuống đất. Đây sẽ là bí mật của riêng bạn." },
+    thuyen: { n: "Chuyến đò đêm", loc: "song", t: 4, o: { boat: 1, nome: 1 }, hint: "Làm quà cho ông lão bên sông", p: "Ông lão chèo đò đưa bạn ra giữa sông. Trăng tròn vành vạnh, mặt nước sóng sánh ánh bạc. Ông kể ngày trẻ từng chở cả làng đi hội bằng chính con đò này." },
+    bimat: { n: "Cánh đồng đom đóm", loc: "luytre", t: 4, o: { ff: 70, mieu: 1 }, hint: "Tò mò đủ nhiều, hoặc quay lại chốn bí mật", p: "Con đom đóm dẫn bạn xuyên qua lũy tre, tới một bãi cỏ khuất sau ngôi miếu cũ. Ở đó có hàng nghìn đom đóm, sáng như sao rơi xuống đất. Đây sẽ là bí mật của riêng bạn." },
     domdom: { n: "Đom đóm ven sông", loc: "song", t: 4, o: { ff: 26 }, hint: "Ra bờ sông buổi tối", p: s => 'Bạn ngồi bó gối trên bờ sông, đếm từng đốm sáng chớp tắt. Gió mát, trời đầy sao. Một buổi tối không cần gì thêm.' + (s && s.it.meo ? ' Mèo mướp cuộn tròn ngủ trên chân bạn.' : '') },
     meohoi: { n: "Mèo đi hội", loc: "dinh", t: 4, o: { lion: 1 }, hint: "Mang mèo con đi xem hội", p: "Mèo mướp nhảy phốc lên đầu con lân, ngồi chễm chệ như ông vua nhỏ. Cả sân đình cười ồ, đội lân đành múa tiếp với vị khách bất đắc dĩ." },
     chuyenong: { n: "Chuyện ông bà", loc: "nha", t: 4, o: { who: ["ba"] }, hint: "Hỏi bà về ông từ buổi trưa", p: "Bà kể ngày ông đi bộ ba cây số chỉ để tặng bà một cành hoa sen, rồi đỏ mặt không nói được câu nào. Bà cười khúc khích như cô gái mười tám." },
@@ -150,12 +150,12 @@ NGARE.story({
     he_anh: { n: "Cuốn album cũ", loc: "nha", t: 1, o: { who: ["ba"], he_ruong: 1 }, hint: "Mở chiếc rương trên gác xép", p: "Bạn ngồi bệt trên sàn gác, lật từng trang album tới khi bà đi chợ về và leo lên ngồi cạnh. Bà chỉ cô gái tóc tết đứng bên chiếc xe đạp: “Bà đấy, năm mười bảy tuổi.” Bữa trưa hôm ấy dọn muộn, mà chẳng ai thấy đói." },
     he_ngutrua: { n: "Giấc trưa trên võng", loc: "nha", t: 2, o: { who: ["ba"] }, hint: "Ăn no rồi tìm chỗ mát", p: s => "Võng đưa kẽo kẹt dưới tán ổi, bạn ngủ một giấc dài tới tận chiều." + (s && s.it.meo ? " Mèo mướp nằm cuộn tròn trên bụng bạn, ngáy khò khò." : "") + " Tỉnh dậy đã thấy bà ngồi khâu áo bên cạnh, trên ghế có bát chè đỗ đen để phần, đá còn chưa tan hết." },
     he_mua: { n: "Tắm mưa rào", loc: "dong", t: 2, w: "rainbow", hint: "Đứng giữa đồng khi mây kéo về", p: "Mưa rào đổ ào xuống cánh đồng. Bạn chạy tung tăng trên bờ ruộng, ngửa mặt hứng từng hạt mưa mát lạnh. Tạnh mưa, một chiếc cầu vồng vắt ngang trời, đẹp tới mức bạn quên mình đang ướt như chuột lột." },
-    he_tam: { n: "Que kem trên bờ đê", loc: "songcong", t: 2, o: { who: ["ba"] }, hint: "Tắm sông mãi chẳng chịu lên", p: "Bạn bơi tới khi môi tím ngắt mới thấy bà đứng trên bờ, tay cầm chiếc khăn rằn. Bà không mắng, chỉ quấn khăn cho bạn. Ông bán kem đạp xe qua, bà mua hai que kem đậu xanh, hai bà cháu ngồi ăn trên bờ đê." },
-    he_bactu: { n: "Về trên lưng trâu", loc: "dong", t: 3, hint: "Nhờ người lớn giúp một bạn nhỏ", p: "Bác Tư lội xuống lạch, cắt mấy mắt lưới là rái cá con chui ra, lặn biến. Bác cười khà khà, nhấc bạn lên lưng con trâu đen. Bạn về nhà giữa ráng chiều, ngồi thẳng lưng như một ông tướng nhỏ." },
+    he_tam: { n: "Que kem trên bờ đê", loc: "songcong", t: 2, o: { who: ["ba"] }, hint: "Tắm sông mãi chẳng chịu lên", p: "Bạn bơi quanh hàng cọc tre tới khi môi tím ngắt mới thấy bà đứng trên bờ, tay cầm chiếc khăn rằn. Bà không mắng, chỉ quấn khăn thật chặt cho bạn. Ông bán kem đạp xe qua, bà mua hai que kem đậu xanh, hai bà cháu ngồi ăn trên bờ đê." },
+    he_bactu: { n: "Về trên lưng trâu", loc: "dong", t: 3, o: { trau: 1, g_tu: 1 }, hint: "Nhờ người lớn giúp một bạn nhỏ", p: "Bác Tư lội xuống lạch, cắt mấy mắt lưới là rái cá con chui ra, lặn biến. Bác cười khà khà, nhấc bạn lên lưng con trâu đen. Bạn về nhà giữa ráng chiều, ngồi thẳng lưng như một ông tướng nhỏ." },
     he_hh: { n: "Mặt trời lặn sau đồi", loc: "doi", t: 3, hint: "Ở lại trên đồi thật lâu", p: "Mặt trời chìm dần sau rặng núi, để lại một dải mây đỏ thẫm như vải điều. Bạn ngồi ôm gối tới khi ngôi sao đầu tiên hiện ra, rồi chạy một mạch về nhà, vừa kịp lúc bà dọn mâm." },
     he_sao: { n: "Tiếng sáo trên đồi", loc: "doi", t: 3, hint: "Mang theo thứ ông để lại lên đồi", p: "Bạn đưa cây sáo lên môi. Tiếng đầu tiên rè rè, tiếng thứ hai đã tròn hơn, tiếng thứ ba bay xa tận chân đồi. Bà đang đi tìm bạn bỗng đứng lặng nghe: đã lâu lắm rồi ngọn đồi mới lại có tiếng sáo." },
     he_dieu: { n: "Diều về lúc chiều tà", loc: "doi", t: 3, o: { kite: 1 }, hint: "Ở lại với cánh diều tới cuối", p: "Bạn cuộn dây từng vòng, cánh diều cá chép chao nghiêng trong ráng đỏ rồi hạ xuống tay. Trên đường về, lũ trẻ trong xóm chạy theo xin cầm thử. Bạn cho từng đứa một, chẳng tiếc chút nào." },
-    he_raica: { n: "Rái cá dưới trăng", loc: "song", t: 4, o: { moon: 1, ff: 12, he_raica: 1 }, hint: "Giúp một bạn nhỏ có ba ngón chân", p: s => "Một cái đầu nhỏ ướt nhẹp nhô lên giữa vệt trăng. Rái cá con bơi vòng quanh bến, lộn một vòng như chào bạn." + (s && s.st.yen >= 2 ? " Nó bơi lại gần, đặt lên bậc đá một con cá bé tí, rồi mới lặn đi." : " Bạn vẫy tay, nó lặn xuống, để lại một chuỗi bong bóng lấp lánh.") },
+    he_raica: { n: "Rái cá dưới trăng", loc: "song", t: 4, o: { moon: 1, ff: 12, he_raica: 1 }, hint: "Giúp một bạn nhỏ có chân màng", p: s => "Một cái đầu nhỏ ướt nhẹp nhô lên giữa vệt trăng. Rái cá con bơi vòng quanh bến, lộn một vòng như chào bạn." + (s && s.st.yen >= 2 ? " Nó bơi lại gần, đặt lên bậc đá một con cá bé tí, rồi mới lặn đi." : " Bạn vẫy tay, nó lặn xuống, để lại một chuỗi bong bóng lấp lánh.") },
     he_oc: { n: "Tiếng sông trong vỏ ốc", loc: "nha", t: 4, o: { nome: 1 }, hint: "Mang về một món quà từ đáy sông", p: "Bạn đặt vỏ ốc cạnh gối, áp tai vào nghe. Bên trong có tiếng rì rào, như con sông chiều nay vẫn đang chảy. Bạn ngủ lúc nào không hay, tay vẫn nắm chặt vỏ ốc." },
     he_saoba: { n: "Bài sáo của ông", loc: "nha", t: 4, o: { who: ["ba"], fire: 1 }, hint: "Thổi sáo cho bà nghe", p: "Bạn thổi mãi chẳng thành bài. Bà cầm lấy cây sáo, ngập ngừng một chút rồi thổi một khúc ngắn, run run mà ấm áp. “Ông chỉ dạy bà đúng một bài này thôi.” Bạn chưa từng biết bà thổi được sáo." },
     he_denmieu: { n: "Ngọn đèn trước miếu", loc: "luytre", t: 4, o: { mieu: 1, ff: 40 }, hint: "Mang ánh sáng tới chốn vắng", p: s => "Bạn treo đèn lồng lên cành tre trước miếu. Ánh đỏ nhỏ xíu mà soi ấm cả " + (s && s.f.he_don ? "khoảng sân bạn quét chiều nay." : "khoảng sân đầy lá.") + " Đom đóm kéo nhau tới bay quanh, như cũng muốn ghé thăm." },

@@ -37,7 +37,7 @@ NGARE.story({
       { l: "Xách giỏ đồ giúp bà", eff: { than: 1 }, res: "Giỏ nặng trĩu măng khô, miến và mứt. Bà dúi cho bạn miếng mứt dừa ăn dọc đường.", go: "tet_3" } ] },
     tet_ongdo: { t: 1, loc: "cho", who: [], text: s => "Ông đồ trải tờ giấy đỏ, chấm bút lông vào nghiên. Nét mực đi tới đâu, chữ nở ra như hoa tới đó. Ông liếc bạn, cười: “Thích chữ à?”" + (s.f.tet_anhong ? " Bạn chợt nhớ chuyện bà kể về ông." : ""), ch: [
       { l: "Xin cầm bút viết thử một chữ", give: "tet_chutay", eff: { tomo: 1 }, res: "Ông đồ cầm tay bạn đưa nét đầu, rồi để bạn tự viết chữ An. Chữ hơi xiêu, nhưng ông gật gù: “Chữ có hồn đấy.”", go: "tet_3" },
-      { l: "Kể ông đồ nghe về ông", need: { f: "tet_anhong" }, give: "tet_nhan", eff: { than: 1 }, res: "Ông đồ đặt bút xuống: “Ông cụ năm nào cũng xin chữ Nhẫn đây mà!” Ông viết một chữ Nhẫn, không lấy tiền, bảo mang về cho ông.", go: "tet_3" },
+      { l: "Kể ông đồ nghe về ông", need: { f: "tet_anhong" }, give: "tet_nhan", eff: { than: 1 }, res: "Ông đồ đặt bút xuống: “Ông cụ năm nào cũng xin chữ Nhẫn đây mà!” Ông viết một chữ Nhẫn, không lấy tiền, bảo mang về treo cho ông.", go: "tet_3" },
       { l: "Ngồi mài mực giúp ông đồ", end: "tet_maimuc" } ] },
     tet_3: { t: 2, loc: "nha", who: ["ba"], o: { fire: 1, dao: 1 }, text: s => "Chiều ba mươi. Nồi bánh chưng sôi lục bục trên bếp củi, khói bay thơm cả xóm." + (s.f.goibanh ? " Trong nồi có cả chiếc bánh méo của bạn." : "") + " Bà nhờ bạn để ý lửa.", ch: [
       { l: "Ngồi canh nồi bánh với bà", flag: "canh", eff: { than: 1, yen: 1 }, res: "Hai bà cháu ngồi bên bếp lửa, bà nướng cho bạn củ khoai thơm lừng.", go: "tet_4" },
@@ -59,13 +59,13 @@ NGARE.story({
       { l: "Chạy theo tiếng trống lân", end: "tet_lan" },
       { l: "Ngắm pháo hoa", end: "phaohoa" },
       { l: "Về nhà ngủ, mai dậy sớm", res: "Bạn về tới nhà khi pháo đã thưa. Bà để sẵn ngọn đèn nhỏ, bạn chui vào chăn và ngủ một mạch.", go: "tet_mung1" } ] },
-    tet_nha: { t: 4, loc: "nha", who: ["ba"], o: { fire: 1, dao: 1 }, text: s => "Giao thừa ở nhà. Khói hương nghi ngút, bà khấn khẽ rồi quay sang nhìn bạn." + (s.f.tet_sach ? " Bàn thờ bạn lau hôm hai mươi tám vẫn sáng bóng." : "") + (s.it.tet_quat ? " Chậu quất bên cửa lấp lánh quả vàng." : ""), ch: [
+    tet_nha: { t: 4, loc: "nha", who: ["ba"], o: { fire: 1, dao: 1 }, text: s => "Giao thừa ở nhà. Khói hương nghi ngút, bà khấn khẽ rồi quay sang nhìn bạn." + (s.f.tet_sach ? " Bàn thờ bạn lau hôm hai mươi tám vẫn sáng bóng." : "") + (s.it.tet_quat ? " Chậu quất bạn mua đặt tạm góc nhà, lấp lánh quả vàng." : ""), ch: [
       { l: "Dán chữ Phúc lên cửa", need: { it: "chu" }, end: "phuc" },
       { l: "Cắm cành đào lên bàn thờ", need: { it: "dao" }, end: "daono" },
       { l: "Bóc chiếc bánh chưng mình gói", need: { f: "goibanh" }, end: "banhmeo" },
       { l: "Thắp nén hương cùng bà", end: s => s.f.canh ? 'canhnoi' : 'thaphuong' },
       { l: "Đi ngủ, chờ sáng mùng Một", res: "Bà kéo chăn cho bạn: “Ngủ đi, mai dậy sớm mặc áo mới.” Bạn thiếp đi trong mùi hương trầm.", go: "tet_mung1" } ] },
-    tet_song: { t: 4, loc: "song", who: [], o: { phao: 1 }, text: "Pháo hoa bắt đầu nở trên trời, in bóng xuống mặt sông. Ông lão đánh cá đang ngồi một mình trên đò.", ch: [
+    tet_song: { t: 4, loc: "song", who: ["ong"], o: { phao: 1 }, text: "Pháo hoa bắt đầu nở trên trời, in bóng xuống mặt sông. Ông lão đánh cá đang ngồi một mình trên đò.", ch: [
       { l: "Mừng tuổi ông lão", need: { it: "lixi" }, end: "lixi" },
       { l: "Ước một điều cho năm mới", need: { st: "yen", v: 2 }, end: "uoc" },
       { l: "Kể ông lão nghe chuyện về ông", need: { f: "tet_anhong" }, end: "tet_bancu" },
@@ -84,7 +84,7 @@ NGARE.story({
       { l: "Ra bến uống trà với ông lão", need: { f: "tet_ongla" }, end: "tet_chucong" } ] },
   },
   ends: {
-    demnguoc: { n: "Đếm ngược", loc: "dinh", t: 4, o: { phao: 1, who: ["ti"] }, hint: "Hẹn một người bạn đón giao thừa", p: "“Năm, bốn, ba, hai, một!” Bạn và Tí hét to cùng cả làng. Pháo hoa nổ tung trên đầu, Tí ôm vai bạn: “Chúc mừng năm mới, bạn thân!”" },
+    demnguoc: { n: "Đếm ngược", loc: "dinh", t: 4, o: { phao: 1, who: ["ti"] }, hint: "Hẹn một người bạn đón giao thừa", p: "“Năm, bốn, ba, hai, một!” Bạn và Tí hét to cùng cả làng. Pháo hoa nổ tung trên đầu, Tí ôm vai bạn: “Chúc mừng năm mới cậu nhé!”" },
     hailoc: { n: "Cành lộc đầu năm", loc: "dinh", t: 4, o: { phao: 1, dao: 1 }, hint: "Tò mò đủ nhiều trước giao thừa", p: "Bạn bẻ một nhánh lộc non trước cửa đình mang về cho bà. Bà cắm vào lọ, bảo năm nay nhà mình sẽ đầy may mắn." },
     phaohoa: { n: "Pháo hoa giao thừa", loc: "dinh", t: 4, o: { phao: 1, kids: 1 }, hint: "Ra sân đình đón giao thừa", p: "Từng chùm pháo hoa đỏ, vàng, xanh bung nở. Bạn há miệng nhìn tới mỏi cổ, quên cả lạnh." },
     phuc: { n: "Chữ Phúc trước cửa", loc: "nha", t: 4, o: { who: ["ba"], chu: 1, dao: 1 }, hint: "Xin chữ ở chợ Tết", p: "Bạn dán chữ Phúc lên cánh cửa gỗ. Bà đứng lùi lại ngắm, gật gù: “Ngay ngắn lắm. Năm nay nhà mình đón phúc rồi.”" },
@@ -92,7 +92,7 @@ NGARE.story({
     banhmeo: { n: "Chiếc bánh méo", loc: "nha", t: 4, o: { who: ["ba"], fire: 1 }, hint: "Tự gói một chiếc bánh chưng", p: "Chiếc bánh méo của bạn bóc ra vẫn xanh, dẻo, nhân đỗ vàng ươm. Bà ăn miếng đầu tiên rồi bảo ngon nhất trong cả nồi." },
     canhnoi: { n: "Đêm canh nồi bánh", loc: "nha", t: 4, o: { who: ["ba"], fire: 1 }, hint: "Ngồi canh nồi bánh với bà", p: "Thắp hương xong, hai bà cháu lại ra ngồi bên bếp lửa. Bà kể Tết ngày xưa, bạn tựa vai bà ngủ gật trong tiếng pháo xa." },
     thaphuong: { n: "Giao thừa bên bà", loc: "nha", t: 4, o: { who: ["ba"], dao: 1 }, hint: "Ở nhà đón giao thừa", p: s => "Bà cầm tay bạn cùng cắm nén hương. Bà chúc cháu học giỏi, chóng lớn. Bạn chúc bà sống thật lâu, Tết nào cũng gói bánh cùng cháu." + (s.f.tet_anhong ? " Trên bàn thờ, ông trong ảnh như cũng đang lắng nghe." : "") },
-    lixi: { n: "Phong bao cho ông lão", loc: "song", t: 4, o: { phao: 1, who: ["ong"] }, hint: "Mua lì xì ở chợ Tết", p: "Ông lão nhận bao lì xì, đôi mắt đỏ hoe: “Mấy chục năm rồi mới có người mừng tuổi ông.” Ông chèo đò đưa bạn ra giữa sông xem pháo hoa." },
+    lixi: { n: "Phong bao cho ông lão", loc: "song", t: 4, o: { phao: 1, who: ["ong"] }, hint: "Mang phong bao đỏ ra sông đêm ba mươi", p: "Ông lão nhận bao lì xì, đôi mắt đỏ hoe: “Mấy chục năm rồi mới có người mừng tuổi ông.” Ông chèo đò đưa bạn ra giữa sông xem pháo hoa." },
     uoc: { n: "Điều ước năm mới", loc: "song", t: 4, o: { phao: 1, float: 1 }, hint: "Giữ lòng thật bình yên", p: "Bạn nhắm mắt, ước một điều thật khẽ. Khi mở mắt, chùm pháo hoa lớn nhất vừa nở đúng trên đầu, như ai đó đã nghe thấy." },
     phaonuoc: { n: "Pháo hoa dưới nước", loc: "song", t: 4, o: { phao: 1 }, hint: "Ra bờ sông đón giao thừa", p: "Pháo hoa nở hai lần: một trên trời, một dưới mặt sông. Bạn ngồi giữa hai bầu trời rực rỡ, đón năm mới thật lặng lẽ." },
 
@@ -103,7 +103,7 @@ NGARE.story({
     tet_bancu: { n: "Người bạn cũ của ông", loc: "song", t: 4, o: { phao: 1, who: ["ong"] }, hint: "Mang chuyện về ông ra bờ sông", p: "Nghe bạn kể về tấm ảnh trên bàn thờ, ông lão lặng đi một lúc. “Ngày trẻ, ông cháu với ông năm nào cũng ngồi đúng chỗ này đón giao thừa.” Hai ông cháu ngồi cạnh nhau ngắm pháo hoa, như còn một người nữa đang ngồi cùng." },
     tet_mungtuoi: { n: "Mừng tuổi đầu năm", loc: "nha", t: 0, w: "drip", o: { who: ["ba"], dao: 1 }, hint: "Chúc Tết bà sáng mùng Một", p: s => "Bạn khoanh tay chúc bà mạnh khỏe, sống lâu. Bà cười móm mém, dúi vào túi áo mới của bạn một phong bao đỏ." + (s.it.lixi ? " Bạn rút bao lì xì mua ở chợ ra: “Cháu cũng mừng tuổi bà.” Bà cầm phong bao, ngắm mãi không thôi." : " “Lì xì lấy may, cháu cất đi, đừng tiêu vội nhé.”") },
     tet_ngunuong: { n: "Ngủ nướng mùng Một", loc: "nha", t: 0, w: "drip", o: { who: ["ba"], fire: 1 }, hint: "Chăn ấm quá, dậy làm gì vội", p: "Bạn kéo chăn trùm kín đầu, nghe mưa xuân lắc rắc trên mái ngói. Bà không gọi, chỉ khẽ đặt bên gối một đĩa mứt gừng. Ngày đầu năm bắt đầu chậm rãi như thế, ấm và thơm." },
-    tet_quat: { n: "Chậu quất bên hiên", loc: "nha", t: 0, w: "drip", o: { who: ["ba"], dao: 1 }, hint: "Mua một chậu cây ở chợ hoa chiều ba mươi", p: "Bạn bê chậu quất ra hiên, xoay cho phía nhiều quả chín nhất hướng ra cổng. Bà khen quả sai thế này thì năm nay nhà mình sung túc. Một chú chim sẻ sà xuống, nghiêng đầu ngó mấy quả vàng." },
+    tet_quat: { n: "Chậu quất bên hiên", loc: "nha", t: 0, w: "drip", o: { who: ["ba"], dao: 1 }, hint: "Mang chút sắc vàng từ chợ hoa về", p: "Bạn bê chậu quất ra hiên, xoay cho phía nhiều quả chín nhất hướng ra cổng. Bà khen quả sai thế này thì năm nay nhà mình sung túc. Một chú chim sẻ sà xuống, nghiêng đầu ngó mấy quả vàng." },
     tet_chunhan: { n: "Chữ Nhẫn cạnh ảnh ông", loc: "nha", t: 0, o: { who: ["ba"], fire: 1 }, hint: "Kể cho ông đồ nghe về ông", p: "Bạn treo chữ Nhẫn lên cạnh tấm ảnh, đúng chỗ ngày xưa ông vẫn treo. Bà đứng nhìn rất lâu rồi khẽ nói: “Ông mà thấy, chắc vui lắm.” Khói hương sáng mùng Một bay lên, quấn quanh nét chữ." },
     tet_xongdat: { n: "Bước chân xông đất", loc: "ngo", t: 0, w: "drip", o: { dao: 1 }, hint: "Là người đầu tiên vào nhà hàng xóm", p: "Bạn bước chân phải qua cổng, nói thật to: “Cháu chúc bác năm mới lúa đầy bồ!” Bác Tư cười khà khà, bảo vía cháu nhẹ, năm nay ruộng nhà bác thế nào cũng trĩu bông. Bác rót cho bạn chén nước vối, dúi thêm nắm kẹo lạc." },
     tet_chuvung: { n: "Chữ vụng giữa nhà", loc: "nha", t: 0, w: "drip", o: { chu: 1 }, hint: "Tự tay viết một chữ ở chợ Tết", p: "Bạn đưa bác Tư tờ giấy đỏ có chữ An mình viết, nét còn run run. Bác trịnh trọng treo ngay giữa nhà. Cả ngày, ai tới chúc Tết bác cũng chỉ lên khoe: “Chữ của đứa cháu xông đất nhà tôi đấy!”" },
