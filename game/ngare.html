@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <script src="../maintenance.js?v=20261123a" data-game="ngare"></script>
 <script src="../scene.js" data-game="ngare"></script>
-<title>Ngã rẽ mùa hè</title>
+<title>Câu chuyện kỉ niệm</title>
 <link rel="icon" href="../favicon.ico">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -123,7 +123,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   #cv{width:100%;max-height:100vh;object-fit:contain}
   #paper{margin:12px 12px 0;min-height:0}
   #post{padding-bottom:62px;gap:7px;overflow-y:auto}
-  .arm{min-height:44px}
+  .arm{min-height:40px;padding-top:5px;padding-bottom:5px}
   #bag{left:12px;transform:none}
 }
 </style>
@@ -162,6 +162,12 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   <div class="row"><button class="btn" id="aClose">Đóng sổ</button></div>
 </div></div>
 
+<script>window.NGARE = { list: [], story(s) { this.list.push(s); } };</script>
+<script src="ngare/he.js?v=20261201b"></script>
+<script src="ngare/giong.js?v=20261201b"></script>
+<script src="ngare/trungthu.js?v=20261201b"></script>
+<script src="ngare/tet.js?v=20261201b"></script>
+<script src="ngare/muagat.js?v=20261201b"></script>
 <script src="../sfx.js?v=20261125a" data-bank="ngare"></script>
 <script src="../icons/icons.js?v=20261201d"></script>
 <script>
@@ -179,263 +185,22 @@ try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catc
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 if (window.SFX) SFX.gate(() => save.snd);
 
-/* ===== Đồ vật (vẽ pixel 8x8) ===== */
-const ITEMS = {
-  banh: { n: 'Bánh gai', p: { g: '#2f6b2a', G: '#4f9a3a', l: '#e9e2c0' }, r: ['..gggg..', '.gGGGGg.', 'gGGllGGg', 'gGllllGg', 'gGllllGg', 'gGGllGGg', '.gGGGGg.', '..gggg..'] },
-  dieu: { n: 'Cánh diều', p: { r: '#d8402e', y: '#ffd24a', w: '#fff' }, r: ['...r....', '..rrr...', '.rryrr..', 'rrryrrr.', '.rryrr..', '..rrr...', '...r....', '...w.w..'] },
-  den:  { n: 'Đèn lồng giấy', p: { k: '#3a2410', r: '#a8261c', R: '#e2452e', y: '#ffd24a' }, r: ['...kk...', '..rrrr..', '.rRRRRr.', '.rRyyRr.', '.rRyyRr.', '.rRRRRr.', '..rrrr..', '...yy...'] },
-  can:  { n: 'Cần câu của ông', p: { b: '#8a5a2a', w: '#dfe6ee', o: '#e2452e' }, r: ['.......b', '......bw', '.....b.w', '....b..w', '...b...w', '..b....w', '.b.....o', 'b.......'] },
-  meo:  { n: 'Mèo mướp con', p: { o: '#e09a4a', K: '#2a1a10', p: '#f07a8a', s: '#b86a2a' }, r: ['o.....o.', 'oo...oo.', 'ooooooo.', 'oKosoKo.', 'ooopooo.', '.osooso.', '..ooooo.', '........'] },
-  thu:  { n: 'Lá thư cũ', p: { w: '#f3e6c2', W: '#a88a5a', r: '#c8432f' }, r: ['........', 'WWWWWWWW', 'WwwwwwwW', 'WWwwwwWW', 'WwWwrWwW', 'WwwWWwwW', 'WWWWWWWW', '........'] },
-  ca:   { n: 'Cá rô', p: { b: '#6a8a5a', B: '#3e5a34', k: '#111', y: '#e8d07a' }, r: ['........', '...bbb..', '.bbbbbbB', 'bkbbbbBB', 'yyyybbbB', '..yyy...', '........', '........'] },
-};
+/* ===== Các câu chuyện: mỗi truyện một tệp game/ngare/<id>.js, gọi NGARE.story({...}) ===== */
+const TIME = ['Sáng sớm', 'Buổi trưa', 'Buổi chiều', 'Hoàng hôn', 'Đêm'];
+const PLACE = { nha: 'Nhà bà', cho: 'Chợ phiên', song: 'Bờ sông', songcong: 'Khúc sông cong', dong: 'Cánh đồng', doi: 'Đồi cây đa', luytre: 'Lũy tre', ngo: 'Ngõ nhỏ', dinh: 'Sân đình' };
+const STAT = { than: ['heart', 'Thân thiết', 'lua'], tomo: ['compass', 'Tò mò', 'vang'], yen: ['leaf', 'Bình yên', 'la'] };
+const ITEMS = {}, N = {}, NEEDF = {}, ENDS = {}, STORIES = [];
+window.NGARE.list.forEach(st => {
+  Object.assign(ITEMS, st.items); Object.assign(NEEDF, st.needf); Object.assign(N, st.nodes);
+  Object.entries(st.ends).forEach(([k, e]) => { e.sid = st.id; ENDS[k] = e; });
+  STORIES.push({ id: st.id, n: st.n, start: st.start });
+});
 function itemCanvas(id) {
   const c = document.createElement('canvas'); c.width = c.height = 8; c.className = 'px';
   const it = ITEMS[id], x = c.getContext('2d');
   it.r.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') { x.fillStyle = it.p[ch]; x.fillRect(i, j, 1, 1); } }));
   c.title = it.n; return c;
 }
-
-/* ===== Cốt truyện: một ngày hè ở quê bà ===== */
-const TIME = ['Sáng sớm', 'Buổi trưa', 'Buổi chiều', 'Hoàng hôn', 'Đêm'];
-const PLACE = { nha: 'Nhà bà', cho: 'Chợ phiên', song: 'Bờ sông', songcong: 'Khúc sông cong', dong: 'Cánh đồng', doi: 'Đồi cây đa', luytre: 'Lũy tre', ngo: 'Ngõ nhỏ', dinh: 'Sân đình' };
-const STAT = { than: ['heart', 'Thân thiết', 'lua'], tomo: ['compass', 'Tò mò', 'vang'], yen: ['leaf', 'Bình yên', 'la'] };
-
-const N = {
-  sang: { t: 0, loc: 'nha', who: ['ba'], text: 'Tiếng gà gáy ngoài ngõ. Mùa hè này bạn về quê ở với bà. Bà quẩy đôi quang gánh ra cổng: “Bà đi chợ phiên đây, cháu đi cùng hay ở nhà?”', ch: [
-    { l: 'Đi chợ cùng bà', eff: { than: 1 }, res: 'Bà cười tít mắt, dắt bạn đi trên bờ ruộng còn đọng sương.', go: 'cho' },
-    { l: 'Ở nhà trông vườn', eff: { yen: 1 }, res: 'Bà dặn nhớ cho gà ăn. Khu vườn yên ắng, chỉ nghe tiếng ve.', go: 'vuon' },
-    { l: 'Lẻn ra bờ sông', eff: { tomo: 1 }, res: 'Bạn khép cổng thật khẽ. Con đường đất dẫn về phía có tiếng nước chảy.', go: 'song' } ] },
-  cho: { t: 0, loc: 'cho', who: ['ba'], text: 'Chợ phiên đông vui, hàng nào cũng gọi mời. Bà dúi vào tay bạn mấy đồng tiền lẻ: “Cháu thích gì thì mua, nhưng chỉ đủ một món thôi nhé.”', ch: [
-    { l: 'Mua chiếc bánh gai', give: 'banh', res: 'Bánh còn ấm, thơm mùi lá chuối. Bạn để dành, biết đâu lát nữa cần.', go: 'trua' },
-    { l: 'Mua một cánh diều giấy', give: 'dieu', res: 'Ông bán diều chọn cho bạn cánh diều vẽ con cá chép đỏ: “Chiều lên đồi mà thả, gió to lắm.”', go: 'trua' },
-    { l: 'Mua chiếc đèn lồng giấy', give: 'den', res: 'Cô bán hàng gấp đèn lại cho gọn: “Tối nay làng có hội đấy cháu.”', go: 'trua' } ] },
-  vuon: { t: 0, loc: 'nha', who: [], cat: 'tree', text: 'Vườn nhà bà có cây ổi, chiếc võng và cái kho nhỏ. Trên cành ổi, một con mèo mướp con kêu meo meo, không dám xuống.', ch: [
-    { l: 'Trèo lên đỡ mèo xuống', give: 'meo', eff: { than: 1 }, res: 'Bạn trầy đầu gối một chút, nhưng mèo con đã nằm gọn trong lòng. Nó quyết định theo bạn cả ngày.', go: 'trua' },
-    { l: 'Lục cái kho nhỏ', give: 'can', eff: { tomo: 1 }, res: 'Sau đống nong nia là chiếc cần câu tre của ông, dây vẫn còn tốt.', go: 'trua' },
-    { l: 'Nằm võng nghe ve', eff: { yen: 2 }, res: 'Gió lùa qua tán ổi, bạn thiu thiu ngủ. Lúc tỉnh dậy, mèo con đã tự trèo xuống từ bao giờ.', go: 'trua' } ] },
-  song: { t: 0, loc: 'song', who: ['ti'], text: 'Sương còn phủ mặt sông. Một cậu bé đội nón lá đang loay hoay với tấm lưới mắc vào cọc tre.', ch: [
-    { l: 'Xắn quần xuống giúp', flag: 'ti', eff: { than: 1 }, res: 'Cậu bé tên Tí. Gỡ được lưới, Tí cười toe: “Tối nay ra đình chơi với tớ nhé!”', go: 'trua' },
-    { l: 'Ngồi ngắm sương tan', eff: { yen: 1 }, res: 'Mặt trời lên, sương tan thành những sợi khói mỏng. Bạn thấy lòng nhẹ hẳn.', go: 'trua' },
-    { l: 'Lần theo dấu chân lạ trên cát', flag: 'dau', eff: { tomo: 1 }, res: 'Dấu chân nhỏ xíu, ba ngón, dẫn vào lũy tre rồi mất hút. Bạn ghi nhớ chỗ đó.', go: 'trua' } ] },
-  trua: { t: 1, loc: 'nha', who: ['ba'], text: 'Trưa. Mâm cơm có canh cua, cà pháo. Bà nhìn ra phía đồi xa: “Ngày xưa ông cháu hay lên đồi thả diều, rồi ra khúc sông cong câu cá.”', ch: [
-    { l: 'Hỏi bà thêm chuyện về ông', flag: 'chuyen', eff: { than: 1 }, res: 'Bà kể ông từng giấu một hộp thiếc trên cây đa đầu đồi. “Chẳng biết bây giờ còn không.”', go: 'chieu' },
-    { l: 'Ăn vội rồi chạy ra đồng', eff: { tomo: 1 }, res: 'Bà chỉ kịp gọi với theo: “Đội nón vào cháu ơi!”', go: 'chieu' },
-    { l: 'Ở lại rửa bát giúp bà', eff: { yen: 1, than: 1 }, res: 'Nước giếng mát lạnh. Bà xoa đầu bạn, bảo cháu lớn thật rồi.', go: 'chieu' } ] },
-  chieu: { t: 2, loc: 'dong', who: [], text: 'Chiều, gió thổi rạp cánh đồng lúa. Từ đây có ba lối: lên đồi, ra khúc sông cong, hay theo đàn cò vào lũy tre.', ch: [
-    { l: 'Lên đồi lộng gió', res: 'Con dốc đất đỏ dẫn lên đồi, gió mỗi lúc một mạnh.', go: 'doi' },
-    { l: 'Ra khúc sông cong', res: 'Bạn men theo bờ ruộng, nghe tiếng mái chèo khua nước đâu đó.', go: 'songcong' },
-    { l: 'Theo đàn cò vào lũy tre', eff: { tomo: 1 }, res: 'Đàn cò trắng sà xuống rồi bay vụt vào lũy tre xanh thẫm.', go: 'luytre' } ] },
-  doi: { t: 2, loc: 'doi', who: [], text: 'Đỉnh đồi có cây đa già, gió thổi ù ù bên tai. Cả làng nằm gọn dưới chân bạn.', ch: [
-    { l: 'Thả cánh diều', need: { it: 'dieu' }, flag: 'bay', eff: { yen: 1 }, res: 'Cánh diều cá chép vút lên, lượn mãi trên nền trời. Bạn buộc dây vào rễ đa, ngồi ngắm tới mỏi cổ.', go: 'hoanghon' },
-    { l: 'Trèo lên cây đa', give: 'thu', eff: { tomo: 1 }, res: s => (s.f.chuyen ? 'Đúng như bà kể! ' : '') + 'Trong hốc cây có một hộp thiếc gỉ, bên trong là lá thư cũ đề tên bà, chưa từng được gửi.', go: 'hoanghon' },
-    { l: 'Nằm trên cỏ đếm mây', eff: { yen: 2 }, res: 'Bạn đếm được bốn mươi hai đám mây. Có một đám trông giống hệt con mèo.', go: 'hoanghon' } ] },
-  songcong: { t: 2, loc: 'songcong', who: ['ong'], text: 'Khúc sông cong nước chảy lững lờ. Một ông lão đánh cá ngồi vá lưới cạnh con đò nhỏ.', ch: [
-    { l: 'Thả cần câu', need: { it: 'can' }, give: 'ca', res: 'Phao chìm nghỉm. Bạn kéo lên một con cá rô to bằng bàn tay! Ông lão gật gù khen.', go: 'hoanghon' },
-    { l: 'Mời ông lão miếng bánh gai', need: { it: 'banh' }, take: 'banh', flag: 'ongla', eff: { than: 1 }, res: 'Ông lão cảm ơn rối rít: “Tối nay ông chèo đò qua đây, cháu muốn đi thì ra bến nhé.”', go: 'hoanghon' },
-    { l: 'Ném đá thia lia', eff: { yen: 1 }, res: 'Hòn đá nảy năm lần trên mặt nước. Ông lão bảo: “Giỏi hơn ông hồi bé đấy.”', go: 'hoanghon' } ] },
-  luytre: { t: 2, loc: 'luytre', who: [], text: 'Lũy tre rì rào, nắng lọt qua thành từng đốm. Sâu bên trong có tiếng ai đó cười khúc khích.', ch: [
-    { l: 'Gọi lớn: “Ai đó?”', flag: 'ti', eff: { than: 1 }, res: 'Tí nhảy ra từ sau bụi tre: “Bị phát hiện rồi!” Hai đứa chơi trốn tìm tới mỏi chân, Tí rủ tối ra đình chơi.', go: 'hoanghon' },
-    { l: 'Rẽ vào lối mòn nhỏ', flag: 'mieu', eff: { tomo: 1 }, res: s => 'Lối mòn dẫn tới một ngôi miếu nhỏ phủ rêu, quanh miếu là bãi cỏ lấm tấm hoa dại.' + (s.f.dau ? ' Dấu chân ba ngón sáng nay cũng dừng ở đây!' : ''), go: 'hoanghon' },
-    { l: 'Về trước khi trời tối', eff: { yen: 1 }, res: 'Trên đường về bạn nhặt được chiếc lông cò trắng muốt.', go: 'hoanghon' } ] },
-  hoanghon: { t: 3, loc: 'ngo', who: s => s.f.ti ? ['ti'] : ['ba'], text: s => 'Hoàng hôn nhuộm tím ngõ nhỏ. Tiếng trống đình vọng lại từ xa.' + (s.f.ti ? ' Tí đứng đầu ngõ vẫy tay gọi bạn.' : ' Bà đã thắp đèn dầu trong nhà.') + ' Tối nay bạn sẽ ở đâu?', ch: [
-    { l: 'Ra sân đình xem hội', res: 'Tiếng trống mỗi lúc một gần, mùi bánh rán thơm lừng.', go: 'hoi' },
-    { l: 'Ở nhà với bà', res: 'Bà rót cho bạn bát nước chè xanh còn nóng.', go: 'demnha' },
-    { l: 'Ra bờ sông khi trời tối', res: 'Mặt sông lặng như gương, soi những vì sao đầu tiên.', go: 'demsong' } ] },
-  hoi: { t: 4, loc: 'dinh', who: s => s.f.ti ? ['ti'] : [], text: 'Sân đình sáng rực đèn. Lũ trẻ xếp thành hàng dài, tiếng trống lân rộn ràng khắp xóm.', ch: [
-    { l: 'Thắp đèn lồng, nhập đoàn rước', need: { it: 'den' }, end: 'ruoc' },
-    { l: 'Đi tìm Tí giữa đám đông', need: { f: 'ti' }, end: 'ban' },
-    { l: 'Dắt mèo đi xem hội', need: { it: 'meo' }, end: 'meohoi' },
-    { l: 'Đứng xem múa lân', end: 'lan' } ] },
-  demnha: { t: 4, loc: 'nha', who: ['ba'], text: 'Trong nhà chỉ có ngọn đèn dầu và tiếng dế ngoài hiên. Bà ngồi têm trầu, thỉnh thoảng nhìn bạn cười.', ch: [
-    { l: 'Đưa bà lá thư cũ', need: { it: 'thu' }, end: 'thu' },
-    { l: 'Nướng cá cùng bà', need: { it: 'ca' }, end: 'canuong' },
-    { l: 'Nằm nghe bà kể chuyện', end: s => s.f.chuyen ? 'chuyenong' : 'ke' },
-    { l: 'Đi ngủ sớm', end: s => s.f.bay ? 'mo' : 'ngu' } ] },
-  demsong: { t: 4, loc: 'song', who: [], text: 'Đêm. Đom đóm bay lập lòe trên những bụi cỏ ven sông, tiếng ếch gọi nhau ngoài đồng.', ch: [
-    { l: 'Thả đèn lồng xuống sông', need: { it: 'den' }, end: 'hoadang' },
-    { l: 'Ra bến chờ đò ông lão', need: { f: 'ongla' }, end: 'thuyen' },
-    { l: 'Đi theo con đom đóm sáng nhất', need: { st: 'tomo', v: 3 }, end: 'bimat' },
-    { l: 'Ngồi ngắm đom đóm', end: s => s.st.yen >= 4 ? 'nguquen' : 'domdom' } ] },
-};
-const NEEDF = { ti: 'quen Tí', ongla: 'hứa với ông lão' };
-
-const ENDS = {
-  ruoc:   { n: 'Đêm rước đèn', loc: 'dinh', t: 4, o: { kids: 1 }, hint: 'Có đèn lồng khi tới hội làng', p: 'Chiếc đèn lồng của bạn đung đưa giữa hàng trăm ánh đèn khác. Bạn đi vòng quanh làng, hát theo lũ trẻ những bài đồng dao chưa từng nghe. Đêm ấy cả làng như một dòng sông ánh sáng.' },
-  ban:    { n: 'Người bạn mới', loc: 'dinh', t: 4, o: { who: ['ti'] }, hint: 'Làm quen một cậu bé đội nón lá', p: 'Tí kéo bạn vào đội lân, dúi cho chiếc trống con. Hai đứa đánh sai nhịp suốt, nhưng cười nhiều hơn bất cứ ai. Lúc chia tay, Tí hỏi: “Hè sau cậu lại về chứ?”' },
-  lan:    { n: 'Tiếng trống lân', loc: 'dinh', t: 4, o: { lion: 1 }, hint: 'Ra sân đình xem hội', p: 'Con lân vàng nhảy lên vai người cầm đầu, cả sân đình reo hò. Bạn nép sau cột đình, tim đập theo từng nhịp trống. Một đêm hội thật trọn vẹn.' },
-  thu:    { n: 'Lá thư của ông', loc: 'nha', t: 4, o: { who: ['ba'] }, hint: 'Tìm thứ ông giấu trên cây đa', p: 'Bà đeo kính, đọc chậm từng dòng. Đọc xong bà gấp lá thư lại, im lặng rất lâu rồi mỉm cười: “Ông cháu vẫn vụng về như thế.” Đêm ấy bà kể về ông tới tận khuya.' },
-  canuong:{ n: 'Bữa cá nướng', loc: 'nha', t: 4, o: { who: ['ba'], fire: 1 }, hint: 'Mang cá về cho bà', p: 'Bà nướng con cá rô trên bếp than hồng, rắc chút muối ớt. Hai bà cháu ngồi bên hiên vừa ăn vừa nghe ếch nhái. Món ngon nhất mùa hè.' },
-  ke:     { n: 'Chuyện bà kể', loc: 'nha', t: 4, o: { who: ['ba'] }, hint: 'Ở nhà với bà buổi tối', p: 'Bà kể chuyện Thạch Sanh, rồi chuyện ngôi làng hồi bà còn con gái. Giọng bà đều đều như tiếng quạt nan. Bạn ngủ thiếp đi khi câu chuyện còn dang dở.' },
-  mo:     { n: 'Giấc mơ cánh diều', loc: 'doi', t: 0, o: { kite: 1, nome: 1 }, hint: 'Thả diều rồi đi ngủ sớm', p: 'Bạn mơ mình cưỡi trên cánh diều cá chép, bay qua đồi, qua sông, qua mái đình. Sáng hôm sau, cánh diều vẫn còn mắc trên cây đa đầu đồi, đợi bạn quay lại.' },
-  ngu:    { n: 'Một giấc tới sáng', loc: 'nha', t: 0, o: { nome: 1 }, hint: 'Đi ngủ sớm', p: 'Bạn đặt lưng xuống chiếu là ngủ say. Ngày hôm nay chẳng có gì đặc biệt, và có lẽ chính điều đó làm nó dễ chịu.' },
-  hoadang:{ n: 'Hoa đăng trôi sông', loc: 'song', t: 4, o: { float: 1 }, hint: 'Mang đèn lồng ra bờ sông', p: 'Bạn thắp đèn rồi nhẹ tay đặt xuống nước. Ánh đèn nhỏ trôi xa dần theo dòng, mang theo một điều ước bạn không kể với ai.' },
-  thuyen: { n: 'Chuyến đò đêm', loc: 'song', t: 4, o: { boat: 1, nome: 1 }, hint: 'Giúp đỡ ông lão đánh cá', p: 'Ông lão chèo đò đưa bạn ra giữa sông. Trăng tròn vành vạnh, mặt nước sóng sánh ánh bạc. Ông kể ngày trẻ từng chở cả làng đi hội bằng chính con đò này.' },
-  bimat:  { n: 'Cánh đồng đom đóm', loc: 'luytre', t: 4, o: { ff: 70, mieu: 1 }, hint: 'Tò mò đủ nhiều trong một ngày', p: 'Con đom đóm dẫn bạn xuyên qua lũy tre, tới bãi cỏ trước ngôi miếu cũ. Ở đó có hàng nghìn đom đóm, sáng như sao rơi xuống đất. Đây sẽ là bí mật của riêng bạn.' },
-  domdom: { n: 'Đom đóm ven sông', loc: 'song', t: 4, o: { ff: 26 }, hint: 'Ra bờ sông buổi tối', p: s => 'Bạn ngồi bó gối trên bờ sông, đếm từng đốm sáng chớp tắt. Gió mát, trời đầy sao. Một buổi tối không cần gì thêm.' + (s && s.it.meo ? ' Mèo mướp cuộn tròn ngủ trên chân bạn.' : '') },
-};
-
-/* ===== Câu chuyện 2: Ngày giông về ===== */
-Object.assign(ITEMS, {
-  ao:  { n: 'Áo mưa', p: { g: '#2a7a5a', G: '#4ab88a' }, r: ['..gggg..', '.gGGGGg.', 'gGGGGGGg', 'gGgGGgGg', '.gGGGGg.', '.gGGGGg.', '.gGGGGg.', '.gggggg.'] },
-  pin: { n: 'Đèn pin', p: { y: '#fff3a0', K: '#3a3a4a', G: '#8a8aa0' }, r: ['........', 'yy......', 'yyKKKKKK', 'yyKGKKKK', 'yyKKKKKK', 'yy......', '........', '........'] },
-  thuyen: { n: 'Thuyền giấy', p: { w: '#fff', W: '#b8c4dc' }, r: ['........', '...w....', '...ww...', '...www..', 'wwwwwwww', '.wWWWWw.', '..wwww..', '........'] },
-  sao: { n: 'Đèn ông sao', p: { r: '#c8302a', R: '#e8574a', y: '#ffd24a' }, r: ['...r....', '...rr...', 'rrrRRrrr', '.rRyyRr.', '..RyyR..', '.rR..Rr.', '.r....r.', '........'] },
-  cachep: { n: 'Đèn cá chép', p: { o: '#e8742a', O: '#ffb05a', K: '#111' }, r: ['........', '.oo....o', 'oOOooooo', 'oKOOOOoo', 'oOOooooo', '.oo....o', '........', '........'] },
-  banhdeo: { n: 'Bánh dẻo', p: { w: '#d8d0c0', W: '#f4efe4' }, r: ['..wwww..', '.wWWWWw.', 'wWwWWwWw', 'wWWwwWWw', 'wWWwwWWw', 'wWwWWwWw', '.wWWWWw.', '..wwww..'] },
-  mat: { n: 'Mặt nạ ông Địa', p: { p: '#f4c48a', K: '#2a1a10', R: '#c8302a', w: '#fff' }, r: ['.pppppp.', 'pppppppp', 'pKKppKKp', 'pppppppp', 'pRRRRRRp', 'ppRwwRpp', '.pRRRRp.', '..pppp..'] },
-  tohe: { n: 'Tò he con gà', p: { y: '#ffd24a', r: '#d8402e', K: '#111', g: '#4aa84a', b: '#8a5a2a' }, r: ['..r.....', '.yyy....', '.yKy..g.', 'yyyyy.gg', '.yyyyyyg', '..yyyyy.', '...b.b..', '...b.b..'] },
-});
-NEEDF.vien = 'đã tìm thấy Vện'; NEEDF.cuudo = 'đã giúp ông lão';
-
-Object.assign(N, {
-  g_sang: { t: 0, w: 'cloud', loc: 'nha', who: ['ba'], text: 'Trời oi bức, chuồn chuồn bay thấp sát sân. Đài báo chiều nay có giông lớn. Bà đứng nhìn đống thóc đang phơi, thở dài lo lắng.', ch: [
-    { l: 'Phụ bà gom thóc vào bao', flag: 'thoc', eff: { than: 1 }, res: 'Hai bà cháu xúc thóc tới đẫm mồ hôi. Bao cuối cùng vừa buộc xong thì gió nổi.', go: 'g_trua' },
-    { l: 'Chạy sang mượn áo mưa', give: 'ao', res: 'Cô hàng xóm đưa chiếc áo mưa xanh: “Cầm lấy, lát nữa còn dùng đấy.”', go: 'g_trua' },
-    { l: 'Lục kho tìm đèn pin', give: 'pin', eff: { tomo: 1 }, res: 'Chiếc đèn pin cũ vẫn sáng, chỉ hơi chập chờn. Bà dặn: “Cất kỹ nhé, tối có khi mất điện.”', go: 'g_trua' } ] },
-  g_trua: { t: 1, w: 'wind', loc: 'ngo', who: ['ti'], text: 'Trưa, gió thổi mạnh, lá tre bay đầy ngõ. Tí chạy tới hớt hải: “Con Vện nhà tớ sổng chuồng chạy ra đồng rồi!”', ch: [
-    { l: 'Đi tìm Vện cùng Tí', flag: 'ti', eff: { than: 1 }, res: 'Hai đứa cắm đầu chạy ra đồng, mây đen kéo tới sau lưng.', go: 'g_dong' },
-    { l: 'Ra bờ sông xem nước lên', eff: { tomo: 1 }, res: 'Bạn hứa sẽ để ý giúp Tí, rồi chạy về phía bờ sông.', go: 'g_song' },
-    { l: 'Về nhà đóng cửa sổ', eff: { yen: 1 }, res: 'Bạn chốt từng cánh cửa. Vừa xong thì hạt mưa đầu tiên rơi lộp độp.', go: 'g_nha' } ] },
-  g_dong: { t: 2, w: 'rain', loc: 'dong', who: ['ti'], text: 'Mưa ào xuống cánh đồng, trắng xóa cả một vùng. Có tiếng sủa vọng ra từ chiếc chòi canh vịt phía xa.', ch: [
-    { l: 'Mặc áo mưa chạy tới chòi', need: { it: 'ao' }, flag: 'vien', eff: { than: 1 }, res: 'Vện co ro trong chòi, run bần bật. Bạn trùm áo mưa cho nó, Tí ôm chặt nó vào lòng.', go: 'g_tanh' },
-    { l: 'Gọi to tên Vện', flag: 'vien', res: 'Nghe tiếng gọi, Vện lóp ngóp chạy ra, lấm lem bùn từ đầu tới đuôi. Cả ba ướt như chuột lột.', go: 'g_tanh' },
-    { l: 'Trú tạm dưới gốc cây', eff: { tomo: 1 }, res: 'Bác Tư đi ngang gọi giật: “Có sấm thì đừng đứng dưới cây!” rồi kéo hai đứa vào chòi. Vện không có ở đó.', go: 'g_tanh' } ] },
-  g_song: { t: 2, w: 'rain', loc: 'song', who: [], text: 'Nước sông dâng đục ngầu, cuốn theo cả bèo và cành cây. Con đò của ông lão bị đứt dây, đang trôi dần ra giữa dòng.', ch: [
-    { l: 'Chiếu đèn pin làm hiệu', need: { it: 'pin' }, flag: 'cuudo', eff: { tomo: 1 }, res: 'Ánh đèn pin lóe giữa màn mưa. Mấy chú trong xóm nhìn thấy, chạy ra kéo đò vào bờ kịp lúc.', go: 'g_tanh' },
-    { l: 'Chạy đi gọi người lớn', flag: 'cuudo', eff: { than: 1 }, res: 'Bạn chạy như bay về xóm. Mấy chú kéo được con đò vào bờ, ông lão cảm ơn bạn mãi.', go: 'g_tanh' },
-    { l: 'Đứng trên gò cao quan sát', eff: { yen: 1 }, res: 'Một lúc sau, chính ông lão bơi ra kéo được đò vào. Ông vẫy tay ra hiệu bạn mau về nhà.', go: 'g_tanh' } ] },
-  g_nha: { t: 2, w: 'rain', loc: 'nha', who: ['ba'], text: 'Mưa quất rào rào lên mái ngói. Một chỗ trên trần bắt đầu dột tong tong, nước chảy thành dòng qua sân.', ch: [
-    { l: 'Gấp thuyền giấy thả ngoài sân', give: 'thuyen', eff: { yen: 1 }, res: 'Chiếc thuyền giấy lênh đênh trên dòng nước qua sân rồi mắc vào chân rào. Bạn vớt nó về hong khô.', go: 'g_tanh' },
-    { l: 'Nghe bà kể chuyện bão năm xưa', flag: 'bao', eff: { than: 1 }, res: 'Bà kể năm Thìn bão lớn tốc cả mái đình, cả làng phải ngủ chung trong nhà thờ họ.', go: 'g_tanh' },
-    { l: 'Lấy chậu hứng nước dột', eff: { yen: 1, than: 1 }, res: 'Tiếng nước nhỏ tí tách vào chậu đều đều, nghe vui tai lạ.', go: 'g_tanh' } ] },
-  g_tanh: { t: 3, w: 'rainbow', loc: 'dong', who: [], text: s => 'Chiều muộn, mưa tạnh. Cầu vồng vắt ngang cánh đồng, ếch nhái kêu inh ỏi.' + (s.f.thoc ? ' Bà bảo may mà thóc đã cất kịp.' : ' Điện trong làng đã mất từ lâu.'), ch: [
-    { l: 'Bắt cá rô lóc lên bờ', give: 'ca', eff: { tomo: 1 }, res: 'Cá rô theo nước mưa lóc lên ruộng, nhảy lách tách. Bạn bắt được một con to nhất.', go: 'g_dem' },
-    { l: 'Giúp bà quét lá ngoài sân', eff: { than: 1, yen: 1 }, res: 'Sân đầy lá tre và cành khô. Quét xong, bà thưởng cho bạn củ khoai lùi.', go: 'g_dem' },
-    { l: 'Ngắm cầu vồng tới khi tắt', eff: { yen: 2 }, res: 'Bạn đếm đủ bảy màu, rồi nhìn từng màu nhạt dần vào nền trời.', go: 'g_dem' } ] },
-  g_dem: { t: 4, w: 'drip', loc: 'nha', o: { fire: 1 }, who: ['ba'], text: 'Đêm. Cả làng mất điện, chỉ còn tiếng ếch và mùi đất ẩm. Bà thắp ngọn nến nhỏ đặt giữa nhà.', ch: [
-    { l: 'Soi đèn pin làm bóng tay lên vách', need: { it: 'pin' }, end: 'bongtay' },
-    { l: 'Nướng cá rô trên bếp củi', need: { it: 'ca' }, end: 'caro' },
-    { l: 'Sang nhà Tí xem Vện', need: { f: 'vien' }, end: 'vien' },
-    { l: 'Mở cửa khi có tiếng gõ', need: { f: 'cuudo' }, end: 'anhhung' },
-    { l: 'Nằm nghe mưa đêm', end: s => s.f.bao ? 'namthin' : s.it.thuyen ? 'thuyengiay' : s.f.thoc ? 'xoimoi' : s.st.yen >= 3 ? 'cauvong' : 'mua' } ] },
-
-  /* ===== Câu chuyện 3: Đêm Trung thu ===== */
-  tt_chieu: { t: 2, loc: 'nha', who: ['ba'], text: 'Rằm tháng Tám. Bà ngồi chẻ nan tre ngoài hiên: “Năm nay cháu muốn bà làm đèn gì?”', ch: [
-    { l: 'Đèn ông sao', give: 'sao', eff: { than: 1 }, res: 'Bà dán giấy bóng kính đỏ, đèn ông sao năm cánh sáng rực khi thắp nến.', go: 'tt_cho' },
-    { l: 'Đèn cá chép', give: 'cachep', eff: { yen: 1 }, res: 'Bà vẽ vảy cá thật khéo, chiếc đèn cá chép như sắp quẫy đuôi bơi đi.', go: 'tt_cho' },
-    { l: 'Tự tay làm lấy', give: 'sao', flag: 'tulam', eff: { tomo: 1 }, res: 'Đèn ông sao của bạn méo xẹo một cánh, nhưng bà bảo đẹp nhất xóm.', go: 'tt_cho' } ] },
-  tt_cho: { t: 3, loc: 'cho', who: ['ba'], text: 'Chợ chiều rằm bày đầy bánh nướng, bánh dẻo, mặt nạ giấy bồi và đầu lân đủ màu.', ch: [
-    { l: 'Mua bánh dẻo nhân đậu xanh', give: 'banhdeo', res: 'Chiếc bánh dẻo trắng ngần in hình con cá. Bạn định để dành ăn với bà.', go: 'tt_ngo' },
-    { l: 'Mua mặt nạ ông Địa', give: 'mat', eff: { tomo: 1 }, res: 'Mặt nạ cười toe toét, đeo vào ai nhìn cũng phải bật cười.', go: 'tt_ngo' },
-    { l: 'Xem ông cụ nặn tò he', give: 'tohe', eff: { yen: 1 }, res: 'Ông cụ nặn thoăn thoắt, rồi tặng bạn một chú gà tò he đỏ vàng.', go: 'tt_ngo' } ] },
-  tt_ngo: { t: 3, loc: 'ngo', who: ['ti'], text: 'Hoàng hôn. Tiếng trống “tùng dinh dinh” vang khắp ngõ. Tí và đám trẻ đang tập hợp, còn bà ngồi ở hiên nhìn theo.', ch: [
-    { l: 'Nhập đoàn rước đèn với Tí', flag: 'ti', eff: { than: 1 }, res: 'Đoàn rước đi vòng quanh xóm rồi kéo về sân đình.', go: 'tt_dinh' },
-    { l: 'Đưa bà ra bờ sông ngắm trăng', eff: { than: 1 }, res: 'Bà chống gậy đi chậm, bạn nắm tay bà dẫn ra bến sông.', go: 'tt_song' },
-    { l: 'Leo lên đồi đón trăng lên', eff: { tomo: 1 }, res: 'Bạn leo một mạch lên đồi, vừa kịp thấy vành trăng ló khỏi rặng tre.', go: 'tt_doi' } ] },
-  tt_dinh: { t: 4, loc: 'dinh', who: ['ti'], o: { lion: 1 }, text: 'Sân đình rực rỡ. Đội lân đang tìm người đóng ông Địa, các cụ bày mâm cỗ đầy bưởi, hồng và bánh nướng.', ch: [
-    { l: 'Đeo mặt nạ nhảy ông Địa', need: { it: 'mat' }, end: 'ongdia' },
-    { l: 'Mang đèn đi thi', need: { it: 'sao' }, end: s => s.f.tulam ? 'giaitulam' : 'thiden' },
-    { l: 'Kể chuyện cho lũ trẻ nghe', need: { st: 'than', v: 2 }, end: 'kechuyen' },
-    { l: 'Ngồi chờ phá cỗ', end: 'phaco' } ] },
-  tt_song: { t: 4, loc: 'song', who: ['ba'], o: { moon: 1 }, text: 'Trăng rằm soi xuống mặt sông sáng như ban ngày. Bà chỉ lên trăng: “Thấy chú Cuội ngồi gốc cây đa không?”', ch: [
-    { l: 'Thả đèn cá chép xuống sông', need: { it: 'cachep' }, end: 'cachep' },
-    { l: 'Mời bà ăn bánh dẻo', need: { it: 'banhdeo' }, end: 'banhba' },
-    { l: 'Nghe trọn chuyện chú Cuội', end: 'cuoi' } ] },
-  tt_doi: { t: 4, loc: 'doi', who: [], o: { moon: 1 }, text: 'Đỉnh đồi lộng gió, trăng to như cái mâm bạc treo ngay trên ngọn đa. Dưới chân đồi, đèn đoàn rước lấp lánh như đom đóm.', ch: [
-    { l: 'Đặt chú gà tò he ngắm trăng cùng', need: { it: 'tohe' }, end: 'tohe' },
-    { l: 'Treo đèn lên cành đa', need: { it: 'sao' }, end: 'dentreo' },
-    { l: 'Nằm ngắm trăng một mình', end: s => s.it.banhdeo ? 'banhtrang' : 'mottrang' } ] },
-});
-
-Object.assign(ENDS, {
-  bongtay:  { sid: 'giong', n: 'Rạp chiếu bóng', loc: 'nha', t: 4, w: 'drip', o: { who: ['ba'], fire: 1 }, hint: 'Giữ đèn pin tới tối', p: 'Bạn chiếu đèn pin lên vách, đan tay thành con chó, con chim, con thỏ. Bà cười chảy cả nước mắt, còn chỉ bạn làm con cò. Mất điện mà vui hơn có điện.' },
-  caro:     { sid: 'giong', n: 'Cá rô sau mưa', loc: 'nha', t: 4, w: 'drip', o: { who: ['ba'], fire: 1 }, hint: 'Bắt cá khi mưa vừa tạnh', p: 'Con cá rô nướng trên bếp củi, da vàng giòn, thơm cả gian bếp. Ngoài kia trời vẫn rả rích, trong bếp thì ấm sực.' },
-  vien:     { sid: 'giong', n: 'Chú chó lấm bùn', loc: 'ngo', t: 4, w: 'drip', o: { who: ['ti'], dog: 1 }, hint: 'Đưa con Vện về nhà', p: 'Vện đã được tắm sạch, nằm cuộn trong ổ rơm. Thấy bạn, nó vẫy đuôi lia lịa rồi liếm tay bạn. Tí bảo từ nay Vện là chó của cả hai đứa.' },
-  anhhung:  { sid: 'giong', n: 'Người hùng của xóm', loc: 'nha', t: 4, w: 'drip', o: { who: ['ong'], fire: 1 }, hint: 'Cứu con đò bị nước cuốn', p: 'Ông lão đội mưa mang sang một xâu cá và nải chuối: “Cảm ơn cháu, không có cháu thì mất đò rồi.” Bà nhìn bạn, tự hào ra mặt.' },
-  namthin:  { sid: 'giong', n: 'Chuyện bão năm Thìn', loc: 'nha', t: 4, w: 'rain', o: { who: ['ba'], fire: 1 }, hint: 'Hỏi bà về những cơn bão cũ', p: 'Bà kể tiếp chuyện năm Thìn, cả làng nấu chung nồi cháo lớn, bọn trẻ ngủ thành dãy trên chiếu. “Bão thì sợ thật, nhưng người với người thương nhau hơn.”' },
-  thuyengiay:{ sid: 'giong', n: 'Hạm đội thuyền giấy', loc: 'nha', t: 0, o: { boats: 1, nome: 1 }, hint: 'Giữ lại chiếc thuyền giấy', p: 'Bạn ngủ quên với chiếc thuyền giấy trên tay. Sáng ra, bà đã gấp thêm cả chục chiếc, xếp thành hàng trên bậu cửa chờ bạn thả.' },
-  mua:      { sid: 'giong', n: 'Nghe mưa', loc: 'nha', t: 4, w: 'rain', o: { nome: 1 }, hint: 'Nằm nghe mưa đêm', p: 'Tiếng mưa trên mái ngói đều đều như ru. Bạn ngủ lúc nào không biết, mơ thấy mình đi trên cánh đồng sau mưa.' },
-  ongdia:   { sid: 'trungthu', n: 'Ông Địa nhí', loc: 'dinh', t: 4, o: { lion: 1, kids: 1 }, hint: 'Mua mặt nạ ở chợ chiều rằm', p: 'Bạn đeo mặt nạ, phe phẩy quạt mo, lắc lư dẫn đầu con lân. Cả sân đình cười nghiêng ngả. Đội lân xin bạn năm sau đóng ông Địa tiếp.' },
-  thiden:   { sid: 'trungthu', n: 'Hội thi đèn', loc: 'dinh', t: 4, o: { kids: 1 }, hint: 'Mang đèn ông sao đi thi', p: 'Chiếc đèn ông sao của bà được giải nhì, phần thưởng là một túi kẹo lạc. Bạn chạy ngay về khoe bà.' },
-  giaitulam:{ sid: 'trungthu', n: 'Giải đèn tự làm', loc: 'dinh', t: 4, o: { kids: 1, who: ['ti'] }, hint: 'Tự tay làm đèn rồi đi thi', p: 'Ban giám khảo phát hiện đèn của bạn là tự làm, dù méo một cánh. Họ trao riêng một giải “Đôi tay khéo nhất”. Đó là tấm giấy khen đầu tiên bạn treo ở nhà bà.' },
-  phaco:    { sid: 'trungthu', n: 'Phá cỗ', loc: 'dinh', t: 4, o: { kids: 1 }, hint: 'Ở lại sân đình tới lúc phá cỗ', p: 'Cụ trưởng thôn hô phá cỗ, lũ trẻ ùa vào. Bạn giành được múi bưởi to nhất và miếng bánh nướng thập cẩm. Trăng lên cao, sân đình vẫn rộn tiếng cười.' },
-  cachep:   { sid: 'trungthu', n: 'Cá chép vượt sông', loc: 'song', t: 4, o: { float: 1, moon: 1, who: ['ba'] }, hint: 'Có đèn cá chép khi ra bờ sông', p: 'Đèn cá chép trôi chầm chậm theo dòng, ánh nến lung linh trên mặt nước. Bà bảo cá chép vượt được sông thì hóa rồng, điều ước sẽ thành.' },
-  banhba:   { sid: 'trungthu', n: 'Miếng bánh chia đôi', loc: 'song', t: 4, o: { moon: 1, who: ['ba'] }, hint: 'Để dành bánh cho bà', p: 'Bạn bẻ chiếc bánh dẻo làm đôi, phần to đưa bà. Bà ăn chậm rãi, bảo ngọt hơn bánh của mọi năm. Hai bà cháu ngồi tới khi trăng lên đỉnh đầu.' },
-  cuoi:     { sid: 'trungthu', n: 'Chú Cuội', loc: 'song', t: 4, o: { moon: 1, who: ['ba'] }, hint: 'Ngắm trăng bên bà', p: 'Bà kể chuyện cây đa thần bay lên cung trăng, kéo theo chú Cuội. Bạn nheo mắt nhìn mãi và hình như thấy cả bóng cây đa thật.' },
-  tohe:     { sid: 'trungthu', n: 'Bạn tò he', loc: 'doi', t: 4, o: { moon: 1 }, hint: 'Mang tò he lên đồi', p: 'Bạn đặt chú gà tò he lên rễ đa, quay mặt về phía trăng. Hai đứa “ngắm trăng” cùng nhau, gió thổi mát rượi. Bạn kể cho tò he nghe hết chuyện mùa hè.' },
-  dentreo:  { sid: 'trungthu', n: 'Ngọn đèn trên đồi', loc: 'doi', t: 4, o: { moon: 1, treelamp: 1 }, hint: 'Mang đèn ông sao lên đồi', p: 'Bạn treo đèn ông sao lên cành đa. Từ dưới làng nhìn lên, ai cũng thấy một ngôi sao đỏ sáng trên đỉnh đồi. Bà bảo nhìn là biết cháu bà ở đó.' },
-  mottrang: { sid: 'trungthu', n: 'Trăng của riêng mình', loc: 'doi', t: 4, o: { moon: 1 }, hint: 'Lên đồi đón trăng', p: 'Không đèn, không bánh, chỉ có bạn và vầng trăng thật to. Tiếng trống dưới làng vọng lên xa xăm. Một Trung thu yên lặng mà bạn sẽ nhớ mãi.' },
-});
-
-
-/* ===== Câu chuyện 4: Tết ở quê ===== */
-Object.assign(ITEMS, {
-  dao: { n: 'Cành đào', p: { b: '#5a3a24', p: '#f6a8c0', P: '#e8608a' }, r: ['.p...p..', 'pPp.pPp.', '.pb.bp..', '..b.b..p', '...bb.pP', '...b..p.', '...b....', '...b....'] },
-  chu: { n: 'Chữ Phúc', p: { r: '#c8302a', k: '#1a1010', y: '#ffd24a' }, r: ['rrrrrrrr', 'ryrrrryr', 'rrkkkkrr', 'rrkrrkrr', 'rkkkkkkr', 'rrkrkrrr', 'ryrkrryr', 'rrrrrrrr'] },
-  lixi: { n: 'Bao lì xì', p: { r: '#d8302a', R: '#a8201a', y: '#ffd24a' }, r: ['.rrrrrr.', '.RRRRRR.', '.rRRRRr.', '.rryyrr.', '.ryrryr.', '.rryyrr.', '.rrrrrr.', '........'] },
-});
-Object.assign(N, {
-  tet_1: { t: 0, loc: 'nha', who: ['ba'], o: { dao: 1 }, text: 'Hai mươi tám Tết. Sân nhà bà đầy lá dong, gạo nếp và đỗ xanh. Bà xắn tay áo: “Năm nay cháu gói bánh chưng với bà nhé?”', ch: [
-    { l: 'Học gói bánh chưng', flag: 'goibanh', eff: { than: 1 }, res: 'Chiếc bánh đầu tiên của bạn hơi méo. Bà sửa lại góc cho vuông rồi cười: “Lần sau sẽ đẹp hơn.”', go: 'tet_2' },
-    { l: 'Ra vườn chọn cành đào', give: 'dao', eff: { tomo: 1 }, res: 'Bạn chọn được cành đào nụ chi chít, mới hé vài bông hồng phấn.', go: 'tet_2' },
-    { l: 'Ngồi lau lá dong', eff: { yen: 1 }, res: 'Từng tàu lá xanh mướt dưới tay bạn. Bà khen cháu lau sạch, bánh sẽ xanh đẹp.', go: 'tet_2' } ] },
-  tet_2: { t: 1, loc: 'cho', who: ['ba'], o: { dao: 1 }, text: 'Chợ Tết đông nghịt người. Hàng hoa, hàng câu đối đỏ, hàng mứt gừng bày kín hai bên đường.', ch: [
-    { l: 'Xin ông đồ chữ Phúc', give: 'chu', eff: { yen: 1 }, res: 'Ông đồ viết chữ Phúc thật to trên giấy đỏ, mực còn thơm: “Treo trước cửa, cả năm may mắn.”', go: 'tet_3' },
-    { l: 'Mua bao lì xì đỏ', give: 'lixi', res: 'Bạn bỏ vào bao mấy đồng tiền lẻ mới cứng, định mừng tuổi một người đặc biệt.', go: 'tet_3' },
-    { l: 'Xách giỏ đồ giúp bà', eff: { than: 1 }, res: 'Giỏ nặng trĩu măng khô, miến và mứt. Bà dúi cho bạn miếng mứt dừa ăn dọc đường.', go: 'tet_3' } ] },
-  tet_3: { t: 2, loc: 'nha', who: ['ba'], o: { fire: 1, dao: 1 }, text: 'Chiều ba mươi. Nồi bánh chưng sôi lục bục trên bếp củi, khói bay thơm cả xóm. Bà nhờ bạn để ý lửa.', ch: [
-    { l: 'Ngồi canh nồi bánh với bà', flag: 'canh', eff: { than: 1, yen: 1 }, res: 'Hai bà cháu ngồi bên bếp lửa, bà nướng cho bạn củ khoai thơm lừng.', go: 'tet_4' },
-    { l: 'Sang chúc Tết sớm nhà Tí', flag: 'ti', eff: { than: 1 }, res: 'Tí khoe bộ quần áo mới, hẹn bạn giao thừa ra đình đếm ngược.', go: 'tet_4' },
-    { l: 'Lên đồi nhìn làng đón Tết', eff: { tomo: 1 }, res: 'Từ trên đồi, khói bếp bay lên từ mọi mái nhà, nối thành một dải mây lam.', go: 'tet_4' } ] },
-  tet_4: { t: 3, loc: 'ngo', who: s => s.f.ti ? ['ti'] : ['ba'], o: { dao: 1 }, text: 'Hoàng hôn cuối năm. Nhà nhà treo đèn, mùi hương trầm thoang thoảng khắp ngõ. Sắp tới giao thừa rồi.', ch: [
-    { l: 'Ra sân đình xem pháo hoa', res: 'Sân đình đã đông người, ai cũng mặc áo mới.', go: 'tet_dinh' },
-    { l: 'Ở nhà đón giao thừa với bà', res: 'Bà đã bày mâm ngũ quả và đĩa bánh chưng lên bàn thờ.', go: 'tet_nha' },
-    { l: 'Ra bờ sông chờ năm mới', res: 'Bờ sông vắng lặng, chỉ có gió xuân hây hẩy.', go: 'tet_song' } ] },
-  tet_dinh: { t: 4, loc: 'dinh', who: s => s.f.ti ? ['ti'] : [], o: { phao: 1, dao: 1 }, text: 'Giao thừa ở sân đình. Mọi người ngửa cổ chờ, đèn lồng đỏ lắc lư trong gió.', ch: [
-    { l: 'Đếm ngược cùng Tí', need: { f: 'ti' }, end: 'demnguoc' },
-    { l: 'Hái một cành lộc đầu năm', need: { st: 'tomo', v: 2 }, end: 'hailoc' },
-    { l: 'Ngắm pháo hoa', end: 'phaohoa' } ] },
-  tet_nha: { t: 4, loc: 'nha', who: ['ba'], o: { fire: 1, dao: 1 }, text: 'Giao thừa ở nhà. Khói hương nghi ngút, bà khấn khẽ rồi quay sang nhìn bạn.', ch: [
-    { l: 'Dán chữ Phúc lên cửa', need: { it: 'chu' }, end: 'phuc' },
-    { l: 'Cắm cành đào lên bàn thờ', need: { it: 'dao' }, end: 'daono' },
-    { l: 'Bóc chiếc bánh chưng mình gói', need: { f: 'goibanh' }, end: 'banhmeo' },
-    { l: 'Thắp nén hương cùng bà', end: s => s.f.canh ? 'canhnoi' : 'thaphuong' } ] },
-  tet_song: { t: 4, loc: 'song', who: [], o: { phao: 1 }, text: 'Pháo hoa bắt đầu nở trên trời, in bóng xuống mặt sông. Ông lão đánh cá đang ngồi một mình trên đò.', ch: [
-    { l: 'Mừng tuổi ông lão', need: { it: 'lixi' }, end: 'lixi' },
-    { l: 'Ước một điều cho năm mới', need: { st: 'yen', v: 2 }, end: 'uoc' },
-    { l: 'Ngắm pháo hoa soi bóng nước', end: 'phaonuoc' } ] },
-});
-NEEDF.goibanh = 'tự gói bánh';
-Object.assign(ENDS, {
-  demnguoc: { sid: 'tet', n: 'Đếm ngược', loc: 'dinh', t: 4, o: { phao: 1, who: ['ti'] }, hint: 'Hẹn một người bạn đón giao thừa', p: '“Năm, bốn, ba, hai, một!” Bạn và Tí hét to cùng cả làng. Pháo hoa nổ tung trên đầu, Tí ôm vai bạn: “Chúc mừng năm mới, bạn thân!”' },
-  hailoc:   { sid: 'tet', n: 'Cành lộc đầu năm', loc: 'dinh', t: 4, o: { phao: 1, dao: 1 }, hint: 'Tò mò đủ nhiều trước giao thừa', p: 'Bạn bẻ một nhánh lộc non trước cửa đình mang về cho bà. Bà cắm vào lọ, bảo năm nay nhà mình sẽ đầy may mắn.' },
-  phaohoa:  { sid: 'tet', n: 'Pháo hoa giao thừa', loc: 'dinh', t: 4, o: { phao: 1, kids: 1 }, hint: 'Ra sân đình đón giao thừa', p: 'Từng chùm pháo hoa đỏ, vàng, xanh bung nở. Bạn há miệng nhìn tới mỏi cổ, quên cả lạnh.' },
-  phuc:     { sid: 'tet', n: 'Chữ Phúc trước cửa', loc: 'nha', t: 4, o: { who: ['ba'], chu: 1, dao: 1 }, hint: 'Xin chữ ở chợ Tết', p: 'Bạn dán chữ Phúc lên cánh cửa gỗ. Bà đứng lùi lại ngắm, gật gù: “Ngay ngắn lắm. Năm nay nhà mình đón phúc rồi.”' },
-  daono:    { sid: 'tet', n: 'Đào nở giao thừa', loc: 'nha', t: 4, o: { who: ['ba'], dao: 1 }, hint: 'Tự tay chọn cành đào', p: 'Đúng lúc giao thừa, nụ đào trên bàn thờ bung nở thêm mấy bông. Bà bảo đào nở đúng Tết là điềm lành, cháu chọn cành giỏi lắm.' },
-  banhmeo:  { sid: 'tet', n: 'Chiếc bánh méo', loc: 'nha', t: 4, o: { who: ['ba'], fire: 1 }, hint: 'Tự gói một chiếc bánh chưng', p: 'Chiếc bánh méo của bạn bóc ra vẫn xanh, dẻo, nhân đỗ vàng ươm. Bà ăn miếng đầu tiên rồi bảo ngon nhất trong cả nồi.' },
-  canhnoi:  { sid: 'tet', n: 'Đêm canh nồi bánh', loc: 'nha', t: 4, o: { who: ['ba'], fire: 1 }, hint: 'Ngồi canh nồi bánh với bà', p: 'Thắp hương xong, hai bà cháu lại ra ngồi bên bếp lửa. Bà kể Tết ngày xưa, bạn tựa vai bà ngủ gật trong tiếng pháo xa.' },
-  thaphuong:{ sid: 'tet', n: 'Giao thừa bên bà', loc: 'nha', t: 4, o: { who: ['ba'], dao: 1 }, hint: 'Ở nhà đón giao thừa', p: 'Bà cầm tay bạn cùng cắm nén hương. Bà chúc cháu học giỏi, chóng lớn. Bạn chúc bà sống thật lâu, Tết nào cũng gói bánh cùng cháu.' },
-  lixi:     { sid: 'tet', n: 'Phong bao cho ông lão', loc: 'song', t: 4, o: { phao: 1, who: ['ong'] }, hint: 'Mua lì xì ở chợ Tết', p: 'Ông lão nhận bao lì xì, đôi mắt đỏ hoe: “Mấy chục năm rồi mới có người mừng tuổi ông.” Ông chèo đò đưa bạn ra giữa sông xem pháo hoa.' },
-  uoc:      { sid: 'tet', n: 'Điều ước năm mới', loc: 'song', t: 4, o: { phao: 1, float: 1 }, hint: 'Giữ lòng thật bình yên', p: 'Bạn nhắm mắt, ước một điều thật khẽ. Khi mở mắt, chùm pháo hoa lớn nhất vừa nở đúng trên đầu, như ai đó đã nghe thấy.' },
-  phaonuoc: { sid: 'tet', n: 'Pháo hoa dưới nước', loc: 'song', t: 4, o: { phao: 1 }, hint: 'Ra bờ sông đón giao thừa', p: 'Pháo hoa nở hai lần: một trên trời, một dưới mặt sông. Bạn ngồi giữa hai bầu trời rực rỡ, đón năm mới thật lặng lẽ.' },
-  /* kết thúc thêm cho các truyện cũ */
-  meohoi:   { sid: 'he', n: 'Mèo đi hội', loc: 'dinh', t: 4, o: { lion: 1 }, hint: 'Mang mèo con đi xem hội', p: 'Mèo mướp nhảy phốc lên đầu con lân, ngồi chễm chệ như ông vua nhỏ. Cả sân đình cười ồ, đội lân đành múa tiếp với vị khách bất đắc dĩ.' },
-  chuyenong:{ sid: 'he', n: 'Chuyện ông bà', loc: 'nha', t: 4, o: { who: ['ba'] }, hint: 'Hỏi bà về ông từ buổi trưa', p: 'Bà kể ngày ông đi bộ ba cây số chỉ để tặng bà một cành hoa sen, rồi đỏ mặt không nói được câu nào. Bà cười khúc khích như cô gái mười tám.' },
-  nguquen:  { sid: 'he', n: 'Ngủ quên bên sông', loc: 'song', t: 4, o: { ff: 20, nome: 1 }, hint: 'Sống thật chậm cả ngày', p: 'Bạn ngủ quên trên bãi cỏ ven sông. Lúc tỉnh dậy đã thấy mình trên lưng bà, bà cầm đèn đi tìm cháu suốt nửa tiếng mà không mắng câu nào.' },
-  xoimoi:   { sid: 'giong', n: 'Nồi xôi gạo mới', loc: 'nha', t: 0, o: { who: ['ba'], fire: 1 }, hint: 'Cứu thóc trước cơn giông', p: 'Sáng hôm sau bà đem thóc đi xay, nấu nồi xôi gạo mới thơm phức. “Nhờ cháu cả đấy,” bà nói, xới cho bạn bát đầy nhất.' },
-  cauvong:  { sid: 'giong', n: 'Giấc mơ cầu vồng', loc: 'dong', t: 3, w: 'rainbow', o: { nome: 1 }, hint: 'Ngắm cầu vồng thật lâu', p: 'Bạn mơ mình đi trên cầu vồng như đi trên cầu tre, mỗi bước chân đổi một màu. Đầu bên kia cầu là cánh đồng vàng ruộm sau mưa.' },
-  kechuyen: { sid: 'trungthu', n: 'Người kể chuyện nhí', loc: 'dinh', t: 4, o: { kids: 1, who: ['ti'] }, hint: 'Thân thiết với mọi người', p: 'Bạn kể lại chuyện chú Cuội mà bà hay kể, thêm thắt cả con mèo mướp. Lũ trẻ ngồi vây quanh nghe say sưa, quên cả phá cỗ.' },
-  banhtrang:{ sid: 'trungthu', n: 'Bánh dẻo dưới trăng', loc: 'doi', t: 4, o: { moon: 1 }, hint: 'Mang bánh dẻo lên đồi', p: 'Bạn ăn bánh dẻo dưới vầng trăng tròn, ngọt lịm. Bạn để dành một nửa, chạy xuống đồi mang về cho bà.' },
-});
-
-Object.values(ENDS).forEach(e => { e.sid = e.sid || 'he'; });
-const STORIES = [
-  { id: 'he', n: 'Một ngày hè', start: 'sang' },
-  { id: 'giong', n: 'Ngày giông về', start: 'g_sang' },
-  { id: 'trungthu', n: 'Đêm Trung thu', start: 'tt_chieu' },
-  { id: 'tet', n: 'Tết ở quê', start: 'tet_1' },
-];
 const END_IDS = Object.keys(ENDS);
 const endsOf = sid => END_IDS.filter(k => ENDS[k].sid === sid);
 const gotOf = sid => endsOf(sid).filter(k => save.e[k]).length;
@@ -456,6 +221,8 @@ const SP = {
   ba: { r: ['..ggg..', '.ggggg.', '.gsssg.', '..sss..', '.bbbbb.', 'b.bbb.b', 's.bbb.s', '..bbb..', '..kkk..', '..kkk..', '..f.f..'], p: { g: '#d6d6d0', s: '#e8b48c', b: '#8a5a3c', k: '#2a2a2a', f: '#2b1d14' } },
   ti: { r: ['...y...', '.yyyyy.', 'yyyyyyy', '.hsssh.', '..sss..', '.wwwww.', 's.www.s', '..nnn..', '..n.n..', '..f.f..'], p: { y: '#e6c56a', h: '#2b1d14', s: '#d9a070', w: '#f4f4ee', n: '#3c6a3a', f: '#2b1d14' } },
   ong: { r: ['.yyyyy.', 'yyyyyyy', '.gsssg.', '..sgs..', '.cccc..', 'c.ccc.c', 's.ccc.s', '..ccc..', '..kkk..', '..k.k..', '..f.f..'], p: { y: '#d8b860', g: '#e0e0dc', s: '#c88a5c', c: '#4a6a8a', k: '#2a2a2a', f: '#2b1d14' } },
+  tu: { r: ['..yyyyy..', '.yyyyyyy.', 'yyyyyyyyy', '..hsssh..', '...sss...', '..ccccc..', '.c.ccc.c.', '.s.ccc.sb', '...ccc..b', '...kkk..b', '...s.s..b', '...s.s..b', '...f.f...'], p: { y: '#d8b860', h: '#2b1d14', s: '#c88a5c', c: '#8a6a4a', k: '#5a4a3a', f: '#2b1d14', b: '#7aa84a' } },
+  trau: { r: ['W............W', '.WW........WW.', '..kkk.......kk', '.kkkkkkkkkkkkk', 'kKkkkkkkkkkkk.', 'kkkkkkkkkkkkk.', '..kkkkkkkkkk..', '..k.k....k.k..', '..k.k....k.k..'], p: { W: '#e8e0d0', k: '#4a4a52', K: '#111' } },
   cho: { r: ['.....bb.', 'b...bbbk', '.bbbbbb.', '.bbbbb..', '.b.b.b..'], p: { b: '#a8743a', k: '#2a1a10' } },
   meo: { r: ['o.o....', 'ooo...o', 'ooooo.o', 'ooooooo', '.o..o..'], p: { o: '#e09a4a' } },
   npc: { r: ['..hhh..', '.hsssh.', '..sss..', '.ccccc.', 'c.ccc.c', '..ccc..', '..k.k..', '..k.k..'], p: { h: '#2b1d14', s: '#e8b48c', c: '#5a7ac8', k: '#2a2a2a' } },
@@ -500,8 +267,9 @@ function drawLoc(c, loc, t, s, o, f) {
     R(c, 58, 58, 2, 18, '#6b4a2e'); for (let x = 28; x <= 58; x++) R(c, x, 60 + Math.round(Math.sin((x - 28) / 30 * Math.PI) * 4), 1, 1, '#c84a3a');
     for (let x = 0; x < 74; x += 6) R(c, x, 70, 2, 8, '#a88a50'); R(c, 0, 72, 74, 1, '#a88a50');
     if (t < 4) { R(c, 66 + (f >> 4) % 3, 86, 4, 3, '#fff'); R(c, 69 + (f >> 4) % 3, 85, 1, 1, '#d8402e'); }
-    if (o.fire) { R(c, 46, 86, 10, 3, '#5a3a24'); }
     if (o.chu) { R(c, 107, 62, 6, 6, '#c8302a'); R(c, 109, 64, 2, 2, '#ffd24a'); }
+    if (o.tt_caybuoi) [[17, 42], [28, 36], [33, 47], [21, 50], [26, 44]].forEach(([x, y]) => { R(c, x, y, 4, 4, '#c8d850'); R(c, x + 1, y - 1, 2, 1, '#c8d850'); R(c, x + 1, y + 1, 1, 1, '#eef0a0'); });
+    if (o.tt_mamco) { R(c, 34, 84, 28, 5, '#d8b878'); for (let x = 35; x < 62; x += 3) R(c, x, 84, 1, 5, '#c0a060'); R(c, 40, 80, 12, 4, '#a8502a'); R(c, 41, 79, 10, 1, '#c86a3a'); R(c, 42, 76, 4, 3, '#e8d060'); R(c, 43, 75, 1, 1, '#2a1a10'); R(c, 47, 77, 2, 2, '#f08a30'); R(c, 49, 76, 2, 3, '#f08a30'); R(c, 54, 81, 4, 3, '#b8803a'); R(c, 58, 79, 1, 5, '#f4efe4'); }
     if (o.dao) [[18, 40], [26, 34], [32, 44], [22, 48], [30, 38], [16, 46], [36, 40], [24, 42]].forEach(([x, y], i) => R(c, x, y, 2, 2, i % 3 ? '#f6a8c0' : '#e8608a'));
   } else if (loc === 'cho') {
     hills(c, 56, 4, far, 2); R(c, 0, 62, W, 38, '#c9a46a');
@@ -528,9 +296,11 @@ function drawLoc(c, loc, t, s, o, f) {
       if (o.boat) { spr(c, SP.ong.r, bx + 20, by - 11, SP.ong.p); spr(c, SP.me.r, bx + 6, by - 11, SP.me.p); R(c, bx + 26, by - 12, 1, 16, '#8a6a3a'); }
     }
   } else if (loc === 'dong') {
-    hills(c, 52, 6, far, 5); R(c, 0, 60, W, 40, '#8cc44f');
-    for (let y = 62, k = 0; y < H; k++, y += 2 + k * .6) R(c, 0, y, W, 1, '#6aa83c');
-    for (let y = 64; y < H; y += 3) for (let x = (y * 7) % 9; x < W; x += 9) R(c, x + Math.round(Math.sin(f * .1 + y) * 1), y - 1, 1, 2, '#a8d86a');
+    const gold = o.lua;
+    hills(c, 52, 6, far, 5); R(c, 0, 60, W, 40, gold ? '#e0b83a' : '#8cc44f');
+    for (let y = 62, k = 0; y < H; k++, y += 2 + k * .6) R(c, 0, y, W, 1, gold ? '#c0962a' : '#6aa83c');
+    for (let y = 64; y < H; y += 3) for (let x = (y * 7) % 9; x < W; x += 9) R(c, x + Math.round(Math.sin(f * .1 + y) * 1), y - 1, 1, 2, gold ? '#f4d870' : '#a8d86a');
+    if (gold) for (let x = 0; x < 34; x += 3) R(c, x, 86, 2, 3, '#a8883a');
     R(c, 40, 88, 120, 3, '#b89a5a'); R(c, 0, 92, 50, 3, '#b89a5a');
     for (let i = 0; i < 5; i++) { const x = ((i * 23 + f * .5) % (W + 30)) - 10, y = 20 + Math.sin(i + f * .08) * 3 + i * 3; const w = (f >> 2) % 2; R(c, x, y, 2, 1, '#fff'); R(c, x - 2, y - 1 + w, 2, 1, '#fff'); R(c, x + 2, y - 1 + w, 2, 1, '#fff'); }
   } else if (loc === 'doi') {
@@ -577,7 +347,15 @@ function people(c, loc, s, o, f, who) {
   const xMe = { nha: 62, cho: 70, song: 56, songcong: 70, dong: 70, doi: 92, luytre: 74, ngo: 74, dinh: 60 }[loc];
   if (!o.nome) stand('me', xMe, false);
   (who || []).forEach((k, i) => stand(k, xMe + (i % 2 ? -14 : 14) * (i + 1), true));
+  if (o.kids && loc !== 'dinh') for (let i = 0; i < 4; i++) { const x = ((i * 31 + f * .5) % 130) + 10; spr(c, SP.npc.r, x, (loc === 'doi' ? hillY(x + 3) : FOOT[loc] || 90) - 8, Object.assign({}, SP.npc.p, { c: ['#e8574a', '#3a8ac8', '#e8b830', '#6aa84a'][i] }), i % 2); }
+  if (o.he_ruong && loc === 'nha') { R(c, 88, 76, 13, 8, '#7a4a24'); R(c, 88, 79, 13, 1, '#5a3418'); R(c, 93, 78, 3, 2, '#d8b040'); R(c, 88, 70, 13, 3, '#5a3418'); R(c, 92, 72, 4, 4, '#8a5a3a'); R(c, 97, 69, 1, 8, '#e8c860'); R(c, 97, 71, 1, 1, '#5a3418'); }
+  if (o.he_raica && (loc === 'song' || loc === 'songcong')) { const b = Math.round(Math.sin(f * .15)); R(c, 36, 83 + b, 9, 4, '#5a3a24'); R(c, 38, 85 + b, 5, 2, '#b89a70'); R(c, 44, 80 + b, 5, 5, '#5a3a24'); R(c, 45, 82 + b, 3, 2, '#b89a70'); R(c, 47, 81 + b, 1, 1, '#111'); R(c, 44, 79 + b, 1, 1, '#5a3a24'); R(c, 32, 85 + b, 4, 1, '#5a3a24'); R(c, 30, 88, 20, 1, '#a8d8f2'); }
+  if (o.g_tu) { const x = xMe + 18; spr(c, SP.tu.r, x, (loc === 'doi' ? hillY(x + 3) + 1 : FOOT[loc] || 90) - SP.tu.r.length, SP.tu.p, true); }
+  if (o.g_vit) for (let i = 0; i < 6; i++) { const x = ((i * 9 + f * .4) % (W + 40)) - 20, y = (loc === 'doi' ? 80 : (FOOT[loc] || 90)) - 3 + (i % 2), fl = (f + i * 5) % 30 < 3; R(c, x, y, 5, 3, i % 3 ? '#f4f4ee' : '#a8a8a0'); R(c, x + 4, y - 2, 2, 2, i % 3 ? '#f4f4ee' : '#a8a8a0'); R(c, x + 6, y - 1, 1, 1, '#f0a030'); if (fl) R(c, x + 1, y - 2, 3, 1, '#ffffff'); }
+  if (o.fire) { const fy = loc === 'doi' ? hillY(50) : (FOOT[loc] || 90); R(c, 46, fy - 3, 10, 3, '#5a3a24'); R(c, 48, fy - 5, 2, 2, '#e8742a'); R(c, 51, fy - 6, 2, 3, '#ffb03a'); }
   if (o.dog) spr(c, SP.cho.r, xMe - 12, FOOT[loc] - 5, SP.cho.p, (f >> 3) % 2);
+  if (o.rom) { const x = loc === 'nha' ? 150 : 128, y = loc === 'doi' ? hillY(x) + 2 : FOOT[loc] || 90; blob(c, x, y - 12, 12, '#d8b050'); blob(c, x - 2, y - 16, 8, '#e8c868'); R(c, x - 12, y - 4, 24, 4, '#c8a040'); R(c, x - 1, y - 30, 2, 8, '#8a6a3a'); for (let i = 0; i < 8; i++) R(c, x - 10 + i * 3, y - 10 + (i % 3) * 3, 2, 1, '#b8903a'); }
+  if (o.trau) { const x = xMe + 22, y = (loc === 'doi' ? hillY(x + 8) : FOOT[loc] || 90) - 9; spr(c, SP.trau.r, x, y, SP.trau.p, (f >> 4) % 4 === 0); }
   if (o.boats) for (let i = 0; i < 5; i++) spr(c, ITEMS.thuyen.r, 84 + i * 10, 68, ITEMS.thuyen.p);
   if (s.it.meo && !o.nome && o.cat !== 'tree') { const y = (loc === 'doi' ? hillY(xMe - 7) + 1 : FOOT[loc]) - 5; spr(c, SP.meo.r, xMe - 9, y, SP.meo.p, (f >> 4) % 2); }
 }
@@ -591,8 +369,9 @@ function lights(c, loc, t, s, o, f) {
   }
   if (t === 4) {
     if (loc === 'song' || loc === 'songcong') for (let i = 0; i < 5; i++) { c.globalAlpha = .5; R(c, 26 - i * 2 + Math.sin(f * .1 + i) * 2, 68 + i * 4, 8 + i * 4, 1, '#fff3c4'); c.globalAlpha = 1; }
-    if (o.fire) { glow(51, 85, '#ff6a2a', 7); R(c, 49 + (f % 3), 84, 2, 2, '#ffd24a'); }
-    if (o.kids) for (let i = 0; i < 5; i++) { const x = ((i * 22 + f * .6) % 120) + 20; R(c, x + 6, 74, 1, 5, '#3a2410'); glow(x + 6, 74, '#ff7a3a', 4); }
+    if (o.fire) { const fy = (loc === 'doi' ? hillY(50) : (FOOT[loc] || 90)) - 4; glow(51, fy, '#ff6a2a', 7); R(c, 49 + (f % 3), fy - 1, 2, 2, '#ffd24a'); }
+    if (o.tt_mamco && loc === 'nha') glow(58, 78, '#ffd27a', 5);
+    if (o.kids) { const ky = (loc === 'dinh' ? 80 : (FOOT[loc] || 90) - 8) - 6; for (let i = 0; i < 5; i++) { const x = ((i * 22 + f * .6) % 120) + 20; R(c, x + 6, ky, 1, 5, '#3a2410'); glow(x + 6, ky, '#ff7a3a', 4); } }
     if (o.float) for (let i = 0; i < 6; i++) { const x = (i * 29 + f * .25) % (W + 10) - 5, y = 70 + (i * 5) % 16; R(c, x, y, 4, 2, '#e2452e'); glow(x + 2, y - 1, '#ffb05a', 5); }
     const n = o.ff || (loc === 'song' || loc === 'luytre' || loc === 'dong' ? 12 : 0);
     for (let i = 0; i < n; i++) { if ((i * 7 + (f >> 2)) % 5 === 0) continue; const x = (i * 37 + Math.sin(f * .03 + i) * 12) % W, y = 46 + (i * 13) % 44 + Math.cos(f * .04 + i * 2) * 4; glow(Math.abs(x), y, '#d8ff6a', 2); }
@@ -690,15 +469,15 @@ function setText(html) { const d = document.createElement('div'); d.innerHTML = 
 function title() {
   phase = 'title'; newRun();
   setView({ loc: 'nha', t: 0, s: S, o: {}, who: ['ba'] }); dayBar(-1);
-  $('where').textContent = 'Một ngày hè ở quê bà';
+  $('where').textContent = 'Kỉ niệm ở quê bà';
   const n = Object.keys(save.e).length;
-  setText('<b style="font-size:22px;font-weight:800;display:block;line-height:1.2">Ngã rẽ mùa hè</b>Ba câu chuyện ở quê bà. Mỗi lựa chọn mở ra một ngả đường, mỗi ngả đường dẫn tới một kết thúc khác nhau.');
-  $('gains').innerHTML = ''; cap.style.visibility = 'hidden'; $('bag').style.display = 'none';
+  setText('<b style="font-size:22px;font-weight:800;display:block;line-height:1.2">Câu chuyện kỉ niệm</b>Mỗi mùa ở quê bà một câu chuyện, mỗi lựa chọn một ngả đường.');
+  $('gains').innerHTML = ''; cap.style.display = 'none'; $('bag').style.display = 'none';
   clearArms();
   STORIES.forEach((st, i) => addArm(i, st.n, gotOf(st.id) + '/' + endsOf(st.id).length + ' kết thúc', i ? '' : 'go', () => { sfx('flip'); start(st.id); }));
   addArm(STORIES.length, 'Sổ kỷ niệm', gi('book', { size: 13 }) + n + '/' + END_IDS.length + ' kết thúc', '', () => { sfx('tap'); album(); });
 }
-function start(sid) { phase = 'play'; newRun(sid); cap.style.visibility = ''; $('bag').style.display = ''; drawCap(); drawBag(); show(S.node); }
+function start(sid) { phase = 'play'; newRun(sid); cap.style.display = ''; $('bag').style.display = ''; drawCap(); drawBag(); show(S.node); }
 
 function show(id) {
   const nd = N[id]; S.node = id; busy = false;
@@ -743,7 +522,7 @@ function topStat() {
   if (e[0][1] === e[1][1]) return 'Một ngày cân bằng, có đủ cả niềm vui, sự tò mò và yên ả.';
   return { than: 'Hôm nay bạn là đứa cháu ấm áp, ai gặp cũng quý.', tomo: 'Hôm nay bạn là nhà thám hiểm nhỏ của làng.', yen: 'Hôm nay bạn sống chậm, nghe được cả tiếng ve.' }[e[0][0]];
 }
-function endView(id, s) { const e = ENDS[id]; return { loc: e.loc, t: e.t, w: e.w, s: s || { it: {}, f: {}, st: {} }, o: e.o, who: e.o.who || [] }; }
+function endView(id, s) { const e = ENDS[id]; const o = e.o || {}; return { loc: e.loc, t: e.t, w: e.w, s: s || { it: {}, f: {}, st: {} }, o, who: o.who || [] }; }
 let endTimer = null;
 function ending(id) {
   phase = 'end'; const e = ENDS[id], first = !save.e[id];
