@@ -1268,6 +1268,7 @@
   CA.sprite = function (e) {
     if (e.ev) return CA.item(e.id);
     if (spriteCache[e.id]) return spriteCache[e.id];
+    if (e.mut) return (spriteCache[e.id] = mutantSprite(CA.sprite(e.base), e.id));
     var a = e.a, cv;
     if (e.r === 'rac') cv = junk(a);
     else {
@@ -1280,7 +1281,40 @@
     spriteCache[e.id] = cv;
     return cv;
   };
+  /* Cá đột biến: đảo sắc màu của hình gốc (giữ nét viền tối), thêm quầng tím và vài đốm sáng. */
+  function mutantSprite(src, id) {
+    var w = src.width + 4, h = src.height + 4, cv = canvas(w, h), c = cv.getContext('2d');
+    c.drawImage(src, 2, 2);
+    var im = c.getImageData(0, 0, w, h), d = im.data, i, seed = 0;
+    for (i = 0; i < id.length; i++) seed = (seed * 31 + id.charCodeAt(i)) >>> 0;
+    var shift = .42 + (seed % 17) / 100;
+    for (i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue;
+      var r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, hh = 0, ss = 0;
+      if (l < .17) continue;                      // nét viền, mắt: giữ nguyên
+      if (mx !== mn) {
+        var dd = mx - mn; ss = l > .5 ? dd / (2 - mx - mn) : dd / (mx + mn);
+        hh = mx === r ? (g - b) / dd + (g < b ? 6 : 0) : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4; hh /= 6;
+      }
+      if (ss < .12) { hh = .8; ss = .35; } else { hh = (hh + shift) % 1; ss = Math.min(1, ss * 1.25 + .1); }
+      var q = l < .5 ? l * (1 + ss) : l + ss - l * ss, p2 = 2 * l - q;
+      var f = function (t) { t = (t + 1) % 1; return t < 1 / 6 ? p2 + (q - p2) * 6 * t : t < .5 ? q : t < 2 / 3 ? p2 + (q - p2) * (2 / 3 - t) * 6 : p2; };
+      d[i] = f(hh + 1 / 3) * 255; d[i + 1] = f(hh) * 255; d[i + 2] = f(hh - 1 / 3) * 255;
+    }
+    var al = new Uint8Array(w * h); for (i = 0; i < w * h; i++) al[i] = d[i * 4 + 3] > 0 ? 1 : 0;
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var k = y * w + x; if (al[k]) continue;
+      if ((x > 0 && al[k - 1]) || (x < w - 1 && al[k + 1]) || (y > 0 && al[k - w]) || (y < h - 1 && al[k + w])) {
+        d[k * 4] = 214; d[k * 4 + 1] = 120; d[k * 4 + 2] = 255; d[k * 4 + 3] = 150;
+      }
+    }
+    c.putImageData(im, 0, 0);
+    c.fillStyle = '#fff6c0';
+    for (i = 0; i < 4; i++) { seed = (seed * 1103515245 + 12345) >>> 0; var sx = 1 + seed % (w - 3); seed = (seed * 1103515245 + 12345) >>> 0; var sy = 1 + seed % Math.max(1, (h >> 1) - 1); c.fillRect(sx, sy, 1, 1); }
+    return cv;
+  }
   CA.silhouette = function (e) {
+    if (e.mut) return CA.silhouette(e.base);
     var k = 'sil_' + e.id;
     if (spriteCache[k]) return spriteCache[k];
     var s = CA.sprite(e), cv = canvas(s.width, s.height), c = cv.getContext('2d');
@@ -1401,6 +1435,8 @@
     else if (id === 'up_hoi') { P.rect(3, 1, 10, 2, '#a8763e'); P.rect(3, 13, 10, 2, '#a8763e'); P.poly([4, 3, 12, 3, 9, 8, 12, 13, 4, 13, 7, 8], '#dfe8f0'); P.poly([5, 3, 11, 3, 8, 6], '#7ad0f0'); P.poly([5, 13, 11, 13, 8, 10], '#7ad0f0'); P.rect(7, 7, 2, 2, '#f8c040'); }
     else if (id === 'up_kt') { P.ell(8, 8, 6, 3.5, '#5aa6ec'); P.poly([13, 8, 16, 4, 16, 12], '#3f8ad8'); P.ell(5, 7, 1, 1, '#1b1d2a'); P.rect(1, 13, 14, 1, '#f4e8c8'); for (var m = 0; m < 5; m++) P.rect(1 + m * 3, 12, 1, 2, '#7a5a3a'); P.rect(1, 2, 1, 1, '#ffd23f'); P.rect(0, 3, 3, 1, '#ffd23f'); }
     else if (id === 'up_hiem') { P.poly([8, 0, 10, 6, 16, 6, 11, 10, 13, 16, 8, 12, 3, 16, 5, 10, 0, 6, 6, 6], '#ffd23f'); P.poly([8, 2, 9, 6, 8, 8, 7, 6], '#fff6c0'); P.rect(7, 7, 2, 2, '#e8a020'); }
+    else if (id === 'up_db') { P.ell(7, 9, 5.5, 3.4, '#b85ae8'); P.poly([11, 9, 15, 5, 15, 13], '#8a3ac8'); P.ell(5, 9, 2.4, 1.6, '#f08ad8'); P.rect(4, 8, 1, 1, '#1b1d2a'); P.rect(12, 1, 1, 3, '#fff6c0'); P.rect(11, 2, 3, 1, '#fff6c0'); P.rect(2, 3, 1, 1, '#ffd23f'); }
+    else if (id === 'up_cham') { c.lineWidth = 2; c.strokeStyle = '#f4e8c8'; c.beginPath(); c.arc(8, 13, 6.5, Math.PI, 0); c.stroke(); P.rect(6, 6, 4, 2, '#ffd23f'); P.line(8, 13, 4, 8, '#e04a3a'); P.rect(7, 12, 2, 2, '#3a4a6a'); P.ell(13, 4, 2.4, 2, '#8ac86a'); P.rect(10, 5, 2, 1, '#8ac86a'); }
     else if (id === 'up_rac') { P.rect(4, 3, 8, 12, '#c8382f'); P.rect(4, 3, 8, 2, '#d8d8d8'); P.rect(4, 13, 8, 2, '#a8a8a8'); P.rect(6, 7, 2, 5, '#f4f4f4'); P.ell(12, 5, 3, 3, '#e8b83a'); P.ell(12, 5, 1.4, 1.4, '#7a5a1a'); }
     else if (id === 'skill') { P.poly([8, 0, 10, 5, 15, 5, 11, 9, 13, 15, 8, 11, 3, 15, 5, 9, 1, 5, 6, 5], '#e8b83a'); P.poly([8, 2, 9, 5, 8, 7, 7, 5], '#fff6c0'); P.rect(2, 13, 12, 3, '#3f8ad8'); P.rect(3, 14, 10, 1, '#7ac0f8'); }
     else if (id === 'vo') { P.poly([8, 1, 14, 6, 13, 12, 8, 15, 3, 12, 2, 6], '#f0b890'); P.poly([8, 1, 11, 6, 8, 13, 5, 6], '#f8d4b0'); P.line(8, 3, 8, 13, '#c8805a'); P.line(5, 5, 4, 11, '#c8805a'); P.line(11, 5, 12, 11, '#c8805a'); P.rect(6, 13, 4, 2, '#d89068'); }

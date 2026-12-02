@@ -29,6 +29,8 @@
     /* w: trọng số khi gặp đúng điều kiện; half: hiếm có mới đúng một phần điều kiện; off: trái điều kiện (vẫn câu được nhưng ít). */
     hiem: { name: 'Hiếm', w: 6, off: 0.6, zone: 20, pts: 3 },
     hiemco: { name: 'Hiếm có', w: 4, half: 0.6, off: 0.25, zone: 14, pts: 6 },
+    /* Độc lạ: chỉ có ở bản đột biến của loài hiếm có. */
+    docla: { name: 'Độc lạ', zone: 11, pts: 12 },
     rac: { name: 'Rác', w: 1, zone: 38, pts: 1 }
   };
 
@@ -348,6 +350,24 @@
 
   var ALL = SPECIES.concat(JUNK), byId = {};
   ALL.forEach(function (e) { byId[e.id] = e; });
+  /* Cá đột biến: mỗi loài có một bản đột biến (id + '_db'), hiếm hơn một bậc, cùng nơi ở và điều kiện.
+     Không nằm trong SPECIES/ALL nên không đổi tỉ lệ chọn loài; chỉ sinh ra qua mutate() sau khi đã chọn loài gốc. */
+  var NEXT = { thuong: 'hiem', hiem: 'hiemco', hiemco: 'docla' };
+  var MUT = { chance: .05, speed: 1.2 };
+  var MUTANTS = SPECIES.map(function (b) {
+    var m = {};
+    for (var k in b) m[k] = b[k];
+    m.id = b.id + '_db'; m.name = b.name + ' đột biến'; m.r = NEXT[b.r]; m.mut = 1; m.base = b;
+    m.note = 'Mang sắc màu lạ, khác hẳn đồng loại.';
+    byId[m.id] = m; b.mutId = m.id;
+    return m;
+  });
+  /* Sau khi đã chọn được loài: có chance (5% gốc, nâng bằng Năng lực) hóa thành bản đột biến. */
+  function mutate(e, mods, rnd) {
+    if (!e || !e.mutId) return e;
+    var p = mods && mods.mut != null ? mods.mut : MUT.chance;
+    return (rnd || Math.random)() < p ? byId[e.mutId] : e;
+  }
 
   function slotOf(hour) {
     var h = ((hour % 24) + 24) % 24;
@@ -449,11 +469,12 @@
     return { cm: cm, kg: kg, q: q };
   }
   /* Tốc độ kim (độ/giây): cá càng to kim càng nhanh. */
-  function speedOf(e, cm) {
-    if (e.r === 'rac') return 70;
+  function speedOf(e, cm, mods) {
+    var slow = mods && mods.slow || 1;
+    if (e.r === 'rac') return 70 * slow;
     var sz = Math.max(0, Math.min(1, (Math.log(cm) - Math.log(5)) / (Math.log(300) - Math.log(5))));
     var q = (cm - e.cm[0]) / Math.max(1, e.cm[1] - e.cm[0]);
-    return 80 + 110 * sz + 20 * Math.max(0, Math.min(1, q));
+    return (80 + 110 * sz + 20 * Math.max(0, Math.min(1, q))) * (e.mut ? MUT.speed : 1) * slow;
   }
   /* Bề rộng điểm vàng (độ): cá càng hiếm điểm vàng càng bé. */
   function zoneOf(e) { return RARITY[e.r].zone; }
@@ -466,7 +487,7 @@
     kho: { name: 'Mồi kho báu', size: 1, rare: 1, junk: 1, price: 80, pack: 5, ev: true, desc: 'Có cơ hội câu được vật phẩm sự kiện, vẫn câu được cá như thường.' }
   };
   /* Giá bán (xu): theo độ hiếm, cỡ của loài và cỡ của con này. */
-  var BASE = { thuong: 6, hiem: 26, hiemco: 110, rac: 1 };
+  var BASE = { thuong: 6, hiem: 26, hiemco: 110, docla: 380, rac: 1 };
   function price(e, cm, mods) {
     if (e.r === 'rac') return 1 + (mods && mods.junk || 0);
     var q = Math.max(0, Math.min(1, (cm - e.cm[0]) / Math.max(1, e.cm[1] - e.cm[0])));
@@ -485,7 +506,7 @@
      Tuần bắt đầu 00:00 thứ hai giờ Việt Nam (UTC+7), hết tuần thì vật phẩm và lượt đổi về 0. */
   var EVENT = {
     tz: 7,
-    drop: { thuong: { vo: 1 }, rac: { vo: 1 }, hiem: { vo: 3, ngoc: .2 }, hiemco: { vo: 8, ngoc: 2 } },
+    drop: { thuong: { vo: 1 }, rac: { vo: 1 }, hiem: { vo: 3, ngoc: .2 }, hiemco: { vo: 8, ngoc: 2 }, docla: { vo: 15, ngoc: 4 } },
     items: { vo: { name: 'Vỏ ốc' }, ngoc: { name: 'Ngọc trai' } },
     rewards: [
       { id: 'tom', name: '10 Mồi tôm', cost: { vo: 25 }, lim: 3, give: { bait: 'tom', n: 10 } },
@@ -558,13 +579,18 @@
     { id: 'hiem', name: 'Tăng tỉ lệ câu cá hiếm', icon: 'cam', max: 10, cost: upCost(120, 1.34),
       val: function (lv) { return 1 + 0.15 * lv; }, text: function (v) { return 'loài hiếm cắn nhiều hơn ×' + v.toFixed(2); }, per: 'cộng dồn với mồi Cám thơm và Mồi vàng' },
     { id: 'rac', name: 'Tăng giá bán rác', icon: 'foam', max: 6, cost: upCost(62.5, 1.5),
-      val: function (lv) { return 1 + 2 * lv; }, text: function (v) { return 'rác bán ' + v + ' xu mỗi món'; }, per: '+2 xu mỗi món rác' }
+      val: function (lv) { return 1 + 2 * lv; }, text: function (v) { return 'rác bán ' + v + ' xu mỗi món'; }, per: '+2 xu mỗi món rác' },
+    { id: 'db', name: 'Tăng tỉ lệ cá đột biến', icon: 'db', max: 10, cost: upCost(300, 1.38),
+      val: function (lv) { return 5 + 0.5 * lv; }, text: function (v) { return 'tỉ lệ cá đột biến ' + String(v).replace('.', ',') + '%'; }, per: '+0,5% mỗi cấp, tối đa 10%' },
+    { id: 'cham', name: 'Giảm tốc độ cá giật', icon: 'cham', max: 8, cost: upCost(280, 1.42),
+      val: function (lv) { return 1 - 0.04 * lv; }, text: function (v) { var p = Math.round((1 - v) * 100); return p ? 'kim quay chậm hơn ' + p + '%' : 'kim quay tốc độ gốc'; }, per: 'kim chậm hơn 4% mỗi cấp' }
   ];
   var UPBYID = {}; UPGRADES.forEach(function (u) { UPBYID[u.id] = u; });
   /* Từ bảng cấp (up: {nl, hoi, kt, hiem, rac}) ra các hệ số dùng cho pick, roll, price. */
   function upMods(up) {
     up = up || {};
-    return { size: UPBYID.kt.val(up.kt | 0), rare: UPBYID.hiem.val(up.hiem | 0), junk: 2 * (up.rac | 0) };
+    return { size: UPBYID.kt.val(up.kt | 0), rare: UPBYID.hiem.val(up.hiem | 0), junk: 2 * (up.rac | 0),
+      mut: UPBYID.db.val(up.db | 0) / 100, slow: UPBYID.cham.val(up.cham | 0) };
   }
   function energyMax(up) { return UPBYID.nl.val((up || {}).nl | 0); }
   function regenMs(up) { return UPBYID.hoi.val((up || {}).hoi | 0); }
@@ -627,7 +653,7 @@
     return p;
   }
 
-  root.CC = { SLOTS: SLOTS, WEATHER: WEATHER, DAYNIGHT: DAYNIGHT, TIDES: TIDES, dayOf: dayOf, tideAt: tideAt, tideLevel: tideLevel, RARITY: RARITY, REGIONS: REGIONS, SPECIES: SPECIES, JUNK: JUNK, ALL: ALL, byId: byId,
+  root.CC = { SLOTS: SLOTS, WEATHER: WEATHER, DAYNIGHT: DAYNIGHT, TIDES: TIDES, dayOf: dayOf, tideAt: tideAt, tideLevel: tideLevel, RARITY: RARITY, REGIONS: REGIONS, SPECIES: SPECIES, JUNK: JUNK, ALL: ALL, byId: byId, MUT: MUT, MUTANTS: MUTANTS, mutate: mutate,
     BAITS: BAITS, UPGRADES: UPGRADES, UPBYID: UPBYID, upMods: upMods, energyMax: energyMax, regenMs: regenMs, drinkCap: drinkCap, DECOS: DECOS, TANK: TANK, EVENT: EVENT, EVENT2: EVENT2, eventKind: eventKind, eventPick: eventPick, eventWeek: eventWeek, eventEnds: eventEnds, eventDrop: eventDrop, ENERGY: ENERGY, RELIC: RELIC, relicPick: relicPick, dayOfVN: dayOfVN, price: price,
     slotOf: slotOf, weatherAt: weatherAt, eligible: eligible, condOk: condOk, rateOf: rateOf, pick: pick, roll: roll, speedOf: speedOf, zoneOf: zoneOf, points: points, hash: hash };
 })(typeof window !== 'undefined' ? window : globalThis);
