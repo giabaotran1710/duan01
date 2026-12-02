@@ -28,6 +28,7 @@ FSH  = 'x/fisheefects/'
 R5   = 'x/512/The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/'
 G5   = R5 + 'General Sounds/'
 
+TDC  = 'td/cauca/'    # tiếng tải từ tiengdong.com cho Câu cá (tên tệp gốc ở NGUON.txt)
 TDB  = 'td/bachdang/'   # tiếng tải từ tiengdong.com cho Trận cọc Bạch Đằng (tên tệp gốc ở NGUON.txt)
 
 def jw(s): return J + 'jingles_' + s.rstrip('0123456789') + '/jingles_' + s + '.ogg'
@@ -265,18 +266,33 @@ BANKS = {
   },
   # Câu cá: vung cần, mồi rơi tõm xuống nước, phao bị kéo, cá quẫy lên khỏi mặt nước, nhạc steel drum
   'cauca': {
-    'whoosh': [(SW+'3.wav', {'db': -4}), (SW+'7.wav', {'db': -4})],
-    'splash': [(WAT+'splash_09.ogg', {'len': .4}), (WAT+'splash_10.ogg', {'len': .35})],
-    'pop':    [(WAT+'bubble_02.ogg', {'len': .35, 'db': -4}), (FSH+'bloop.wav', {'len': .4, 'db': -4})],
-    'hit':    [(WAT+'splash_08.ogg', {'len': .55})],
-    'tick':   [(FSH+'reel.wav', {'off': .2, 'len': .45, 'db': -6})],
-    'ok':     [(WAT+'splash_06.ogg', {'len': .45}), (WAT+'splash_14.ogg', {'len': .5})],
-    'bad':    [(FSH+'uhoh.wav', {'len': 1.0, 'db': -3})],
-    'pick':   [WM+'metal_hit_02.ogg', R80+'item_wood_01.ogg'],
-    'flip':   [RPG+'bookFlip1.ogg', RPG+'bookFlip2.ogg'],
-    'select': [(UI+'click_002.ogg', {'db': -3})],
-    'move':   [RPG+'cloth2.ogg'],
-    'coin':   [jw('STEEL09')], 'level': [jw('STEEL07')], 'win': [jw('STEEL01')],
+    # Câu cá (02/12): tiếng thật từ tiengdong.com (td/cauca/, link ở NGUON.txt); select/tick/bad/pick giữ từ bản cũ (old/cauca.mp3)
+    'cast':    [(TDC+'vut.mp3', {'off': .26, 'len': .4, 'db': -3, 'mix': [(TDC+'cuon_day.mp3', {'at': .05, 'off': 1.2, 'len': .35, 'db': -10})]})],
+    'plop':    [(TDC+'roi_nuoc.mp3', {'len': .3}), (TDC+'giot.mp3', {'len': .14, 'af': 'asetrate=13000,aresample=16000'})],
+    'nibble':  [(TDC+'giot_mat_nuoc.mp3', {'off': 2.94, 'len': .12, 'db': -4}), (TDC+'giot_mat_nuoc.mp3', {'off': 3.92, 'len': .12, 'db': -4}), (TDC+'drip.mp3', {'len': .22, 'db': -4})],
+    'bite':    [(TDC+'nhay_nuoc.mp3', {'off': .34, 'len': .45})],
+    'reel':    [(TDC+'cuon_day.mp3', {'off': 1.2, 'len': .45, 'db': -4}), (TDC+'cuon_day.mp3', {'off': 9.54, 'len': .45, 'db': -4})],
+    'struggle':[(TDC+'ca_vung_vay.mp3', {'off': .42, 'len': .5})],
+    'escape':  [(TDC+'ca_boi.mp3', {'off': .06, 'len': .65, 'db': -2})],
+    'land':    [(TDC+'cuon_day.mp3', {'off': 11.72, 'pre': .55, 'len': 1.05, 'db': -4, 'mix': [(TDC+'ca_vung_vay.mp3', {'at': .35, 'off': .5, 'len': .7})]})],
+    'newfish': [(TDC+'tang_diem.mp3', {'off': .26, 'len': .5})],
+    'record':  [(TDC+'nang_cap.mp3', {'len': 1.2})],
+    'rare':    [(TDC+'kim_cuong.mp3', {'off': .22, 'len': 1.4, 'db': -2})],
+    'win':     [(TDC+'chuc_mung.mp3', {'len': 2.2})],
+    'sell':    [(TDC+'xu_bat_su.mp3', {'off': .5, 'len': .75, 'db': -3})],
+    'buy':     [(TDC+'thu_ngan.mp3', {'len': .6})],
+    'gift':    [(TDC+'an_xu.mp3', {'off': .1, 'len': .9, 'db': -3})],
+    'drink':   [(TDC+'nap_lon.mp3', {'pre': .14, 'len': .5, 'mix': [(TDC+'uong_nuoc.mp3', {'at': .2, 'off': .5, 'len': .3})]})],
+    'release': [(TDC+'nhay_nuoc.mp3', {'off': 5.2, 'len': .45, 'db': -3})],
+    'bubble':  [(TDC+'bong_bong.mp3', {'off': .3, 'len': .7, 'db': -2})],
+    'creak':   [(TDC+'ngan_keo.mp3', {'off': .14, 'len': .55, 'db': -3})],
+    'chest':   [(TDC+'hop_than_ki.mp3', {'off': .14, 'len': 1.0})],
+    'flip':    [(TDC+'chuyen_trang.mp3', {'off': .46, 'len': .45}), (TDC+'lat_sach.mp3', {'off': 8.76, 'len': .55, 'db': -2})],
+    'move':    [(TDC+'cheo_thuyen.mp3', {'off': .98, 'len': .7, 'db': -4})],
+    'select':  [('old/cauca.mp3', {'off': 6.64, 'len': .06})],
+    'tick':    [('old/cauca.mp3', {'off': 2.33, 'len': .45})],
+    'bad':     [('old/cauca.mp3', {'off': 3.87, 'len': 1.0})],
+    'pick':    [('old/cauca.mp3', {'off': 4.99, 'len': .19}), ('old/cauca.mp3', {'off': 5.29, 'len': .3})],
   },
   # Bowling: bóng lăn ù trên ván gỗ, ki gỗ va lách cách, đổ ầm khi Strike, nhạc dàn nhạc HIT
   'bowling': {
