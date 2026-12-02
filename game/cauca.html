@@ -210,7 +210,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 #card .size{font-size:26px;margin-top:6px}
 #card .note{font-size:19px;color:#5a4a34;margin-top:6px;min-height:20px}
 #card .btn{margin-top:12px}
-.r-thuong{background:#5a7a4a}.r-hiem{background:#3f6fb8}.r-hiemco{background:#a83ab8}.r-rac{background:#7a7a72}
+.r-thuong{background:#5a7a4a}.r-hiem{background:#3f6fb8}.r-hiemco{background:#a83ab8}.r-docla{background:#c8402a}.r-rac{background:#7a7a72}
 
 /* sổ tay */
 #book .px{width:min(760px,100%);height:min(640px,100%);display:flex;flex-direction:column;padding:12px 12px 10px}
@@ -234,6 +234,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 .ent.no b{color:#8a7a5a}
 .ent .rar{font-size:14px;color:#fff;padding:0 5px 1px;align-self:flex-start}
 .lockmsg{grid-column:1/-1;font-size:20px;color:#7a5a34;padding:4px}
+.bsep{grid-column:1/-1;font-size:20px;color:#6a2a5a;padding:8px 2px 0;border-bottom:2px dashed #c8a0b8}
 
 /* bản đồ */
 #map .px{width:min(440px,100%);max-height:100%;padding:12px;display:flex;flex-direction:column;overflow-y:auto}
@@ -500,8 +501,8 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 <footer class="tbFooter">Version: D20261125120000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 <script src="../scores.js?v=20261116a"></script>
 <script src="../sfx.js?v=20261125a" data-bank="cauca"></script>
-<script src="cauca-data.js?v=7"></script>
-<script src="cauca-art.js?v=10"></script>
+<script src="cauca-data.js?v=8"></script>
+<script src="cauca-art.js?v=11"></script>
 <script>
 (function () {
   'use strict';
@@ -556,7 +557,8 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
   }
   var S = load();
   function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
-  function nCreatures() { var n = 0; for (var id in S.found) if (CC.byId[id] && CC.byId[id].r !== 'rac') n++; return n; }
+  function nCreatures() { var n = 0; for (var id in S.found) if (CC.byId[id] && CC.byId[id].r !== 'rac' && !CC.byId[id].mut) n++; return n; }  // cá đột biến không tính để mở vùng
+  function bookTotal() { return CC.ALL.length + CC.MUTANTS.length; }
   function nFound() { var n = 0; for (var id in S.found) if (CC.byId[id]) n++; return n; }
   function unlocked(r) { return nCreatures() >= r.need; }
   function region() { return CC.REGIONS.filter(function (r) { return r.id === S.reg; })[0]; }
@@ -858,7 +860,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     sp.poly([0, 7, 2, 2, 14, 2, 16, 7], '#e04a3a'); sp.rect(4, 2, 2, 5, '#f4ead0'); sp.rect(10, 2, 2, 5, '#f4ead0');
     iconTo('shopIc', sp.done('#1b1d2a'));
     wallet(true);
-    $('bookN').textContent = nFound() + '/' + CC.ALL.length;
+    $('bookN').textContent = nFound() + '/' + bookTotal();
     var b = $('bookIc'), x = b.getContext('2d'), P = CA.painter(20, 16, false);
     P.rect(2, 2, 16, 12, '#6a3a24'); P.rect(3, 3, 14, 10, '#8a4a2c'); P.rect(2, 12, 16, 2, '#f4ead0'); P.rect(9, 2, 2, 12, '#5a2a18');
     P.rect(12, 5, 4, 3, '#ffd23f'); P.rect(4, 6, 3, 1, '#c88a5a'); P.rect(14, 0, 2, 5, '#e04a3a');
@@ -911,7 +913,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     G.state = 'wait';
     ripple(b.x, b.y, 1); splash(b.x, b.y, 5);
     sfx('splash', { vol: .8 });
-    G.pick = CC.pick(G.reg, G.slot, G.wx, S.found, null, G.usedBait, G.tide, mods());
+    G.pick = CC.mutate(CC.pick(G.reg, G.slot, G.wx, S.found, null, G.usedBait, G.tide, mods()), mods());
     G.size = CC.roll(G.pick, null, G.usedBait, mods());
     if (G.usedBait === 'kho' && Math.random() < EV2.chance) { G.pick = CC.eventPick(); G.size = { cm: 0, kg: 0, q: 0 }; }
     else if (Math.random() < RL.chance) { G.pick = RL.chest; G.size = { cm: 30, kg: 0, q: 0 }; }
@@ -943,10 +945,10 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
   function bite() {
     G.state = 'bite'; showHint(false);
     var e = G.pick, R = arcR();
-    G.arc = { R: R, zw: CC.zoneOf(e), zc: 0, g: 0, dir: 1, speed: CC.speedOf(e, G.size.cm || 10), passes: 0, tries: 2, shake: 0, img: null, t0: G.t };
+    G.arc = { R: R, zw: CC.zoneOf(e), zc: 0, g: 0, dir: 1, speed: CC.speedOf(e, G.size.cm || 10, mods()), passes: 0, tries: 2, shake: 0, img: null, t0: G.t };
     placeZone();
     sfx('tick', { vol: .7 });
-    say(e.chest ? 'Có vật gì nặng mắc câu!' : e.ev ? 'Có thứ gì lấp lánh mắc câu!' : e.r === 'rac' ? 'Có gì đó mắc câu!' : 'Cá cắn câu! Chạm đúng điểm vàng', 'dark');
+    say(e.chest ? 'Có vật gì nặng mắc câu!' : e.ev ? 'Có thứ gì lấp lánh mắc câu!' : e.r === 'rac' ? 'Có gì đó mắc câu!' : e.mut ? 'Cá đột biến cắn câu!' : 'Cá cắn câu! Chạm đúng điểm vàng', 'dark');
   }
   function placeZone() {
     var a = G.arc, half = a.zw / 2, lo = 12 + half, hi = 168 - half, old = a.zc, z;
@@ -1068,7 +1070,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
       $('cardNote').textContent = isRec ? 'To hơn kỷ lục cũ của bạn!' : !isNew && best ? 'Lớn nhất từng câu: ' + sizeText(best.cm, best.kg) : (e.note || '');
       if (e.id === 'ruavang') $('cardNote').textContent = e.note;
     }
-    if (e.r === 'hiemco') sfx('win'); else if (isNew) sfx('coin'); else if (isRec) sfx('level'); else if (e.r === 'rac') sfx('pick');
+    if (e.r === 'hiemco' || e.r === 'docla') sfx('win'); else if (isNew) sfx('coin'); else if (isRec) sfx('level'); else if (e.r === 'rac') sfx('pick');
     var pr = CC.price(e, size.cm, mods()), sell = $('cardSell'), tk = $('cardTank'); cardBtns(false);
     sell.textContent = e.r === 'rac' ? 'Bỏ rác · +1 xu' : 'Bán · ' + money(pr) + ' xu';
     tk.hidden = e.r === 'rac';
@@ -1442,7 +1444,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
   // sổ tay
   var bookTab = null;
   function regionCount(rid) {
-    var list = rid === 'rac' ? CC.JUNK : CC.SPECIES.filter(function (s) { return s.reg === rid; }), n = 0;
+    var list = rid === 'rac' ? CC.JUNK : CC.SPECIES.concat(CC.MUTANTS).filter(function (s) { return s.reg === rid; }), n = 0;
     list.forEach(function (s) { if (S.found[s.id]) n++; });
     return [n, list.length];
   }
@@ -1454,7 +1456,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
   $('book').addEventListener('pointerdown', function (ev) { if (ev.target === $('book')) closeOv(); });
   function openBook(tab) {
     bookTab = tab;
-    var nf = nFound(), tot = CC.ALL.length;
+    var nf = nFound(), tot = bookTotal();
     $('bookProg').textContent = 'Đã ghi ' + nf + '/' + tot;
     $('bookBar').style.width = (nf / tot * 100) + '%';
     $('bookPts').textContent = CC.points(S.found) + ' điểm';
@@ -1475,6 +1477,10 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     }
     var list = tab === 'rac' ? CC.JUNK : CC.SPECIES.filter(function (s) { return s.reg === tab; });
     list.forEach(function (e) { grid.appendChild(entry(e)); });
+    if (tab !== 'rac') {
+      var sep = document.createElement('div'); sep.className = 'bsep'; sep.textContent = 'Cá đột biến'; grid.appendChild(sep);
+      list.forEach(function (e) { grid.appendChild(entry(CC.byId[e.mutId])); });
+    }
     if (openId !== 'book') openOv('book');
     var sel = tabs.querySelector('[aria-selected="true"]'); if (sel) sel.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
@@ -1917,7 +1923,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 
   // ---------- khởi động ----------
   function titleStat() {
-    $('titleStat').textContent = nFound() ? 'Sổ tay: ' + nFound() + '/' + CC.ALL.length + ' · ' + money(S.coins) + ' xu' : 'Sổ tay đang trống, đi câu thôi!';
+    $('titleStat').textContent = nFound() ? 'Sổ tay: ' + nFound() + '/' + bookTotal() + ' · ' + money(S.coins) + ' xu' : 'Sổ tay đang trống, đi câu thôi!';
   }
   G.slot = CC.slotOf(hour()); G.wx = curWx(); G.tide = curTide();
   resize(); hudStatic(); titleStat(); showHud(false); showHint(false);
