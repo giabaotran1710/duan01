@@ -269,8 +269,6 @@ BANKS = {
     # Câu cá (02/12): tiếng thật từ tiengdong.com (td/cauca/, link ở NGUON.txt); select/tick/bad/pick giữ từ bản cũ (old/cauca.mp3)
     'cast':    [(TDC+'vut.mp3', {'off': .26, 'len': .4, 'db': -3, 'mix': [(TDC+'cuon_day.mp3', {'at': .05, 'off': 1.2, 'len': .35, 'db': -10})]})],
     'plop':    [(TDC+'roi_nuoc.mp3', {'len': .3}), (TDC+'giot.mp3', {'len': .14, 'af': 'asetrate=13000,aresample=16000'})],
-    'nibble':  [(TDC+'giot_mat_nuoc.mp3', {'off': 2.94, 'len': .12, 'db': -4}), (TDC+'giot_mat_nuoc.mp3', {'off': 3.92, 'len': .12, 'db': -4}), (TDC+'drip.mp3', {'len': .22, 'db': -4})],
-    'bite':    [(TDC+'nhay_nuoc.mp3', {'off': .34, 'len': .45})],
     'reel':    [(TDC+'cuon_day.mp3', {'off': 1.2, 'len': .45, 'db': -4}), (TDC+'cuon_day.mp3', {'off': 9.54, 'len': .45, 'db': -4})],
     'struggle':[(TDC+'ca_vung_vay.mp3', {'off': .42, 'len': .5})],
     'escape':  [(TDC+'ca_boi.mp3', {'off': .06, 'len': .65, 'db': -2})],
