@@ -1,0 +1,22 @@
+name: Kiểm tra TypeScript
+
+on:
+  pull_request:
+    paths: ['src/**', 'game/dauba.js']
+  push:
+    branches: [main]
+    paths: ['src/**', 'game/dauba.js']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Biên dịch lại và so với tệp đã nộp
+        run: |
+          npm install -g typescript@6
+          tsc -p src/dauba
+          git diff --exit-code game/dauba.js || { echo "game/dauba.js chưa khớp mã nguồn. Chạy: tsc -p src/dauba"; exit 1; }
