@@ -46,8 +46,31 @@
     { id: 'cuasong', name: 'Cửa sông', water: 'lo', need: 58, wx: { nang: 40, may: 28, mua: 18, suong: 12, giong: 8 } },
     { id: 'ran', name: 'Rạn san hô', water: 'man', need: 72, wx: { nang: 52, may: 24, mua: 12, suong: 6, giong: 8 } },
     { id: 'vinh', name: 'Vịnh đá vôi', water: 'man', need: 88, wx: { nang: 36, may: 30, mua: 14, suong: 18, giong: 8 } },
-    { id: 'sau', name: 'Vực biển sâu', water: 'man', need: 106, wx: { nang: 34, may: 30, mua: 16, suong: 10, giong: 14 } }
+    { id: 'sau', name: 'Vực biển sâu', water: 'man', need: 106, wx: { nang: 34, may: 30, mua: 16, suong: 10, giong: 14 } },
+    /* Vùng chỉ mở theo giờ thật (giờ Việt Nam): open = các khung [từ, đến) tính bằng giờ, 19.5 = 19:30. */
+    { id: 'hongoc', name: 'Hồ Ngọc', water: 'ngot', need: 24, open: [[6, 8], [12, 14], [19.5, 22.5]], wx: { nang: 40, may: 26, mua: 14, suong: 14, giong: 6 } }
   ];
+  /* Giờ thật trong ngày (giờ Việt Nam, đơn vị giờ) */
+  function vnHour(now) { var d = new Date(now + 7 * 3600000); return d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600; }
+  function regionOpen(r, now) {
+    if (!r.open) return true;
+    var h = vnHour(now);
+    return r.open.some(function (o) { return h >= o[0] && h < o[1]; });
+  }
+  /* Mốc (ms) vùng đổi trạng thái lần tới: đang mở thì là lúc đóng, đang đóng thì là lúc mở. */
+  function regionNext(r, now) {
+    if (!r.open) return Infinity;
+    var h = vnHour(now), open = regionOpen(r, now), best = Infinity;
+    r.open.forEach(function (o) {
+      var t = open ? o[1] : o[0], dh = t - h;
+      if (open && !(h >= o[0] && h < o[1])) return;
+      if (dh <= 0) dh += 24;
+      if (dh < best) best = dh;
+    });
+    return now + Math.round(best * 3600000);
+  }
+  function hhmm(hr) { var m = Math.round(hr * 60) % 1440; return Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + (m % 60); }
+  function openText(r) { return (r.open || []).map(function (o) { return hhmm(o[0]) + '–' + hhmm(o[1]); }).join(', '); }
 
   /* Sinh vật. r: độ hiếm; t: khung giờ; w: thời tiết; cm: [nhỏ nhất, lớn nhất]; k: hệ số cân nặng (kg = k * cm^3 * 1e-5).
    * a: hình vẽ (xem cauca-art.js). Con 'hiem' có đúng một điều kiện, 'hiemco' có cả hai. */
@@ -319,7 +342,22 @@
     N('cuanhen', 'Cua nhện', 'sau', 'mua', [20, 120], 0.6, { s: 'crab', c: ['#d8783a', '#f0c8a0', '#c85a2a'], long: 1 }, 'Chân dài nghêu ngao, bò lên khi mưa lớn.'),
     N('mucto', 'Mực khổng lồ', 'sau', 'DEM giong', [200, 900], 0.04, { s: 'squid', c: ['#c86a5a', '#f0c0b0', '#a84a3a'], giant: 1, glow: 1 }, 'Truyền thuyết của biển sâu, chỉ lên trong đêm giông.'),
     N('vaytay', 'Cá vây tay', 'sau', 'suong NONG', [100, 200], 1.0, { s: 'fish', h: .3, c: ['#3a4a6a', '#8a9ab8', '#2a3a5a'], tail: 'fan', dor: 'tall', anal: 1, pat: 'spots', pc: '#e8ecf4', glow: 1 }, 'Hóa thạch sống, hiện ra trong sương khi nước hạ.'),
-    N('bonong', 'Cá chình bồ nông', 'sau', 'toi NONG', [40, 100], 0.2, { s: 'eel', c: ['#1e1e24', '#3a3a44', '#14141a'], gulper: 1 }, 'Há chiếc miệng khổng lồ lúc chập tối.')
+    N('bonong', 'Cá chình bồ nông', 'sau', 'toi NONG', [40, 100], 0.2, { s: 'eel', c: ['#1e1e24', '#3a3a44', '#14141a'], gulper: 1 }, 'Há chiếc miệng khổng lồ lúc chập tối.'),
+    // ---------- HỒ NGỌC (chỉ mở vài khung giờ thật mỗi ngày) ----------
+    N('chepngoc', 'Cá chép ngọc', 'hongoc', '', [25, 70], 1.6, { s: 'fish', h: .36, c: ['#3f9a7a', '#d8f4e4', '#2f7a60'], tail: 'fork', dor: 'long', pat: 'scales', bar: 1 }),
+    N('vangsen', 'Cá vàng đuôi sen', 'hongoc', '', [6, 18], 2.4, { s: 'fish', h: .5, c: ['#f08a3a', '#ffe0b0', '#f4a868'], tail: 'fan', dor: 'tall', head: 1.1 }),
+    N('koibach', 'Cá koi bạch ngọc', 'hongoc', '', [30, 80], 1.5, { s: 'fish', h: .3, c: ['#f4f0e8', '#ffffff', '#e04a3a'], tail: 'fork', dor: 'long', pat: 'blotch', pc: 'rgba(224,74,58,.7)', snout: 'lips' }),
+    N('tomngoc', 'Tôm ngọc', 'hongoc', '', [4, 12], 1.0, { s: 'shrimp', c: ['#5ac8a0', '#d8f8ec', '#3a9a78'], claw: 1 }),
+    N('ocngoc', 'Ốc ngọc', 'hongoc', '', [3, 8], 6.0, { s: 'snail', c: ['#6ab89a', '#e8f4d8', '#3a7a5a'] }),
+    N('thieungoc', 'Cá thiểu ngọc', 'hongoc', '', [10, 25], 1.2, { s: 'fish', h: .26, c: ['#7ab8b0', '#f0faf6', '#5a9a90'], tail: 'fork', dor: 'tall', pat: 'stripe', pc: 'rgba(30,90,80,.5)' }),
+    N('ronghuyet', 'Cá rồng huyết', 'hongoc', 'toi', [40, 90], 0.8, { s: 'fish', h: .22, c: ['#c83a2a', '#f8c8a8', '#e0503a'], tail: 'round', dor: 'long', anal: 1, pat: 'scales', snout: 'up' }, 'Lượn sát mặt hồ lúc đèn hoa đăng vừa thả.'),
+    N('ruangoc', 'Rùa ngọc', 'hongoc', 'suong', [15, 40], 4.0, { s: 'turtle', c: ['#3a9a7a', '#c8f0d8', '#2a6a54'] }, 'Bò lên phiến đá khi sương phủ mặt hồ.'),
+    N('thantien', 'Cá thần tiên lam', 'hongoc', 'NGAY', [8, 20], 2.8, { s: 'fish', h: .62, c: ['#3a7ac8', '#d8ecff', '#2a5aa8'], tail: 'fan', dor: 'sail', anal: 1, pat: 'bars', pc: 'rgba(20,30,60,.5)' }, 'Ra chỗ nắng chiếu xuống lòng hồ.'),
+    N('luonngoc', 'Lươn ngọc', 'hongoc', 'DEM', [30, 70], 0.35, { s: 'eel', c: ['#3a8a6a', '#c8ecd8', '#2a6a50'] }, 'Trườn khỏi hang khi trời tối hẳn.'),
+    N('tuyetngoc', 'Cá tuyết ngọc', 'hongoc', 'mua', [20, 50], 1.4, { s: 'fish', h: .3, c: ['#a8c8d8', '#ffffff', '#8ab0c8'], tail: 'fork', dor: 'tall', glass: 1 }, 'Mưa rơi là trồi lên đớp bọt nước.'),
+    N('chephoarong', 'Cá chép hóa rồng', 'hongoc', 'binhminh suong', [60, 140], 1.5, { s: 'fish', h: .32, c: ['#e8b03a', '#fff0b0', '#e05a2a'], tail: 'fork', dor: 'long', pat: 'scales', bar: 1, glow: 1 }, 'Vượt sương lúc rạng đông, vảy ánh như rồng.'),
+    N('kimlong', 'Cá rồng kim long', 'hongoc', 'trua nang', [50, 100], 0.85, { s: 'fish', h: .23, c: ['#d8a82a', '#fff4c0', '#c08a1a'], tail: 'round', dor: 'long', anal: 1, pat: 'scales', snout: 'up', glow: 1 }, 'Chỉ lên giữa trưa nắng gắt, vảy vàng chói mắt.'),
+    N('babangoc', 'Ba ba ngọc', 'hongoc', 'DEM giong', [30, 80], 4.5, { s: 'turtle', c: ['#2a7a6a', '#a8e8c8', '#1a5a4a'], glow: 1 }, 'Nổi lên trong đêm giông, mai sáng như ngọc.')
   ]);
   SPECIES = SPECIES.concat(MORE);
 
@@ -549,7 +587,88 @@
   };
   EVENT2.list = Object.keys(EVENT2.items).map(function (k) { var o = EVENT2.items[k]; return { id: k, name: o.name, r: o.r, rl: o.rl, w: o.w, desc: o.desc, ev: true, cm: [10, 10], k: 0 }; });
   /* 'vo' = Event Vỏ ốc, 'kho' = Event Kho báu. force chỉ dùng để kiểm thử. */
-  function eventKind(now) { return EVENT2.force || (eventWeek(now) % 2 ? 'vo' : 'kho'); }
+  /* Ba event luân phiên mỗi tuần: Kho báu → Nhiệm vụ → Vỏ ốc (tuần 2970, từ 30/11/2026, là Kho báu). */
+  var EV_ORDER = ['kho', 'nv', 'vo'];
+  function eventKind(now) { return EVENT2.force || EV_ORDER[((eventWeek(now) - 2970) % 3 + 3) % 3]; }
+  /* Event Nhiệm vụ: mỗi tuần 10 nhiệm vụ nặng, nhận thưởng từng cái, xong hết có thưởng lớn.
+     t: loại; n: mốc gốc (nhân hệ số ngẫu nhiên theo tuần); give: thưởng. Loài Y chọn trong các vùng người chơi đã mở. */
+  var EVENT3 = {
+    count: 10,
+    pool: [
+      { t: 'ca', n: 600, give: { coins: 1200 } },
+      { t: 'loai', n: 60, give: { bait: 'cam', n: 15 } },
+      { t: 'nang', n: 3, give: { bait: 'vang', n: 5 } },
+      { t: 'banxu', n: 10000, give: { drink: 'l' } },
+      { t: 'ruong', n: 15, give: { coins: 1500 } },
+      { t: 'db', n: 20, give: { bait: 'vang', n: 8 } },
+      { t: 'hiem', n: 80, give: { drink: 'l' } },
+      { t: 'hiemco', n: 6, give: { coins: 2000 } },
+      { t: 'rac', n: 80, give: { bait: 'tom', n: 20 } },
+      { t: 'kg', n: 50, v: 2, give: { drink: 'm' } },
+      { t: 'cm', n: 50, v: 50, give: { bait: 'cam', n: 15 } },
+      { t: 'nl', n: 800, give: { drink: 'l' } },
+      { t: 'tieu', n: 8000, give: { coins: 1500 } }
+    ],
+    all: { coins: 5000, bait: 'vang', n: 10, drink: 'l', drinks: 2 }
+  };
+  function nvRound(x) { return x >= 1000 ? Math.round(x / 500) * 500 : x >= 100 ? Math.round(x / 10) * 10 : x >= 20 ? Math.round(x / 5) * 5 : Math.max(1, Math.round(x)); }
+  /* Danh sách nhiệm vụ của tuần w. regs: id các vùng đã mở (để chọn loài Y). */
+  function questsFor(w, regs) {
+    var seed = (w * 2654435761) >>> 0;
+    function R() { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 4294967296; }
+    var pool = EVENT3.pool.slice(), out = [];
+    while (out.length < EVENT3.count && pool.length) {
+      var q = pool.splice(Math.floor(R() * pool.length), 1)[0], k = .9 + R() * .3;
+      var o = { t: q.t, need: nvRound(q.n * k), give: q.give, v: q.v };
+      if (q.t === 'loai' || q.t === 'nang') {
+        var cand = SPECIES.filter(function (e) { return e.r === 'thuong' && regs.indexOf(e.reg) >= 0 && (q.t === 'loai' || e.cm[1] >= 20); });
+        if (!cand.length) cand = SPECIES.filter(function (e) { return e.r === 'thuong' && e.reg === 'ao'; });
+        var sp = cand[Math.floor(R() * cand.length)];
+        o.sp = sp.id;
+        if (q.t === 'nang') { var cm = sp.cm[0] + (sp.cm[1] - sp.cm[0]) * .8, kg = sp.k * cm * cm * cm * 1e-5; o.v = kg < 1 ? Math.round(kg * 10) / 10 : Math.round(kg); if (!o.v) o.v = .1; }
+      }
+      out.push(o);
+    }
+    return out;
+  }
+  function kgText(kg) { return kg >= 1 ? String(kg).replace('.', ',') + ' kg' : Math.round(kg * 1000) + ' g'; }
+  function questText(q) {
+    var sp = q.sp && byId[q.sp], n = q.need.toLocaleString('vi-VN');
+    switch (q.t) {
+      case 'ca': return 'Câu ' + n + ' con cá';
+      case 'loai': return 'Câu ' + n + ' con ' + sp.name;
+      case 'nang': return 'Câu ' + n + ' con ' + sp.name + ' nặng từ ' + kgText(q.v);
+      case 'banxu': return 'Thu ' + n + ' xu từ bán cá';
+      case 'ruong': return 'Câu ' + n + ' rương lạ';
+      case 'db': return 'Câu ' + n + ' cá đột biến';
+      case 'hiem': return 'Câu ' + n + ' cá Hiếm';
+      case 'hiemco': return 'Câu ' + n + ' cá Hiếm có';
+      case 'rac': return 'Vớt ' + n + ' món rác';
+      case 'kg': return 'Câu ' + n + ' con cá nặng từ ' + kgText(q.v);
+      case 'cm': return 'Câu ' + n + ' con cá dài từ ' + q.v + ' cm';
+      case 'nl': return 'Dùng ' + n + ' năng lượng';
+      case 'tieu': return 'Tiêu ' + n + ' xu';
+    }
+    return '';
+  }
+  /* Một lần câu lên con e (cỡ size) đóng góp bao nhiêu cho nhiệm vụ q. */
+  function questHit(q, e, size) {
+    if (!e || e.ev) return 0;
+    if (e.chest) return q.t === 'ruong' ? 1 : 0;
+    if (e.r === 'rac') return q.t === 'rac' ? 1 : 0;
+    var base = e.base || e;
+    switch (q.t) {
+      case 'ca': return 1;
+      case 'loai': return base.id === q.sp ? 1 : 0;
+      case 'nang': return base.id === q.sp && size.kg >= q.v ? 1 : 0;
+      case 'db': return e.mut ? 1 : 0;
+      case 'hiem': return !e.mut && e.r === 'hiem' ? 1 : 0;
+      case 'hiemco': return !e.mut && e.r === 'hiemco' ? 1 : 0;
+      case 'kg': return size.kg >= q.v ? 1 : 0;
+      case 'cm': return size.cm >= q.v ? 1 : 0;
+    }
+    return 0;
+  }
   function eventPick(rnd) {
     var tot = 0, r; EVENT2.list.forEach(function (e) { tot += e.w; });
     r = (rnd || Math.random)() * tot;
@@ -654,6 +773,6 @@
   }
 
   root.CC = { SLOTS: SLOTS, WEATHER: WEATHER, DAYNIGHT: DAYNIGHT, TIDES: TIDES, dayOf: dayOf, tideAt: tideAt, tideLevel: tideLevel, RARITY: RARITY, REGIONS: REGIONS, SPECIES: SPECIES, JUNK: JUNK, ALL: ALL, byId: byId, MUT: MUT, MUTANTS: MUTANTS, mutate: mutate,
-    BAITS: BAITS, UPGRADES: UPGRADES, UPBYID: UPBYID, upMods: upMods, energyMax: energyMax, regenMs: regenMs, drinkCap: drinkCap, DECOS: DECOS, TANK: TANK, EVENT: EVENT, EVENT2: EVENT2, eventKind: eventKind, eventPick: eventPick, eventWeek: eventWeek, eventEnds: eventEnds, eventDrop: eventDrop, ENERGY: ENERGY, RELIC: RELIC, relicPick: relicPick, dayOfVN: dayOfVN, price: price,
+    BAITS: BAITS, UPGRADES: UPGRADES, UPBYID: UPBYID, upMods: upMods, energyMax: energyMax, regenMs: regenMs, drinkCap: drinkCap, DECOS: DECOS, TANK: TANK, EVENT: EVENT, EVENT2: EVENT2, EVENT3: EVENT3, questsFor: questsFor, questText: questText, questHit: questHit, regionOpen: regionOpen, regionNext: regionNext, openText: openText, eventKind: eventKind, eventPick: eventPick, eventWeek: eventWeek, eventEnds: eventEnds, eventDrop: eventDrop, ENERGY: ENERGY, RELIC: RELIC, relicPick: relicPick, dayOfVN: dayOfVN, price: price,
     slotOf: slotOf, weatherAt: weatherAt, eligible: eligible, condOk: condOk, rateOf: rateOf, pick: pick, roll: roll, speedOf: speedOf, zoneOf: zoneOf, points: points, hash: hash };
 })(typeof window !== 'undefined' ? window : globalThis);
