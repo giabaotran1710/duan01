@@ -1,8 +1,8 @@
 // Kiểm màn Tia số: mỗi màn phải giải được và par đúng bằng số ô ít nhất.
 // Chạy: node tool/tiaso-solver.js
 'use strict';
-const C = require('../game/tiaso-core.js');
-const LEVELS = require('../game/tiaso-levels.js');
+const C = require('../game/tiaso/tiaso-core.js');
+const LEVELS = require('../game/tiaso/tiaso-levels.js');
 let bad = 0;
 LEVELS.forEach((lv, n) => {
   const B = C.parse(lv);

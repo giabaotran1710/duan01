@@ -1,15 +1,15 @@
 ---
 name: anim-juice-fx
-description: Thêm "cảm giác game" (juice) cho game HTML - hạt, rung màn, chớp sáng, khựng khung (hit-stop), vòng sóng, chữ nổi, đếm số, thưởng và thua - bằng fx.js có sẵn của kho và Anim.hitStop, có công thức theo từng sự kiện và ngân sách hạt. Dùng khi game thiếu phản hồi khi ăn điểm, va chạm, thắng, thua, combo.
+description: Thêm "cảm giác game" (juice) cho game HTML - hạt, rung màn, chớp sáng, khựng khung (hit-stop), vòng sóng, chữ nổi, đếm số, thưởng và thua - bằng shared/js/fx.js có sẵn của kho và Anim.hitStop, có công thức theo từng sự kiện và ngân sách hạt. Dùng khi game thiếu phản hồi khi ăn điểm, va chạm, thắng, thua, combo.
 ---
 
 # Juice: phản hồi cho sự kiện gameplay
 
 Mỗi sự kiện quan trọng cần phản hồi ở **ba kênh cùng một khung hình**: hình, chuyển động, âm thanh. Thiếu một kênh thì cảm giác "nhẹ". Nhiều quá thì loạn: sự kiện thường chỉ cần 1–2 kênh, sự kiện lớn mới đủ cả ba.
 
-## Có sẵn: `fx.js` ở thư mục gốc
+## Có sẵn: `shared/js/fx.js` ở thư mục gốc
 
-Nạp: `<script src="../fx.js"></script>` (game trong `game/`), `../../fx.js` nếu ở thư mục con. Kiểm game đã nạp chưa: `grep -n "fx.js" game/<game>.html`.
+Nạp: `<script src="../fx.js"></script>` (game trong `game/`), `../../fx.js` nếu ở thư mục con. Kiểm game đã nạp chưa: `grep -n "shared/js/fx.js" game/<game>.html`.
 
 | Hàm | Dùng cho |
 |---|---|
@@ -22,7 +22,7 @@ Nạp: `<script src="../fx.js"></script>` (game trong `game/`), `../../fx.js` n�
 | `FX.pulse(el,màu,ms)` | nhấp viền một lần |
 | `FX.center(el)` | tâm phần tử để đặt hiệu ứng |
 
-`fx.js` đã tự bỏ hạt và rung khi người dùng bật giảm chuyển động, và giới hạn hạt (150 trên điện thoại, 320 máy tính). Hạt vẽ trên canvas phủ toàn màn hình riêng, nên không đụng canvas của game.
+`shared/js/fx.js` đã tự bỏ hạt và rung khi người dùng bật giảm chuyển động, và giới hạn hạt (150 trên điện thoại, 320 máy tính). Hạt vẽ trên canvas phủ toàn màn hình riêng, nên không đụng canvas của game.
 
 ## Công thức theo sự kiện
 

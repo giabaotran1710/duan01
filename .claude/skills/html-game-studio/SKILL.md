@@ -62,7 +62,7 @@ Mức lỗi: **P0** game không chơi được / mất dữ liệu; **P1** sai l
 ## 4. Quy ước riêng của kho này (bắt buộc)
 
 - Game là một file `game/<id>.html` tự chứa, kèm `../maintenance.js` (data-game), `../scene.js` (chuyển cảnh), `../scores.js` (bảng xếp hạng, `Scores.submit(id, điểm)`). Không đổi id, khóa localStorage hay cách tính điểm nếu người dùng không yêu cầu: điểm cũ trên bảng xếp hạng phải còn so được.
-- `scene.js` chặn click nút để chạy chuyển cảnh; nút cần hỏi xác nhận trước thì gắn `data-no-scene`.
+- `shared/js/scene.js` chặn click nút để chạy chuyển cảnh; nút cần hỏi xác nhận trước thì gắn `data-no-scene`.
 - Kiểm thử bằng Playwright với `python3 -m http.server 8765` ở gốc repo. Trong `addInitScript` đặt `player_name`, `lb_name_asked`, `lb_name_claimed` và `window.SCORE_FIREBASE_URL='http://127.0.0.1:9'` để khỏi hiện hộp nhập tên. Game đang bảo trì thì `page.route('**/maintenance.json*')` trả bản tắt bảo trì.
 - Chụp ảnh ở 390×844 (điện thoại) và một khổ ngang; ảnh gửi người dùng dùng `deviceScaleFactor: 2`.
 - Hoạt ảnh canvas kiểm bằng cách đặt thời gian giả hoặc chụp nhiều khung; hoạt ảnh CSS kiểm bằng `document.getAnimations()`.
@@ -79,7 +79,7 @@ Mức lỗi: **P0** game không chơi được / mất dữ liệu; **P1** sai l
 | Icon, logo, vật thể vector | SVG (+ CSS animation) |
 | Gameplay 2D nhiều vật thể, vẽ liên tục | Canvas 2D, vẽ sẵn lớp tĩnh vào canvas phụ |
 | 3D | Three.js qua importmap |
-| Âm thanh ngắn, nhạc nền | Web Audio (tổng hợp) hoặc mẫu CC0 nhúng base64 (`bgmweb.js`) |
+| Âm thanh ngắn, nhạc nền | Web Audio (tổng hợp) hoặc mẫu CC0 nhúng base64 (`shared/js/bgmweb.js`) |
 
 Không dùng hình khối thô thay cho đồ họa khi game cần minh họa. Không thêm thư viện nặng cho việc CSS/Canvas làm được.
 

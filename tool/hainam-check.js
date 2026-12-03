@@ -1,5 +1,5 @@
 // Kiểm máy sinh màn Hái nấm: node tool/hainam-check.js [số ngày]
-const H = require('../game/hainam-core.js');
+const H = require('../game/hainam/hainam-core.js');
 const N = +process.argv[2] || 60;
 let t0 = Date.now(), worst = 0;
 for (let d = 1; d <= N; d++) {

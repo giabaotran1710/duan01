@@ -27,9 +27,9 @@ Server vừa phục vụ trang web vừa có API, nên chơi ở `localhost:3000
 
 ## Khi trang chạy trên GitHub Pages
 
-GitHub Pages chỉ chạy file tĩnh, nên `scores.js` sẽ tự lưu điểm trên máy người chơi (localStorage)
+GitHub Pages chỉ chạy file tĩnh, nên `shared/js/scores.js` sẽ tự lưu điểm trên máy người chơi (localStorage)
 và gửi lại khi có server. Khi đã đưa server lên một hosting (Render, Railway, VPS…), đặt địa chỉ
-trong trang trước khi nạp `scores.js`:
+trong trang trước khi nạp `shared/js/scores.js`:
 
 ```html
 <script>window.SCORE_API_BASE = 'https://dia-chi-server-cua-ban';</script>
@@ -37,7 +37,7 @@ trong trang trước khi nạp `scores.js`:
 
 ## Thêm game mới
 
-Nạp `scores.js` và gọi khi thua:
+Nạp `shared/js/scores.js` và gọi khi thua:
 
 ```js
 if (window.Scores) Scores.submit('id-game', diem);

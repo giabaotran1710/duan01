@@ -1,7 +1,7 @@
 // Kiểm đề Trò chơi toán học: màn nhập môn có lời giải; đề sinh ra đúng nhãn, có đúng số lời giải, nhanh.
 // Chạy: node tool/toanhoc-check.js [số đề mỗi mức]
-const C = require('../game/toanhoc-core.js');
-const L = require('../game/toanhoc-levels.js');
+const C = require('../game/toanhoc/toanhoc-core.js');
+const L = require('../game/toanhoc/toanhoc-levels.js');
 let bad = 0;
 L.forEach((lv, i) => {
   const s = C.solve(lv);

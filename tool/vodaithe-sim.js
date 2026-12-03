@@ -1,6 +1,6 @@
 /* Cho AI tự đấu để cân bằng và đo tốc độ. Dùng: node tool/vodaithe-sim.js [số ván] */
-const V = require('../game/vodaithe-core.js');
-const AI = require('../game/vodaithe-ai.js');
+const V = require('../game/vodaithe/vodaithe-core.js');
+const AI = require('../game/vodaithe/vodaithe-ai.js');
 const N = +process.argv[2] || 100;
 
 function play(seed, lv0, lv1) {
