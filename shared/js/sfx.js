@@ -1,9 +1,9 @@
 /* Hiệu ứng âm thanh ngắn dùng chung cho các game, tổng hợp bằng Web Audio (không cần tệp âm thanh).
  * Mỗi game có bộ tiếng thật riêng (CC0, OpenGameArt) chọn theo chủ đề của game: audio/sfx/<game>.mp3 + <game>.json
- *   nạp bằng <script src="../sfx.js" data-bank="caro"></script>; danh sách chọn ở tools/sfx/banks.py, nguồn ở audio/sfx/NGUON.txt.
+ *   nạp bằng <script src="../shared/js/sfx.js" data-bank="caro"></script>; danh sách chọn ở tool/sfx/banks.py, nguồn ở audio/sfx/NGUON.txt.
  * Tên âm không có trong bộ riêng (hoặc game không khai data-bank) thì dùng bộ chung audio/sfx/sfx.mp3 (~200 KB, chỉ tải khi cần).
  * Chưa tải xong hoặc tải lỗi thì dùng âm tổng hợp bằng Web Audio bên dưới.
- * Nạp: <script src="../sfx.js"></script>  rồi gọi SFX.play('ok'), SFX.play('win'), SFX.play('tap', { pitch: 1.2, vol: 0.6 }) ...
+ * Nạp: <script src="../shared/js/sfx.js"></script>  rồi gọi SFX.play('ok'), SFX.play('win'), SFX.play('tap', { pitch: 1.2, vol: 0.6 }) ...
  * Âm có sẵn: tap, select, place, move, capture, ok, bad, win, lose, pick, coin, hit, bump, jump, pop,
  *            flip, whoosh, tick, level, shoot, boom, dice, splash, deal, warn, undo, clack.
  * - Chỉ tạo AudioContext sau lần chạm/bấm phím đầu tiên (trình duyệt mới cho phép), trước đó gọi play() không phát gì.

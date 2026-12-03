@@ -508,7 +508,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 
 <footer class="tbFooter">Version: D20261125120000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 <script src="../shared/js/scores.js?v=20261116a"></script>
-<script src="../shared/js/sfx.js?v=20261125a" data-bank="cauca"></script>
+<script src="../shared/js/sfx.js?v=20261125a" data-bank="cauca" data-bank-v="20261203a"></script>
 <script src="cauca/cauca-data.js?v=9"></script>
 <script src="cauca/cauca-art.js?v=12"></script>
 <script>
@@ -765,7 +765,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
       if (q.p >= q.need) return;
       var d = fn(q); if (!d) return;
       q.p = Math.min(q.need, q.p + d);
-      if (q.p >= q.need) setTimeout(function () { toast('Xong nhiệm vụ: ' + CC.questText(q) + '!', 2400); sfx('level', { vol: .5 }); }, 1300);
+      if (q.p >= q.need) setTimeout(function () { toast('Xong nhiệm vụ: ' + CC.questText(q) + '!', 2400); sfx('record', { vol: .5 }); }, 1300);
     });
     lastEv = '';
   }
@@ -784,7 +784,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     if (g.coins) S.coins += g.coins;
     if (g.bait) S.baits[g.bait] += g.n;
     if (g.drink) S.drinks[g.drink] += g.drinks || 1;
-    sfx('coin', { vol: .6 }); toast('Đã nhận: ' + giveText(g) + '!', 1800);
+    sfx('gift', { vol: .7 }); toast('Đã nhận: ' + giveText(g) + '!', 1800);
     save(); wallet(true); renderEvent();
   }
   function nvTicket(q, i, all) {
@@ -848,7 +848,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     if (!evAfford(r, bag)) { sfx('bad', { vol: .5 }); toast('Chưa đủ vật phẩm, câu thêm nhé!'); return; }
     Object.keys(r.cost).forEach(function (k) { bag[k] -= r.cost[k]; });
     got[r.id] = (got[r.id] || 0) + 1; evGive(r);
-    sfx('coin', { vol: .6 }); toast('Đã đổi: ' + r.name + '!', 1600);
+    sfx('gift', { vol: .7 }); toast('Đã đổi: ' + r.name + '!', 1600);
     save(); wallet(true); renderEvent();
   }
   function evTicket(r, i, kho, names) {
@@ -987,13 +987,13 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     G.nibbled = false; G.shadow = null;
     G.state = 'cast'; G.bob = { x: tip.x, y: tip.y, sx: tip.x, sy: tip.y, tx: x, ty: y, t0: G.t, dur: .55 };
     showHint(false); say('');
-    sfx('whoosh');
+    sfx('cast');
   }
   function land() {
     var b = G.bob; b.x = b.tx; b.y = b.ty;
     G.state = 'wait';
     ripple(b.x, b.y, 1); splash(b.x, b.y, 5);
-    sfx('splash', { vol: .8 });
+    sfx('plop', { vol: .8 });
     G.pick = CC.mutate(CC.pick(G.reg, G.slot, G.wx, S.found, null, G.usedBait, G.tide, mods()), mods());
     G.size = CC.roll(G.pick, null, G.usedBait, mods());
     if (G.usedBait === 'kho' && Math.random() < EV2.chance) { G.pick = CC.eventPick(); G.size = { cm: 0, kg: 0, q: 0 }; }
@@ -1009,7 +1009,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     G.shadow = noFish ? null : { len: Math.round(4 + big * 4), from: { x: b.x + (Math.random() < .5 ? -1 : 1) * rand(14, 30), y: b.y + rand(-4, 8) }, t0: G.biteAt - 2.2 };
   }
   function reelIn(quiet) {
-    if (G.bob && !quiet) sfx('tick', { vol: .6 });
+    if (G.bob && !quiet) sfx('reel', { vol: .6 });
     G.bob = null; G.state = 'idle'; G.pick = null; G.shadow = null; G.arc = null;
     showHint(true);
   }
@@ -1020,7 +1020,6 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     G.hookUntil = G.t + (r === 'rac' ? 1.0 : r === 'thuong' ? .9 : r === 'hiem' ? .78 : .68);
     G.bob.plunge = G.t; say(''); showHint(false);
     ripple(G.bob.x, G.bob.y, 2); splash(G.bob.x, G.bob.y, 6);
-    sfx('hit');
     if (navigator.vibrate) try { navigator.vibrate(30); } catch (er) {}
   }
   function bite() {
@@ -1028,7 +1027,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     var e = G.pick, R = arcR();
     G.arc = { R: R, zw: CC.zoneOf(e), zc: 0, g: 0, dir: 1, speed: CC.speedOf(e, G.size.cm || 10, mods()), passes: 0, tries: 2, shake: 0, img: null, t0: G.t };
     placeZone();
-    sfx('tick', { vol: .7 });
+    sfx('reel', { vol: .7 });
     say(e.chest ? 'Có vật gì nặng mắc câu!' : e.ev ? 'Có thứ gì lấp lánh mắc câu!' : e.r === 'rac' ? 'Có gì đó mắc câu!' : e.mut ? 'Cá đột biến cắn câu!' : 'Cá cắn câu! Chạm đúng điểm vàng', 'dark');
   }
   function placeZone() {
@@ -1044,7 +1043,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     var half = a.zw / 2 + 1.2;
     if (Math.abs(a.g - a.zc) <= half) return caught();
     a.tries--; a.shake = .35;
-    sfx('bad', { vol: .7, pitch: a.tries ? 1.2 : 1 });
+    sfx('struggle', { vol: .8, pitch: a.tries ? 1.15 : 1 });
     if (a.tries > 0) { say('Hụt rồi! Còn một lần nữa', 'dark'); placeZone(); }
     else escape(G.pick.ev || G.pick.r === 'rac' ? 'Rơi mất rồi' : 'Cá đã thoát mất');
   }
@@ -1052,13 +1051,13 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     say(msg, 'dark');
     ripple(G.bob.x, G.bob.y, 2);
     G.arc = null; G.bob = null; G.pick = null; G.shadow = null; G.state = 'idle'; G.nibbled = false;
-    sfx('splash', { vol: .4, pitch: 1.3 });
+    sfx('escape', { vol: .6 });
     setTimeout(function () { if (G.state === 'idle') { say(''); showHint(true); } }, 1400);
   }
   function caught() {
     var a = G.arc; G.arc = null; say('');
     G.state = 'reel'; G.reel = { t0: G.t, x: G.bob.x, y: G.bob.y, e: G.pick, size: G.size };
-    sfx('tick'); sfx('ok', { vol: .9 });
+    sfx('land', { vol: .9 });
     splash(G.bob.x, G.bob.y, 12); ripple(G.bob.x, G.bob.y, 3);
   }
   function finishReel() {
@@ -1130,7 +1129,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     $('cardEv').hidden = true;
     var sell = $('cardSell'), tk = $('cardTank');
     sell.textContent = 'Bán · ' + RL.price + ' xu'; tk.hidden = false; tk.disabled = false; tk.textContent = 'Mở rương'; cardBtns(true);
-    sfx('level');
+    sfx('creak');
     openOv('card');
     setTimeout(function () { tk.focus({ preventScroll: true }); }, 50);
   }
@@ -1152,7 +1151,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
       $('cardNote').textContent = isRec ? 'To hơn kỷ lục cũ của bạn!' : !isNew && best ? 'Lớn nhất từng câu: ' + sizeText(best.cm, best.kg) : (e.note || '');
       if (e.id === 'ruavang') $('cardNote').textContent = e.note;
     }
-    if (e.r === 'hiemco' || e.r === 'docla') sfx('win'); else if (isNew) sfx('coin'); else if (isRec) sfx('level'); else if (e.r === 'rac') sfx('pick');
+    if (e.r === 'hiemco' || e.r === 'docla') sfx(e.r === 'docla' ? 'rare' : 'win'); else if (isNew) sfx('newfish'); else if (isRec) sfx('record'); else if (e.r === 'rac') sfx('pick');
     var pr = CC.price(e, size.cm, mods()), sell = $('cardSell'), tk = $('cardTank'); cardBtns(false);
     sell.textContent = e.r === 'rac' ? 'Bỏ rác · +1 xu' : 'Bán · ' + money(pr) + ' xu';
     tk.hidden = e.r === 'rac';
@@ -1219,7 +1218,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
       if (p >= 1) land();
     } else if (G.state === 'wait') {
       if (G.reg === 'song' || G.reg === 'suoi') G.bob.x = Math.max(6, G.bob.x - dt * (G.reg === 'suoi' ? 1.4 : .8));
-      while (G.nibbles.length && G.t >= G.nibbles[0]) { G.nibbles.shift(); G.bob.nib = G.t; G.nibbled = true; ripple(G.bob.x, G.bob.y, 1); sfx('pop', { vol: .5, pitch: rand(.9, 1.2) }); }
+      while (G.nibbles.length && G.t >= G.nibbles[0]) { G.nibbles.shift(); G.bob.nib = G.t; G.nibbled = true; ripple(G.bob.x, G.bob.y, 1); }
       if (G.t >= G.biteAt) hook();
     } else if (G.state === 'hook') {
       if (G.t > G.hookUntil) escape(G.pick.ev || G.pick.r === 'rac' ? 'Chậm tay, vật ấy chìm mất rồi' : 'Chậm tay rồi! Cá đã nhả mồi');
@@ -1491,14 +1490,14 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
   $('cardSell').addEventListener('click', function () {
     if (S.chest) {
       S.chest = 0; S.coins += RL.price; save(); wallet(true);
-      sfx('coin', { vol: .6, pitch: 1.2 }); toast('+' + RL.price + ' xu', 1200);
+      sfx('sell', { vol: .7 }); toast('+' + RL.price + ' xu', 1200);
       return closeOv();
     }
     if (!G.catchE) return closeOv();
     var v = CC.price(G.catchE, G.catchSize.cm, mods());
     if (G.catchE.r !== 'rac') nvAdd(function (q) { return q.t === 'banxu' ? v : 0; });
     S.coins += v; G.catchE = null; save(); wallet(true);
-    sfx('coin', { vol: .6, pitch: 1.2 }); toast('+' + money(v) + ' xu', 1200);
+    sfx('sell', { vol: .7 }); toast('+' + money(v) + ' xu', 1200);
     closeOv();
   });
   $('cardTank').addEventListener('click', function () {
@@ -1506,7 +1505,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     if (!G.catchE || S.tank.length >= S.slots) return;
     S.tank.push({ id: G.catchE.id, cm: G.catchSize.cm, kg: G.catchSize.kg });
     G.catchE = null; save();
-    sfx('splash', { vol: .6 }); toast('Đã thả vào bể cá (' + S.tank.length + '/' + S.slots + ')', 1500);
+    sfx('release', { vol: .7 }); toast('Đã thả vào bể cá (' + S.tank.length + '/' + S.slots + ')', 1500);
     closeOv();
   });
   $('goBtn').addEventListener('click', function () {
@@ -1701,7 +1700,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
   // ---------- cửa hàng ----------
   function buy(cost) {
     if (S.coins < cost) { sfx('bad', { vol: .5 }); toast('Chưa đủ xu, còn thiếu ' + money(cost - S.coins) + ' xu.'); return false; }
-    S.coins -= cost; sfx('coin', { vol: .6 }); nvAdd(function (q) { return q.t === 'tieu' ? cost : 0; }); return true;
+    S.coins -= cost; sfx('buy', { vol: .7 }); nvAdd(function (q) { return q.t === 'tieu' ? cost : 0; }); return true;
   }
   function itemRow(icon, name, desc, buttons) {
     var row = document.createElement('div'); row.className = 'item';
@@ -1769,7 +1768,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     var was = S.en;
     S.drinks[id]--; S.en = Math.min(drinkCap(), S.en + D.gain);
     if (S.en >= enMax()) S.enT = Date.now();
-    sfx('level', { vol: .6 }); toast('+' + (S.en - was) + ' năng lượng' + (S.en >= drinkCap() ? ' (đầy)' : '!'), 1400);
+    sfx('drink', { vol: .7 }); toast('+' + (S.en - was) + ' năng lượng' + (S.en >= drinkCap() ? ' (đầy)' : '!'), 1400);
   }
   function openShop() { sfx('select'); openOv('shop'); renderShop(); }
   $('shopBtn').addEventListener('click', function () { if (G.state === 'bite' || G.state === 'hook' || G.state === 'reel') return; openShop(); });
@@ -1792,7 +1791,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     var full = S.en >= enMax();
     S.up[u.id] = lv + 1;
     if (u.id === 'nl' && full) S.enT = Date.now();     // đang đầy thì tính hồi từ lúc này, không tặng năng lượng
-    sfx('level', { vol: .6 }); toast(u.name + ' lên cấp ' + (lv + 1) + '!', 1500);
+    sfx('record', { vol: .6 }); toast(u.name + ' lên cấp ' + (lv + 1) + '!', 1500);
   }
   function renderSkill() {
     if (openId !== 'skill') return;
@@ -1907,15 +1906,15 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     S.tank.forEach(function (f, i) {
       var e = CC.byId[f.id], v = CC.price(e, f.cm, mods());
       list.appendChild(itemRow(CA.sprite(e), e.name, sizeText(f.cm, f.kg) + ' · ' + CC.RARITY[e.r].name, [
-        { label: 'Bán · ' + money(v) + ' xu', fn: function () { S.tank.splice(i, 1); S.coins += v; nvAdd(function (q) { return q.t === 'banxu' ? v : 0; }); save(); sfx('coin', { vol: .6, pitch: 1.2 }); renderTank(); } },
-        { label: 'Thả về nước', cls: 'alt', fn: function () { S.tank.splice(i, 1); sfx('splash', { vol: .5 }); renderTank(); } }
+        { label: 'Bán · ' + money(v) + ' xu', fn: function () { S.tank.splice(i, 1); S.coins += v; nvAdd(function (q) { return q.t === 'banxu' ? v : 0; }); save(); sfx('sell', { vol: .7 }); renderTank(); } },
+        { label: 'Thả về nước', cls: 'alt', fn: function () { S.tank.splice(i, 1); sfx('release', { vol: .6 }); renderTank(); } }
       ]));
     });
     save(); wallet(true);
   }
   $('tankBtn').addEventListener('click', function () {
     if (G.state === 'bite' || G.state === 'hook' || G.state === 'reel') return;
-    sfx('splash', { vol: .4 }); openOv('tank'); renderTank();
+    sfx('bubble', { vol: .5 }); openOv('tank'); renderTank();
     tankStart();
   });
   $('tankX').addEventListener('click', function () { closeOv(); });
@@ -1951,7 +1950,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
       opT.forEach(clearTimeout); opT = [];
       cx.clearRect(0, 0, 32, 30); cx.drawImage(CA.chest(true), 0, 0);
       ov.classList.remove('s1'); void ov.offsetWidth; ov.classList.add('s2');
-      sfx(it.r === 'hiemco' ? 'win' : it.r === 'hiem' ? 'level' : 'coin'); sfx('ok', { vol: .5 });
+      sfx('chest', { vol: .7 }); sfx(it.r === 'hiemco' ? 'win' : it.r === 'hiem' ? 'rare' : 'gift');
       if (navigator.vibrate) try { navigator.vibrate(40); } catch (er) {}
       if (!reduce) {
         var stg = $('openStg'), cols = { thuong: ['#ffe27a', '#fff6c0', '#ffffff'], hiem: ['#7ac8ff', '#c8ecff', '#ffffff'], hiemco: ['#ff9af0', '#7ad8ff', '#ffe27a', '#ffffff'] }[it.r];
@@ -1967,7 +1966,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     }
     opSkip = burst;
     if (reduce) { opT.push(setTimeout(burst, 250)); return; }
-    opT.push(setTimeout(function () { ov.classList.add('s1'); sfx('tick', { vol: .6 }); }, 420));
+    opT.push(setTimeout(function () { ov.classList.add('s1'); sfx('creak', { vol: .7 }); }, 420));
     [700, 950, 1150, 1330].forEach(function (ms, k) { opT.push(setTimeout(function () { sfx('tick', { vol: .5 + k * .1, pitch: 1 + k * .12 }); }, ms)); });
     opT.push(setTimeout(burst, 1560));
   }

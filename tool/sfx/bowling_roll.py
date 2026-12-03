@@ -1,5 +1,5 @@
 """Tạo tiếng bóng bowling lăn trên ván gỗ (tổng hợp, không cần tệp ngoài) cho bộ âm 'bowling'.
-Chạy:  python3 tools/sfx/bowling_roll.py <thư mục bộ âm>   -> ghi <thư mục>/gen/bowling_roll.wav
+Chạy:  python3 tool/sfx/bowling_roll.py <thư mục bộ âm>   -> ghi <thư mục>/gen/bowling_roll.wav
 Cần numpy. Tiếng ù trầm (nhiễu nâu lọc thấp) có nhịp lộc cộc nhẹ của khe ván, to dần rồi nhỏ dần."""
 import sys, os, wave, numpy as np
 SR, DUR = 32000, 2.6

@@ -1,5 +1,5 @@
 """Dựng tệp âm riêng cho từng game: audio/sfx/<game>.mp3 + <game>.json (bảng cắt).
-Chạy:  python3 tools/sfx/build.py <thư mục chứa x/ và x2/ (các bộ âm CC0 đã giải nén)> [tên game ...]
+Chạy:  python3 tool/sfx/build.py <thư mục chứa x/ và x2/ (các bộ âm CC0 đã giải nén)> [tên game ...]
 Cần ffmpeg và numpy. Danh sách tiếng chọn cho từng game nằm ở banks.py, nguồn tải ở audio/sfx/NGUON.txt.
 Tuỳ chọn mỗi mục (banks.py): off, len, db; af = bộ lọc ffmpeg (vd 'lowpass=f=3000', 'areverse');
 pre = cắt nguồn chính trước khi trộn; mix = [(đường/dẫn, {at, off, len, db, af}), ...] trộn thêm tiếng khác."""
