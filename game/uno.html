@@ -7,8 +7,6 @@
 </script>
 <meta charset="UTF-8">
 <script src="../shared/js/maintenance.js?v=20261123a" data-game="unogame"></script>
-<link rel="stylesheet" href="../shared/css/rotate-lock.css?v=20261128b">
-<script src="../shared/js/rotate-lock.js?v=20261128b"></script>
 <script src="../shared/js/sfx.js?v=20261125a" data-bank="uno"></script>
 <script src="../shared/js/scene.js" data-game="unogame"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -857,76 +855,264 @@ canvas#sf{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-e
 <script src="../shared/js/fx.js?v=20261112a"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<style id="theme-felt">
-/* Chủ đề: bàn chơi bài phủ nỉ xanh, viền gỗ. Nút menu là những lá bài thật với viền trắng và hình bầu dục. */
+<style id="theme-night">
+/* Chủ đề "bàn đêm, vòng màu": nền tím than, giữa bàn có vòng sáng theo màu đang chơi, vòng vơi dần theo thời gian ván.
+   Lá bài giữ nguyên hình dạng cũ (.card), chỉ đổi bàn, menu và vị trí. */
 :root{
-  --felt:#1d6b52; --felt-2:#14513d; --felt-3:#0d3a2b; --rail:#6b3f22; --rail-2:#4a2a15; --rail-hi:#9a6238;
-  --cream:#fff7e3; --cream-dim:#cfe3d8;
-  --c-red:#d32f2f; --c-blue:#1565c0; --c-green:#2e7d32; --c-yellow:#f9a825;
+  --ink:#17132b; --ink2:#221c3d; --ink3:#2e2752; --line:rgba(255,255,255,.09);
+  --txt:#f4efff; --dim:#a79fc9;
+  --c-red:#e53935; --c-blue:#1e6fe0; --c-green:#2fa84f; --c-yellow:#f6b800;
+  --vh:100vh;
 }
-body{font-family:'Nunito',sans-serif; color:var(--cream); background:var(--felt-3)}
+@supports (height:100dvh){:root{--vh:100dvh}}
+#game{
+  --cur:#8a80b8; --tp:1;
+  --plate:min(64vw, calc(var(--vh) - 460px), 270px);
+  --pcx:50%; --pcy:calc((130px + var(--vh) - 290px) / 2);
+}
+body{font-family:'Baloo 2','Nunito',sans-serif; color:var(--txt); background:var(--ink)}
 canvas#sf{display:none}
-/* nỉ: lớp sợi mảnh + đèn rọi giữa bàn, viền gỗ quanh màn hình */
 #lobby,#game{
   background:
-    radial-gradient(ellipse at 50% 40%, rgba(255,255,220,.13), transparent 60%),
-    repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 2px, transparent 2px 4px),
-    repeating-linear-gradient(-45deg, rgba(0,0,0,.05) 0 2px, transparent 2px 4px),
-    radial-gradient(ellipse at 50% 50%, var(--felt), var(--felt-2) 70%, var(--felt-3));
-  box-shadow:inset 0 0 0 10px var(--rail), inset 0 0 0 12px var(--rail-hi), inset 0 0 0 14px var(--rail-2), inset 0 0 50px 14px rgba(0,0,0,.45);
+    radial-gradient(rgba(255,255,255,.05) 1px, transparent 1.5px) 0 0/18px 18px,
+    linear-gradient(160deg,#1c1636,#120f22);
 }
-.logo{
-  font-family:'Lilita One',cursive; letter-spacing:4px; font-size:clamp(3.2rem,15vw,5rem);
-  background:none; -webkit-text-fill-color:#fff; color:#fff; filter:none; animation:none;
-  padding:.1em .45em .05em; border-radius:50%/42%; background-color:var(--c-red);
-  box-shadow:0 0 0 5px #fff, 0 0 0 9px var(--c-yellow), 0 12px 24px rgba(0,0,0,.45);
-  text-shadow:3px 3px 0 #7a1010; transform:rotate(-8deg); margin-bottom:.6rem;
+#game{
+  background:
+    radial-gradient(circle at var(--pcx) var(--pcy), color-mix(in srgb, var(--cur) 24%, transparent), transparent min(60vw,330px)),
+    radial-gradient(rgba(255,255,255,.05) 1px, transparent 1.5px) 0 0/18px 18px,
+    linear-gradient(160deg,#1c1636,#120f22);
+  transition:background .4s;
 }
-.logo-sub{font-family:'Baloo 2',sans-serif; font-weight:700; color:var(--cream-dim); letter-spacing:2px; font-size:.95rem; margin-top:.6rem}
-.wallet-pill{background:rgba(0,0,0,.35); border-color:var(--c-yellow); box-shadow:none; font-family:'Baloo 2',sans-serif}
-.wallet-pill.diamond{background:rgba(0,0,0,.35); box-shadow:none}
-.menu-panel,.mode-panel{background:rgba(9,40,29,.55); border:0; border-radius:14px; box-shadow:inset 0 0 0 2px rgba(255,247,227,.12), 0 16px 40px rgba(0,0,0,.4); backdrop-filter:none}
-/* nút menu như lá bài: viền trắng, hình bầu dục nghiêng */
-.menu-btn{
-  position:relative; overflow:hidden; border-radius:12px; border:4px solid #fff; min-height:58px;
-  font-family:'Baloo 2',sans-serif; font-weight:800; font-size:1.35rem; letter-spacing:1px; text-shadow:2px 2px 0 rgba(0,0,0,.35);
-  box-shadow:0 5px 0 rgba(0,0,0,.35), 0 10px 18px rgba(0,0,0,.3);
-}
-.menu-btn::before{content:''; position:absolute; inset:-40% 18%; border-radius:50%; background:rgba(255,255,255,.16); transform:rotate(-34deg); pointer-events:none}
-.menu-btn.play{background:var(--c-red); box-shadow:0 5px 0 #7a1010, 0 10px 18px rgba(0,0,0,.3); transform:rotate(-1.2deg)}
-.menu-btn.shop{background:var(--c-blue); box-shadow:0 5px 0 #0b3570, 0 10px 18px rgba(0,0,0,.3); transform:rotate(.8deg)}
-.menu-btn.exit{background:#1d1d1d; box-shadow:0 5px 0 #000, 0 10px 18px rgba(0,0,0,.3); transform:rotate(-.4deg)}
-.menu-btn:hover{transform:translateY(-2px); filter:brightness(1.08)}
-.menu-btn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.4)}
-.menu-btn:focus-visible,.mul-btn:focus-visible,.back-btn:focus-visible,.modal-btn:focus-visible{outline:3px solid var(--c-yellow); outline-offset:3px}
-.mode-panel h3{font-family:'Baloo 2',sans-serif; font-weight:800}
-.back-btn{font-family:'Baloo 2',sans-serif; background:rgba(0,0,0,.3); color:var(--cream); min-height:40px}
-.mode-card{border:0; border-radius:10px; box-shadow:inset 0 0 0 2px rgba(255,247,227,.15)}
-.mode-card.normal{background:rgba(21,101,192,.28)}
-.mode-card.crazy{background:rgba(211,47,47,.28)}
-.mode-desc{color:var(--cream-dim); font-size:.85rem}
-.mul-btn{font-family:'Baloo 2',sans-serif; font-weight:700; background:var(--cream); color:#1d2a22; border:0; border-radius:8px; box-shadow:0 3px 0 rgba(0,0,0,.35)}
-.mul-btn:hover{background:#fff; border:0; color:#000}
-.mul-btn .mul-min{color:#5a6b62; font-family:'Nunito',sans-serif; font-weight:800; font-size:.68rem; opacity:1}
-.mul-btn.disabled{opacity:.45}
-/* bàn chơi */
-#hud{background:linear-gradient(180deg,var(--rail-hi),var(--rail) 60%,var(--rail-2)); backdrop-filter:none; box-shadow:0 3px 8px rgba(0,0,0,.45)}
-.hud-bet{color:#f3dcc0; font-weight:700}
-.felt{background:radial-gradient(ellipse at 40% 35%, #2a8a69, var(--felt-2) 60%, var(--felt-3)); box-shadow:0 0 0 6px var(--rail-hi), 0 0 0 11px var(--rail), 0 0 0 13px var(--rail-2), inset 0 0 50px rgba(0,0,0,.45), 0 14px 30px rgba(0,0,0,.4)}
-.pz-name{color:var(--cream); font-size:.72rem}
-.pz-cnt{color:var(--cream-dim); font-size:.7rem}
-.pzone.active .pz-name{color:var(--c-yellow); text-shadow:none}
-#pass-btn{font-family:'Baloo 2',sans-serif; background:var(--cream); color:#1d2a22; border:0; border-radius:8px; box-shadow:0 3px 0 rgba(0,0,0,.4); min-height:40px}
-#pass-btn:hover{background:#fff; color:#000}
-#modal{background:rgba(5,25,18,.82)}
-.modal-box{background:radial-gradient(ellipse at 50% 30%, var(--felt), var(--felt-2)); border:0; border-radius:14px; box-shadow:0 0 0 5px #fff, 0 0 0 9px var(--rail), 0 24px 50px rgba(0,0,0,.55)}
-.modal-box h2{font-family:'Baloo 2',sans-serif; font-weight:800}
-.modal-sub{color:var(--cream-dim)}
-.modal-btn{font-family:'Baloo 2',sans-serif; font-weight:800; border-radius:10px; min-height:46px}
-#toast{font-family:'Baloo 2',sans-serif; background:rgba(9,40,29,.95); border:2px solid var(--cream)}
-@media (prefers-reduced-motion:reduce){.logo{animation:none}}
-footer{color:#bcd6c9}
 
+/* ===== SẢNH ===== */
+#lobby{overflow-y:auto; justify-content:safe center; padding:24px 0 96px}
+.logo{
+  font-family:'Lilita One',cursive; letter-spacing:4px; font-size:clamp(3.4rem,17vw,5.4rem); line-height:1;
+  background:none; -webkit-text-fill-color:#fff; color:#fff; filter:none; animation:none;
+  padding:.12em .5em .04em; border-radius:50%/44%; background-color:var(--c-red);
+  box-shadow:0 0 0 6px #fff, 0 0 0 11px var(--c-yellow), 0 18px 40px rgba(0,0,0,.6);
+  text-shadow:4px 4px 0 #8b1010; transform:rotate(-7deg); margin-bottom:1.4rem;
+}
+.logo-sub{font-weight:700; color:var(--dim); letter-spacing:4px; font-size:.85rem; margin:0 0 2.6rem}
+#lobby.picking .logo,#lobby.picking .logo-sub{display:none}
+.top-wallet{top:auto; bottom:calc(22px + env(safe-area-inset-bottom,0px)); gap:.8rem}
+.wallet-pill{
+  display:flex; align-items:center; gap:.5rem; min-width:0; padding:.3rem 1rem .3rem .3rem;
+  background:var(--ink3); border:0; color:var(--txt); font-weight:800; font-size:1rem;
+  box-shadow:inset 0 0 0 2px var(--line); font-family:'Baloo 2',sans-serif;
+}
+.wallet-pill.diamond{background:var(--ink3); color:var(--txt); box-shadow:inset 0 0 0 2px var(--line)}
+.wallet-pill .chip-ic{width:28px; height:28px; border-radius:50%; flex:0 0 auto;
+  background:radial-gradient(circle,var(--c-yellow) 40%,#fff 41% 52%,var(--c-yellow) 53%); box-shadow:0 0 0 2px #b88300}
+.wallet-pill.diamond .chip-ic{background:radial-gradient(circle,#4fd1ff 40%,#fff 41% 52%,#4fd1ff 53%); box-shadow:0 0 0 2px #1a8fb8}
+
+/* 3 nút menu = 3 lá bài xoè */
+#main-menu{display:flex; justify-content:center; align-items:flex-end; gap:0; width:auto; padding:0; background:none; border:0; box-shadow:none; backdrop-filter:none}
+.menu-btn{
+  position:relative; width:min(29vw,124px); aspect-ratio:2/3; min-height:0; margin:0 -4px; padding:6px;
+  border:0; border-radius:14px; background:#fff; color:#fff; cursor:pointer;
+  box-shadow:0 14px 30px rgba(0,0,0,.55); transition:transform .18s cubic-bezier(.3,1.4,.5,1), filter .15s;
+  font-family:'Baloo 2',sans-serif; letter-spacing:0;
+}
+.menu-btn .face{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; height:100%;
+  border-radius:10px; background:var(--c); position:relative; overflow:hidden}
+.menu-btn .face::before{content:''; position:absolute; left:8%; right:8%; top:22%; bottom:22%; background:rgba(255,255,255,.17); border-radius:50%; transform:rotate(28deg)}
+.menu-btn i{font:400 clamp(1.8rem,9vw,2.4rem)/1 'Lilita One',cursive; font-style:normal; position:relative}
+.menu-btn b{font-weight:800; font-size:clamp(.85rem,4vw,1rem); position:relative; text-shadow:2px 2px 0 rgba(0,0,0,.3); white-space:nowrap}
+.menu-btn small{font-size:.68rem; opacity:.85; position:relative; white-space:nowrap}
+.menu-btn.play{--c:var(--c-red); background:#fff; box-shadow:0 14px 30px rgba(0,0,0,.55); transform:rotate(-10deg) translateY(12px)}
+.menu-btn.shop{--c:var(--c-blue); background:#fff; box-shadow:0 14px 30px rgba(0,0,0,.55); transform:translateY(-10px); z-index:2}
+.menu-btn.exit{--c:#151515; background:#fff; box-shadow:0 14px 30px rgba(0,0,0,.55); transform:rotate(10deg) translateY(12px)}
+.menu-btn.play:hover,.menu-btn.play:focus-visible{transform:rotate(-10deg) translateY(-6px); z-index:3}
+.menu-btn.shop:hover,.menu-btn.shop:focus-visible{transform:translateY(-26px); z-index:3}
+.menu-btn.exit:hover,.menu-btn.exit:focus-visible{transform:rotate(10deg) translateY(-6px); z-index:3}
+.menu-btn:active{filter:brightness(.92)}
+.menu-btn::before{display:none}
+.menu-btn:focus-visible,.mul-btn:focus-visible,.back-btn:focus-visible,.modal-btn:focus-visible,.mode-tab:focus-visible,.mm-go:focus-visible{outline:3px solid var(--c-yellow); outline-offset:3px}
+
+/* Màn Vào bàn */
+#mode-menu{width:min(92vw,430px); padding:0; background:none; border:0; box-shadow:none; backdrop-filter:none; border-radius:0}
+.mm-wrap{display:grid; gap:14px; grid-template-areas:"head" "tabs" "label" "chips" "sum" "go"}
+.mm-head{grid-area:head; display:flex; align-items:center; justify-content:space-between}
+.mode-panel h3,#mode-menu h3{font:800 1.9rem/1.1 'Baloo 2',sans-serif; letter-spacing:0; margin:0; text-align:left; color:var(--txt)}
+.back-btn{width:42px; height:42px; min-height:0; padding:0; border-radius:50%; background:var(--ink3); color:var(--txt); font-size:1.1rem; box-shadow:inset 0 0 0 2px var(--line)}
+.mm-tabs{grid-area:tabs; display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.mode-tab{position:relative; overflow:hidden; text-align:left; border:0; border-radius:16px; padding:14px; min-height:116px; cursor:pointer;
+  background:var(--ink2); color:var(--txt); box-shadow:inset 0 0 0 2px var(--line); font-family:'Baloo 2',sans-serif; transition:transform .15s, box-shadow .15s}
+.mode-tab b{display:block; font:800 1.3rem/1.2 'Baloo 2',sans-serif}
+.mode-tab span{display:block; font-size:.8rem; line-height:1.3; opacity:.85; margin-top:2px; max-width:80%}
+.mode-tab::after{content:''; position:absolute; right:-10px; bottom:-18px; width:46px; height:68px; border-radius:7px; border:4px solid #fff; transform:rotate(-14deg); opacity:.9}
+.mode-tab.normal::after{background:var(--c-blue)}
+.mode-tab.crazy::after{background:conic-gradient(var(--c-red) 0 25%,var(--c-blue) 0 50%,var(--c-yellow) 0 75%,var(--c-green) 0)}
+.mode-tab.on.normal{background:var(--c-blue); box-shadow:0 0 0 3px #fff, 0 10px 24px rgba(30,111,224,.45)}
+.mode-tab.on.crazy{background:var(--c-red); box-shadow:0 0 0 3px #fff, 0 10px 24px rgba(229,57,53,.45)}
+.mm-label{grid-area:label; color:var(--dim); font-weight:700; letter-spacing:2px; font-size:.78rem; text-transform:uppercase}
+.mul-grid{grid-area:chips; display:flex; gap:12px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; padding:12px 6px 14px; margin:-12px -6px -14px; scrollbar-width:none}
+.mul-grid::-webkit-scrollbar{display:none}
+.mul-grid[hidden]{display:none}
+.mul-btn{
+  flex:0 0 84px; width:84px; height:84px; min-height:0; padding:0; border:0; border-radius:50%; scroll-snap-align:start;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; cursor:pointer;
+  background:radial-gradient(circle,var(--c) 52%,#fff 53% 60%,var(--c) 61%);
+  box-shadow:0 0 0 3px rgba(0,0,0,.3), 0 8px 16px rgba(0,0,0,.4); transition:transform .15s, box-shadow .15s; font-family:'Baloo 2',sans-serif;
+}
+.mul-btn:hover{transform:scale(1.06); background:radial-gradient(circle,var(--c) 52%,#fff 53% 60%,var(--c) 61%); border:0; color:#fff}
+.mul-btn .mul-main{font:400 1.5rem/1 'Lilita One',cursive; text-shadow:1px 2px 0 rgba(0,0,0,.35)}
+.mul-btn .mul-min{margin-top:2px; font:700 .6rem/1.1 'Baloo 2',sans-serif; color:#fff; opacity:.92; text-align:center; max-width:58px}
+.mul-btn.sel{transform:scale(1.1); box-shadow:0 0 0 4px #fff, 0 0 26px rgba(255,255,255,.35)}
+.mul-btn.disabled{opacity:1; filter:grayscale(1) brightness(.55); pointer-events:auto; cursor:not-allowed}
+.mm-sum{grid-area:sum; display:grid; grid-template-columns:repeat(3,1fr); text-align:center; background:var(--ink2); border-radius:16px; padding:12px 8px; box-shadow:inset 0 0 0 2px var(--line)}
+.mm-sum div{font-size:.75rem; color:var(--dim)}
+.mm-sum b{display:block; font:400 1.25rem 'Lilita One',cursive; color:var(--txt); font-weight:400}
+.mm-go{grid-area:go; height:60px; border:0; border-radius:18px; cursor:pointer; background:var(--c-yellow); color:#2a1c00;
+  font:400 1.7rem 'Lilita One',cursive; box-shadow:0 6px 0 #a67c00, 0 14px 26px rgba(0,0,0,.4); transition:transform .1s}
+.mm-go:active{transform:translateY(4px); box-shadow:0 2px 0 #a67c00}
+
+/* ===== BÀN CHƠI ===== */
+#hud{display:none}
+#table{inset:0; display:block}
+.felt{
+  position:absolute; left:var(--pcx); top:var(--pcy); width:var(--plate); height:var(--plate); transform:translate(-50%,-50%);
+  border-radius:50%; background:radial-gradient(circle at 50% 40%, var(--ink3), var(--ink2) 70%);
+  box-shadow:inset 0 0 30px rgba(0,0,0,.5), 0 0 46px color-mix(in srgb, var(--cur) 45%, transparent);
+  transition:box-shadow .4s;
+}
+.felt::before{
+  content:''; position:absolute; inset:-15px; border-radius:50%;
+  background:conic-gradient(var(--cur) calc(var(--tp) * 360deg), rgba(255,255,255,.08) 0);
+  -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 12px), #000 calc(100% - 11px));
+          mask:radial-gradient(farthest-side, transparent calc(100% - 12px), #000 calc(100% - 11px));
+  transition:background .4s;
+}
+#turn-arrow{left:var(--pcx); top:var(--pcy); width:calc(var(--plate) + 64px); height:calc(var(--plate) + 64px); border-color:rgba(255,255,255,.16)}
+#turn-arrow .arrow-head{border-bottom-color:var(--c-yellow)}
+#discard-wrap{left:var(--pcx); top:var(--pcy); transform:translate(-50%,-50%) scale(1.22)}
+#discard-wrap .turn-row{display:none}
+#tbl-time{position:absolute; left:var(--pcx); top:calc(var(--pcy) - var(--plate) / 2 - 46px); transform:translateX(-50%); z-index:8}
+.hud-timer{font:400 1.15rem 'Lilita One',cursive; color:var(--txt); background:var(--ink); padding:1px 12px; border-radius:12px; letter-spacing:1px; text-shadow:none}
+.hud-timer.low{color:#ff6b6b}
+#cur-tag{position:absolute; left:var(--pcx); top:calc(var(--pcy) + var(--plate) / 2 - 2px); transform:translateX(-50%); z-index:8;
+  background:var(--cur); border:3px solid #fff; border-radius:14px; padding:0 12px; font-weight:800; font-size:.82rem; white-space:nowrap; color:#fff;
+  text-shadow:1px 1px 0 rgba(0,0,0,.35); transition:background .4s}
+
+/* chồng rút: nằm ngay trên tay bài */
+#deck-wrap{top:auto; left:50%; bottom:calc(160px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:21}
+.pile-label{font-size:.72rem; font-weight:800; color:var(--dim); margin-bottom:3px; white-space:nowrap}
+#deck-pile{width:52px; height:74px}
+
+/* người chơi */
+.pzone{gap:4px; z-index:12}
+.pz-info{flex-direction:column; gap:2px; align-items:center}
+.pz-info > div:last-child{text-align:center}
+.pz-av{position:relative; width:50px; height:50px; font-size:1.6rem; border:0; box-shadow:0 0 0 3px var(--ink), 0 0 0 5px rgba(255,255,255,.22)}
+.pzone.active .pz-av{border:0; box-shadow:0 0 0 3px var(--ink), 0 0 0 6px var(--c-yellow), 0 0 22px var(--c-yellow)}
+.pz-name{font-size:.85rem; font-weight:800; text-transform:none; letter-spacing:0; color:var(--txt)}
+.pzone.active .pz-name{color:var(--c-yellow); text-shadow:none}
+.pz-cnt{position:absolute; right:-9px; bottom:-6px; min-width:24px; height:24px; padding:0 5px; border-radius:12px; background:#fff; color:var(--ink);
+  font:400 .95rem/24px 'Lilita One',cursive; text-align:center}
+.pz-cnt.warn{background:var(--c-red); color:#fff}
+.uno-badge{position:absolute; top:-4px; left:calc(50% + 14px); z-index:3}
+.ai-hand{flex-direction:row; height:36px; min-width:60px}
+#pzone-left .ai-hand,#pzone-right .ai-hand{flex-direction:row}
+.ai-card-single{width:24px; height:34px; border-radius:4px; border-width:2px; margin-left:-13px; box-shadow:1px 2px 5px rgba(0,0,0,.5)}
+.ai-card-single:first-child{margin-left:0}
+.ai-card-single .uno-pip span{font-size:.3rem; padding:0 .1rem; border-width:1px}
+.ai-cnt-badge{display:none}
+#pzone-top{top:calc(12px + env(safe-area-inset-top,0px)); left:var(--pcx); transform:translateX(-50%)}
+#pzone-left{left:8px; top:calc(var(--pcy) - var(--plate) / 2 - 58px); transform:none}
+#pzone-right{right:8px; top:calc(var(--pcy) - var(--plate) / 2 - 58px); transform:none}
+#pzone-bottom{left:14px; bottom:calc(158px + env(safe-area-inset-bottom,0px)); transform:none; flex-direction:row}
+#pzone-bottom .pz-info{flex-direction:row; gap:10px}
+#pzone-bottom .pz-av{width:44px; height:44px; font-size:1.35rem}
+#pzone-bottom .pz-info > div:last-child{text-align:left}
+.me-wallet{font-size:.72rem; color:var(--dim); line-height:1.25}
+.me-wallet b{color:var(--c-yellow); font-size:.9rem}
+.me-wallet .hud-bet{color:var(--dim); font-weight:700; font-size:.72rem}
+
+/* tay bài */
+#hand-wrap{bottom:calc(20px + env(safe-area-inset-bottom,0px)); height:130px}
+.hand-card{transition:filter .15s, bottom .15s}
+.hand-card.lift .card{box-shadow:0 0 0 3px var(--c-yellow), 0 0 18px rgba(246,184,0,.55), 2px 5px 16px rgba(0,0,0,.5)}
+.hand-card.dim{opacity:1; filter:brightness(.6) saturate(.7)}
+.hand-card .card.dim{opacity:1}
+
+/* nút */
+#uno-btn{bottom:calc(150px + env(safe-area-inset-bottom,0px)); right:14px; width:84px; height:84px; padding:0; border-radius:50%;
+  background:var(--c-red); font-size:1.45rem; transform:rotate(-10deg); animation:unoBtnPulse 1s ease-in-out infinite alternate;
+  box-shadow:0 0 0 4px #fff, 0 0 0 8px var(--c-yellow), 0 10px 20px rgba(0,0,0,.5)}
+@keyframes unoBtnPulse{to{transform:rotate(-10deg) scale(1.08)}}
+#pass-btn{left:50%; right:auto; bottom:calc(252px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:36;
+  background:#fff; color:var(--ink); border:0; border-radius:12px; padding:.35rem 1rem; min-height:38px; font-family:'Baloo 2',sans-serif; font-size:.9rem;
+  box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#pass-btn:hover{background:#fff; color:#000; transform:translateX(-50%) scale(1.05)}
+#idle-box{bottom:calc(218px + env(safe-area-inset-bottom,0px)); left:14px; right:auto; width:140px; background:var(--ink); border-color:rgba(246,184,0,.4)}
+#log{top:calc(10px + env(safe-area-inset-top,0px)); left:10px; bottom:auto; right:auto; width:110px; text-align:left; color:var(--dim)}
+#toast{top:calc(var(--vh) * .2); font-family:'Baloo 2',sans-serif; background:var(--ink); border:2px solid rgba(255,255,255,.7)}
+
+/* hộp chọn màu: 4 góc ghép thành vòng tròn */
+#color-picker{background:rgba(10,8,22,.78)}
+#color-picker .cp-box{background:var(--ink2); border:0; border-radius:22px; padding:1.4rem 1.6rem; box-shadow:0 0 0 2px var(--line), 0 24px 60px rgba(0,0,0,.7)}
+#color-picker h3{font:800 1.3rem 'Baloo 2',sans-serif; color:var(--txt); text-transform:none; letter-spacing:.5px; margin-bottom:1rem}
+.cp-row{display:grid; grid-template-columns:repeat(2,92px); gap:6px}
+.cp-btn{width:92px; height:92px; border:0; border-radius:10px; font-size:0; color:#fff; box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.cp-btn::after{content:attr(data-name); font:800 .9rem 'Baloo 2',sans-serif; text-shadow:1px 1px 0 rgba(0,0,0,.35)}
+.cp-btn:nth-child(1){border-top-left-radius:92px}.cp-btn:nth-child(2){border-top-right-radius:92px}
+.cp-btn:nth-child(3){border-bottom-left-radius:92px}.cp-btn:nth-child(4){border-bottom-right-radius:92px}
+.cp-btn:hover{transform:scale(1.07); border:0; box-shadow:0 0 0 3px #fff, 0 5px 0 rgba(0,0,0,.3)}
+.cp-btn[data-col="red"]{background:var(--c-red)}.cp-btn[data-col="green"]{background:var(--c-green)}
+.cp-btn[data-col="blue"]{background:var(--c-blue)}.cp-btn[data-col="yellow"]{background:var(--c-yellow)}
+
+/* bảng kết quả */
+#modal{background:rgba(10,8,22,.82)}
+.modal-box{background:var(--ink2); border:0; border-radius:20px; box-shadow:0 0 0 4px #fff, 0 0 0 9px var(--c-red), 0 24px 50px rgba(0,0,0,.55)}
+.modal-box h2{font:800 1.9rem 'Baloo 2',sans-serif}
+.modal-sub{color:var(--dim)}
+.modal-btn{font-family:'Baloo 2',sans-serif; font-weight:800; border-radius:14px; min-height:48px; background:var(--ink3); color:var(--txt); box-shadow:inset 0 0 0 2px var(--line)}
+#m-again{background:var(--c-yellow); color:#2a1c00; box-shadow:0 4px 0 #a67c00}
+.result-row{background:rgba(255,255,255,.05)}
+footer{color:#8a82ad}
+
+/* ===== MÀN NGANG (điện thoại xoay ngang) ===== */
+@media (orientation:landscape) and (max-height:560px){
+  #game{--plate:min(calc(var(--vh) * .38), 160px); --pcx:44%; --pcy:39%}
+  #lobby{padding:16px 0}
+  #lobby:not(.picking) .logo{position:absolute; left:26%; top:36%; transform:translate(-50%,-50%) rotate(-7deg); font-size:4.2rem; margin:0}
+  #lobby:not(.picking) .logo-sub{position:absolute; left:26%; top:calc(36% + 74px); transform:translateX(-50%); margin:0; white-space:nowrap}
+  #lobby:not(.picking) #main-menu{position:absolute; left:70%; top:50%; transform:translate(-50%,-46%)}
+  .menu-btn{width:min(15vw,118px)}
+  .top-wallet{left:0; right:auto; width:52%; bottom:16%}
+  #lobby.picking .top-wallet{display:none}
+  #mode-menu{width:min(94vw,760px)}
+  .mm-wrap{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); grid-template-areas:"head head" "tabs label" "tabs chips" "tabs sum" "go go"; gap:10px 18px}
+  .mm-tabs{grid-template-columns:1fr; grid-template-rows:1fr 1fr; gap:10px}
+  .mode-tab{min-height:0}
+  .mm-go{height:50px; font-size:1.4rem}
+  #pzone-top{top:6px}
+  #pzone-top .pz-info{flex-direction:row; gap:8px}
+  #pzone-top{flex-direction:row; gap:12px}
+  #pzone-left{left:14px; top:26%}
+  #pzone-right{right:160px; top:26%}
+  #pzone-bottom{left:12px; bottom:12px; flex-direction:column}
+  #pzone-bottom .pz-info{flex-direction:column; align-items:flex-start; gap:4px}
+  #tbl-time{left:calc(var(--pcx) - var(--plate) / 2 - 60px); top:var(--pcy); transform:translate(-50%,-50%)}
+  #cur-tag{top:calc(var(--pcy) + var(--plate) / 2 - 16px)}
+  #discard-wrap{transform:translate(-50%,-50%) scale(1.05)}
+  #deck-wrap{left:calc(var(--pcx) + var(--plate) / 2 + 40px); top:calc(var(--pcy) - 48px); bottom:auto; transform:none}
+  #hand-wrap{left:120px; right:150px; bottom:18px; height:116px}
+  #uno-btn{right:26px; bottom:auto; top:calc(50% - 42px)}
+  #pass-btn{left:auto; right:24px; bottom:auto; top:calc(50% - 104px); transform:none}
+  #pass-btn:hover{transform:scale(1.05)}
+  #idle-box{left:auto; right:12px; bottom:12px; width:126px}
+  #log{display:none}
+  #toast{top:12px}
+}
+/* màn rộng (máy tính): mặt bàn to hơn, đối thủ hai bên vào gần */
+@media (min-width:900px) and (min-height:700px){
+  #game{--plate:min(40vh, 300px)}
+  #pzone-left{left:12%}
+  #pzone-right{right:12%}
+}
 /* ===== hoạt ảnh: bàn bài ===== */
 @keyframes unoStamp{0%{opacity:0;transform:translate(-50%,-50%) scale(3) rotate(-20deg)}55%{opacity:1;transform:translate(-50%,-50%) scale(.9) rotate(-8deg)}70%{transform:translate(-50%,-50%) scale(1.08) rotate(-8deg)}100%{opacity:0;transform:translate(-50%,-62%) scale(1) rotate(-8deg)}}
 .uno-stamp{position:fixed;left:50%;top:44%;z-index:99998;pointer-events:none;font:400 3.2rem 'Lilita One',cursive;color:#fff;background:var(--c-red);padding:.1em .45em;border-radius:50%/40%;border:5px solid #fff;box-shadow:0 0 0 5px var(--c-yellow),0 10px 24px rgba(0,0,0,.5);text-shadow:3px 3px 0 #7a1010;animation:unoStamp 1.1s ease-out forwards}
@@ -944,50 +1130,39 @@ footer{color:#bcd6c9}
 <div class="screen" id="lobby">
 
   <div class="top-wallet">
-    <div class="wallet-pill">🪙 <span id="lob-coins">200</span></div>
-    <div class="wallet-pill diamond">💎 <span id="lob-diamonds">0</span></div>
+    <div class="wallet-pill"><span class="chip-ic"></span><span id="lob-coins">200</span></div>
+    <div class="wallet-pill diamond"><span class="chip-ic"></span><span id="lob-diamonds">0</span></div>
   </div>
 
   <div class="logo">UNO</div>
-  <p class="logo-sub">UNO OFFLINE</p>
+  <p class="logo-sub">4 NGƯỜI · OFFLINE</p>
 
   <div id="main-menu" class="menu-panel">
-    <button class="menu-btn play" id="menu-uno">CHƠI ĐƠN</button>
-    <button class="menu-btn shop" id="menu-shop">CHƠI ĐỘI</button>
-    <button class="menu-btn exit" id="menu-exit">THOÁT GAME</button>
+    <button class="menu-btn play" id="menu-uno"><span class="face"><i>1</i><b>CHƠI ĐƠN</b><small>Bạn và 3 máy</small></span></button>
+    <button class="menu-btn shop" id="menu-shop"><span class="face"><i>2+2</i><b>CHƠI ĐỘI</b><small>Cặp đôi đối đầu</small></span></button>
+    <button class="menu-btn exit" id="menu-exit"><span class="face"><i>⏻</i><b>THOÁT</b><small>Về trang chủ</small></span></button>
   </div>
 
   <div id="mode-menu" class="mode-panel" style="display:none">
-    <button class="back-btn" id="mode-back">← Quay lại</button>
-
-    <h3>Chọn chế độ</h3>
-
-    <div class="mode-card normal">
-      <div class="mode-title">Chế độ thường</div>
-      <div class="mode-desc">Bộ bài chuẩn</div>
+    <div class="mm-wrap">
+      <div class="mm-head"><h3>Vào bàn</h3><button class="back-btn" id="mode-back" aria-label="Quay lại">✕</button></div>
+      <div class="mm-tabs">
+        <button class="mode-tab normal on" data-mode="normal"><b>Thường</b><span>Bộ bài chuẩn</span></button>
+        <button class="mode-tab crazy" data-mode="crazy"><b>Điên rồ</b><span>Thêm lá chức năng theo mức cược</span></button>
+      </div>
+      <div class="mm-label">Mức cược · vuốt ngang</div>
       <div class="mul-grid" id="normal-mul"></div>
-    </div>
-
-    <div class="mode-card crazy">
-      <div class="mode-title">Chế độ điên rồ</div>
-      <div class="mode-desc">Thêm nhiều lá chức năng theo mức cược</div>
-      <div class="mul-grid" id="crazy-mul"></div>
+      <div class="mul-grid" id="crazy-mul" hidden></div>
+      <div class="mm-sum"><div>Mức cược<b id="mm-bet">x1</b></div><div>Cần có<b id="mm-min">Tự do</b></div><div>Thời gian<b>3:00</b></div></div>
+      <button class="mm-go" id="mm-go">VÀO BÀN</button>
     </div>
   </div>
-
 </div>
 <div class="screen off" id="game">
-  <div id="hud">
-  <div class="hud-coins">🪙 <span id="h-coins">200</span></div>
-
-  <div style="display:flex;align-items:center;gap:14px">
-    <div class="hud-timer">⏱ <span id="timer">03:00</span></div>
-    <div class="hud-bet">Cược: <b id="h-bet">10</b> xu</div>
-  </div>
-</div>
-
   <div id="table">
     <div class="felt"></div>
+    <div id="tbl-time"><div class="hud-timer"><span id="timer">03:00</span></div></div>
+    <div id="cur-tag">Màu</div>
     <div id="turn-arrow">
   <div class="arrow-head"></div>
 </div>
@@ -1008,32 +1183,32 @@ footer{color:#bcd6c9}
     <!-- AI Bắc -->
     <div class="pzone" id="pzone-top">
       <div class="pz-info">
-        <div class="pz-av" style="background:#6a1b9a">🤖</div>
-        <div><div class="pz-name">AI Bắc</div><div class="pz-cnt"><span id="cnt-top">7</span> bài</div></div>
+        <div class="pz-av" style="background:#6a1b9a"><span class="pz-emo">🤖</span><span class="pz-cnt" id="cnt-top">7</span></div>
+        <div><div class="pz-name">AI Bắc</div></div>
       </div>
       <div class="ai-hand" id="ah-top"></div>
     </div>
     <!-- AI Tây -->
     <div class="pzone" id="pzone-left">
       <div class="pz-info">
-        <div class="pz-av" style="background:#00695c">🤖</div>
-        <div><div class="pz-name">AI Tây</div><div class="pz-cnt"><span id="cnt-left">7</span> bài</div></div>
+        <div class="pz-av" style="background:#00695c"><span class="pz-emo">🤖</span><span class="pz-cnt" id="cnt-left">7</span></div>
+        <div><div class="pz-name">AI Tây</div></div>
       </div>
       <div class="ai-hand" id="ah-left"></div>
     </div>
     <!-- AI Đông -->
     <div class="pzone" id="pzone-right">
       <div class="pz-info">
-        <div class="pz-av" style="background:#bf360c">🤖</div>
-        <div><div class="pz-name">AI Đông</div><div class="pz-cnt"><span id="cnt-right">7</span> bài</div></div>
+        <div class="pz-av" style="background:#bf360c"><span class="pz-emo">🤖</span><span class="pz-cnt" id="cnt-right">7</span></div>
+        <div><div class="pz-name">AI Đông</div></div>
       </div>
       <div class="ai-hand" id="ah-right"></div>
     </div>
     <!-- Human label -->
     <div class="pzone" id="pzone-bottom">
       <div class="pz-info">
-        <div class="pz-av" style="background:#0d47a1">🧑</div>
-        <div><div class="pz-name">Bạn</div><div class="pz-cnt"><span id="cnt-bot">7</span> bài</div></div>
+        <div class="pz-av" style="background:#1e6fe0"><span class="pz-emo">🧑</span><span class="pz-cnt" id="cnt-bot">7</span></div>
+        <div><div class="pz-name">Bạn</div><div class="me-wallet"><div class="hud-bet">Cược <b id="h-bet">10</b></div><div class="hud-coins">🪙 <b id="h-coins">200</b></div></div></div>
       </div>
     </div>
   </div>
@@ -1056,10 +1231,10 @@ footer{color:#bcd6c9}
   <div class="cp-box">
     <h3>Chọn màu mới</h3>
     <div class="cp-row">
-      <div class="cp-btn" data-col="red">🔴</div>
-      <div class="cp-btn" data-col="green">🟢</div>
-      <div class="cp-btn" data-col="blue">🔵</div>
-      <div class="cp-btn" data-col="yellow">🟡</div>
+      <div class="cp-btn" data-col="red" data-name="Đỏ" role="button" aria-label="Đỏ"></div>
+      <div class="cp-btn" data-col="green" data-name="Xanh lá" role="button" aria-label="Xanh lá"></div>
+      <div class="cp-btn" data-col="blue" data-name="Xanh dương" role="button" aria-label="Xanh dương"></div>
+      <div class="cp-btn" data-col="yellow" data-name="Vàng" role="button" aria-label="Vàng"></div>
     </div>
   </div>
 </div>
@@ -1101,6 +1276,7 @@ function formatTime(sec){
 function updateTimerUI(){
   var el=$('timer');
   el.textContent=formatTime(gTimeLeft);
+  $('game').style.setProperty('--tp',Math.max(0,Math.min(1,gTimeLeft/180)));
 
   if(gTimeLeft<=30){
     el.parentElement.classList.add('low');
@@ -1345,6 +1521,16 @@ if((isWild || isReflect) && card.effectColor){
 }
 
 /* ── FAN HAND LAYOUT ── */
+/* Vị trí lá thứ i trong n lá: dàn hàng ngang vừa bề rộng khung tay bài, cong nhẹ ở giữa.
+   Trả về left (px trong #hand-wrap), bottom (px) và góc nghiêng. */
+function handSlot(i,n,W){
+  var cardW=70, pad=16;
+  var step=n>1?Math.min(50,(W-2*pad-cardW)/(n-1)):0;
+  if(step<8)step=8;
+  var x0=(W-cardW-step*(n-1))/2;
+  var off=n>1?(i-(n-1)/2)/((n-1)/2):0;
+  return {x:x0+i*step, y:(1-off*off)*8, a:off*Math.min(6,n)};
+}
 function renderFanHand(){
   var wrap=$('hand-wrap');
   wrap.innerHTML='';
@@ -1352,25 +1538,18 @@ function renderFanHand(){
   if(!n)return;
   var top=topCard();
   var W=wrap.offsetWidth||window.innerWidth;
-  var cardW=70;
-  var maxSpread=Math.min(60, n*6);
-  var step=n>1?maxSpread/(n-1):0;
-  var startAngle=n>1?-maxSpread/2:0;
-  var cx=W/2;
 
   for(var i=0;i<n;i++){
     var card=gHands[0][i];
-    var angle=startAngle+i*step;
-    var rad=angle*Math.PI/180;
-    var ox=Math.sin(rad)*120;
-    var oy=(1-Math.cos(Math.abs(rad)))*30;
+    var sl=handSlot(i,n,W);
+    var angle=sl.a;
     var playable=(gCur===0&&!gOver&&!gAnimating)?canPlayCard(card,top):undefined;
 
     var div=document.createElement('div');
-    div.className='hand-card'+(playable===false?' dim':'');
+    div.className='hand-card'+(playable===false?' dim':'')+(playable===true?' lift':'');
     div.innerHTML=makeCard(card,{playable:playable});
-    div.style.left=(cx-cardW/2+ox)+'px';
-    div.style.bottom=oy+'px';
+    div.style.left=sl.x+'px';
+    div.style.bottom=(sl.y+(playable===true?14:0))+'px';
     div.style.transform='rotate('+angle+'deg)';
     div.style.zIndex=i;
 
@@ -1570,6 +1749,11 @@ function randomizeAINames(){
   NAMES[2] = pool[1];
   NAMES[3] = pool[2];
 
+  var emo=['🐱','🦊','🐼','🐯','🐸','🐵','🐰','🐻','🐨','🦁','🐧','🐶'];
+  shuffle(emo);
+  ['pzone-right','pzone-top','pzone-left'].forEach(function(id,k){
+    var e=$(id).querySelector('.pz-emo'); if(e) e.textContent=emo[k];
+  });
   $('pzone-right').querySelector('.pz-name').textContent = NAMES[1];
   $('pzone-top').querySelector('.pz-name').textContent   = NAMES[2];
   $('pzone-left').querySelector('.pz-name').textContent  = NAMES[3];
@@ -2634,13 +2818,14 @@ function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()
 /* ── LOBBY ── */
 
 function updateLobbyWallet(){
-  $('lob-coins').textContent=coins;
+  $('lob-coins').textContent=formatMoney(coins);
   $('lob-diamonds').textContent=diamonds;
 }
 
 function showMainMenu(){
-  $('main-menu').style.display='block';
+  $('main-menu').style.display='';
   $('mode-menu').style.display='none';
+  $('lobby').classList.remove('picking');
 }
 
 function showModeMenu(type){
@@ -2648,14 +2833,16 @@ function showModeMenu(type){
   pendingGameType = type || 'solo';
 
   $('main-menu').style.display='none';
-  $('mode-menu').style.display='block';
+  $('mode-menu').style.display='';
+  $('lobby').classList.add('picking');
+  $('lobby').scrollTop=0;
 
   var title = document.querySelector('#mode-menu h3');
 
   if(title){
     title.textContent = pendingGameType === 'team'
-      ? 'Chọn chế độ UNO Đội'
-      : 'Chọn chế độ';
+      ? 'Vào bàn đội'
+      : 'Vào bàn';
   }
 }
 
@@ -2678,6 +2865,30 @@ function formatMoney(n){
   return n.toLocaleString('vi-VN');
 }
 
+var selMode='normal', selMul=1;
+var CHIP_COLORS={1:'#7b7f8f',2:'#e53935',4:'#1e6fe0',8:'#2fa84f',20:'#151515',50:'#8e24aa',100:'#ef6c00',200:'#00897b',500:'#b8860b'};
+function selectMode(mode){
+  selMode=mode;
+  document.querySelectorAll('.mode-tab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-mode')===mode);});
+  $('normal-mul').hidden=(mode!=='normal');
+  $('crazy-mul').hidden=(mode!=='crazy');
+  var list=mode==='crazy'?CRAZY_MULTIPLIERS:NORMAL_MULTIPLIERS;
+  if(list.indexOf(selMul)<0||coins<(MIN_COINS_BY_MULTIPLIER[selMul]||0)) selMul=list[0];
+  selectMul(selMul);
+}
+function selectMul(mul){
+  selMul=mul;
+  var box=$(selMode==='crazy'?'crazy-mul':'normal-mul');
+  box.querySelectorAll('.mul-btn').forEach(function(b){b.classList.toggle('sel',+b.getAttribute('data-mul')===mul);});
+  var minNeed=MIN_COINS_BY_MULTIPLIER[mul]||0;
+  $('mm-bet').textContent='x'+mul;
+  $('mm-min').textContent=minNeed>0?formatMoney(minNeed):'Tự do';
+}
+document.querySelectorAll('.mode-tab').forEach(function(b){
+  b.onclick=function(){selectMode(b.getAttribute('data-mode'));};
+});
+$('mm-go').onclick=function(){startSelectedMode(selMode,selMul);};
+
 function renderMultiplierButtons(){
 
   var normalBox=$('normal-mul');
@@ -2693,6 +2904,7 @@ function renderMultiplierButtons(){
   CRAZY_MULTIPLIERS.forEach(function(m){
     crazyBox.appendChild(makeMultiplierButton('crazy',m));
   });
+  selectMode(selMode);
 }
 
 function makeMultiplierButton(mode,mul){
@@ -2701,11 +2913,13 @@ function makeMultiplierButton(mode,mul){
   var minNeed=MIN_COINS_BY_MULTIPLIER[mul] || 0;
 
   btn.className='mul-btn';
+  btn.setAttribute('data-mul',mul);
+  btn.style.setProperty('--c',CHIP_COLORS[mul]||'#555');
 
   btn.innerHTML=
     '<span class="mul-main">x'+mul+'</span>'
     +'<span class="mul-min">'
-    +(minNeed>0 ? 'Tối thiểu '+formatMoney(minNeed) : 'Không giới hạn')
+    +(minNeed>0 ? 'từ '+formatMoney(minNeed) : 'tự do')
     +'</span>';
 
   if(coins<minNeed){
@@ -2713,7 +2927,11 @@ function makeMultiplierButton(mode,mul){
   }
 
   btn.onclick=function(){
-    startSelectedMode(mode,mul);
+    if(coins<minNeed){
+      showToast('Cần tối thiểu '+formatMoney(minNeed)+' xu để chơi x'+mul+'!');
+      return;
+    }
+    selectMul(mul);
   };
 
   return btn;
@@ -2777,6 +2995,10 @@ $('m-lobby').onclick=function(){
   renderMultiplierButtons();
 };
 
+window.addEventListener('resize',function(){
+  if(gHands&&!gAnimating&&!$('game').classList.contains('off')) renderFanHand();
+});
+
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(function(s){
     s.classList.add('off');
@@ -2835,7 +3057,7 @@ for(var fp=0; fp<4; fp++){
 gCur = firstPlayer;
 
 
-  $('h-coins').textContent=coins;
+  $('h-coins').textContent=formatMoney(coins);
 $('h-bet').textContent=(isTeamMode() ? 'Đội ' : '')+'x'+betMultiplier;
 
 
@@ -2883,26 +3105,19 @@ function animDeal(cb){
     var cards=$('hand-wrap').querySelectorAll('.hand-card');
     var n=cards.length;
     var W=$('hand-wrap').offsetWidth||window.innerWidth;
-    var cardW=70;
-    var maxSpread=Math.min(60,n*6);
-    var step=n>1?maxSpread/(n-1):0;
-    var startAngle=n>1?-maxSpread/2:0;
-    var cx=W/2;
 
     cards.forEach(function(el,i){
 
-      var angle=startAngle+i*step;
-      var rad=angle*Math.PI/180;
-      var ox=Math.sin(rad)*120;
-      var oy=(1-Math.cos(Math.abs(rad)))*30;
+      var sl=handSlot(i,n,W);
+      var angle=sl.a;
 
       el.style.transition=
         'left .35s cubic-bezier(.2,.9,.3,1),'+
         'bottom .35s cubic-bezier(.2,.9,.3,1),'+
         'transform .35s cubic-bezier(.2,.9,.3,1)';
 
-      el.style.left=(cx-cardW/2+ox)+'px';
-      el.style.bottom=oy+'px';
+      el.style.left=sl.x+'px';
+      el.style.bottom=sl.y+'px';
       el.style.transform='rotate('+angle+'deg)';
     });
 
@@ -2915,7 +3130,7 @@ function animDeal(cb){
 
       cards2.forEach(function(el,i){
 
-  var angle=startAngle+i*step;
+  var angle=handSlot(i,n,W).a;
 
   setTimeout(function(){
 
@@ -4882,23 +5097,15 @@ function animDrawFaceUpCard(card, cb){
 
   var totalCards = tempHand.length;
 
-  var maxSpread = Math.min(60, totalCards * 6);
-  var step = totalCards > 1 ? maxSpread / (totalCards - 1) : 0;
-  var startAngle = totalCards > 1 ? -maxSpread / 2 : 0;
-
-  var angle = startAngle + revealIdx * step;
-  var rad = angle * Math.PI / 180;
 
   var W = $('hand-wrap').offsetWidth || window.innerWidth;
-  var cx = W / 2;
-
-  var ox = Math.sin(rad) * 120;
-  var oy = (1 - Math.cos(Math.abs(rad))) * 30;
+  var sl = handSlot(revealIdx, totalCards, W);
+  var angle = sl.a;
 
   var hw = $('hand-wrap').getBoundingClientRect();
 
-  var tx = hw.left + (cx - 35 + ox);
-  var ty = hw.bottom - 100 - oy;
+  var tx = hw.left + sl.x;
+  var ty = hw.bottom - 100 - sl.y;
 
   var fly = document.createElement('div');
 
@@ -5201,7 +5408,7 @@ var gainThird = totalLose - gainWinner;
   coins=Math.max(0,coins+(deltaMap[0]||0));
     saveCoins();
 
-$('h-coins').textContent=coins;
+$('h-coins').textContent=formatMoney(coins);
 
 delayedScoreModal(results, deltaMap, true);
   }
@@ -5274,7 +5481,7 @@ if(team0Score < team1Score){
   coins = Math.max(0, coins + (data.deltaMap[0] || 0));
   saveCoins();
 
-  $('h-coins').textContent=coins;
+  $('h-coins').textContent=formatMoney(coins);
 
   revealAIHands();
 
@@ -5929,7 +6136,7 @@ var gainThird = totalLose - gainWinner;
   coins=Math.max(0,coins+(deltaMap[0]||0));
     saveCoins();
 
-  $('h-coins').textContent=coins;
+  $('h-coins').textContent=formatMoney(coins);
 
   delayedScoreModal(results, deltaMap, false);
 }
@@ -5961,7 +6168,7 @@ var data = buildTeamResults(winningTeam);
   coins = Math.max(0, coins + (data.deltaMap[0] || 0));
   saveCoins();
 
-  $('h-coins').textContent=coins;
+  $('h-coins').textContent=formatMoney(coins);
 
   revealAIHands();
 
@@ -6104,6 +6311,14 @@ function updateArrowDirection(){
     arrow.classList.remove('reverse');
   }
 }
+/* Vòng sáng quanh bàn theo màu đang chơi */
+var TABLE_COL={red:'#e53935',green:'#2fa84f',blue:'#1e6fe0',yellow:'#f6b800'};
+function setTableColor(){
+  var t=topCard(), c=t?(t.effectColor||t.color):null;
+  $('game').style.setProperty('--cur',TABLE_COL[c]||'#8a80b8');
+  var tag=$('cur-tag');
+  if(tag){tag.textContent=TABLE_COL[c]?('Màu: '+colorNameVI(c)):'Đang chọn màu';}
+}
 /* ── RENDER ── */
 function renderAll(){
   if(!gHands)return;
@@ -6119,11 +6334,14 @@ function renderAll(){
     if(isTeamMode() && pi === 2){
   el.innerHTML = renderFaceUpMiniHand(pi);
 }else{
-  el.innerHTML =
-    '<div class="ai-card-single"><div class="uno-pip"><span>UNO</span></div></div>'
-    + '<span class="ai-cnt-badge">×'+cnt+'</span>';
+  var fan='', m=Math.min(cnt,6);
+  for(var fk=0;fk<m;fk++){
+    fan+='<div class="ai-card-single" style="transform:rotate('+((fk-(m-1)/2)*9)+'deg)"><div class="uno-pip"><span>UNO</span></div></div>';
+  }
+  el.innerHTML = fan;
 }
     $(cid).textContent=cnt;
+    $(cid).classList.toggle('warn',cnt<=2);
     var pzMap={'ah-right':'pzone-right','ah-top':'pzone-top','ah-left':'pzone-left'};
     var pzone=$(pzMap[hid]);
     if(pzone){
@@ -6132,6 +6350,8 @@ function renderAll(){
     }
   });
   $('cnt-bot').textContent=gHands[0].length;
+  $('cnt-bot').classList.toggle('warn',gHands[0].length<=2);
+  setTableColor();
   var pb=$('pzone-bottom');var ob2=pb.querySelector('.uno-badge');if(ob2)ob2.remove();
   if(gHands[0].length===1){var b2=document.createElement('div');b2.className='uno-badge';b2.textContent='UNO';pb.appendChild(b2);}
 
@@ -6158,7 +6378,7 @@ function renderAll(){
     var hcs=false;for(var hj=0;hj<gHands[0].length;hj++)if(canPlayCard(gHands[0][hj],topCard())){hcs=true;break;}
     if(hcs)showToast('Bắt buộc đánh trả',1400);
   }
-  $('h-coins').textContent=coins;
+  $('h-coins').textContent=formatMoney(coins);
 refreshPass();
 updateArrowDirection();
 
