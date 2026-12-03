@@ -1,8 +1,8 @@
 // Kiểm màn Đèn kéo quân: tìm lời giải ít bóng nhất, rồi ít bước nhất (tổng bước mọi vòng).
 // Chạy: node tool/denkeoquan-solver.js   (hỗ trợ màn tối đa 1 bóng)
 'use strict';
-const C = require('../game/denkeoquan-core.js');
-const LEVELS = require('../game/denkeoquan-levels.js');
+const C = require('../game/denkeoquan/denkeoquan-core.js');
+const LEVELS = require('../game/denkeoquan/denkeoquan-levels.js');
 
 let bad = 0;
 LEVELS.forEach((lv, i) => {

@@ -1,7 +1,7 @@
 // Máy giải Chiến lược cắm cọc: đếm số cách thắng và tìm một lời giải cho từng ải.
-// Chạy: node tool/cocbachdang-solver.js            (kiểm mọi ải trong game/cocbachdang-levels.js)
+// Chạy: node tool/cocbachdang-solver.js            (kiểm mọi ải trong game/cocbachdang/cocbachdang-levels.js)
 //       node tool/cocbachdang-solver.js gen <seed>  (sinh thử ải ngẫu nhiên để chọn)
-const C = require('../game/cocbachdang-core.js');
+const C = require('../game/cocbachdang/cocbachdang-core.js');
 
 function solve(lv, cap = 1e6) {
   const g = C.parse(lv), memo = new Map();
@@ -31,7 +31,7 @@ function solve(lv, cap = 1e6) {
 if (require.main === module) {
   const arg = process.argv[2];
   if (arg !== 'gen') {
-    const L = require('../game/cocbachdang-levels.js');
+    const L = require('../game/cocbachdang/cocbachdang-levels.js');
     let bad = 0;
     L.forEach((lv, i) => {
       const t0 = Date.now(), r = solve(lv);

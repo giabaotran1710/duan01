@@ -1,9 +1,9 @@
 /* Bảng cân bằng Năng lực: mỗi cấp nâng tăng bao nhiêu xu mỗi lần thả câu, và mất bao nhiêu lần thả để hoàn vốn.
- * Cách dùng: node tools/cauca-balance.js [vùng] [số lần mô phỏng]
+ * Cách dùng: node tool/cauca-balance.js [vùng] [số lần mô phỏng]
  * Khung giờ, thời tiết, con nước chọn ngẫu nhiên đều nhau; mồi giun; mỗi cấp dùng cùng hạt ngẫu nhiên nên so sánh công bằng. */
 'use strict';
 var path = require('path');
-require(path.join(__dirname, '..', 'game', 'cauca-data.js'));
+require(path.join(__dirname, '..', 'game', 'cauca', 'cauca-data.js'));
 var CC = globalThis.CC;
 var reg = process.argv[2] || 'bien', N = +(process.argv[3] || 60000);
 function mulberry32(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }

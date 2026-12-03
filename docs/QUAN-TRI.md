@@ -22,9 +22,9 @@ rồi lưu lại, dán lại đúng mã đó vào bảng quản lý. Nên dùng 
 - **Cấm** ghi `/bans/{uid}` = `{ k, b: { on, n, t } }`. Luật Firebase chỉ nhận khi `k` bắt đầu bằng `"{admin/key}:"` và khác giá
   trị cũ, nên chỉ người biết mã quản trị mới cấm / bỏ cấm được. `b` đọc công khai, `k` thì không.
 - Người bị cấm:
-  - `maintenance.js` (có trong mọi trang game) chặn toàn bộ trò chơi bằng lớp phủ "Tài khoản đã bị cấm", kể cả khi đang chơi
+  - `../shared/js/maintenance.js` (có trong mọi trang game) chặn toàn bộ trò chơi bằng lớp phủ "Tài khoản đã bị cấm", kể cả khi đang chơi
     (kiểm tra lại mỗi 30 giây) và nhớ trạng thái cấm (`lb_banned`) để vẫn chặn khi mất mạng.
-  - `scores.js` + `leaderboard-ui.js` không cho đổi tên; luật Firebase từ chối giữ chỗ tên mới và ghi/sửa điểm của mã đó.
+  - `../shared/js/scores.js` + `../shared/js/leaderboard-ui.js` không cho đổi tên; luật Firebase từ chối giữ chỗ tên mới và ghi/sửa điểm của mã đó.
 - Bỏ cấm: bấm **Bỏ cấm**; máy người chơi tự gỡ chặn ở lần kiểm tra kế tiếp.
 
 ## Giới hạn cần biết

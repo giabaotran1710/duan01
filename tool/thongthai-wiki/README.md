@@ -1,11 +1,11 @@
 # Câu hỏi suy ra từ Wikipedia (Thông thái trắc nghiệm)
 
-Sinh `game/thongthai-wiki.js` từ Wikidata (dữ liệu có cấu trúc của Wikipedia).
+Sinh `game/thongthai/thongthai-wiki.js` từ Wikidata (dữ liệu có cấu trúc của Wikipedia).
 
 ```
 export TT_WD_CACHE=/đường/dẫn/đệm   # nơi lưu kết quả truy vấn và bài Wikipedia đã tải
 python3 fetch.py                    # tải các nguồn trong sources.py
-python3 build.py                    # suy câu, đối chiếu, chọn, ghi game/thongthai-wiki.js và audit.tsv
+python3 build.py                    # suy câu, đối chiếu, chọn, ghi game/thongthai/thongthai-wiki.js và audit.tsv
 node ../thongthai-check.js          # kiểm toàn bộ ngân hàng
 ```
 

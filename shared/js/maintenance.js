@@ -26,7 +26,7 @@
   var SCHED_MSG = 'Hệ thống bảo trì định kỳ mỗi ngày từ 00:00 đến 00:10. Vui lòng quay lại sau 00:10.';
   var serverSkew = 0;                                 // giờ máy chủ - giờ máy chơi (ms), lấy từ header Date
   var FETCH_TIMEOUT_MS = 8000;
-  var jsonUrl = new URL('maintenance.json', src).href;
+  var jsonUrl = new URL('../../maintenance.json', src).href;
   // Giữ bản gốc của hàm hẹn giờ: khi bảo trì, game bị chặn setTimeout/rAF nhưng việc kiểm tra lại vẫn phải chạy.
   var nSetTimeout = window.setTimeout.bind(window);
   var nClearTimeout = window.clearTimeout.bind(window);
@@ -162,7 +162,7 @@
       '<p>Bạn không thể truy cập các trò chơi và không thể đổi tên. Nếu cho rằng đây là nhầm lẫn, hãy liên hệ giabao1710.</p><div class="btns"></div></div>';
     var btns = wrap.querySelector('.btns');
     if (gameId) {
-      var home = document.createElement('a'); home.className = 'btn'; home.href = new URL('./', src).href; home.textContent = '🏠 Về trang chủ'; btns.appendChild(home);
+      var home = document.createElement('a'); home.className = 'btn'; home.href = new URL('../../', src).href; home.textContent = '🏠 Về trang chủ'; btns.appendChild(home);
     }
     var re = document.createElement('button'); re.type = 'button'; re.className = 'btn'; re.textContent = '↻ Kiểm tra lại';
     re.addEventListener('click', function () { location.reload(); }); btns.appendChild(re);
@@ -354,7 +354,7 @@
 
     var home = document.createElement('a');
     home.className = 'btn pri';
-    home.href = new URL('./', src).href;
+    home.href = new URL('../../', src).href;
     home.textContent = '🏠 Về trang chủ';
     var retry = document.createElement('button');
     retry.type = 'button';

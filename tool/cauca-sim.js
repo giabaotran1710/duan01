@@ -1,12 +1,12 @@
 /* Mô phỏng tỉ lệ cắn câu của game Câu cá bằng đúng hàm CC.pick.
- * Cách dùng: node tools/cauca-sim.js [vùng] [khung giờ] [thời tiết] [con nước] [mồi] [số lần] [file dữ liệu]
- * Ví dụ:    node tools/cauca-sim.js ao trua may vua giun 1000
+ * Cách dùng: node tool/cauca-sim.js [vùng] [khung giờ] [thời tiết] [con nước] [mồi] [số lần] [file dữ liệu]
+ * Ví dụ:    node tool/cauca-sim.js ao trua may vua giun 1000
  * In ra bảng xác suất hệ thống tính cho từng loài và kết quả câu thử (hạt ngẫu nhiên cố định nên chạy lại ra y hệt). */
 'use strict';
 var path = require('path');
 var a = process.argv.slice(2);
 var reg = a[0] || 'ao', slot = a[1] || 'trua', wx = a[2] || 'may', tide = a[3] || 'vua', bait = a[4] || 'giun';
-var N = +(a[5] || 1000), file = a[6] || path.join(__dirname, '..', 'game', 'cauca-data.js');
+var N = +(a[5] || 1000), file = a[6] || path.join(__dirname, '..', 'game', 'cauca', 'cauca-data.js');
 delete globalThis.CC;
 require(path.resolve(file));
 var CC = globalThis.CC;

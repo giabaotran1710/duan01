@@ -15,7 +15,7 @@
   var POS = A('pos', 'tr'), POS_L = A('pos-land', POS), SHAPE = A('shape', 'round');
   var COLOR = A('color', 'rgba(15,23,42,.72)'), INK = A('ink', '#fff');
   var DX0 = +A('x', 0) || 0, DY0 = +A('y', 0) || 0;
-  var HOME = new URL('./', me.src).href;
+  var HOME = new URL('../../', me.src).href;
 
   var css = '' +
     '.hb-home{position:fixed;z-index:2147483000;display:flex;align-items:center;gap:6px;height:34px;min-width:34px;padding:0 8px;' +
@@ -38,7 +38,7 @@
     '@media (prefers-reduced-motion:reduce){.hb-home{transition:none}}';
 
   /* Icon lấy từ kho icon dùng chung (icons/icons.js) cho đồng bộ với các nút khác; chưa có kho thì tự nạp, trong lúc chờ dùng hình nét cũ. */
-  var ICONS_SRC = new URL('icons/icons.js?v=20261201d', me.src).href;
+  var ICONS_SRC = new URL('../../icons/icons.js?v=20261201d', me.src).href;
   function useGI(b) { var s = b.querySelector('svg'); if (window.GI && s) s.outerHTML = GI.svg('home'); }
   function needGI(b) {
     if (window.GI) return useGI(b);

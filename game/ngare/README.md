@@ -1,7 +1,7 @@
 # Câu chuyện kỉ niệm: cách viết truyện
 
 Game `game/ngare.html` (id `ngare`). Mỗi câu chuyện là một tệp `game/ngare/<id>.js` gọi `NGARE.story({...})`.
-Kiểm bằng `node tools/ngare-check.js [id]` (thêm `V=1` để xem từng kết thúc tới được bằng bao nhiêu ngả, dài bao nhiêu cảnh). Lệnh phải báo **Không có lỗi** trước khi xong.
+Kiểm bằng `node tool/ngare-check.js [id]` (thêm `V=1` để xem từng kết thúc tới được bằng bao nhiêu ngả, dài bao nhiêu cảnh). Lệnh phải báo **Không có lỗi** trước khi xong.
 
 ## Cấu trúc một truyện
 

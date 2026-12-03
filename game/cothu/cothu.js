@@ -711,7 +711,7 @@ lastRedMove = null;
   // AI chạy trong Web Worker để luồng chính vẫn vẽ hoạt ảnh mượt (trước đây AI nghĩ 1 giây ngay trên luồng chính làm đứng hình)
   let aiWorker = null, aiReqId = 0, aiEpoch = 0;
   try {
-    const url = new URL('cothu-ai.js', document.baseURI).href;
+    const url = new URL('cothu/cothu-ai.js', document.baseURI).href;
     const src = 'importScripts(' + JSON.stringify(url) + ');onmessage=function(e){var d=e.data;if(d.type==="new"){CothuAI.newGame();return;}var r=null;try{r=CothuAI.chooseMove(d.pos,{timeMs:d.timeMs});}catch(x){}postMessage({id:d.id,res:r});};';
     aiWorker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
     aiWorker.onerror = () => { aiWorker = null; };

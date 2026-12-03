@@ -1,5 +1,5 @@
 /* Kiểm truyện của Câu chuyện kỉ niệm (game/ngare/*.js): duyệt MỌI ngả đường, báo lỗi và thống kê.
-   Chạy: node tools/ngare-check.js [id truyện ...]
+   Chạy: node tool/ngare-check.js [id truyện ...]
    Báo lỗi khi: node/kết thúc/đồ vật không tồn tại, kết thúc hay cảnh không tới được, cảnh mà mọi lựa chọn đều khóa,
    quá 5 lựa chọn một cảnh, loc/w/o lạ, chữ quá dài, trùng id giữa các truyện. */
 'use strict';
