@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="shared/css/game.css?v=20261103dbv2">
     <link rel="stylesheet" href="shared/css/animations.css?v=20261013">
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&family=Quicksand:wght@400;500&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="shared/css/home.css?v=20261201a">
+    <link rel="stylesheet" href="shared/css/home.css?v=20261204a">
 </head>
 <body>
 <!-- ===== INTRO OVERLAY ===== -->
@@ -1773,6 +1773,16 @@
                 html += sectionHTML(genre, genreNames[genre] || genre, genre === 'sieukho' ? playable.filter(g => HARD_IDS.includes(g.id)) : playable.filter(g => g.genre.includes(genre)));
             }
             feed.innerHTML = html;
+            watchTiles();
+        }
+        // Chỉ chạy hoạt ảnh biểu tượng của thẻ đang nằm trong (hoặc sát) khung nhìn
+        const tileIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => {
+            es.forEach(e => e.target.classList.toggle('h-zz', !e.isIntersecting));
+        }, { rootMargin: '150px 0px' }) : null;
+        function watchTiles() {
+            if (!tileIO) return;
+            tileIO.disconnect();
+            feed.querySelectorAll('.h-tile').forEach(t => { t.classList.add('h-zz'); tileIO.observe(t); });
         }
         setInterval(() => { const e = caucaEnergy(); document.querySelectorAll('.h-en').forEach(el => { el.classList.toggle('low', e.low); const b = el.querySelector('b'); if (b.textContent !== e.v) b.textContent = e.v; }); }, 20000);
 
