@@ -643,3 +643,61 @@ nui:`<rect width="100" height="100" fill="#221b17"/>`+
  `<path d="M42 21c1-3 2-4 3-5 0 2 1 3 2 5M56 54c1-3 2-4 3-5 0 2 1 3 2 5M46 87c1-3 2-4 3-5 0 2 1 3 2 5" fill="none" stroke="#4f6a3a" stroke-width="1.4" stroke-linecap="round"/>`
 });
 })();
+
+/* ---- Lính mới: Đạo tặc, Quỷ diện, Sứ giả, Đài lửa, Lính hoả mù ---- */
+(function(){const A=window.VDTART,P=A.P,S=A.S;const f=c=>'fill="'+c+'" '+S;
+const L=(d,c,w)=>`<path d="${d}" fill="none" stroke="${P.ink}" stroke-width="${w+2.6}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const GRAY='#9aa3ad',GRAYS='#6b747e',SMOKE='#cfd3d8',SMOKES='#8f969e';
+let stakes='';for(let i=0;i<7;i++){const x=2+i*14;stakes+=`<path d="M${x} 100V${52+(i%2)*4}l7-8 7 8V100z" ${f(i%2?P.wood:P.woodS)}/>`;}
+Object.assign(A.FG,{
+// Đạo tặc: móc sắt ba chấu bấu đỉnh hàng rào cọc gỗ, dây thừng buông xuống, đôi mắt kẻ trộm ló qua khe
+daotac:
+ stakes+`<path d="M0 78h100" stroke="${P.woodS}" stroke-width="3"/>`+
+ `<path d="M26 54c0-9 6-14 12-14s12 5 12 14z" ${f(P.dark)}/><path d="M28 50h20" stroke="${P.skin}" stroke-width="5"/>`+
+ `<path d="M33 50h2M41 50h2" stroke="${P.ink}" stroke-width="2.2" stroke-linecap="round"/>`+
+ L('M70 46C72 62 64 74 72 96',P.cloth,2.6)+
+ `<path d="M70 46V30" stroke="${P.ink}" stroke-width="5.4" stroke-linecap="round"/><path d="M70 46V30" stroke="${P.metal}" stroke-width="3" stroke-linecap="round"/>`+
+ `<path d="M70 32c-8 0-12 4-12 12M70 32c8 0 12 4 12 12M70 30c0-6 0-10 0-14" fill="none" stroke="${P.ink}" stroke-width="5" stroke-linecap="round"/>`+
+ `<path d="M70 32c-8 0-12 4-12 12M70 32c8 0 12 4 12 12M70 30c0-6 0-10 0-14" fill="none" stroke="${P.metal}" stroke-width="2.6" stroke-linecap="round"/>`+
+ `<path d="M56 44l2 4 2-4M80 44l2 4 2-4" fill="${P.metal}" stroke="${P.ink}" stroke-width="1"/><circle cx="70" cy="47" r="2.6" ${f(P.metalS)}/>`,
+// Quỷ diện: mặt nạ quỷ đỏ có sừng cong, mắt vàng, nanh trắng, lông mày lửa
+quydien:
+ `<path d="M24 34C14 26 10 12 14 4c4 10 12 16 20 20zM76 34c10-8 14-22 10-30-4 10-12 16-20 20z" ${f(P.cloth)}/>`+
+ `<path d="M18 14l6 2M84 14l-6 2" stroke="${P.clothS}" stroke-width="1.6"/>`+
+ `<path d="M50 20c20 0 32 12 32 30 0 22-14 40-32 40S18 72 18 50c0-18 12-30 32-30z" ${f(P.red)}/>`+
+ `<path d="M24 44c6-8 16-10 22-4-8 0-14 3-22 4zM76 44c-6-8-16-10-22-4 8 0 14 3 22 4z" ${f(P.ink)}/>`+
+ `<path d="M30 52c4-5 12-5 15 1-5 3-11 3-15-1zM70 52c-4-5-12-5-15 1 5 3 11 3 15-1z" ${f(P.gold)}/>`+
+ `<circle cx="38" cy="52" r="2.2" fill="${P.ink}"/><circle cx="62" cy="52" r="2.2" fill="${P.ink}"/>`+
+ `<path d="M46 58l4 8 4-8" fill="none" stroke="${P.redS}" stroke-width="2.4"/>`+
+ `<path d="M32 72c8 8 28 8 36 0-4 10-12 14-18 14s-14-4-18-14z" ${f('#2a0f0f')}/>`+
+ `<path d="M36 74l3 9 3-7zM64 74l-3 9-3-7z" ${f(P.white)}/>`+
+ `<path d="M50 22v12M42 24l3 9M58 24l-3 9" stroke="${P.gold}" stroke-width="2" stroke-linecap="round"/>`,
+// Sứ giả: tay cầm lệnh bài gỗ sơn son chữ vàng, tua đỏ đung đưa
+sugia:
+ `<path d="M34 10h32l4 6v56l-4 6H34l-4-6V16z" ${f(P.redS)}/><path d="M38 16h24v56H38z" ${f(P.red)}/>`+
+ `<path d="M44 26h12M50 22v12M44 40h12M46 46l4 6 4-6M44 60h12M50 56v10" stroke="${P.gold}" stroke-width="2.4" stroke-linecap="round" fill="none"/>`+
+ `<circle cx="50" cy="13" r="3" ${f(P.gold)}/>`+
+ L('M50 78v8',P.gold,2)+`<path d="M44 86h12l-2 12h-8z" ${f(P.red)}/><path d="M47 88v9M50 88v10M53 88v9" stroke="${P.redS}" stroke-width="1.2"/>`+
+ `<path d="M14 98c0-14 6-22 14-26l6 2v12l-8 12z" ${f(P.skin)}/><path d="M26 70c4-2 8-2 10 2l-2 8c-4 0-8 0-10-4z" ${f(P.skin)}/>`+
+ `<path d="M8 100c2-8 6-12 10-14l6 14z" ${f(P.blue)}/>`,
+// Đài lửa: tháp canh đá thuôn, đỉnh có giỏ sắt cháy rực, khói bốc
+dailua:
+ `<path d="M60 22c6-6 4-12 10-16 0 6 6 8 4 14" fill="${SMOKE}" opacity=".6"/>`+
+ `<path d="M34 98l8-60h16l8 60z" ${f(GRAY)}/>`+
+ `<path d="M37 82h26M39 66h22M41 50h18M50 38v12M44 50v16M56 50v16M48 66v16M52 82v16M42 82v16M58 82v16" stroke="${GRAYS}" stroke-width="1.4"/>`+
+ `<path d="M45 98v-10a5 5 0 0110 0v10z" fill="${P.dark}"/>`+
+ `<path d="M36 38h28l-3 6H39z" ${f(P.metalS)}/><path d="M38 38l-2-6h28l-2 6" fill="none" stroke="${P.ink}" stroke-width="1.6"/>`+
+ `<path d="M38 32c-2-10 4-14 6-22 2 6 4 4 6-4 2 8 6 10 6 4 4 6 8 12 6 22z" ${f(P.fireS)}/>`+
+ `<path d="M42 32c-1-6 3-8 4-13 2 4 3 2 4-3 2 6 4 6 4 2 3 4 4 8 3 14z" fill="${P.fire}"/>`+
+ `<path d="M47 32c0-4 2-6 3-8 1 3 3 5 2 8z" fill="#fff3c4"/>`,
+// Lính hoả mù: quả cầu đất nung ngòi đang cháy, khói xám cuộn dày quanh
+hoamu:
+ `<path d="M4 46c0-8 8-12 14-8 2-8 14-10 18-2 6-4 14 0 12 8" fill="${SMOKES}" ${S}/>`+
+ `<path d="M56 30c0-8 10-12 16-6 4-6 16-4 16 4 8 0 10 10 4 14H58c-4 0-6-6-2-12z" fill="${SMOKE}" ${S}/>`+
+ `<circle cx="46" cy="66" r="24" ${f('#a8603a')}/><path d="M26 60c8 6 32 6 40 0M24 70c10 6 34 6 44 0" fill="none" stroke="#7a3f22" stroke-width="2"/>`+
+ `<path d="M36 52c4-4 10-5 14-4" fill="none" stroke="#e8b48a" stroke-width="2.4" stroke-linecap="round"/>`+
+ `<path d="M40 44h12v-5H40z" ${f(P.woodS)}/>`+L('M46 39c0-8 6-10 10-16',P.cloth,1.8)+
+ `<path d="M56 23l-3-6 6 1 3-5 1 6 6 1-6 3z" ${f(P.fire)}/>`+
+ `<path d="M60 92c0-6 6-9 11-6 2-6 12-6 14 0 6 0 8 8 4 12H62c-2-1-2-4-2-6z" fill="${SMOKE}" ${S}/>`+
+ `<path d="M2 96c0-6 6-8 10-5 3-5 11-4 12 1 4 0 6 6 2 8H4z" fill="${SMOKES}" ${S}/>`
+});})();
