@@ -3,7 +3,7 @@
 // và có ít cách giải ngắn nhất (đỡ đoán mò).
 (function (root) {
   'use strict';
-  const C = (typeof module !== 'undefined' && module.exports) ? require('tiaso-core.js') : root.TiaSo;
+  const C = (typeof module !== 'undefined' && module.exports) ? require('./tiaso-core.js') : root.TiaSo;
   const DX = { R: 1, L: -1, U: 0, D: 0 }, DY = { R: 0, L: 0, U: -1, D: 1 };
   const LEFT = { R: 'U', U: 'L', L: 'D', D: 'R' }, RIGHT = { R: 'D', D: 'L', L: 'U', U: 'R' };
   const SLASH = { R: 'U', U: 'R', L: 'D', D: 'L' };

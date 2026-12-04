@@ -3,7 +3,7 @@
 // kèm số chuẩn (par) và lời giải mẫu để làm gợi ý. Cùng một mã (seed) luôn cho cùng một màn.
 (function (root) {
   'use strict';
-  const C = (typeof module !== 'undefined' && module.exports) ? require('denkeoquan-core.js') : root.DKQ;
+  const C = (typeof module !== 'undefined' && module.exports) ? require('./denkeoquan-core.js') : root.DKQ;
 
   // Bộ số ngẫu nhiên có hạt giống (mulberry32)
   function rng(seed) {
