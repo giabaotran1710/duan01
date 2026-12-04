@@ -99,9 +99,9 @@
     rutcui:    { t: 'trick', n: 'Rút củi đáy nồi', c: 2, txt: 'Mọi Lính địch ở làn này −2 Công vòng này.' },
     khongthanh:{ t: 'trick', n: 'Không thành kế', c: 1, txt: 'Nếu mình không có Lính ở làn này: Lính địch ở làn này đứng im, vòng này không đánh.' },
     khonhuc:   { t: 'trick', n: 'Khổ nhục kế', c: 0, txt: 'Thành mình mất 2 máu (không dưới 1); rút 2 lá và được thêm 2 Quân lệnh.' },
-    mynhan:    { t: 'trick', n: 'Mỹ nhân kế', c: 5, txt: 'Lính địch đầu tiên ở làn này có Công gốc không quá 2 bỏ sang phe mình (nếu bên mình làn này còn chỗ); vòng này nó còn ngỡ ngàng, chưa đánh.' },
+    mynhan:    { t: 'trick', n: 'Mỹ nhân kế', c: 5, txt: 'Lính địch gần nhất ở làn này có Công gốc không quá 2 bỏ sang phe mình (nếu bên mình làn này còn chỗ); vòng này nó còn ngỡ ngàng, chưa đánh.' },
     duongdong: { t: 'trick', n: 'Dương đông kích tây', c: 1, txt: 'Chuyển Lính đầu tiên của mình ở làn này sang làn còn chỗ có ít Lính địch nhất; nó được +1 Công vòng này.' },
-    thaluong:  { t: 'trick', n: 'Thâu lương hoán trụ', c: 2, txt: 'Tráo Công và Máu của Lính địch đầu tiên ở làn này.' },
+    thaluong:  { t: 'trick', n: 'Thâu lương hoán trụ', c: 2, txt: 'Tráo Công và Máu của Lính địch đầu tiên ở làn này (Lính 0 Công sẽ gục).' },
     tieulydao: { t: 'trick', n: 'Tiếu lý tàng đao', c: 1, txt: 'Lính đầu tiên của mình ở làn này có Tất sát vòng này.' },
     tapkich:   { t: 'trick', n: 'Đánh úp doanh trại', c: 2, txt: 'Nếu đối thủ không có Lính ở làn này: Thành đối thủ mất 3 máu, Khiên không chặn được.' },
     hoanbinh:  { t: 'trick', n: 'Hoãn binh',  c: 1, txt: 'Lính địch đầu tiên ở làn này không đánh vòng này.' },
@@ -440,7 +440,7 @@
   function dead(s, u) {
     if (u.tok) return;
     const c = u.card || { id: u.id, k: u.k };
-    s.disc[u.owner].push({ id: c.id, k: c.k });
+    s.disc[u.orig != null ? u.orig : u.owner].push({ id: c.id, k: c.k });
   }
 
   function resolveTrick(s, t, p) {
@@ -452,7 +452,8 @@
       case 'rutquan':
         if (mine[0]) {
           const u = mine.shift(); e.uid = u.id;
-          if (!u.tok) { s.hand[p].push(u.card || { id: u.id, k: u.k }); }
+          if (u.orig != null) dead(s, u);
+          else if (!u.tok) { s.hand[p].push(u.card || { id: u.id, k: u.k }); }
         } break;
       case 'dieuho':
         if (theirs[0]) { const u = theirs[0]; e.uid = u.id; e.to = shove(s, u, l); }
@@ -476,11 +477,12 @@
       case 'khongthanh': if (!mine.length) for (const u of theirs) u.frz = 1; else e.fail = 1; break;
       case 'khonhuc': e.self = Math.min(2, s.hp[p] - 1); s.hp[p] -= e.self; draw(s, p, 2); s.orders[p] += 2; break;
       case 'mynhan': {
-        const u = theirs[0];
-        if (u && u.a <= 2 && used(mine) + u.sz <= SLOTS) {
-          theirs.shift();
-          // Lá gốc vẫn thuộc bộ bài chủ cũ; Lính bỏ sang phe mới chết thì không vào mộ ai.
-          if (!u.tok) { const c = u.card || { id: u.id, k: u.k }; s.disc[o].push({ id: c.id, k: c.k }); u.tok = 1; }
+        const i = theirs.findIndex(x => CARDS[x.k].a <= 2);
+        const u = theirs[i];
+        if (u && used(mine) + u.sz <= SLOTS) {
+          theirs.splice(i, 1);
+          // Lá gốc vẫn thuộc bộ bài chủ cũ: Lính chết hay bị rút về thì lá trở lại mộ chủ cũ.
+          if (!u.tok && u.orig == null) u.orig = o;
           u.owner = p; u.frz = 1; mine.push(u); e.uid = u.id;
         } else e.fail = 1;
         break;
@@ -514,7 +516,7 @@
     delete e.logged;
     sweep(s);
     // Ảnh chụp chiến trường sau Mưu để giao diện vẽ lại đúng (Lính đổi phe, đổi làn, đổi chỉ số).
-    e.snap = JSON.parse(JSON.stringify(s.lanes));
+    if (!s.noSnap) e.snap = JSON.parse(JSON.stringify(s.lanes));
   }
 
   // Dọn Lính hết máu, giữ nguyên thứ tự, ghi vào mộ.
@@ -560,8 +562,8 @@
     const d = Math.max(0, dmg - armor(foe));
     const was = foe.hp;
     if (d > 0 && has(u, 'tatsat')) foe.hp = 0; else foe.hp -= d;
-    if (foe.hp <= 0 && foe.tmp && foe.tmp.kim) { foe.hp = 1; s.log.push({ e: 'save', uid: foe.id, lane: l, p: foe.owner }); }
     if (was > 0) s.log.push({ e: 'hit', lane: l, from: u.id, to: foe.id, dmg: was - Math.max(0, foe.hp), p: u.owner, deadly: d > 0 && has(u, 'tatsat') ? 1 : 0 });
+    if (foe.hp <= 0 && foe.tmp && foe.tmp.kim) { foe.hp = 1; s.log.push({ e: 'save', uid: foe.id, lane: l, p: foe.owner }); }
     // Đòn phụ vào Thành theo cùng luật với đòn thẳng: bên phòng thủ chỉ gây nửa Công.
     const cdmg = u.owner === s.atk ? dmg : Math.floor(dmg / 2);
     if (has(u, 'xuyen')) castleHit(s, other(u.owner), cdmg, u, l);
@@ -572,7 +574,7 @@
     // Bắn trước: đầu giao chiến, Lính có "ban" bắn vào Lính đối diện.
     for (const side of [0, 1]) for (const u of s.lanes[l][side]) {
       const n = tr(u.k, 'ban');
-      if (!n || u.frz || u.hp <= 0) continue;
+      if (!n || u.frz || u.hp <= 0 || (u.tmp && u.tmp.turn)) continue;
       const foe = foeAt(s.lanes[l][other(side)], slotOf(s.lanes[l][side], u), u.sz);
       if (!foe || foe.hp <= 0) continue;
       const d = Math.max(0, n - armor(foe));
@@ -600,7 +602,12 @@
       const foeUp = new Map(live.map(ev => [ev, !!(ev.foe && (ev.foe.hp > 0 || (retaliate && fought.has(ev.foe))))]));
       for (const ev of live) {
         if (s.winner !== null) return;
-        if (ev.turned) castleHit(s, ev.side, ev.dmg, ev.u, l);
+        if (ev.turned) {
+          // Ly gián: tự đánh Thành mình, không tính vào Khiên (không được thưởng Tuyệt kỹ).
+          s.hp[ev.side] -= ev.dmg;
+          s.log.push({ e: 'castle', lane: l, from: ev.u.id, dmg: ev.dmg, p: ev.side, target: ev.side, sh: s.shield[ev.side] });
+          checkWin(s);
+        }
         else if (foeUp.get(ev)) hitUnit(s, ev.u, ev.foe, ev.dmg, l);
         else castleHit(s, other(ev.side), ev.side === s.atk ? ev.dmg : Math.floor(ev.dmg / 2), ev.u, l);
       }
@@ -670,9 +677,10 @@
     }
     // 2b. Máy bắn đá: ném sang hai làn kề bên.
     for (let l = 0; l < LANES && s.winner === null; l++) for (const side of [d, a]) for (const u of s.lanes[l][side]) {
-      if (!has(u, 'phao') || u.frz) continue;
+      if (!has(u, 'phao') || u.frz || (u.tmp && u.tmp.turn)) continue;
       for (const m of [l - 1, l + 1]) if (m >= 0 && m < LANES) for (const v of s.lanes[m][other(side)]) {
         const dmg = Math.max(0, 1 - armor(v));
+        if (!dmg) continue;
         v.hp -= dmg; s.log.push({ e: 'shot', lane: m, from: u.id, to: v.id, dmg, p: side, lob: 1 });
       }
     }
@@ -707,6 +715,8 @@
     for (let l = 0; l < LANES; l++) v.lanes[l][o] = v.lanes[l][o].map(u => u.hid ? { id: u.id, k: null, owner: o, hp: 1, mh: 1, a: 0, sz: 1, bonus: 0, tok: 0, x: {}, tmp: {}, frz: 0, hid: 1 } : u);
     v.known[o] = [];
     v.log = [];
+    v.list[o] = deckOf(s.gen[o]);   // không lộ bộ bài ngẫu nhiên của đối thủ
+    v.noSnap = 1;
     v.seed = (s.seed ^ 0x5bd1e995) | 0;   // không để bản nháp của AI đoán trước lá sẽ rút
     return v;
   }

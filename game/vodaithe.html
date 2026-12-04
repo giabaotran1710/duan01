@@ -626,7 +626,7 @@ async function aiTurn(my) {
 }
 async function endPhase(my) {
   const wasWar = s.phase === 3;
-  warSnap = wasWar ? { round: s.round, orders: s.orders.slice(), hand: [s.hand[0].length, s.hand[1].length], traps: [s.traps[0].length, s.traps[1].length] } : null;
+  warSnap = wasWar ? { round: s.round, atk: s.atk, orders: s.orders.slice(), hand: [s.hand[0].length, s.hand[1].length], traps: [s.traps[0].length, s.traps[1].length] } : null;
   s.log = [];
   // Khai chiến được giải ngay khi apply; giữ bản trước trận để bàn diễn từ đúng thế cờ cũ (Máu, Lính Ẩn, Lính sắp chết).
   const pre = wasWar ? JSON.parse(JSON.stringify(s)) : null;
@@ -692,7 +692,7 @@ function cardHtml(c, me, legal) {
   const d = C[c.k], playable = legal.some(a => a.id === c.id || a.k === c.k);
   const g = d.t === 'sp' ? s.gen[me] : null;
   const known = s.known[V.other(me)].indexOf(c.id) >= 0;
-  return '<button class="card ' + d.t + ' ' + (playable ? '' : 'no') + ' ' + (sel === c.id ? 'sel' : '') + (known ? ' known' : '') + '" data-card="' + c.id + '"' + (g ? ' style="--gc:' + GEN[g].col + '"' : '') + ' aria-label="' + d.n + ', giá ' + d.c + '">' +
+  return '<button class="card ' + d.t + ' ' + (playable ? '' : 'no') + ' ' + (sel === c.id ? 'sel' : '') + (known ? ' known' : '') + '" data-card="' + c.id + '"' + (g ? ' style="--gc:' + GEN[g].col + '"' : '') + ' aria-label="' + d.n + ', giá ' + V.costOf(s, me, c.k) + '">' +
     '<span class="cost' + (V.costOf(s, me, c.k) < d.c ? ' cheap' : '') + '"' + (V.costOf(s, me, c.k) < d.c ? ' title="Thế yếu: rẻ hơn 1"' : '') + '>' + V.costOf(s, me, c.k) + '</span><span class="artw">' + artImg(c.k, '') + '</span>' +
     (d.t === 'sp' ? '<span class="kind">Tuyệt kỹ</span>' : '') +
     (d.t === 'unit' ? badges(traitsOfCard(c.k)) : '') +
@@ -711,7 +711,7 @@ function fitHand() {
 window.addEventListener('resize', () => { if (s) fitHand(); });
 function castleHtml(p) {
   const hp = Math.max(0, castleDisp[p]);
-  const isAtk = s.atk === p;
+  const isAtk = (warSnap ? warSnap.atk : s.atk) === p;
   const sh = shieldDisp[p], left = V.BLOCKS_MAX - blocksDisp[p];
   let pips = '';
   for (let i = 0; i < V.SHIELD_FULL - 1; i++) pips += '<i class="' + (left > 0 && i < sh ? 'on' : '') + '"></i>';
@@ -867,11 +867,11 @@ async function playSp(log, my) {
   await sleep(700);
   if (my !== token) return;
   const el = e.uid ? unitEl(e.uid) : (e.lane >= 0 ? laneEl(e.lane) : null);
-  if (e.dmg) { setHp(el, -e.dmg); floatAt(el, '−' + e.dmg); if (window.SFX) SFX.play('hit'); }
-  else if (e.k === 'nhanchim' && el) { floatAt(el, 'Chìm!'); if (window.SFX) SFX.play('splash'); }
+  if (e.k === 'nhanchim' && e.sink && el) { setHp(el, -(e.dmg || 0)); floatAt(el, 'Chìm!'); if (window.SFX) SFX.play('splash'); }
+  else if (e.k === 'songdu' && el) { if (e.dmg) setHp(el, -e.dmg); floatAt(el, (e.dmg ? '−' + e.dmg + ' · ' : '') + (e.to >= 0 ? 'Bị đẩy' : 'Đứng vững'), !e.dmg && e.to < 0); if (window.SFX) SFX.play('hit'); }
+  else if (e.dmg) { setHp(el, -e.dmg); floatAt(el, '−' + e.dmg); if (window.SFX) SFX.play('hit'); }
   else if (e.k === 'trithuong') floatAt(e.p === viewer ? $('cMe') : $('cFoe'), '+5', true);
   else if (e.k === 'phake') floatAt(el, e.n ? 'Huỷ ' + e.n + ' Mưu' : 'Không có Mưu', !!e.n);
-  else if (e.k === 'songdu' && e.to >= 0) floatAt(laneEl(e.to), 'Bị đẩy tới', false);
   else if (el && e.k !== 'baybinh' && e.k !== 'dola') floatAt(el, C[e.k].n, true);
   for (const d of log) if (d.e === 'die') { const u = unitEl(d.uid); if (u) u.classList.add('dying'); }
   castleDisp = [s.hp[0], s.hp[1]]; shieldDisp = s.shield.slice(); blocksDisp = s.blocks.slice();
@@ -943,14 +943,14 @@ async function replay(my) {
         $('game').appendChild(f); setTimeout(() => f.remove(), 950);
       }
       showTemp(peekHtml(e.k, { who: 'Mưu của ' + (e.p === me ? 'bạn' : foeLb(e.p)) + ' lật · ' + laneLb(e.lane) }), e.p !== me, 1600);
-      if (e.k === 'lienhoan') floatAt(lane, '+2 lá', true);
+      if (e.k === 'lienhoan') { floatAt(lane, '+2 lá', true); if (warSnap) warSnap.hand[e.p] = Math.min(V.MAX_HAND, warSnap.hand[e.p] + 2); }
       if (e.fail) floatAt(lane, 'Không có tác dụng', false);
       if (e.k === 'dacde' && warSnap) { warSnap.orders[e.p] += e.n || 0; warSnap.orders[V.other(e.p)] -= e.n || 0; floatAt(e.p === me ? $('cMe') : $('cFoe'), '+' + (e.n || 0) + ' Lệnh', true); }
       if (e.k === 'khonhuc') {
-        if (warSnap) warSnap.orders[e.p] += 2;
+        if (warSnap) { warSnap.orders[e.p] += 2; warSnap.hand[e.p] = Math.min(V.MAX_HAND, warSnap.hand[e.p] + 2); }
         castleDisp[e.p] -= e.self || 0; floatAt(e.p === me ? $('cMe') : $('cFoe'), '−' + (e.self || 0) + ' máu · +2 lá · +2 Lệnh', true);
       }
-      if (e.k === 'dacde' || e.k === 'khonhuc') { $('cMe').innerHTML = castleHtml(me); $('cFoe').innerHTML = castleHtml(V.other(me)); }
+      if (e.k === 'dacde' || e.k === 'khonhuc' || e.k === 'lienhoan') { $('cMe').innerHTML = castleHtml(me); $('cFoe').innerHTML = castleHtml(V.other(me)); }
       await sleep(e.p !== me ? 900 : 550);
       if (my !== token) return;
       if (e.snap) await applySnap(e.snap, my);

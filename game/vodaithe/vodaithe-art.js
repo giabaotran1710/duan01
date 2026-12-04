@@ -888,7 +888,7 @@ hoanbinh:
  `<path d="M50 48v26" stroke="${SAND}" stroke-width="1.8"/>`+
  `<path d="M38 82c2-8 8-10 12-10s10 2 12 10z" fill="${SAND}"/>`+
  `<path d="M40 22c2 6 4 10 6 14" fill="none" stroke="#fff" stroke-width="1.6" opacity=".7" stroke-linecap="round"/>`,
-// Quân sư: quạt lông vũ trắng cán tre bên chiếc mũ cánh chuồn đen của nho sĩ
+// Quân sư: bàn cờ tướng đặt trên tay, quân cờ đỏ và đen, bên cạnh mũ cánh chuồn đen của nho sĩ
 quansu:
  `<path d="M18 80h40l-4 8H22z" ${f(P.ink)}/>`+
  `<path d="M22 80V58c0-6 4-10 16-10s16 4 16 10v22z" ${f(P.dark)}/>`+
@@ -896,9 +896,11 @@ quansu:
  `<path d="M24 62c-8 0-16-2-20-6 0 6 8 10 20 10zM52 62c8 0 16-2 20-6 0 6-8 10-20 10z" ${f(P.dark)}/>`+
  `<path d="M22 72h32" stroke="${P.gold}" stroke-width="2.6"/><circle cx="38" cy="72" r="2.6" ${f(P.gold)}/>`+
  `<path d="M74 96l-6-34" stroke="${P.ink}" stroke-width="5" stroke-linecap="round"/><path d="M74 96l-6-34" stroke="${BAMBOO}" stroke-width="3" stroke-linecap="round"/>`+
- `<path d="M68 62C48 54 46 30 60 14c4 8 10 10 14 6 4 6 12 6 16 2 6 18-4 36-22 40z" ${f(P.white)}/>`+
- `<path d="M68 62L62 22M68 62l8-38M68 62l17-34M68 62L56 32" stroke="${P.clothS}" stroke-width="1.2"/>`+
- `<circle cx="68" cy="62" r="3" ${f(P.red)}/>`,
+ `<rect x="54" y="20" width="36" height="36" rx="3" ${f('#c9a46a')} stroke="${P.ink}" stroke-width="1.6"/>`+
+ `<path d="M54 38h36M72 20v36" stroke="${P.ink}" stroke-width="1.2"/>`+
+ `<circle cx="63" cy="29" r="4.5" ${f(P.red)}/><circle cx="81" cy="29" r="4.5" ${f(P.ink)}/>`+
+ `<circle cx="63" cy="47" r="4.5" ${f(P.ink)}/><circle cx="81" cy="47" r="4.5" ${f(P.red)}/>`+
+ `<circle cx="72" cy="38" r="2" ${f(P.gold)}/>`,
 // Thiết giáp: bộ giáp vảy sắt treo trên giá gỗ chữ thập, mũ trụ đặt trên đỉnh
 giapsi:
  L('M50 30V98',P.woodS,4)+L('M22 40H78',P.wood,4)+`<path d="M38 98h24" stroke="${P.ink}" stroke-width="5" stroke-linecap="round"/>`+
