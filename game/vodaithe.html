@@ -206,7 +206,7 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 .go[disabled]{opacity:.45;box-shadow:none}
 .go:not([disabled]):active{transform:translateY(2px)}
 .hand{display:flex;padding:14px 12px calc(10px + env(safe-area-inset-bottom));min-height:150px;align-items:flex-end;justify-content:center;overflow:visible}
-.card{flex:0 0 86px;height:124px;position:relative;display:flex;flex-direction:column;text-align:left;border-radius:10px;overflow:hidden;transition:transform .18s,margin .18s;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.45)}
+.card{flex:0 0 86px;height:124px;position:relative;display:flex;flex-direction:column;text-align:left;border-radius:10px;overflow:hidden;transition:transform .18s;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.45)}
 .card + .card{margin-left:var(--ov,6px)}
 .card.unit{background:#f3e6c6;color:var(--ink)}
 .card.trick{background:#1d1517;color:var(--text);box-shadow:0 0 0 1.5px var(--gold2),0 6px 14px rgba(0,0,0,.45)}
@@ -222,7 +222,7 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 .card .cs .tr{font:700 9px/1.1 var(--body);opacity:.7}
 .card.trick .cn{color:var(--gold)}
 .card.no{filter:grayscale(.75) brightness(.7)}
-.card.sel{transform:translateY(-14px);z-index:5;box-shadow:0 0 0 3px var(--gold),0 10px 22px rgba(0,0,0,.6)}
+.card.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--gold),0 10px 22px rgba(0,0,0,.6)}
 .card:not(.no):not(.sel):hover{transform:translateY(-5px)}
 .card.known::after{content:'Lộ';position:absolute;right:4px;top:40px;z-index:3;font:800 9px/1 var(--body);background:var(--foe);color:#fff;padding:2px 4px;border-radius:4px}
 .card.sp::before{content:'';position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,255,255,.55) 78%,transparent 86%);animation:foil 3.2s linear infinite;pointer-events:none;mix-blend-mode:soft-light;z-index:1}
@@ -489,7 +489,7 @@ const isHuman = p => mode === 'pvp' || p === 0;
 async function turnLoop(newRound) {
   const my = token;
   if (s.winner !== null) { showEnd(); return; }
-  if (newRound || s.phase === 1) { busy = true; render(); await banner('Vòng ' + s.round + '/' + V.MAX_ROUND, my); busy = false; }
+  if (newRound || s.phase === 1) { busy = true; render(); await banner('Vòng ' + s.round + '/' + V.MAX_ROUND, my); if (my !== token) return; busy = false; }
   if (my !== token) return;
   if (isHuman(s.turn)) {
     if (mode === 'pvp') {
@@ -541,10 +541,13 @@ async function endPhase(my) {
   const wasWar = s.phase === 3;
   warSnap = wasWar ? { round: s.round, orders: s.orders.slice(), hand: [s.hand[0].length, s.hand[1].length], traps: [s.traps[0].length, s.traps[1].length] } : null;
   s.log = [];
+  // Khai chiến được giải ngay khi apply; giữ bản trước trận để bàn diễn từ đúng thế cờ cũ (Máu, Lính Ẩn, Lính sắp chết).
+  const pre = wasWar ? JSON.parse(JSON.stringify(s)) : null;
   V.apply(s, { t: 'end' });
   sel = null; selUnit = null;
   if (wasWar) {
-    busy = true; render();
+    busy = true;
+    const post = s; s = pre; s.log = []; render(); s = post;
     if (mode === 'pvp') $('hand').style.visibility = 'hidden';
     await replay(my);
     warSnap = null;
