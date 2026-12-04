@@ -262,6 +262,8 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 @keyframes spfx{0%{opacity:0;transform:translate(-50%,-40%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}30%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-56%)}}
 @keyframes spring{0%{transform:scale(.2);opacity:0}30%{opacity:1}100%{transform:scale(1.4);opacity:0}}
 
+.card .cost.cheap{background:radial-gradient(circle at 35% 30%,#c9ffe9,var(--me) 60%,var(--me2));color:#062a20}
+.weak{flex:none;font:800 10px/1 var(--body);font-style:normal;padding:3px 6px;border-radius:999px;background:rgba(60,201,164,.2);color:#9fe9d4;white-space:nowrap}
 /* khung xem thẻ: mô tả đầy đủ, phủ phần trên màn hình (không che chiến trường) */
 .peek{position:absolute;left:8px;right:8px;top:6px;z-index:35;display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:start;padding:9px 11px 10px;background:rgba(18,23,34,.97);border-radius:var(--r);box-shadow:0 0 0 1.5px var(--pc,var(--gold)),var(--sh);pointer-events:none;animation:peekIn .18s ease-out}
 .peek[hidden]{display:none}
@@ -334,9 +336,9 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
   <div class="modal" id="mEnd"><div class="sheet result" id="endBody"></div></div>
 </div>
 
-<script src="vodaithe/vodaithe-core.js?v=4"></script>
-<script src="vodaithe/vodaithe-ai.js?v=4"></script>
-<script src="vodaithe/vodaithe-art.js?v=2"></script>
+<script src="vodaithe/vodaithe-core.js?v=5"></script>
+<script src="vodaithe/vodaithe-ai.js?v=5"></script>
+<script src="vodaithe/vodaithe-art.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -409,7 +411,9 @@ const TR_ICON = {
   song:'<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>', tia:'<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',
   ban:'<path d="M4 20L20 4M13 4h7v7"/>', charge:'<path d="M5 13l7-7 7 7M5 19l7-7 7 7"/>', aura:ICON.trongtran, heal:'<path d="M12 5v14M5 12h14"/>',
   lenlut:'<path d="M3 12c3-4 6-4 9 0s6 4 9 0"/><circle cx="12" cy="12" r="1.5"/>', uyhiep:ICON.quydien, hieulenh:ICON.sugia,
-  tiepung:'<path d="M3 12h4M17 12h4M9 8l3-4 3 4M9 16l3 4 3-4"/>', homu:'<path d="M4 15c0-3 3-4 5-3 1-3 6-3 7 0 3-1 5 1 4 4H4z"/><path d="M5 19h14"/>'
+  tiepung:'<path d="M3 12h4M17 12h4M9 8l3-4 3 4M9 16l3 4 3-4"/>',
+  kemuu:'<rect x="5" y="4" width="11" height="15" rx="1"/><path d="M19 8v12H8"/><path d="M8 9h5M8 13h5"/>', phao:'<circle cx="17" cy="7" r="3"/><path d="M3 20l9-9M12 11l2-2"/><path d="M3 20h8"/>',
+  phamuu:'<rect x="5" y="4" width="14" height="16" rx="1"/><path d="M9 9l6 6M15 9l-6 6"/>', chongky:'<path d="M4 20L16 4M8 20L20 4M3 12h18"/>', homu:'<path d="M4 15c0-3 3-4 5-3 1-3 6-3 7 0 3-1 5 1 4 4H4z"/><path d="M5 19h14"/>'
 };
 const svg = (p, cls) => '<svg class="' + (cls || 'ic') + '" viewBox="0 0 24 24" aria-hidden="true">' + (p || '') + '</svg>';
 const ic = k => svg(ICON[k]);
@@ -422,7 +426,7 @@ const seal = g => '<span class="seal" style="--gc:' + GEN[g].col + '">' + (ART &
 function traitsOfCard(k) { const t = (C[k] && C[k].tr) || {}; return Object.keys(t).filter(x => t[x]); }
 function traitsOfUnit(u) {
   const out = traitsOfCard(u.k);
-  for (const src of [u.x || {}, u.tmp || {}]) for (const x in src) if (src[x] && out.indexOf(x) < 0) out.push(x);
+  for (const src of [u.x || {}, u.tmp || {}]) for (const x in src) if (src[x] && TR[x] && out.indexOf(x) < 0) out.push(x);
   return out;
 }
 const trName = (k, x) => x === 'giap' ? 'Giáp ' + ((C[k].tr && C[k].tr.giap) || 1) : x === 'ban' ? 'Bắn trước ' + C[k].tr.ban : x === 'charge' ? 'Xung phong +' + C[k].tr.charge : x === 'lenlut' && C[k].tr && C[k].tr.lenlut ? 'Lén lút +' + C[k].tr.lenlut : TR[x].n;
@@ -434,7 +438,7 @@ function cardText(k) {
   return (tr.length ? tr.join(' · ') + '. ' : '') + (d.txt || '');
 }
 
-let warSnap = null, pick = null, tempPeek = null, peekTimer = 0;
+let warSnap = null, pick = null, tempPeek = null, peekTimer = 0, preWar = null;
 const laneLb = l => l === V.NUI ? 'Núi' : l === V.BIEN ? 'Biển' : 'Đồng ' + l;
 function findUnit(uid) { for (let l = 0; l < V.LANES; l++) for (const p of [0, 1]) for (const u of s.lanes[l][p]) if (u.id === uid) return { u, l }; return null; }
 // Khung xem thẻ: tên, loại, giá, chỉ số và mô tả đầy đủ từng đặc tính.
@@ -444,7 +448,7 @@ function peekHtml(k, o) {
   const kind = d.t === 'unit' ? 'Lính' : d.t === 'trick' ? 'Mưu' : 'Tuyệt kỹ';
   const st = d.t === 'unit' ? '<em class="a">' + (u ? V.atkOf(s, u, o.l) : d.a) + ' Công</em><em class="h">' + (u ? u.hp + '/' + u.mh : d.h) + ' Máu</em>' : '';
   const lines = (u ? traitsOfUnit(u) : traitsOfCard(k)).map(x => '<p><b>' + trName(k, x) + '</b>: ' + TR[x].d + '</p>').join('');
-  return artImg(k, '') + '<div><div class="pw">' + (o.who || '') + '</div><div class="ph"><b>' + d.n + '</b><em>' + kind + ' · giá ' + d.c + '</em>' + st + '</div>' + lines +
+  return artImg(k, '') + '<div><div class="pw">' + (o.who || '') + '</div><div class="ph"><b>' + d.n + '</b><em>' + kind + ' · giá ' + (o.cost != null ? o.cost : d.c) + '</em>' + st + '</div>' + lines +
     (d.txt ? '<p>' + d.txt + '</p>' : '') + (u && u.frz ? '<p>Đang bị đóng băng: vòng này không đánh.</p>' : '') + '</div>';
 }
 const hiddenPeek = (who, title, note) => '<span class="em">' + svg(TR_ICON.an) + '</span><div><div class="pw">' + who + '</div><div class="ph"><b>' + title + '</b></div><p>' + note + '</p></div>';
@@ -453,7 +457,7 @@ function syncPeek() {
   let html = '', foe = false;
   const c = sel && s ? s.hand[me].find(x => x.id === sel) : null;
   if (pick) html = peekHtml(pick.k, { who: 'Chạm một Lính sáng để chọn mục tiêu' });
-  else if (c) html = peekHtml(c.k, { who: 'Bài trên tay' });
+  else if (c) html = peekHtml(c.k, { who: 'Bài trên tay' + (V.costOf(s, me, c.k) < C[c.k].c ? ' · Thế yếu: rẻ hơn 1' : ''), cost: V.costOf(s, me, c.k) });
   else if (selUnit && s) {
     const f = findUnit(selUnit);
     if (f) {
@@ -513,11 +517,13 @@ function show(id) { for (const x of document.querySelectorAll('.screen')) x.clas
     '<h3>Chủ tướng và Tuyệt kỹ</h3>' +
     '<p>Mỗi bên chọn một Chủ tướng. Tướng có 2 loại thẻ riêng trong bộ bài và 4 Tuyệt kỹ. Vào trận bạn có sẵn 1 Tuyệt kỹ. Tuyệt kỹ giá 1 Quân lệnh, dùng ngay trong bất kỳ giai đoạn nào của mình.</p>' +
     V.GEN_KEYS.map(g => '<div class="gl">' + seal(g) + '<span><b>' + GEN[g].n + '</b>: ' + GEN[g].tag + '. Tuyệt kỹ: ' + GEN[g].sp.map(k => '<b>' + C[k].n + '</b> (' + C[k].txt.replace(/\.$/, '') + ')').join('; ') + '.</span></div>').join('') +
+    '<h3>Bộ bài và Thế yếu</h3><p>Mỗi ván, bộ bài gồm phần Lính nền cố định, cộng ' + V.UNIT_POOL.length + ' loại Lính và ' + V.TRICK_POOL.length + ' loại Mưu rút ngẫu nhiên một phần, cùng 2 loại thẻ riêng của tướng. Mỗi ván một bộ khác nhau.</p>' +
+    '<p><b>Thế yếu</b>: bên đang ít máu Thành hơn được đặt Mưu rẻ hơn 1 Quân lệnh và úp tối đa 3 Mưu mỗi vòng. Mưu là cửa để lật kèo.</p>' +
     '<h3>Khiên Thành</h3><p>Mỗi đòn đánh vào Thành nạp 1 nấc Khiên. Đòn làm Khiên đủ ' + V.SHIELD_FULL + ' nấc thì bị chặn hẳn, Khiên về 0 và bạn nhận thêm 1 Tuyệt kỹ. Mỗi ván chặn được tối đa ' + V.BLOCKS_MAX + ' lần. Lính Bắn tỉa đánh Thành không làm nạp Khiên.</p>' +
     '<h3>Một vòng có 4 giai đoạn</h3><ol>' +
     '<li><b>Xuất quân.</b> Bên tấn công ra Lính.</li>' +
-    '<li><b>Bày trận.</b> Bên phòng thủ ra Lính (chặn hoặc phản công) và tối đa 2 Mưu úp.</li>' +
-    '<li><b>Kế hiểm.</b> Bên tấn công đặt tối đa 2 Mưu úp.</li>' +
+    '<li><b>Bày trận.</b> Bên phòng thủ ra Lính (chặn hoặc phản công) và tối đa 2 Mưu úp (3 nếu đang Thế yếu).</li>' +
+    '<li><b>Kế hiểm.</b> Bên tấn công đặt tối đa 2 Mưu úp (3 nếu đang Thế yếu).</li>' +
     '<li><b>Khai chiến.</b> Lính Ẩn lộ diện, lật Mưu (Phản kế trước, rồi bên phòng thủ, rồi bên tấn công), sau đó Lính giao chiến từng làn từ trái sang phải.</li></ol>' +
     '<h3>Chiến trường</h3><ul>' +
     '<li>5 làn: <b>Núi</b> (Lính Tầm xa +1 Công), ba làn <b>Đồng bằng</b>, <b>Biển</b> (chỉ Lính có Thủy mới đặt được).</li>' +
@@ -620,10 +626,11 @@ async function aiTurn(my) {
 }
 async function endPhase(my) {
   const wasWar = s.phase === 3;
-  warSnap = wasWar ? { round: s.round, orders: s.orders.slice(), hand: [s.hand[0].length, s.hand[1].length], traps: [s.traps[0].length, s.traps[1].length] } : null;
+  warSnap = wasWar ? { round: s.round, atk: s.atk, orders: s.orders.slice(), hand: [s.hand[0].length, s.hand[1].length], traps: [s.traps[0].length, s.traps[1].length] } : null;
   s.log = [];
   // Khai chiến được giải ngay khi apply; giữ bản trước trận để bàn diễn từ đúng thế cờ cũ (Máu, Lính Ẩn, Lính sắp chết).
   const pre = wasWar ? JSON.parse(JSON.stringify(s)) : null;
+  preWar = pre ? JSON.parse(JSON.stringify(pre)) : null;
   V.apply(s, { t: 'end' });
   sel = null; selUnit = null;
   if (wasWar) {
@@ -685,8 +692,8 @@ function cardHtml(c, me, legal) {
   const d = C[c.k], playable = legal.some(a => a.id === c.id || a.k === c.k);
   const g = d.t === 'sp' ? s.gen[me] : null;
   const known = s.known[V.other(me)].indexOf(c.id) >= 0;
-  return '<button class="card ' + d.t + ' ' + (playable ? '' : 'no') + ' ' + (sel === c.id ? 'sel' : '') + (known ? ' known' : '') + '" data-card="' + c.id + '"' + (g ? ' style="--gc:' + GEN[g].col + '"' : '') + ' aria-label="' + d.n + ', giá ' + d.c + '">' +
-    '<span class="cost">' + d.c + '</span><span class="artw">' + artImg(c.k, '') + '</span>' +
+  return '<button class="card ' + d.t + ' ' + (playable ? '' : 'no') + ' ' + (sel === c.id ? 'sel' : '') + (known ? ' known' : '') + '" data-card="' + c.id + '"' + (g ? ' style="--gc:' + GEN[g].col + '"' : '') + ' aria-label="' + d.n + ', giá ' + V.costOf(s, me, c.k) + '">' +
+    '<span class="cost' + (V.costOf(s, me, c.k) < d.c ? ' cheap' : '') + '"' + (V.costOf(s, me, c.k) < d.c ? ' title="Thế yếu: rẻ hơn 1"' : '') + '>' + V.costOf(s, me, c.k) + '</span><span class="artw">' + artImg(c.k, '') + '</span>' +
     (d.t === 'sp' ? '<span class="kind">Tuyệt kỹ</span>' : '') +
     (d.t === 'unit' ? badges(traitsOfCard(c.k)) : '') +
     '<span class="cn">' + d.n + '</span>' +
@@ -704,11 +711,11 @@ function fitHand() {
 window.addEventListener('resize', () => { if (s) fitHand(); });
 function castleHtml(p) {
   const hp = Math.max(0, castleDisp[p]);
-  const isAtk = s.atk === p;
+  const isAtk = (warSnap ? warSnap.atk : s.atk) === p;
   const sh = shieldDisp[p], left = V.BLOCKS_MAX - blocksDisp[p];
   let pips = '';
   for (let i = 0; i < V.SHIELD_FULL - 1; i++) pips += '<i class="' + (left > 0 && i < sh ? 'on' : '') + '"></i>';
-  return seal(s.gen[p]) + '<div class="body"><div class="cTop"><span class="role ' + (isAtk ? '' : 'def') + '" role="img" aria-label="' + (isAtk ? 'Tấn công' : 'Phòng thủ') + '" title="' + (isAtk ? 'Tấn công' : 'Phòng thủ') + '">' + svg(isAtk ? TR_ICON.ban : TR_ICON.giap, '') + '</span><span class="cName">' + genName(p) + ' <small>· ' + (mode === 'ai' && p === 1 ? 'Máy' : myName(p)) + '</small></span>' +
+  return seal(s.gen[p]) + '<div class="body"><div class="cTop"><span class="role ' + (isAtk ? '' : 'def') + '" role="img" aria-label="' + (isAtk ? 'Tấn công' : 'Phòng thủ') + '" title="' + (isAtk ? 'Tấn công' : 'Phòng thủ') + '">' + svg(isAtk ? TR_ICON.ban : TR_ICON.giap, '') + '</span><span class="cName">' + genName(p) + ' <small>· ' + (mode === 'ai' && p === 1 ? 'Máy' : myName(p)) + '</small></span>' + (castleDisp[p] < castleDisp[V.other(p)] && s.winner === null ? '<em class="weak" title="Thế yếu: Mưu rẻ hơn 1 Quân lệnh, úp được thêm 1 Mưu">Thế yếu</em>' : '') +
     '</div>' +
     '<div class="hpRow"><div class="hpbar" aria-hidden="true"><i style="width:' + Math.max(0, hp / V.START_HP * 100) + '%"></i></div><b class="hpN" aria-label="Máu Thành">' + hp + '<small>/' + V.START_HP + '</small></b>' +
     '<span class="shield" title="Khiên: đòn làm đầy Khiên bị chặn">' + pips + '<em>' + (left > 0 ? 'chặn ' + left : 'hết khiên') + '</em></span></div></div>' +
@@ -776,10 +783,10 @@ $('hand').addEventListener('click', e => {
 });
 function whyNot(c) {
   const d = C[c.k], me = viewer;
-  if (d.c > s.orders[me]) return 'không đủ Quân lệnh.';
+  if (V.costOf(s, me, c.k) > s.orders[me]) return 'không đủ Quân lệnh.';
   if (d.t === 'unit' && s.phase === 3) return 'giai đoạn này không ra Lính.';
   if (d.t === 'trick' && s.phase === 1) return 'giai đoạn này chưa đặt Mưu.';
-  if (d.t === 'trick') return 'đã đủ 2 Mưu úp.';
+  if (d.t === 'trick') return 'đã đủ ' + V.trapsMax(s, me) + ' Mưu úp.';
   if (d.t === 'sp') return 'chưa có làn nào dùng được.';
   if (d.t === 'unit' && !V.laneOk(c.k, V.BIEN)) return 'các làn đã đầy (Biển chỉ nhận Lính Thủy).';
   return 'các làn đã đầy.';
@@ -838,6 +845,9 @@ function floatAt(el, text, good) {
   const f = document.createElement('div'); f.className = 'float' + (good ? ' good' : ''); f.textContent = text;
   f.style.left = (x - 14) + 'px'; f.style.top = (y - 10) + 'px';
   $('game').appendChild(f); setTimeout(() => f.remove(), 1000);
+  // Chữ dài thì giữ trong khung màn hình.
+  const W = $('game').clientWidth, w = f.offsetWidth;
+  if (x - 14 + w > W - 4) f.style.left = Math.max(4, W - 4 - w) + 'px';
 }
 function setHp(el, delta) {
   if (!el) return;
@@ -857,11 +867,11 @@ async function playSp(log, my) {
   await sleep(700);
   if (my !== token) return;
   const el = e.uid ? unitEl(e.uid) : (e.lane >= 0 ? laneEl(e.lane) : null);
-  if (e.dmg) { setHp(el, -e.dmg); floatAt(el, '−' + e.dmg); if (window.SFX) SFX.play('hit'); }
-  else if (e.k === 'nhanchim' && el) { floatAt(el, 'Chìm!'); if (window.SFX) SFX.play('splash'); }
+  if (e.k === 'nhanchim' && e.sink && el) { setHp(el, -(e.dmg || 0)); floatAt(el, 'Chìm!'); if (window.SFX) SFX.play('splash'); }
+  else if (e.k === 'songdu' && el) { if (e.dmg) setHp(el, -e.dmg); floatAt(el, (e.dmg ? '−' + e.dmg + ' · ' : '') + (e.to >= 0 ? 'Bị đẩy' : 'Đứng vững'), !e.dmg && e.to < 0); if (window.SFX) SFX.play('hit'); }
+  else if (e.dmg) { setHp(el, -e.dmg); floatAt(el, '−' + e.dmg); if (window.SFX) SFX.play('hit'); }
   else if (e.k === 'trithuong') floatAt(e.p === viewer ? $('cMe') : $('cFoe'), '+5', true);
   else if (e.k === 'phake') floatAt(el, e.n ? 'Huỷ ' + e.n + ' Mưu' : 'Không có Mưu', !!e.n);
-  else if (e.k === 'songdu' && e.to >= 0) floatAt(laneEl(e.to), 'Bị đẩy tới', false);
   else if (el && e.k !== 'baybinh' && e.k !== 'dola') floatAt(el, C[e.k].n, true);
   for (const d of log) if (d.e === 'die') { const u = unitEl(d.uid); if (u) u.classList.add('dying'); }
   castleDisp = [s.hp[0], s.hp[1]]; shieldDisp = s.shield.slice(); blocksDisp = s.blocks.slice();
@@ -884,6 +894,25 @@ function blockFx(target, sp) {
   f.innerHTML = svg(ICON.tuongkhien, '') + 'Chặn!' + (sp ? '<small>+ Tuyệt kỹ ' + C[sp].n + '</small>' : '');
   f.style.left = x + 'px'; f.style.top = y + 'px';
   $('game').appendChild(f); setTimeout(() => f.remove(), 1150);
+}
+// Vẽ lại chiến trường theo ảnh chụp sau một lá Mưu: nổi chữ phần chênh Công/Máu, Lính biến mất thì mờ dần.
+async function applySnap(snap, my) {
+  if (!preWar) return;
+  const view = Object.assign({}, preWar, { lanes: snap });
+  const ids = new Set();
+  for (let l = 0; l < V.LANES; l++) for (const p of [0, 1]) for (const u of snap[l][p]) {
+    ids.add(u.id);
+    const el = unitEl(u.id); if (!el || el.classList.contains('hidden')) continue;
+    const oa = parseInt((el.querySelector('.a') || {}).textContent, 10), oh = parseInt((el.querySelector('.h') || {}).textContent, 10);
+    const na = V.atkOf(view, u, l), parts = [];
+    if (!isNaN(oa) && na !== oa) parts.push((na > oa ? '+' : '−') + Math.abs(na - oa) + ' Công');
+    if (!isNaN(oh) && u.hp !== oh) parts.push((u.hp > oh ? '+' : '−') + Math.abs(u.hp - oh) + ' Máu');
+    if (parts.length) floatAt(el, parts.join(' '), na + u.hp > oa + oh);
+  }
+  for (const el of $('board').querySelectorAll('.unit[data-uid]')) if (!ids.has(+el.dataset.uid)) el.classList.add('dying');
+  await sleep(420);
+  if (my !== token) return;
+  const post = s; s = view; render(); s = post;
 }
 async function replay(my) {
   const log = s.log.slice(); s.log = [];
@@ -914,13 +943,26 @@ async function replay(my) {
         $('game').appendChild(f); setTimeout(() => f.remove(), 950);
       }
       showTemp(peekHtml(e.k, { who: 'Mưu của ' + (e.p === me ? 'bạn' : foeLb(e.p)) + ' lật · ' + laneLb(e.lane) }), e.p !== me, 1600);
-      if (e.k === 'hochong' && e.uid) { setHp(unitEl(e.uid), -2); floatAt(unitEl(e.uid), '−2'); }
-      if (e.k === 'hoacong') for (const u of laneEl(e.lane).querySelectorAll('.unit')) { setHp(u, -2); floatAt(u, '−2'); }
-      if (e.k === 'phuckich' && e.uid) floatAt(unitEl(e.uid), '+3 Công', true);
-      if (e.k === 'lienhoan') floatAt(lane, '+2 lá', true);
-      await sleep(e.p !== me ? 1250 : 850);
+      if (e.k === 'lienhoan') { floatAt(lane, '+2 lá', true); if (warSnap) warSnap.hand[e.p] = Math.min(V.MAX_HAND, warSnap.hand[e.p] + 2); }
+      if (e.fail) floatAt(lane, 'Không có tác dụng', false);
+      if (e.k === 'dacde' && warSnap) { warSnap.orders[e.p] += e.n || 0; warSnap.orders[V.other(e.p)] -= e.n || 0; floatAt(e.p === me ? $('cMe') : $('cFoe'), '+' + (e.n || 0) + ' Lệnh', true); }
+      if (e.k === 'khonhuc') {
+        if (warSnap) { warSnap.orders[e.p] += 2; warSnap.hand[e.p] = Math.min(V.MAX_HAND, warSnap.hand[e.p] + 2); }
+        castleDisp[e.p] -= e.self || 0; floatAt(e.p === me ? $('cMe') : $('cFoe'), '−' + (e.self || 0) + ' máu · +2 lá · +2 Lệnh', true);
+      }
+      if (e.k === 'dacde' || e.k === 'khonhuc' || e.k === 'lienhoan') { $('cMe').innerHTML = castleHtml(me); $('cFoe').innerHTML = castleHtml(V.other(me)); }
+      await sleep(e.p !== me ? 900 : 550);
+      if (my !== token) return;
+      if (e.snap) await applySnap(e.snap, my);
+      await sleep(e.p !== me ? 350 : 250);
     } else if (e.e === 'cancel') {
-      await sleep(200);
+      if (e.by) { const el = unitEl(e.by); pulse(el, 'reveal'); floatAt(el, 'Phá: ' + C[e.k].n, e.p !== me); }
+      else floatAt(laneEl(e.lane), 'Huỷ: ' + C[e.k].n, e.p !== me);
+      if (window.SFX) SFX.play('bump');
+      await sleep(e.by ? 700 : 450);
+    } else if (e.e === 'save') {
+      const el = unitEl(e.uid); if (el) { const h = el.querySelector('.h'); if (h) h.textContent = '1'; }
+      floatAt(el, 'Thoát xác!', true); await sleep(300);
     } else if (e.e === 'lane') {
       curLane = e.lane; lit(curLane); await sleep(120);
     } else if (e.e === 'shot') {
@@ -989,7 +1031,7 @@ function showEnd() {
 }
 
 drawMenu();
-window.__vdt = { get s() { return s; }, V, AI, start };
+window.__vdt = { get s() { return s; }, V, AI, start, render: () => render() };
 })();
 </script>
 </body>
