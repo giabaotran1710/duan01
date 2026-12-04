@@ -24,7 +24,7 @@
 
   // Đặc tính (tr): tên và mô tả ngắn cho giao diện.
   const TRAITS = {
-    fs:     { n: 'Đánh trước', d: 'Ra đòn trước; Lính bị hạ không kịp đánh trả.' },
+    fs:     { n: 'Đánh trước', d: 'Ra đòn trước Lính thường; Lính bị hạ vẫn kịp đánh trả.' },
     giap:   { n: 'Giáp', d: 'Mỗi đòn trúng nó giảm bớt sát thương.' },
     xa:     { n: 'Tầm xa', d: 'Đứng ở Núi được +1 Công.' },
     thuy:   { n: 'Thủy', d: 'Đặt được ở làn Biển.' },
@@ -431,6 +431,9 @@
       s.log.push({ e: 'shot', lane: l, from: u.id, to: foe.id, dmg: d, p: side });
     }
     sweepLane(s, l);
+    // Phản đòn: Lính đã vào giao chiến luôn ra đủ một đòn của mình, kể cả khi bị Đánh trước hạ gục.
+    // (Phát Bắn trước ở trên là trước giao chiến nên Lính bị bắn hạ không phản đòn.)
+    const fought = new Set();
     const events = [];
     for (const side of [0, 1]) {
       for (const u of s.lanes[l][side]) {
@@ -442,17 +445,18 @@
       }
     }
     // Mỗi đợt ra đòn đồng thời: ai còn sống lúc đầu đợt thì được đánh; Lính đối diện đã gục trước đợt thì đòn đi thẳng vào Thành.
-    const wave = list => {
-      const live = list.filter(ev => ev.u.hp > 0);
-      const foeUp = new Map(live.map(ev => [ev, !!(ev.foe && ev.foe.hp > 0)]));
+    const wave = (list, retaliate) => {
+      const live = list.filter(ev => ev.u.hp > 0 || (retaliate && fought.has(ev.u)));
+      const foeUp = new Map(live.map(ev => [ev, !!(ev.foe && (ev.foe.hp > 0 || (retaliate && fought.has(ev.foe))))]));
       for (const ev of live) {
         if (foeUp.get(ev)) hitUnit(s, ev.u, ev.foe, ev.dmg, l, pend);
         else castleHit(s, other(ev.side), ev.side === s.atk ? ev.dmg : Math.floor(ev.dmg / 2), ev.u, l, pend);
       }
     };
-    // Mục tiêu đã chọn từ đầu; Đánh trước ra đòn riêng, kẻ bị hạ không đánh trả.
+    // Mục tiêu đã chọn từ đầu; Đánh trước ra đòn riêng, kẻ bị nó hạ vẫn đánh trả ở đợt sau.
+    for (const side of [0, 1]) for (const u of s.lanes[l][side]) if (u.hp > 0) fought.add(u);
     wave(events.filter(ev => has(ev.u, 'fs')));
-    wave(events.filter(ev => !has(ev.u, 'fs')));
+    wave(events.filter(ev => !has(ev.u, 'fs')), true);
     // Song kích: đòn thứ hai.
     wave(events.filter(ev => has(ev.u, 'song')));
     sweepLane(s, l);

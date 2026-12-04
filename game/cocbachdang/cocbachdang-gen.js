@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   if (typeof importScripts === 'function' && !root.CBD) importScripts('cocbachdang-core.js?v=20261130b');
-  const C = root.CBD || (typeof require !== 'undefined' ? require('cocbachdang-core.js') : null);
+  const C = root.CBD || (typeof require !== 'undefined' ? require('./cocbachdang-core.js') : null);
   const W = 7, H = 9, NODE_CAP = 250000;
 
   // Đếm số chuỗi lệnh thắng (có trần) và dựng một lời giải. Trả null nếu quá nặng.

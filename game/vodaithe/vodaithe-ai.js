@@ -6,7 +6,7 @@
  * Không đụng DOM nên chạy được cả trong Node để đo cân bằng. */
 (function (root) {
   'use strict';
-  const V = root.VDT || require('vodaithe-core.js');
+  const V = root.VDT || require('./vodaithe-core.js');
   const CARDS = V.CARDS, LANES = V.LANES;
   const LEVELS = [{ N: 1, M: 0, lazy: 0.3 }, { N: 10, M: 2, lazy: 0.1 }, { N: 36, M: 5, lazy: 0.05 }, { N: 60, M: 9, lazy: 0.03 }];
 
