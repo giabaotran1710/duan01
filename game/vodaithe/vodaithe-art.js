@@ -21,8 +21,7 @@
   }
   function bgTrick() {
     return '<defs><radialGradient id="lac" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#4a2c33"/><stop offset="1" stop-color="#140c10"/></radialGradient></defs>' +
-      '<rect width="100" height="100" fill="url(#lac)"/><circle cx="50" cy="46" r="38" fill="none" stroke="' + P.gold + '" stroke-opacity=".22" stroke-width="1.2"/>' +
-      '<circle cx="50" cy="46" r="31" fill="none" stroke="' + P.gold + '" stroke-opacity=".12" stroke-width="5"/>';
+      '<rect width="100" height="100" fill="url(#lac)"/><circle cx="50" cy="46" r="38" fill="none" stroke="' + P.gold + '" stroke-opacity=".14" stroke-width="1"/>';
   }
   function bgSp(gc) {
     let rays = '';
@@ -611,3 +610,36 @@ nhanchim:
  `<circle cx="62" cy="40" r="3" fill="none" stroke="${P.foam}" stroke-width="1.4"/><circle cx="68" cy="30" r="2.2" fill="none" stroke="${P.foam}" stroke-width="1.2"/><circle cx="58" cy="24" r="1.6" fill="none" stroke="${P.foam}" stroke-width="1.2"/>`+
  `<circle cx="22" cy="84" r="1.6" fill="${P.foam}"/><circle cx="84" cy="76" r="1.6" fill="${P.foam}"/>`
 });})();
+
+/* ---- vẽ lại: Gầm thét (miệng gầm), Tường khiên (hàng khiên đứng), nền làn Núi ---- */
+(function(){const A=window.VDTART,P=A.P,S=A.S;const f=c=>'fill="'+c+'" '+S;
+const G='#3a9a63',GS='#22633e',GL='#5fc489';
+let sh='';[5,23,41,59,77].forEach((x,i)=>{const c=i%2?GS:G;
+ sh+=`<path d="M${x} 94V30L${x+9} 12L${x+18} 30V94z" ${f(c)}/>`+
+ `<path d="M${x+3} 91V31L${x+9} 19L${x+15} 31V91z" fill="none" stroke="${P.gold}" stroke-width="1.8" stroke-linejoin="round"/>`+
+ `<path d="M${x+9} 46l4 7-4 7-4-7z" fill="${P.gold}"/><path d="M${x+5} 34v20" stroke="${GL}" stroke-width="1.6" opacity=".6"/>`;});
+Object.assign(A.FG,{
+// Gầm thét: miệng gầm cận cảnh, nanh nhọn, sóng chấn động hình nón toả ra
+gamthet:
+ `<path d="M60 30 98 6M62 50h36M60 70l38 24" stroke="${P.white}" stroke-width="1.4" opacity=".55"/>`+
+ `<path d="M72 30Q84 50 72 70M82 22Q98 50 82 78M92 14Q108 50 92 86" fill="none" stroke="${P.white}" stroke-width="3.2" stroke-linecap="round" opacity=".85"/>`+
+ `<path d="M8 50C10 22 50 14 64 34c6 9 6 23 0 32C50 86 10 78 8 50z" ${f('#e8892e')}/>`+
+ `<path d="M14 50C16 30 48 24 58 38c5 7 5 17 0 24C48 76 16 70 14 50z" ${f(P.redS)}/>`+
+ `<path d="M18 50C20 34 46 30 54 40c4 6 4 14 0 20C46 70 20 66 18 50z" fill="#2a0f0f"/>`+
+ `<path d="M24 62c6-6 20-6 26 0-6 6-20 6-26 0z" fill="#d46a6a" stroke="${P.ink}" stroke-width="1.2"/>`+
+ `<path d="M22 38l5 14 4-15zM46 36l3 14 5-12z" ${f(P.white)}/><path d="M32 36l2 6 3-6zM39 35l2 6 2-6z" fill="${P.white}"/>`+
+ `<path d="M24 66l4-10 4 11zM44 67l4-11 3 10z" ${f(P.white)}/>`+
+ `<path d="M10 40c-4-2-6-6-6-10M12 62c-4 2-6 6-6 10" fill="none" stroke="${P.ink}" stroke-width="2.4" stroke-linecap="round"/>`,
+// Tường khiên: hàng khiên thuôn dài đầu nhọn sơn xanh lục, viền vàng, đứng sát nhau
+tuongkhien: `<path d="M2 95h96" stroke="${P.ink}" stroke-width="1.6"/>`+sh
+});
+const ledge=(y,pts,c)=>`<path d="M0 ${y}${pts}V100H0z" fill="${c}"/>`;
+Object.assign(A.LANE,{
+nui:`<rect width="100" height="100" fill="#221b17"/>`+
+ ledge(6,'h22l6 5h18l5-4h20l6 6h23',"#2b221d")+ledge(22,'h14l6-4h24l5 5h16l6-4h29',"#33291f")+
+ ledge(38,'h26l5 5h20l6-5h18l4 4h21',"#2b221d")+ledge(55,'h10l6-5h28l4 5h22l6-4h24',"#33291f")+
+ ledge(72,'h20l6 4h22l5-5h20l5 4h22',"#2b221d")+ledge(88,'h16l5-4h26l6 4h24l4-3h19',"#33291f")+
+ `<path d="M0 6h22l6 5h18l5-4h20l6 6h23M0 22h14l6-4h24l5 5h16l6-4h29M0 38h26l5 5h20l6-5h18l4 4h21M0 55h10l6-5h28l4 5h22l6-4h24M0 72h20l6 4h22l5-5h20l5 4h22M0 88h16l5-4h26l6 4h24l4-3h19" fill="none" stroke="#4d4035" stroke-width="1.3"/>`+
+ `<path d="M42 21c1-3 2-4 3-5 0 2 1 3 2 5M56 54c1-3 2-4 3-5 0 2 1 3 2 5M46 87c1-3 2-4 3-5 0 2 1 3 2 5" fill="none" stroke="#4f6a3a" stroke-width="1.4" stroke-linecap="round"/>`
+});
+})();
