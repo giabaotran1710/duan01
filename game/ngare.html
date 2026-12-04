@@ -170,6 +170,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 <script src="ngare/trungthu.js?v=20261201b"></script>
 <script src="ngare/tet.js?v=20261201b"></script>
 <script src="ngare/muagat.js?v=20261201b"></script>
+<script src="ngare/khaitruong.js?v=20261204a"></script>
 <script src="../shared/js/sfx.js?v=20261125a" data-bank="ngare"></script>
 <script src="../icons/icons.js?v=20261201d"></script>
 <script>
@@ -189,7 +190,7 @@ if (window.SFX) SFX.gate(() => save.snd);
 
 /* ===== Các câu chuyện: mỗi truyện một tệp game/ngare/<id>.js, gọi NGARE.story({...}) ===== */
 const TIME = ['Sáng sớm', 'Buổi trưa', 'Buổi chiều', 'Hoàng hôn', 'Đêm'];
-const PLACE = { nha: 'Nhà bà', cho: 'Chợ phiên', song: 'Bờ sông', songcong: 'Khúc sông cong', dong: 'Cánh đồng', doi: 'Đồi cây đa', luytre: 'Lũy tre', ngo: 'Ngõ nhỏ', dinh: 'Sân đình' };
+const PLACE = { nha: 'Nhà bà', cho: 'Chợ phiên', song: 'Bờ sông', songcong: 'Khúc sông cong', dong: 'Cánh đồng', doi: 'Đồi cây đa', luytre: 'Lũy tre', ngo: 'Ngõ nhỏ', dinh: 'Sân đình', truong: 'Sân trường', lop: 'Lớp học' };
 const STAT = { than: ['heart', 'Thân thiết', 'lua'], tomo: ['compass', 'Tò mò', 'vang'], yen: ['leaf', 'Bình yên', 'la'] };
 const ITEMS = {}, N = {}, NEEDF = {}, ENDS = {}, STORIES = [];
 window.NGARE.list.forEach(st => {
@@ -227,6 +228,8 @@ const SP = {
   trau: { r: ['W............W', '.WW........WW.', '..kkk.......kk', '.kkkkkkkkkkkkk', 'kKkkkkkkkkkkk.', 'kkkkkkkkkkkkk.', '..kkkkkkkkkk..', '..k.k....k.k..', '..k.k....k.k..'], p: { W: '#e8e0d0', k: '#4a4a52', K: '#111' } },
   cho: { r: ['.....bb.', 'b...bbbk', '.bbbbbb.', '.bbbbb..', '.b.b.b..'], p: { b: '#a8743a', k: '#2a1a10' } },
   meo: { r: ['o.o....', 'ooo...o', 'ooooo.o', 'ooooooo', '.o..o..'], p: { o: '#e09a4a' } },
+  na: { r: ['.h...h.', 'hhhhhhh', '.hhhhh.', '.hsssh.', '..sss..', '.wwwww.', 's.www.s', '..bbb..', '.bbbbb.', '..s.s..', '..f.f..'], p: { h: '#3a2418', s: '#f2c8a4', w: '#f8f8f2', b: '#2a4a8a', f: '#c8402e' } },
+  co: { r: ['..hhh..', '.hhhhh.', 'hhsssh.', 'h.sss..', 'h.aaaa.', 'a.aaa.a', 's.aaa.s', '..aaa..', '..aaa..', '.aaaaa.', '.aaaaa.', '..w.w..', '..f.f..'], p: { h: '#1a1410', s: '#f0c4a0', a: '#7ab8e0', w: '#f4f4ee', f: '#2b1d14' } },
   npc: { r: ['..hhh..', '.hsssh.', '..sss..', '.ccccc.', 'c.ccc.c', '..ccc..', '..k.k..', '..k.k..'], p: { h: '#2b1d14', s: '#e8b48c', c: '#5a7ac8', k: '#2a2a2a' } },
 };
 const SKY = [['#a9cfe8', '#f8d9c8'], ['#4ea4e6', '#c4e6fa'], ['#86b8de', '#f4d9a8'], ['#4a3480', '#f28a52'], ['#0b1230', '#26305c']];
@@ -339,14 +342,44 @@ function drawLoc(c, loc, t, s, o, f) {
     crowd.forEach(([x, col], i) => spr(c, SP.npc.r, x, 82 + (i % 2) * 2, Object.assign({}, SP.npc.p, { c: col }), i % 2));
     if (o.lion) { const j = Math.abs(Math.sin(f * .2)) * 5; R(c, 96, 70 - j, 18, 10, '#e8b830'); R(c, 96, 68 - j, 8, 4, '#d8402e'); R(c, 100, 72 - j, 2, 2, '#111'); R(c, 108, 78, 3, 8, '#d8402e'); R(c, 100, 80, 3, 6, '#2a2a2a'); }
     if (o.kids) for (let i = 0; i < 5; i++) { const x = ((i * 22 + f * .6) % 120) + 20; spr(c, SP.npc.r, x, 80, Object.assign({}, SP.npc.p, { c: ['#e8574a', '#3a8ac8', '#e8b830', '#6aa84a', '#c86ab8'][i] })); }
+  } else if (loc === 'truong') {
+    hills(c, 50, 3, far, 9);
+    R(c, 0, 68, W, 32, '#d0b07a'); for (let i = 0; i < 26; i++) R(c, (i * 37) % W, 72 + (i * 11) % 26, 2, 1, '#b8965e');
+    R(c, 70, 44, 90, 26, '#f0d890'); R(c, 70, 66, 90, 4, '#c8a868');
+    for (let k = 0; k < 12; k++) R(c, 76 - k, 32 + k, 90 + k * 2, 1, k % 3 === 2 ? '#8f3322' : '#b9472f');
+    R(c, 62, 44, 98, 2, '#6e2618');
+    R(c, 96, 35, 32, 6, '#2a5aa0'); for (let x = 99; x < 126; x += 3) R(c, x, 37 + (x % 2), 2, 2, '#f4f4ee');
+    [[84, 0], [104, 1], [124, 0], [142, 0]].forEach(([x, d]) => { if (d) { R(c, x, 50, 12, 20, '#2a4a4a'); R(c, x + 1, 51, 4, 19, '#3a6a6a'); R(c, x + 7, 51, 4, 19, '#3a6a6a'); } else { R(c, x, 50, 12, 10, '#4a8a8a'); for (let i = 2; i < 12; i += 3) R(c, x + i, 50, 1, 10, '#2a5a5a'); R(c, x - 1, 60, 14, 1, '#c8a868'); } });
+    [78, 99, 119, 139, 157].forEach(x => R(c, x, 46, 3, 24, '#f6eed8'));
+    R(c, 146, 62, 1, 8, '#6b4a2e'); R(c, 157, 62, 1, 8, '#6b4a2e'); R(c, 144, 56, 15, 9, '#a8502a'); R(c, 144, 56, 2, 9, '#e0cc98'); R(c, 157, 56, 2, 9, '#e0cc98'); R(c, 146, 58, 11, 1, '#6a2a14'); R(c, 146, 62, 11, 1, '#6a2a14');
+    R(c, 52, 67, 10, 3, '#a8a090'); R(c, 56, 12, 2, 56, '#d0d0d0'); R(c, 56, 11, 2, 1, '#ffd24a');
+    for (let i = 0; i < 18; i++) R(c, 58 + i, 13 + Math.round(Math.sin(f * .15 - i * .45) * (i / 12)), 1, 11, '#d8302a');
+    { const y = 17 + Math.round(Math.sin(f * .15 - 3) * .4); R(c, 65, y, 3, 3, '#ffd24a'); R(c, 66, y - 1, 1, 5, '#ffd24a'); R(c, 64, y + 1, 5, 1, '#ffd24a'); }
+    R(c, 17, 30, 7, 40, '#5a3d26'); R(c, 15, 66, 11, 4, '#4a3020'); R(c, 24, 44, 10, 2, '#5a3d26'); R(c, 8, 34, 10, 2, '#5a3d26');
+    [[20, 22, 15], [20, 33, 22], [22, 44, 27]].forEach(([x, y, r]) => { for (let d = -4; d <= 4; d++) { const w = r - Math.abs(d) * 2; R(c, x - w, y + d, w * 2, 1, d < 0 ? '#4f9a3e' : '#3c7f36'); } R(c, x - r + 3, y - 3, r, 1, '#6ab84f'); });
+    [[8, 30], [30, 20], [36, 42], [6, 44], [26, 34], [14, 21], [40, 34]].forEach(([x, y]) => R(c, x, y, 2, 2, '#d8502a'));
+    if (o.kt_bong) [[80, 0], [140, 1]].forEach(([x, k]) => { for (let i = 0; i < 4; i++) { const bx = x - 4 + i * 3 + Math.round(Math.sin(f * .07 + i) * 1), by = 22 + (i % 2) * 4 + Math.round(Math.sin(f * .05 + i + k) * 1); R(c, bx, by + 3, 1, 46 - by, '#e8e8e8'); blob(c, bx, by, 3, ['#e8403a', '#3a8ae0', '#f0c030', '#5ab84a'][(i + k) % 4]); R(c, bx - 1, by - 2, 1, 1, '#ffffffaa'); } });
+    if (o.kt_hs) [[126, 84], [136, 84], [146, 84], [131, 88], [141, 88], [151, 88], [2, 86], [32, 88]].forEach(([x, y], i) => spr(c, SP.npc.r, x, y - 2, Object.assign({}, SP.npc.p, { c: '#f4f4ee', k: '#2a4a8a', h: i % 3 ? '#2b1d14' : '#4a2a18' }), i % 2));
+  } else if (loc === 'lop') {
+    R(c, 0, 0, W, 64, '#ecd898'); R(c, 0, 50, W, 14, '#8ab89a'); R(c, 0, 50, W, 1, '#6a987a');
+    [8, 124].forEach(x => { c.clearRect(x, 14, 28, 26); R(c, x - 6, 14, 4, 26, '#5a8a6a'); R(c, x + 30, 14, 4, 26, '#5a8a6a'); R(c, x - 2, 12, 32, 2, '#4a7a5a'); R(c, x - 2, 40, 32, 2, '#4a7a5a'); R(c, x - 2, 14, 2, 26, '#4a7a5a'); R(c, x + 28, 14, 2, 26, '#4a7a5a'); R(c, x + 13, 14, 2, 26, '#4a7a5a'); for (let y = 18; y < 40; y += 5) R(c, x, y, 28, 1, '#6a8a7a'); });
+    R(c, 66, 3, 28, 6, '#c8302a'); for (let x = 68; x < 92; x += 3) R(c, x, 5, 2, 2, '#ffd24a');
+    R(c, 46, 11, 68, 32, '#7a5a3a'); R(c, 48, 13, 64, 28, '#2f4a3a'); R(c, 46, 43, 68, 2, '#7a5a3a');
+    if (o.kt_chu) { const r = rnd(11); [[54, 18], [54, 25], [54, 32]].forEach(([x0, y], j) => { let x = x0 + (j === 0 ? 12 : 0); while (x < 104 - (j === 2 ? 22 : 0)) { const w = 2 + (r() * 6 | 0); for (let i = 0; i < w; i++) R(c, x + i, y + Math.round(Math.sin((x + i) * 1.3) * 1), 1, 1, '#eef2ea'); x += w + 2; } }); R(c, 90, 38, 6, 2, '#f4f4ee'); }
+    R(c, 0, 64, W, 36, '#c8b08a'); for (let x = 0; x < W; x += 10) R(c, x, 64, 1, 36, '#b09870'); for (let y = 70; y < H; y += 8) R(c, 0, y, W, 1, '#b09870');
+    [[2, 58], [32, 58], [104, 58], [132, 58]].forEach(([x, y], k) => {
+      if (o.kt_hs) for (let i = 0; i < 2; i++) { const hx = x + 5 + i * 12; R(c, hx, y - 6, 6, 3, ['#2b1d14', '#4a2a18'][(i + k) % 2]); R(c, hx + 1, y - 3, 4, 3, '#f0c49c'); R(c, hx - 1, y, 8, 4, '#f4f4ee'); }
+      R(c, x, y + 4, 26, 3, '#8a5a3a'); R(c, x, y + 7, 26, 1, '#6a3a20'); R(c, x + 1, y + 8, 2, 8, '#6a3a20'); R(c, x + 23, y + 8, 2, 8, '#6a3a20');
+    });
+    R(c, 60, 62, 34, 4, '#7a4a2a'); R(c, 62, 66, 30, 12, '#6a3a20'); R(c, 66, 57, 3, 5, '#4a8ac8'); R(c, 64, 55, 3, 2, '#f0d040'); R(c, 68, 54, 3, 2, '#e88ab0'); R(c, 80, 60, 8, 2, '#f4f4ee');
   }
 }
 
 /* vị trí đứng của từng người theo cảnh */
-const FOOT = { nha: 86, cho: 88, song: 92, songcong: 92, dong: 89, luytre: 91, ngo: 92, dinh: 92 };
+const FOOT = { nha: 86, cho: 88, song: 92, songcong: 92, dong: 89, luytre: 91, ngo: 92, dinh: 92, truong: 90, lop: 86 };
 function people(c, loc, s, o, f, who) {
   const stand = (k, x, flip) => { const sp = SP[k]; const y = (loc === 'doi' ? hillY(x + 3) + 1 : FOOT[loc]) - sp.r.length; spr(c, sp.r, x, y, sp.p, flip); };
-  const xMe = { nha: 62, cho: 70, song: 56, songcong: 70, dong: 70, doi: 92, luytre: 74, ngo: 74, dinh: 60 }[loc];
+  const xMe = { nha: 62, cho: 70, song: 56, songcong: 70, dong: 70, doi: 92, luytre: 74, ngo: 74, dinh: 60, truong: 70, lop: 82 }[loc];
   if (!o.nome) stand('me', xMe, false);
   (who || []).forEach((k, i) => stand(k, xMe + (i % 2 ? -14 : 14) * (i + 1), true));
   if (o.kids && loc !== 'dinh') for (let i = 0; i < 4; i++) { const x = ((i * 31 + f * .5) % 130) + 10; spr(c, SP.npc.r, x, (loc === 'doi' ? hillY(x + 3) : FOOT[loc] || 90) - 8, Object.assign({}, SP.npc.p, { c: ['#e8574a', '#3a8ac8', '#e8b830', '#6aa84a'][i] }), i % 2); }
