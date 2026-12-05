@@ -37,6 +37,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .songs{list-style:none;margin-top:4px}
 .song{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;padding:11px 4px;border-bottom:1px dotted #c7ad7c;cursor:pointer}
 .song:last-child{border-bottom:0}
+.lv{list-style:none;margin:14px 0 2px;padding:3px 10px;font:800 11px var(--sans);letter-spacing:2px;text-transform:uppercase;color:#fff3dc;background:#6b4b2c;border-radius:2px;display:flex;justify-content:space-between}
+.lv:first-child{margin-top:2px}
+.lv i{font-style:normal;color:#e9bf6a;letter-spacing:1px}
 .song .no{font:italic 800 22px var(--serif);color:#b4884a;text-align:center}
 .song .t{font:700 16px var(--serif);line-height:1.2}
 .song .by{font:500 11.5px var(--sans);color:#8a6a45;margin-top:2px}
@@ -222,7 +225,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <footer class="tbFooter" id="footer">Version: D20261205100000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 
 <script src="../shared/js/scores.js?v=20261116a"></script>
-<script src="nhaccong/nhaccong-songs.js?v=1"></script>
+<script src="nhaccong/nhaccong-songs.js?v=2"></script>
 <script>
 (function () {
   'use strict';
@@ -367,6 +370,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
         if (inBar === 0 && (bb / meter) % 4 === 0) hitEv(bb, 'triangle', .25);
       }
       hitEv(len - meter, 'crash', .35);
+    } else if (song.perc === 'march') {
+      for (var mb = 0; mb < len - 1e-6; mb += 1) {
+        var ib = mb % meter;
+        if (ib === 0) hitEv(mb, 'kick', .5);
+        else if (meter === 4 && ib === 2) hitEv(mb, 'snare', .22);
+        else hitEv(mb, 'claves', .12);
+      }
     }
     function hitEv(b, n, v) { ev.push({ b: b, k: 'p', n: n, v: v }); }
     // đếm nhịp vào bài
@@ -381,10 +391,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   var earStop = '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="3.5" width="9" height="9" rx="1"/></svg>';
   function renderMenu() {
     var tot = 0;
-    $('songs').innerHTML = SONGS.map(function (s, i) {
-      var b = save.best[s.id]; if (b) tot += b.score;
-      return '<li class="song" data-s="' + i + '"><span class="no">' + (i + 1) + '</span><div><div class="t">' + s.name + '</div><div class="by">' + s.by +
-        '<i>' + '♪'.repeat(s.diff) + '</i></div></div><div class="r"><button class="ear" data-ear="' + i + '" aria-label="Nghe thử">' + ear + '</button>' +
+    var LV = ['', 'Nhập môn', 'Dễ', 'Vừa', 'Khó', 'Rất khó'], order = SONGS.map(function (s, i) { return i; }).sort(function (a, b) { return SONGS[a].diff - SONGS[b].diff || a - b; }), lastLv = 0;
+    $('songs').innerHTML = order.map(function (i, k) {
+      var s = SONGS[i], b = save.best[s.id]; if (b) tot += b.score;
+      var hd = s.diff !== lastLv ? '<li class="lv">' + LV[s.diff] + ' <i>' + '♪'.repeat(s.diff) + '</i></li>' : ''; lastLv = s.diff;
+      return hd + '<li class="song" data-s="' + i + '"><span class="no">' + (k + 1) + '</span><div><div class="t">' + s.name + '</div><div class="by">' + s.by +
+        '</div></div><div class="r"><button class="ear" data-ear="' + i + '" aria-label="Nghe thử">' + ear + '</button>' +
         (b ? '<span class="seal" title="' + b.score + ' điểm">' + b.grade + '</span>' : '<span class="seal none">—</span>') + '</div></li>';
     }).join('');
     $('total').textContent = tot.toLocaleString('vi-VN');
