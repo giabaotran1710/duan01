@@ -36,7 +36,7 @@ window.NC_SONGS = [
     chords: 'C:4 | C:4 | G:4 | C:4 | C:4 | C:4 | G:4 | C:4'
   },
   {
-    id: 'brahms', name: 'Brahms' Lullaby', by: 'J. Brahms', diff: 1, bpm: 66, meter: 3, tr: 0, style: 'waltz', perc: 'none',
+    id: 'brahms', name: 'Brahms\' Lullaby', by: 'J. Brahms', diff: 1, bpm: 66, meter: 3, tr: 0, style: 'waltz', perc: 'none',
     mel: 'R:2 E4:.5 E4:.5 | G4:2 E4:.5 E4:.5 | G4:2 E4:.5 G4:.5 | C5 B4:1.5 A4:.5 | A4 G4 D4:.5 E4:.5 | F4 D4 D4:.5 E4:.5 | F4:2 D4:.5 F4:.5 | B4:.5 A4:.5 G4 B4 | C5:2 C4:.5 C4:.5 | C5:2 A4:.5 F4:.5 | G4:2 E4:.5 C4:.5 | F4 G4 A4 | G4:2 C4:.5 C4:.5 | C5:2 A4:.5 F4:.5 | G4:2 E4:.5 C4:.5 | F4 E4 D4 | C4:3',
     chords: '-:3 | C:3 | C:3 | C:3 | G:3 | G7:3 | G7:3 | G:3 | C:3 | F:3 | C:3 | G:3 | C:3 | F:3 | C:3 | G:3 | C:3'
   },
