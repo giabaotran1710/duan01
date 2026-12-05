@@ -5,32 +5,32 @@
  * perc: none | march | bells */
 window.NC_SONGS = [
   {
-    id: 'twinkle', name: 'Ngôi sao lấp lánh', by: 'Dân ca Pháp', diff: 1, bpm: 96, meter: 4, tr: 12, style: 'pop', perc: 'none',
+    id: 'twinkle', name: 'Ngôi sao lấp lánh', by: 'Dân ca Pháp', diff: 1, bpm: 112, meter: 4, tr: 12, style: 'pop', perc: 'none',
     mel: 'C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2 | G4 G4 F4 F4 | E4 E4 D4:2 | G4 G4 F4 F4 | E4 E4 D4:2 | C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2',
     chords: 'C:4 | F:2 C:2 | F:2 C:2 | G:2 C:2 | C:2 F:2 | C:2 G:2 | C:2 F:2 | C:2 G:2 | C:4 | F:2 C:2 | F:2 C:2 | G:2 C:2'
   },
   {
-    id: 'birthday', name: 'Chúc mừng sinh nhật', by: 'Mildred & Patty Hill', diff: 1, bpm: 100, meter: 3, tr: 0, style: 'waltz', perc: 'none',
+    id: 'birthday', name: 'Chúc mừng sinh nhật', by: 'Mildred & Patty Hill', diff: 1, bpm: 94, meter: 3, tr: 0, style: 'waltz', perc: 'none',
     mel: 'R:2 G4:.75 G4:.25 | A4 G4 C5 | B4:2 G4:.75 G4:.25 | A4 G4 D5 | C5:2 G4:.75 G4:.25 | G5 E5 C5 | B4 A4 F5:.75 F5:.25 | E5 C5 D5 | C5:3',
     chords: '-:3 | C:3 | G:3 | G:3 | C:3 | C:3 | F:3 | C:2 G:1 | C:3'
   },
   {
-    id: 'odejoy', name: 'Khúc hoan ca', by: 'L. v. Beethoven', diff: 2, bpm: 108, meter: 4, tr: 12, style: 'pop', perc: 'none',
+    id: 'odejoy', name: 'Khúc hoan ca', by: 'L. v. Beethoven', diff: 2, bpm: 120, meter: 4, tr: 12, style: 'pop', perc: 'none',
     mel: 'E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4:1.5 D4:.5 D4:2 | E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4:1.5 C4:.5 C4:2 | D4 D4 E4 C4 | D4 E4:.5 F4:.5 E4 C4 | D4 E4:.5 F4:.5 E4 D4 | C4 D4 G3:2 | E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4:1.5 C4:.5 C4:2',
     chords: 'C:4 | G:4 | C:4 | G:4 | C:4 | G:4 | C:4 | G:2 C:2 | G:2 C:2 | G:2 C:2 | G:2 C:2 | C:2 G:2 | C:4 | G:4 | C:4 | G:2 C:2'
   },
   {
-    id: 'jingle', name: 'Tiếng chuông ngân', by: 'J. Pierpont', diff: 2, bpm: 116, meter: 4, tr: 12, style: 'pop', perc: 'bells',
+    id: 'jingle', name: 'Tiếng chuông ngân', by: 'J. Pierpont', diff: 2, bpm: 104, meter: 4, tr: 12, style: 'pop', perc: 'bells',
     mel: 'E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:.5 | E4:4 | F4 F4 F4:1.5 F4:.5 | F4 E4 E4 E4:.5 E4:.5 | E4 D4 D4 E4 | D4:2 G4:2 | E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:.5 | E4:4 | F4 F4 F4 F4 | F4 E4 E4 E4:.5 E4:.5 | G4 G4 F4 D4 | C4:4',
     chords: 'C:4 | C:4 | C:4 | C:4 | F:4 | C:4 | D7:4 | G:4 | C:4 | C:4 | C:4 | C:4 | F:4 | C:4 | G7:4 | C:4'
   },
   {
-    id: 'silent', name: 'Đêm thánh vô cùng', by: 'F. X. Gruber', diff: 2, bpm: 84, meter: 3, tr: 0, style: 'waltz', perc: 'none',
+    id: 'silent', name: 'Đêm thánh vô cùng', by: 'F. X. Gruber', diff: 2, bpm: 66, meter: 3, tr: 0, style: 'waltz', perc: 'none',
     mel: 'G4:1.5 A4:.5 G4 | E4:3 | G4:1.5 A4:.5 G4 | E4:3 | D5:2 D5 | B4:3 | C5:2 C5 | G4:3 | A4:2 A4 | C5:1.5 B4:.5 A4 | G4:1.5 A4:.5 G4 | E4:3 | A4:2 A4 | C5:1.5 B4:.5 A4 | G4:1.5 A4:.5 G4 | E4:3 | D5:2 D5 | F5:1.5 D5:.5 B4 | C5:3 | E5:3 | C5:1.5 G4:.5 E4 | G4:1.5 F4:.5 D4 | C4:3',
     chords: 'C:3 | C:3 | C:3 | C:3 | G:3 | G:3 | C:3 | C:3 | F:3 | F:3 | C:3 | C:3 | F:3 | F:3 | C:3 | C:3 | G:3 | G7:3 | C:3 | C:3 | C:3 | G:3 | C:3'
   },
   {
-    id: 'canon', name: 'Canon cung Rê', by: 'J. Pachelbel', diff: 3, bpm: 76, meter: 4, tr: 0, style: 'arp', arpStep: .5, arpLen: 4, perc: 'none',
+    id: 'canon', name: 'Canon cung Rê', by: 'J. Pachelbel', diff: 3, bpm: 64, meter: 4, tr: 0, style: 'arp', arpStep: .5, arpLen: 4, perc: 'none',
     mel: 'F#5:2 E5:2 | D5:2 C#5:2 | B4:2 A4:2 | B4:2 C#5:2 | D5:2 C#5:2 | B4:2 A4:2 | G4:2 F#4:2 | G4:2 E4:2 | D4 F#4 A4 G4 | F#4 D4 F#4 E4 | D4 B3 D4 A4 | G4 B4 A4 G4 | F#4 D4 E4 C#5 | D5 F#5 A5 A4 | B4 G4 A4 F#4 | E4:2 A4:2 | D5:4',
     chords: 'D:2 A:2 | Bm:2 F#m:2 | G:2 D:2 | G:2 A:2 | D:2 A:2 | Bm:2 F#m:2 | G:2 D:2 | G:2 A:2 | D:2 A:2 | Bm:2 F#m:2 | G:2 D:2 | G:2 A:2 | D:2 A:2 | Bm:2 F#m:2 | G:2 D:2 | G:2 A:2 | D:4'
   },
@@ -65,17 +65,17 @@ window.NC_SONGS = [
     chords: 'C:4 | F:2 C:2 | C:2 G:2 | C:4 | C:4 | F:2 C:2 | C:2 G:2 | C:4 | C:4 | C:4 | C:4 | C:4 | C:4 | F:2 C:2 | C:2 G:2 | C:4'
   },
   {
-    id: 'brahms', name: 'Khúc ru', by: 'J. Brahms', diff: 2, bpm: 96, meter: 3, tr: 0, style: 'waltz', perc: 'none',
+    id: 'brahms', name: 'Khúc ru', by: 'J. Brahms', diff: 2, bpm: 66, meter: 3, tr: 0, style: 'waltz', perc: 'none',
     mel: 'R:2 E4:.5 E4:.5 | G4:2 E4:.5 E4:.5 | G4:2 E4:.5 G4:.5 | C5 B4:1.5 A4:.5 | A4 G4 D4:.5 E4:.5 | F4 D4 D4:.5 E4:.5 | F4:2 D4:.5 F4:.5 | B4:.5 A4:.5 G4 B4 | C5:2 C4:.5 C4:.5 | C5:2 A4:.5 F4:.5 | G4:2 E4:.5 C4:.5 | F4 G4 A4 | G4:2 C4:.5 C4:.5 | C5:2 A4:.5 F4:.5 | G4:2 E4:.5 C4:.5 | F4 E4 D4 | C4:3',
     chords: '-:3 | C:3 | C:3 | C:3 | G:3 | G7:3 | G7:3 | G:3 | C:3 | F:3 | C:3 | G:3 | C:3 | F:3 | C:3 | G:3 | C:3'
   },
   {
-    id: 'grace', name: 'Ơn phúc diệu kỳ', by: 'Giai điệu dân gian', diff: 2, bpm: 84, meter: 3, tr: 12, style: 'waltz', perc: 'none',
+    id: 'grace', name: 'Ơn phúc diệu kỳ', by: 'Giai điệu dân gian', diff: 2, bpm: 78, meter: 3, tr: 12, style: 'waltz', perc: 'none',
     mel: 'R:2 G3 | C4:2 E4:.5 C4:.5 | E4:2 D4 | C4:2 A3 | G3:2 G3 | C4:2 E4:.5 C4:.5 | E4:2 D4 | G4:2 E4 | G4:2 E4:.5 C4:.5 | E4:2 D4 | C4:2 A3 | G3:2 G3 | C4:2 E4:.5 C4:.5 | E4:2 D4 | C4:3',
     chords: '-:3 | C:3 | C:3 | F:3 | C:3 | C:3 | G:3 | G:3 | C:3 | C:3 | F:3 | C:3 | C:3 | G:3 | C:3'
   },
   {
-    id: 'auld', name: 'Bài ca tiễn năm cũ', by: 'Dân ca Scotland', diff: 2, bpm: 92, meter: 4, tr: 0, style: 'pop', perc: 'none',
+    id: 'auld', name: 'Bài ca tiễn năm cũ', by: 'Dân ca Scotland', diff: 2, bpm: 80, meter: 4, tr: 0, style: 'pop', perc: 'none',
     mel: 'R:3 G3 | C4:1.5 C4:.5 C4 E4 | D4:1.5 C4:.5 D4 E4:.5 D4:.5 | C4:1.5 C4:.5 E4 G4 | A4:3 A4 | G4:1.5 E4:.5 E4 C4 | D4:1.5 C4:.5 D4 E4:.5 D4:.5 | C4:1.5 A3:.5 A3 G3 | C4:3 A4 | G4:1.5 E4:.5 E4 C4 | D4:1.5 C4:.5 D4 A4 | G4:1.5 E4:.5 E4 G4 | A4:3 C5 | G4:1.5 E4:.5 E4 C4 | D4:1.5 C4:.5 D4 E4:.5 D4:.5 | C4:1.5 A3:.5 A3 G3 | C4:4',
     chords: '-:4 | C:4 | G:4 | C:4 | F:4 | C:4 | G:4 | F:4 | C:4 | C:4 | G:4 | C:4 | F:4 | C:4 | G:4 | F:4 | C:4'
   },
@@ -105,12 +105,12 @@ window.NC_SONGS = [
     chords: 'E:4 | Am:4 | E:4 | Am:4 | Dm:4 | C:4 | E:4 | Am:4 | E:4 | Am:4 | E:4 | Am:4 | Dm:4 | C:4 | E:4 | Am:4'
   },
   {
-    id: 'greensleeves', name: 'Tay áo xanh', by: 'Dân ca Anh', diff: 3, bpm: 100, meter: 3, tr: 0, style: 'waltz', perc: 'none',
+    id: 'greensleeves', name: 'Tay áo xanh', by: 'Dân ca Anh', diff: 3, bpm: 90, meter: 3, tr: 0, style: 'waltz', perc: 'none',
     mel: 'R:2 A4 | C5:2 D5 | E5:1.5 F5:.5 E5 | D5:2 B4 | G4:1.5 A4:.5 B4 | C5:2 A4 | A4:1.5 G#4:.5 A4 | B4:2 G#4 | E4:2 A4 | C5:2 D5 | E5:1.5 F5:.5 E5 | D5:2 B4 | G4:1.5 A4:.5 B4 | C5:1.5 B4:.5 A4 | G#4:1.5 F#4:.5 G#4 | A4:3 | A4:3',
     chords: '-:3 | Am:3 | C:3 | G:3 | Em:3 | Am:3 | E:3 | E:3 | Am:3 | Am:3 | C:3 | G:3 | Em:3 | Am:3 | E:3 | Am:3 | Am:3'
   },
   {
-    id: 'minuet', name: 'Minuet cung Sol', by: 'C. Petzold', diff: 3, bpm: 112, meter: 3, tr: 0, style: 'waltz', perc: 'none',
+    id: 'minuet', name: 'Minuet cung Sol', by: 'C. Petzold', diff: 3, bpm: 120, meter: 3, tr: 0, style: 'waltz', perc: 'none',
     mel: 'D5 G4:.5 A4:.5 B4:.5 C5:.5 | D5 G4 G4 | E5 C5:.5 D5:.5 E5:.5 F#5:.5 | G5 G4 G4 | C5 D5:.5 C5:.5 B4:.5 A4:.5 | B4 C5:.5 B4:.5 A4:.5 G4:.5 | F#4 G4:.5 A4:.5 B4:.5 G4:.5 | A4:3 | D5 G4:.5 A4:.5 B4:.5 C5:.5 | D5 G4 G4 | E5 C5:.5 D5:.5 E5:.5 F#5:.5 | G5 G4 G4 | C5 D5:.5 C5:.5 B4:.5 A4:.5 | B4 C5:.5 B4:.5 A4:.5 G4:.5 | A4 B4:.5 A4:.5 G4:.5 F#4:.5 | G4:3',
     chords: 'G:3 | G:3 | C:3 | G:3 | C:3 | G:3 | D:3 | D:3 | G:3 | G:3 | C:3 | G:3 | C:3 | G:3 | D:3 | G:3'
   },
