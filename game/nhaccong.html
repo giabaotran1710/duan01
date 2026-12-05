@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<script src="../shared/js/maintenance.js?v=20261123a" data-game="nhaccong"></script>
+<script src="../shared/js/scene.js" data-game="nhaccong"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2a0f14">
+<title>Nhạc công</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600;1,800&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap">
+<style>
+:root{--vel:#2a0f14;--vel2:#4a141c;--red:#8c1d27;--gold:#e9bf6a;--gold2:#ffdf9a;--paper:#f4ead3;--ink:#1d1512;--mut:#9b8166;
+  --serif:'Playfair Display',Georgia,'Times New Roman',serif;--sans:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--sans);color:var(--paper);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 70%,rgba(0,0,0,.6)),
+    repeating-linear-gradient(90deg,#3a1118 0 18px,#521820 30px,#3a1118 46px,#2a0c12 58px,#3a1118 70px),var(--vel)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.scr{position:fixed;inset:0;display:none}
+.scr.on{display:block}
+
+/* ---------- Tờ chương trình (menu) ---------- */
+#menu{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(18px + env(safe-area-inset-top)) 14px calc(56px + env(safe-area-inset-bottom))}
+.prog{max-width:560px;margin:0 auto;background:var(--paper);color:var(--ink);border-radius:4px;position:relative;
+  box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 6px #e3d3b0,0 0 0 7px #b99a62;padding:30px 22px 22px}
+.prog::before{content:"";position:absolute;inset:10px;border:1px solid #b99a62;pointer-events:none}
+.prog h1{font-family:var(--serif);font-weight:800;font-style:italic;font-size:44px;text-align:center;letter-spacing:.5px;line-height:1}
+.prog .sub{text-align:center;font:600 11px var(--sans);letter-spacing:4px;text-transform:uppercase;color:#8a6a45;margin-top:8px}
+.orn{display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:#a2804f}
+.orn::before,.orn::after{content:"";flex:1;height:1px;background:currentColor}
+.orn b{font:italic 600 14px var(--serif);color:#6b4b2c;white-space:nowrap}
+.inst{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.inst button{padding:7px 14px;border:1.5px solid #b99a62;border-radius:999px;font:700 13px var(--sans);color:#6b4b2c;background:#fbf4e3}
+.inst button.on{background:var(--red);border-color:var(--red);color:#fff3dc;box-shadow:0 2px 0 #4a0e14}
+.songs{list-style:none;margin-top:4px}
+.song{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;padding:11px 4px;border-bottom:1px dotted #c7ad7c;cursor:pointer}
+.song:last-child{border-bottom:0}
+.song .no{font:italic 800 22px var(--serif);color:#b4884a;text-align:center}
+.song .t{font:700 16px var(--serif);line-height:1.2}
+.song .by{font:500 11.5px var(--sans);color:#8a6a45;margin-top:2px}
+.song .by i{font-style:normal;color:#b4884a;letter-spacing:1px;margin-left:6px}
+.song .r{display:flex;align-items:center;gap:6px}
+.seal{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 15px var(--serif);color:#fff3dc;
+  background:radial-gradient(circle at 35% 30%,#c0392f,#7a1219);box-shadow:0 0 0 2px #e9c79a inset,0 2px 4px rgba(0,0,0,.25)}
+.seal.none{background:none;box-shadow:0 0 0 1.5px #d2b98a inset;color:#c7ad7c;font-size:12px}
+.ear{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #c7ad7c;color:#8a6a45}
+.ear svg{width:16px;height:16px}
+.ear.play{background:#6b4b2c;color:#fff3dc;border-color:#6b4b2c}
+.song:active{background:#efe2c2}
+.free{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:6px;padding:14px;border:1.5px dashed #b99a62;border-radius:6px;
+  font:700 15px var(--serif);color:#6b4b2c;background:repeating-linear-gradient(135deg,#f7efdc 0 8px,#f1e5c8 8px 16px)}
+.foot{text-align:center;font:500 11px var(--sans);color:#8a6a45;margin-top:14px}
+.foot b{color:var(--red)}
+.credit{text-align:center;font:500 9.5px/1.4 var(--sans);color:#a08866;margin-top:8px}
+.load{position:fixed;inset:0;display:none;place-items:center;background:rgba(20,6,9,.7);z-index:50}
+.load.on{display:grid}
+.load div{font:italic 600 18px var(--serif);color:var(--gold2);text-align:center}
+.load small{display:block;font:500 12px var(--sans);color:#e7cfa8;margin-top:8px;font-style:normal}
+
+/* ---------- Sân khấu (chơi theo bài) ---------- */
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.marq{position:absolute;left:0;right:0;top:calc(8px + env(safe-area-inset-top));text-align:center;pointer-events:none}
+.marq .t{font:italic 800 19px var(--serif);color:var(--gold2);text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.marq .by{font:600 10px var(--sans);letter-spacing:3px;text-transform:uppercase;color:#d9b88a;opacity:.8}
+.tally{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));text-align:right;pointer-events:none}
+.tally b{display:block;font:800 22px var(--serif);color:#fff3dc;font-variant-numeric:tabular-nums}
+.tally span{font:600 10px var(--sans);letter-spacing:2px;color:#d9b88a}
+.pz{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;
+  background:rgba(20,6,9,.55);border:1.5px solid rgba(233,191,106,.6);display:grid;place-items:center;z-index:5}
+.pz svg{width:16px;height:16px;fill:var(--gold2)}
+.keys{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));text-align:center;font:600 11px var(--sans);color:#d9b88a;opacity:.7;pointer-events:none}
+.card{position:absolute;inset:0;display:none;place-items:center;background:rgba(20,6,9,.72);z-index:20;padding:20px}
+.card.on{display:grid}
+.card .box{width:min(380px,100%);background:var(--paper);color:var(--ink);border-radius:4px;padding:22px 20px 18px;text-align:center;position:relative;
+  box-shadow:0 0 0 5px #e3d3b0,0 0 0 6px #b99a62,0 20px 50px rgba(0,0,0,.6)}
+.card h2{font:italic 800 26px var(--serif)}
+.card p{font:500 13px var(--sans);color:#6b4b2c;margin-top:4px}
+.bigseal{width:92px;height:92px;margin:14px auto 8px;border-radius:50%;display:grid;place-items:center;font:800 44px var(--serif);color:#fff3dc;
+  background:radial-gradient(circle at 35% 30%,#c8402f,#6e0f17);box-shadow:0 0 0 4px #e9c79a inset,0 0 0 7px #c0392f inset,0 6px 14px rgba(0,0,0,.35);transform:rotate(-8deg)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.stats div{border:1px solid #d6bf92;border-radius:4px;padding:6px 2px}
+.stats b{display:block;font:800 19px var(--serif)}
+.stats span{font:600 10.5px var(--sans);color:#8a6a45}
+.sc{font:800 30px var(--serif);color:var(--red);font-variant-numeric:tabular-nums}
+.sc small{display:block;font:600 11px var(--sans);color:#8a6a45}
+.row{display:flex;gap:8px;margin-top:14px}
+.row button{flex:1;padding:12px 8px;border-radius:4px;font:700 14px var(--sans);border:1.5px solid #b99a62;color:#6b4b2c}
+.row button.pri{background:var(--red);border-color:var(--red);color:#fff3dc}
+
+/* ---------- Phòng tập tự do ---------- */
+#free{display:none;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(26px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+#free.on{display:flex}
+.fbar{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding-left:110px;min-height:40px}
+.fbar .tabs{display:flex;gap:4px;background:rgba(0,0,0,.35);padding:4px;border-radius:999px;border:1px solid rgba(233,191,106,.35)}
+.fbar .tabs button{padding:7px 12px;border-radius:999px;font:700 12.5px var(--sans);color:#e7cfa8}
+.fbar .tabs button.on{background:var(--gold);color:#2a0f14}
+.fbar .back{padding:8px 10px;font:italic 600 13px var(--serif);color:var(--gold2)}
+.fbody{flex:1;position:relative;margin-top:10px;min-height:0}
+.pane{position:absolute;inset:0;display:none}
+.pane.on{display:flex}
+.cap{position:absolute;left:0;right:0;top:0;text-align:center;font:italic 600 14px var(--serif);color:#e7cfa8;opacity:.8;pointer-events:none}
+
+/* piano */
+#pPiano{align-items:flex-end;justify-content:center}
+.kb{position:relative;width:100%;height:min(62%,320px);touch-action:none;display:flex;border-top:10px solid #120507;border-radius:6px 6px 4px 4px;
+  box-shadow:0 -2px 0 #6e3a1f,0 18px 40px rgba(0,0,0,.5);background:#120507}
+.wk{flex:1;position:relative;background:linear-gradient(180deg,#e9e2d2,#fffdf6 70%,#efe6d2);border-right:1px solid #b9ab92;border-radius:0 0 5px 5px;
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font:600 10px var(--sans);color:#a89678}
+.wk.dn{background:linear-gradient(180deg,#d9cdb2,#f1e7cf);box-shadow:inset 0 4px 8px rgba(0,0,0,.18)}
+.bk{position:absolute;top:0;height:60%;background:linear-gradient(180deg,#2a2220,#0e0a09 85%,#3a302c);border-radius:0 0 4px 4px;z-index:2;
+  box-shadow:0 3px 4px rgba(0,0,0,.5),inset 0 -6px 0 #1a1311}
+.bk.dn{background:linear-gradient(180deg,#1a1311,#050303);box-shadow:inset 0 -2px 0 #1a1311}
+.kb .lbl{pointer-events:none}
+
+/* guitar */
+#pGuitar{flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.neck{width:100%;max-width:720px;height:62px;border-radius:6px;position:relative;background:linear-gradient(180deg,#5a3418,#3e220e);box-shadow:0 8px 20px rgba(0,0,0,.4);overflow:hidden}
+.neck i{position:absolute;left:0;right:0;height:1.5px;background:linear-gradient(90deg,#d8c08a,#fff3c8,#d8c08a);transition:transform .08s}
+.neck i.ring{animation:str .32s ease-out}
+@keyframes str{0%{transform:translateY(-1.5px)}25%{transform:translateY(1.5px)}50%{transform:translateY(-1px)}100%{transform:none}}
+.chords{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:720px;touch-action:none}
+.ch{aspect-ratio:1.5;border-radius:12px;background:radial-gradient(circle at 50% 40%,#d39b54,#8a5426);box-shadow:inset 0 0 0 3px #3e220e,inset 0 0 0 5px #c48a48,0 6px 0 #3e220e;
+  display:grid;place-items:center;font:800 24px var(--serif);color:#2a140a;position:relative}
+.ch small{position:absolute;bottom:6px;font:600 9.5px var(--sans);color:#4d2c12;opacity:.8}
+.ch.dn{transform:translateY(3px);box-shadow:inset 0 0 0 3px #3e220e,inset 0 0 0 5px #f0c070,0 3px 0 #3e220e}
+
+/* sáo */
+#pFlute{align-items:center;justify-content:center}
+.flute{width:100%;max-width:820px;height:88px;border-radius:44px;position:relative;touch-action:none;
+  background:linear-gradient(180deg,#e8c77d,#c79a4b 45%,#9c7330);box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 3px 0 rgba(255,255,255,.35);
+  display:flex;align-items:center;justify-content:flex-end;gap:2.2%;padding:0 4% 0 22%}
+.flute::before{content:"";position:absolute;left:7%;top:50%;width:26px;height:18px;margin-top:-9px;border-radius:50%;background:#2a1608;box-shadow:inset 0 3px 3px #000}
+.flute::after{content:"";position:absolute;left:17%;top:0;bottom:0;width:7px;background:#6b3f1a;opacity:.5}
+.hole{width:9%;max-width:58px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#1a0e05 55%,#7a5626 58%,#c79a4b 72%);position:relative}
+.hole b{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);font:700 12px var(--sans);color:#e7cfa8;white-space:nowrap}
+.hole.dn{background:radial-gradient(circle,#f1d6a0 50%,#7a5626 56%,#c79a4b 72%)}
+
+/* bộ gõ */
+#pDrum{align-items:center;justify-content:center}
+.kit{position:relative;width:min(100%,calc((100vh - 110px) * 1.3));aspect-ratio:1.3;max-height:100%;touch-action:none}
+.pad{position:absolute;border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center;font:700 clamp(9px,1.6vw,13px) var(--sans);text-align:center;line-height:1.15}
+.pad.dr{background:radial-gradient(circle,#f4ecd9 0 62%,#d9ccb0 64%,#7f1d25 66% 80%,#c9a258 82% 86%,#5a1219 88%);color:#5a1219}
+.pad.cy{background:repeating-radial-gradient(circle,#e9c46a 0 3px,#c99b3a 4px 6px),#d4a84a;color:#3a2606;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.pad.sm{background:radial-gradient(circle at 40% 35%,#c58c4a,#7a4a1e);color:#fff3dc;border-radius:14px}
+.pad.dn{filter:brightness(1.25);transform:translate(-50%,-50%) scale(.95)}
+.pad span{pointer-events:none;padding:4px}
+@media (orientation:landscape) and (max-height:500px){
+  .kb{height:78%}
+  .flute{height:72px}
+  .chords{grid-template-columns:repeat(8,1fr);gap:8px}
+  .ch{aspect-ratio:.8}
+  .neck{height:48px}
+}
+@media (prefers-reduced-motion:reduce){.neck i.ring{animation:none}}
+</style>
+<link rel="stylesheet" href="../shared/css/footer.css?v=20261027174003">
+</head>
+<body>
+
+<!-- Tờ chương trình -->
+<section class="scr on" id="menu">
+  <div class="prog">
+    <h1>Nhạc công</h1>
+    <div class="sub">Đêm hòa nhạc · Tiếng đàn thật</div>
+    <div class="orn"><b>Nhạc cụ biểu diễn</b></div>
+    <div class="inst" id="instPick">
+      <button data-i="piano">Piano</button><button data-i="guitar">Guitar</button><button data-i="flute">Sáo</button>
+    </div>
+    <div class="orn"><b>Chương trình</b></div>
+    <ol class="songs" id="songs"></ol>
+    <div class="orn"><b>Ngoài chương trình</b></div>
+    <button class="free" id="goFree">Phòng tập tự do</button>
+    <div class="foot">Tổng điểm: <b id="total">0</b></div>
+    <div class="credit">Tiếng đàn thu từ nhạc cụ thật: Salamander Grand Piano (Alexander Holm), tonejs-instruments (N. Brosowsky, Đại học Iowa), giấy phép CC BY 3.0 · Bộ gõ VSCO 2 CE, CC0.</div>
+  </div>
+</section>
+
+<!-- Sân khấu -->
+<section class="scr" id="stage">
+  <canvas id="cv" aria-label="Khuông nhạc" role="img"></canvas>
+  <div class="marq"><div class="t" id="sT"></div><div class="by" id="sB"></div></div>
+  <div class="tally"><b id="sScore">0</b><span id="sCombo"></span></div>
+  <button class="pz" id="pauseBtn" aria-label="Tạm dừng"><svg viewBox="0 0 16 16"><rect x="3" y="2" width="3.6" height="12" rx="1"/><rect x="9.4" y="2" width="3.6" height="12" rx="1"/></svg></button>
+  <div class="keys" id="keyHint">Chạm vào hàng có nốt khi nốt chạm vạch vàng · Bàn phím D F J K</div>
+  <div class="card" id="pauseCard"><div class="box">
+    <h2>Tạm nghỉ</h2><p>Dàn nhạc đang chờ bạn.</p>
+    <div class="row"><button id="pzQuit">Về chương trình</button><button id="pzRetry">Chơi lại</button></div>
+    <div class="row"><button class="pri" id="pzGo">Tiếp tục</button></div>
+  </div></div>
+  <div class="card" id="endCard"><div class="box">
+    <h2 id="eT"></h2><p id="eP"></p>
+    <div class="bigseal" id="eG">A</div>
+    <div class="sc" id="eS">0<small>điểm</small></div>
+    <div class="stats"><div><b id="ePf">0</b><span>Tuyệt</span></div><div><b id="eGd">0</b><span>Tốt</span></div><div><b id="eMs">0</b><span>Trượt</span></div></div>
+    <p id="eC"></p>
+    <div class="row"><button id="eQuit">Chương trình</button><button class="pri" id="eRetry">Diễn lại</button></div>
+  </div></div>
+</section>
+
+<!-- Phòng tập tự do -->
+<section class="scr" id="free">
+  <div class="fbar">
+    <div class="tabs" id="fTabs"><button data-p="piano">Piano</button><button data-p="guitar">Guitar</button><button data-p="flute">Sáo</button><button data-p="drum">Trống</button></div>
+    <button class="back" id="fBack">Chương trình</button>
+  </div>
+  <div class="fbody">
+    <div class="pane" id="pPiano"><div class="cap">Lướt ngón qua phím để đàn liền tiếng</div><div class="kb" id="kb"></div></div>
+    <div class="pane" id="pGuitar">
+      <div class="neck" id="neck"></div>
+      <div class="chords" id="chords"></div>
+      <div class="cap" style="position:static">Chạm để quạt xuống, vuốt lên để quạt ngược</div>
+    </div>
+    <div class="pane" id="pFlute"><div class="cap">Giữ lỗ để ngân dài</div><div class="flute" id="flute"></div></div>
+    <div class="pane" id="pDrum"><div class="kit" id="kit"></div></div>
+  </div>
+</section>
+
+<div class="load" id="load"><div>Đang lên dây đàn…<small id="loadPct"></small></div></div>
+
+<footer class="tbFooter" id="footer">Version: D20261205100000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+
+<script src="../shared/js/scores.js?v=20261116a"></script>
+<script src="nhaccong/nhaccong-songs.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var SONGS = window.NC_SONGS;
+  var SAVE_KEY = 'nhaccong_v1';
+  var save = (function () { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } })();
+  save.best = save.best || {}; save.inst = save.inst || 'piano';
+  function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+
+  /* ================= ÂM THANH ================= */
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ctx = null, master = null, buses = {};
+  var NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  function midiOf(n) { var m = /^([A-G])(#|s|b)?(-?\d)$/.exec(n); return 12 * (+m[3] + 1) + NOTE[m[1]] + (m[2] === '#' || m[2] === 's' ? 1 : m[2] === 'b' ? -1 : 0); }
+  // Mẫu thu nhạc cụ thật, mỗi ~3 nửa cung một mẫu, nốt ở giữa thì đổi tốc độ phát
+  var INST = {
+    piano: { dir: 'piano', notes: 'C3 Ds3 Fs3 A3 C4 Ds4 Fs4 A4 C5 Ds5 Fs5 A5 C6', vol: .9, rel: .35 },
+    guitar: { dir: 'guitar', notes: 'E2 G2 As2 Cs3 E3 G3 As3 Cs4 E4 G4 As4 Cs5', vol: .95, rel: .25 },
+    flute: { dir: 'flute', notes: 'C4 E4 A4 C5 E5 A5 C6 E6 A6', vol: .75, rel: .12 },
+    perc: { dir: 'perc', names: 'kick snare ride crash tamb conga tumba claves cowbell triangle timpani', vol: .9, rel: .2 }
+  };
+  var buf = {}, loading = {};
+  function ensureCtx() {
+    if (ctx) { if (ctx.state === 'suspended' && !paused) ctx.resume(); return ctx; }
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    ctx = new AC({ latencyHint: 'interactive' });
+    master = ctx.createGain(); master.gain.value = .9;
+    var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 4; comp.attack.value = .003; comp.release.value = .2;
+    master.connect(comp); comp.connect(ctx.destination);
+    Object.keys(INST).forEach(function (k) { var g = ctx.createGain(); g.gain.value = INST[k].vol; g.connect(master); buses[k] = g; });
+    var b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0);
+    return ctx;
+  }
+  function load(names, onProg) {
+    ensureCtx();
+    var jobs = [];
+    names.forEach(function (k) {
+      if (buf[k]) return;
+      if (!loading[k]) {
+        var I = INST[k], list = (I.notes || I.names).split(' ');
+        var got = {};
+        loading[k] = Promise.all(list.map(function (n) {
+          return fetch('../audio/nhaccong/' + I.dir + '/' + n + '.mp3?v=1').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+            .then(function (ab) { return new Promise(function (ok, no) { ctx.decodeAudioData(ab, ok, no); }); })
+            .then(function (b) { got[I.notes ? midiOf(n) : n] = b; if (onProg) onProg(); });
+        })).then(function () { buf[k] = got; if (I.notes) buf[k]._keys = Object.keys(got).filter(function (x) { return x[0] !== '_'; }).map(Number).sort(function (a, b) { return a - b; }); })
+          .catch(function (e) { loading[k] = null; throw e; });
+      }
+      jobs.push(loading[k]);
+    });
+    return Promise.all(jobs);
+  }
+  function countFiles(names) { return names.reduce(function (s, k) { return s + (buf[k] ? 0 : (INST[k].notes || INST[k].names).split(' ').length); }, 0); }
+  function withLoad(names, then) {
+    names = names.filter(function (k, i) { return names.indexOf(k) === i; });
+    var total = countFiles(names), done = 0;
+    if (!total) { then(); return; }
+    $('load').classList.add('on'); $('loadPct').textContent = '0%';
+    load(names, function () { done++; $('loadPct').textContent = Math.round(done / total * 100) + '%'; })
+      .then(function () { $('load').classList.remove('on'); then(); })
+      .catch(function () { $('loadPct').textContent = 'Không tải được tiếng đàn. Kiểm tra mạng rồi thử lại.'; setTimeout(function () { $('load').classList.remove('on'); }, 2200); });
+  }
+  // phát một nốt; trả về giọng để có thể buông (tắt tiếng như nhấc ngón)
+  function note(inst, midi, t, vel) {
+    var B = buf[inst]; if (!B) return null;
+    var ks = B._keys, s = ks[0];
+    for (var i = 0; i < ks.length; i++) if (Math.abs(ks[i] - midi) < Math.abs(s - midi)) s = ks[i];
+    var src = ctx.createBufferSource(); src.buffer = B[s]; src.playbackRate.value = Math.pow(2, (midi - s) / 12);
+    var g = ctx.createGain(); g.gain.value = vel == null ? .8 : vel;
+    src.connect(g); g.connect(buses[inst]);
+    t = Math.max(t || 0, ctx.currentTime); src.start(t);
+    return { src: src, g: g, inst: inst };
+  }
+  function hit(name, t, vel) {
+    var B = buf.perc; if (!B || !B[name]) return;
+    var src = ctx.createBufferSource(); src.buffer = B[name];
+    var g = ctx.createGain(); g.gain.value = vel == null ? .8 : vel;
+    src.connect(g); g.connect(buses.perc); src.start(Math.max(t || 0, ctx.currentTime));
+  }
+  function release(v, t, rel) {
+    if (!v) return;
+    t = Math.max(t || 0, ctx.currentTime); rel = rel || INST[v.inst].rel;
+    try { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, rel / 3); v.src.stop(t + rel * 2 + .05); } catch (e) {}
+  }
+
+  /* ================= BÀI HÁT ================= */
+  var SOL = ['Đô', 'Đô#', 'Rê', 'Rê#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+  function parseSeq(str, isChord) {
+    var out = [], b = 0;
+    str.split(/\s+/).forEach(function (tk) {
+      if (!tk || tk === '|') return;
+      var p = tk.split(':'), d = p[1] ? parseFloat(p[1]) : 1;
+      if (p[0] !== 'R' && p[0] !== '-') out.push(isChord ? { b: b, d: d, c: p[0] } : { b: b, d: d, m: midiOf(p[0]) });
+      b += d;
+    });
+    out.len = b; return out;
+  }
+  function chordNotes(c) {
+    var m = /^([A-G])(#|b)?(m)?(7)?$/.exec(c), r = NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+    var iv = [0, m[3] ? 3 : 4, 7]; if (m[4]) iv.push(10);
+    return { r: (r + 12) % 12, iv: iv };
+  }
+  function shiftFor(song, inst) {
+    var ms = parseSeq(song.mel).map(function (n) { return n.m + song.tr; });
+    var lo = Math.min.apply(null, ms), hi = Math.max.apply(null, ms);
+    if (inst === 'flute' && lo < 64) return 12;
+    if (inst === 'guitar' && hi > 78) return -12;
+    return 0;
+  }
+  function buildSong(song, inst) {
+    var spb = 60 / song.bpm, sh = song.tr + shiftFor(song, inst);
+    var mel = parseSeq(song.mel), ch = parseSeq(song.chords, true);
+    var pitches = []; mel.forEach(function (n) { if (pitches.indexOf(n.m) < 0) pitches.push(n.m); }); pitches.sort(function (a, b) { return a - b; });
+    var notes = mel.map(function (n, i) {
+      var rk = pitches.indexOf(n.m), lane = pitches.length <= 4 ? Math.round(rk * 3 / Math.max(1, pitches.length - 1)) : Math.min(3, Math.floor(rk * 4 / pitches.length));
+      var dur = n.d * spb;
+      return { i: i, t: n.b * spb, dur: dur, m: n.m + sh, lane: lane, hold: dur >= .9, name: SOL[(n.m % 12)], st: 0, held: false, v: null, fx: 0 };
+    });
+    var acc = inst === 'flute' ? 'piano' : inst, ev = [];
+    ch.forEach(function (c) {
+      var cn = chordNotes(c.c), root = 48 + cn.r; if (root > 52) root -= 12;
+      if (acc === 'guitar') root = 40 + cn.r + (cn.r < 4 ? 12 : 0);
+      var tri = cn.iv.map(function (x) { var v = 60 + cn.r + x; while (v > 69) v -= 12; while (v < 55) v += 12; return v; });
+      if (song.style === 'arp') {
+        var pat = [root, root + 7, root + 12, root + 12 + cn.iv[1]];
+        for (var k = 0; k < song.arpLen && k * song.arpStep < c.d - 1e-6; k++) ev.push({ b: c.b + k * song.arpStep, k: 'n', m: pat[k % pat.length], v: k ? .26 : .36, r: Math.min(2.5, c.d * spb + .4) });
+      } else {
+        ev.push({ b: c.b, k: 'n', m: root, v: .42, r: c.d * spb + .2 });
+        var step = 1;
+        for (var s = (c.d > 1 ? 1 : 0); s < c.d - 1e-6; s += step) {
+          tri.forEach(function (m, j) { ev.push({ b: c.b + s + (acc === 'guitar' ? j * .03 : 0), k: 'n', m: m, v: .17, r: spb * .9 }); });
+        }
+      }
+    });
+    var len = mel.len, meter = song.meter;
+    if (song.perc === 'bells') {
+      for (var bb = 0; bb < len - 1e-6; bb += 1) {
+        var inBar = bb % meter;
+        if (inBar === 0) hitEv(bb, 'kick', .55);
+        if (inBar === 1 || inBar === 3) hitEv(bb, 'tamb', .38);
+        if (inBar === 0 && (bb / meter) % 4 === 0) hitEv(bb, 'triangle', .25);
+      }
+      hitEv(len - meter, 'crash', .35);
+    }
+    function hitEv(b, n, v) { ev.push({ b: b, k: 'p', n: n, v: v }); }
+    // đếm nhịp vào bài
+    var lead = meter < 2 ? 3 : meter;
+    for (var q = 0; q < lead; q++) ev.push({ b: -lead + q, k: 'p', n: 'claves', v: q ? .32 : .45 });
+    ev.forEach(function (e) { e.t = e.b * spb; }); ev.sort(function (a, b) { return a.t - b.t; });
+    return { notes: notes, ev: ev, spb: spb, lead: lead * spb, end: len * spb, acc: acc };
+  }
+
+  /* ================= MENU ================= */
+  var ear = '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>';
+  var earStop = '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="3.5" width="9" height="9" rx="1"/></svg>';
+  function renderMenu() {
+    var tot = 0;
+    $('songs').innerHTML = SONGS.map(function (s, i) {
+      var b = save.best[s.id]; if (b) tot += b.score;
+      return '<li class="song" data-s="' + i + '"><span class="no">' + (i + 1) + '</span><div><div class="t">' + s.name + '</div><div class="by">' + s.by +
+        '<i>' + '♪'.repeat(s.diff) + '</i></div></div><div class="r"><button class="ear" data-ear="' + i + '" aria-label="Nghe thử">' + ear + '</button>' +
+        (b ? '<span class="seal" title="' + b.score + ' điểm">' + b.grade + '</span>' : '<span class="seal none">—</span>') + '</div></li>';
+    }).join('');
+    $('total').textContent = tot.toLocaleString('vi-VN');
+    [].forEach.call($('instPick').children, function (b) { b.classList.toggle('on', b.dataset.i === save.inst); });
+    return tot;
+  }
+  $('instPick').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; save.inst = b.dataset.i; persist(); renderMenu(); });
+  $('songs').addEventListener('click', function (e) {
+    var eb = e.target.closest('.ear');
+    if (eb) { e.stopPropagation(); var i = +eb.dataset.ear; if (preview && preview.idx === i) { stopPreview(); return; } startPreview(i); return; }
+    var li = e.target.closest('.song'); if (!li) return;
+    stopPreview(); startSong(+li.dataset.s);
+  });
+  $('goFree').addEventListener('click', function () { stopPreview(); openFree(); });
+
+  function show(id) { ['menu', 'stage', 'free'].forEach(function (k) { $(k).classList.toggle('on', k === id); }); $('footer').hidden = id !== 'menu'; }
+
+  /* ---- Nghe thử: dàn nhạc tự diễn cả bài ---- */
+  var preview = null;
+  function startPreview(i) {
+    stopPreview();
+    var inst = save.inst, song = SONGS[i];
+    withLoad([inst, buildAccName(inst), 'perc'], function () {
+      var S = buildSong(song, inst), t0 = ctx.currentTime + .15 + S.lead;
+      var P = { idx: i, S: S, t0: t0, ei: 0, ni: 0, auto: true, timer: 0 };
+      preview = P;
+      P.timer = setInterval(function () { schedule(P, true); if (ctx.currentTime > t0 + S.end + .5) stopPreview(); }, 30);
+      schedule(P, true); markEar();
+    });
+  }
+  function buildAccName(inst) { return inst === 'flute' ? 'piano' : inst; }
+  function stopPreview() {
+    if (!preview) return; clearInterval(preview.timer);
+    preview.voices && preview.voices.forEach(function (v) { release(v, 0, .2); });
+    preview = null; markEar();
+  }
+  function markEar() { [].forEach.call(document.querySelectorAll('.ear'), function (b) { var on = preview && +b.dataset.ear === preview.idx; b.classList.toggle('play', !!on); b.innerHTML = on ? earStop : ear; }); }
+
+  // lên lịch đệm (và cả giai điệu khi tự diễn) trước 0,2 giây
+  function schedule(P, auto) {
+    var S = P.S, now = ctx.currentTime, horizon = now + .2;
+    P.voices = P.voices || [];
+    while (P.ei < S.ev.length && P.t0 + S.ev[P.ei].t < horizon) {
+      var e = S.ev[P.ei++], t = P.t0 + e.t;
+      if (t < now - .05) continue;
+      if (e.k === 'p') hit(e.n, t, e.v);
+      else { var v = note(S.acc, e.m, t, e.v); release(v, t + e.r); P.voices.push(v); }
+    }
+    if (auto) while (P.ni < S.notes.length && P.t0 + S.notes[P.ni].t < horizon) {
+      var n = S.notes[P.ni++], tn = P.t0 + n.t, vv = note(save.inst, n.m, tn, .85);
+      release(vv, tn + n.dur + (save.inst === 'flute' ? 0 : .25)); P.voices.push(vv);
+    }
+    if (P.voices.length > 80) P.voices.splice(0, P.voices.length - 80);
+  }
+
+  /* ================= SÂN KHẤU ================= */
+  var cv = $('cv'), g = cv.getContext('2d'), W = 0, H = 0, DPR = 1;
+  var G = null, paused = false, raf = 0;
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  function geo() {
+    var land = W > H, top = land ? Math.max(70, H * .2) : H * .2, bot = land ? H - Math.max(46, H * .12) : H * .84;
+    var lh = (bot - top) / 4, hx = Math.round(W * (land ? .16 : .17));
+    return { top: top, bot: bot, lh: lh, hx: hx, land: land };
+  }
+  function laneY(L, i) { return L.bot - (i + .5) * L.lh; }
+
+  function startSong(i) {
+    var inst = save.inst, song = SONGS[i];
+    withLoad([inst, buildAccName(inst), 'perc'], function () {
+      var S = buildSong(song, inst);
+      var minGap = 9;
+      for (var k = 1; k < S.notes.length; k++) minGap = Math.min(minGap, S.notes[k].t - S.notes[k - 1].t);
+      G = { idx: i, song: song, S: S, inst: inst, t0: 0, ei: 0, ni: 0, score: 0, combo: 0, maxCombo: 0, pf: 0, gd: 0, ms: 0, holds: 0, ghost: 0,
+        minGap: minGap, fx: [], judge: null, done: false, held: [null, null, null, null], flash: [0, 0, 0, 0] };
+      show('stage'); resize();
+      $('sT').textContent = song.name; $('sB').textContent = song.by; $('sScore').textContent = '0'; $('sCombo').textContent = '';
+      $('endCard').classList.remove('on'); $('pauseCard').classList.remove('on');
+      $('keyHint').style.display = '';
+      paused = false; if (ctx.state === 'suspended') ctx.resume();
+      G.t0 = ctx.currentTime + .25 + S.lead;
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+    });
+  }
+  function lat() { return ctx ? (ctx.outputLatency || ctx.baseLatency || 0) : 0; }
+  function songTime() { return ctx.currentTime - lat() - G.t0; }
+
+  var PERF = .075, GOOD = .145, WIN = .2;
+  function press(lane) {
+    if (!G || G.done || paused) return;
+    var t = songTime(), best = null, bd = 9;
+    for (var i = 0; i < G.S.notes.length; i++) {
+      var n = G.S.notes[i]; if (n.st || n.lane !== lane) continue;
+      var d = t - n.t; if (d < -WIN) break;
+      if (Math.abs(d) <= WIN && Math.abs(d) < bd) { bd = Math.abs(d); best = n; }
+    }
+    G.flash[lane] = 1;
+    if (!best) { // chạm hụt: không có nốt nào gần
+      G.ghost++; if (G.combo > 4) toast('Lạc nhịp', '#c9a27a'); G.combo = 0; refreshTally(); return;
+    }
+    var dt = t - best.t, q = Math.abs(dt) <= PERF ? 2 : Math.abs(dt) <= GOOD ? 1 : 0;
+    best.v = note(G.inst, best.m, 0, q ? .9 : .5);
+    if (!q) { best.st = 3; release(best.v, ctx.currentTime + .12, .1); miss(best, dt < 0 ? 'Sớm' : 'Muộn'); return; }
+    best.st = q === 2 ? 1 : 2; best.fx = 1;
+    if (q === 2) G.pf++; else G.gd++;
+    G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
+    G.score += Math.round((q === 2 ? 100 : 50) * (1 + Math.min(G.combo, 40) / 40));
+    if (best.hold) { best.held = true; G.held[lane] = best; }
+    else if (G.inst === 'flute') release(best.v, ctx.currentTime + Math.max(.18, best.dur), .1);
+    else release(best.v, ctx.currentTime + best.dur + .6);
+    toast(q === 2 ? 'Tuyệt' : 'Tốt', q === 2 ? '#ffdf9a' : '#e7cfa8');
+    burst(best.lane, q === 2);
+    refreshTally();
+  }
+  function lift(lane) {
+    if (!G) return;
+    var n = G.held[lane]; if (!n) return;
+    G.held[lane] = null; n.held = false;
+    var t = songTime(), left = n.t + n.dur - t;
+    if (left > .18) { release(n.v, 0, .08); n.cut = true; toast('Buông sớm', '#c9a27a'); }
+    else holdOk(n);
+  }
+  function holdOk(n) { if (n.hb) return; n.hb = true; G.holds++; G.score += 50; release(n.v, ctx.currentTime + (G.inst === 'flute' ? .05 : .5)); }
+  function miss(n, why) {
+    G.ms++; G.combo = 0; toast(why || 'Trượt', '#e07a6a'); refreshTally();
+  }
+  function toast(s, c) { G.judge = { s: s, c: c, t: performance.now() }; }
+  function burst(lane, big) {
+    var L = geo(), y = laneY(L, lane);
+    for (var i = 0; i < (big ? 12 : 6); i++) { var a = Math.random() * 6.283, sp = 60 + Math.random() * 140; G.fx.push({ x: L.hx, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, l: 1, c: big ? '#e9bf6a' : '#1d1512' }); }
+  }
+  function refreshTally() {
+    $('sScore').textContent = G.score.toLocaleString('vi-VN');
+    $('sCombo').textContent = G.combo >= 3 ? 'LIỀN MẠCH ×' + G.combo : '';
+  }
+
+  var lastF = 0;
+  function frame(ts) {
+    raf = requestAnimationFrame(frame);
+    if (!G) return;
+    var dt = Math.min(.05, (ts - (lastF || ts)) / 1000); lastF = ts;
+    if (!paused) {
+      schedule(G, false);
+      var t = songTime();
+      G.S.notes.forEach(function (n) {
+        if (!n.st && t - n.t > WIN) { n.st = 3; miss(n); }
+        if (n.held && t >= n.t + n.dur - .05) { n.held = false; G.held[n.lane] = null; holdOk(n); }
+      });
+      if (!G.done && t > G.S.end + .6) finish();
+    }
+    draw(paused ? 0 : dt);
+  }
+
+  function draw(dt) {
+    var L = geo(), t = G ? songTime() : 0, S = G.S;
+    g.clearRect(0, 0, W, H);
+    // tờ giấy nhạc
+    var px = 0, pw = W, pad = L.lh * .55;
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 24; g.shadowOffsetY = 8;
+    g.fillStyle = '#f4ead3'; g.fillRect(px, L.top - pad, pw, L.bot - L.top + pad * 2);
+    g.restore();
+    var grad = g.createLinearGradient(0, L.top - pad, 0, L.bot + pad);
+    grad.addColorStop(0, 'rgba(160,120,60,.12)'); grad.addColorStop(.5, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(160,120,60,.16)');
+    g.fillStyle = grad; g.fillRect(px, L.top - pad, pw, L.bot - L.top + pad * 2);
+    // tiến độ
+    var prog = Math.max(0, Math.min(1, t / S.end));
+    g.fillStyle = '#8c1d27'; g.fillRect(0, L.top - pad, W * prog, 3);
+    // tốc độ cuộn: đủ chỗ cho nốt sát nhau
+    var span = W - L.hx, v = Math.max(span / 2.3, 46 / Math.max(.12, G.minGap));
+    // vạch nhịp (ô nhịp)
+    var meter = G.song.meter < 2 ? 1.5 : G.song.meter, bar = meter * S.spb;
+    g.strokeStyle = 'rgba(29,21,18,.28)'; g.lineWidth = 1;
+    for (var bt = Math.ceil((t - L.hx / v) / bar) * bar; bt < t + span / v; bt += bar) {
+      var bx = L.hx + (bt - t) * v; g.beginPath(); g.moveTo(bx, L.top); g.lineTo(bx, L.bot); g.stroke();
+    }
+    // vệt sáng khi chạm hàng
+    for (var ln = 0; ln < 4; ln++) {
+      if (G.flash[ln] > 0) {
+        var fy = laneY(L, ln);
+        var fg = g.createLinearGradient(L.hx, 0, W, 0); fg.addColorStop(0, 'rgba(233,191,106,' + (.45 * G.flash[ln]) + ')'); fg.addColorStop(1, 'rgba(233,191,106,0)');
+        g.fillStyle = fg; g.fillRect(0, fy - L.lh / 2, W, L.lh);
+        G.flash[ln] = Math.max(0, G.flash[ln] - dt * 5);
+      }
+    }
+    // 5 dòng kẻ
+    g.strokeStyle = '#2b201b'; g.lineWidth = 1.6;
+    for (var k = 0; k <= 4; k++) { var y = L.bot - k * L.lh; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    // khoá Sol và vạch chạm
+    g.fillStyle = '#2b201b'; g.font = Math.round(L.lh * 3.3) + 'px "Times New Roman",serif'; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+    g.globalAlpha = .18; g.fillText('𝄞', L.hx * .45, L.bot + L.lh * .45); g.globalAlpha = 1;
+    g.fillStyle = '#e9bf6a'; g.fillRect(L.hx - 2.5, L.top - pad * .6, 5, L.bot - L.top + pad * 1.2);
+    g.fillStyle = '#8c1d27'; g.fillRect(L.hx - 1, L.top - pad * .6, 2, L.bot - L.top + pad * 1.2);
+    // nốt
+    var rx = Math.min(L.lh * .36, 24), ry = rx * .76;
+    for (var i = 0; i < S.notes.length; i++) {
+      var n = S.notes[i], x = L.hx + (n.t - t) * v;
+      if (x > W + rx * 2) break;
+      var xe = L.hx + (n.t + n.dur - t) * v;
+      if (xe < -rx * 2 && x < -rx * 2) continue;
+      var y = laneY(L, n.lane);
+      if (n.hold) { // đuôi ngân
+        var x0 = n.held ? L.hx : x, ok = n.st === 1 || n.st === 2;
+        g.strokeStyle = n.cut || n.st === 3 ? 'rgba(29,21,18,.25)' : ok ? '#c9962f' : '#2b201b'; g.lineWidth = ry * .7; g.lineCap = 'round';
+        if (xe > x0) { g.beginPath(); g.moveTo(x0, y); g.lineTo(xe, y); g.stroke(); }
+      }
+      if (n.st === 1 || n.st === 2) { if (!n.held) continue; x = L.hx; }
+      var a = n.st === 3 ? .3 : 1;
+      g.save(); g.translate(x, y); g.rotate(-.33); g.globalAlpha = a;
+      g.fillStyle = n.held ? '#c9962f' : '#1d1512';
+      g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 6.283); g.fill();
+      if (n.hold && !n.held) { g.fillStyle = '#f4ead3'; g.beginPath(); g.ellipse(0, 0, rx * .55, ry * .42, 0, 0, 6.283); g.fill(); }
+      g.restore();
+      if (!n.hold || n.held) {
+        g.globalAlpha = a; g.fillStyle = '#f4ead3'; g.font = '700 ' + Math.max(9, Math.round(rx * .5)) + 'px "Be Vietnam Pro",sans-serif'; g.textBaseline = 'middle';
+        g.fillText(n.name, x, y + 1); g.globalAlpha = 1;
+      } else {
+        g.fillStyle = '#1d1512'; g.font = '700 ' + Math.max(9, Math.round(rx * .45)) + 'px "Be Vietnam Pro",sans-serif'; g.textBaseline = 'bottom';
+        g.fillText(n.name, x, y - ry - 2);
+      }
+    }
+    // hạt mực / vàng
+    for (var j = G.fx.length - 1; j >= 0; j--) {
+      var p = G.fx[j]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.l -= dt * 2.2;
+      if (p.l <= 0) { G.fx.splice(j, 1); continue; }
+      g.globalAlpha = p.l; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, 2.2 + p.l * 2, 0, 6.283); g.fill();
+    }
+    g.globalAlpha = 1;
+    // lời khen
+    if (G.judge) {
+      var age = (performance.now() - G.judge.t) / 1000;
+      if (age < .7) {
+        g.globalAlpha = 1 - age / .7; g.fillStyle = G.judge.c; g.font = 'italic 800 ' + Math.round(Math.min(30, L.lh * .5)) + 'px "Playfair Display",Georgia,serif';
+        g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(G.judge.s, L.hx + 10, L.top - pad - 6 - age * 18); g.globalAlpha = 1;
+      }
+    }
+    // đếm vào
+    if (t < 0) {
+      var c = Math.ceil(-t / S.spb);
+      g.fillStyle = 'rgba(140,29,39,.85)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'italic 800 ' + Math.round(L.lh * 1.3) + 'px "Playfair Display",Georgia,serif';
+      g.fillText(c, (L.hx + W) / 2, (L.top + L.bot) / 2);
+    }
+    if (t > 1.5) $('keyHint').style.display = 'none';
+  }
+
+  function finish() {
+    G.done = true;
+    var N = G.S.notes.length, acc = (G.pf + G.gd * .6) / N;
+    var grade = acc >= .97 && G.ms === 0 ? 'S' : acc >= .9 ? 'A' : acc >= .75 ? 'B' : acc >= .55 ? 'C' : 'D';
+    var b = save.best[G.song.id], rec = !b || G.score > b.score;
+    if (rec) { save.best[G.song.id] = { score: G.score, grade: grade }; persist(); }
+    var tot = renderMenu();
+    try { if (window.Scores && tot > 0) Scores.submit('nhaccong', tot); } catch (e) {}
+    $('eT').textContent = G.song.name;
+    $('eP').textContent = acc >= .9 ? 'Khán phòng đứng dậy vỗ tay!' : acc >= .7 ? 'Một màn diễn tròn trịa.' : 'Tập thêm chút nữa nhé.';
+    $('eG').textContent = grade; $('eS').innerHTML = G.score.toLocaleString('vi-VN') + '<small>' + (rec ? 'điểm · kỷ lục mới' : 'điểm · kỷ lục ' + b.score.toLocaleString('vi-VN')) + '</small>';
+    $('ePf').textContent = G.pf; $('eGd').textContent = G.gd; $('eMs').textContent = G.ms;
+    $('eC').textContent = 'Liền mạch dài nhất ' + G.maxCombo + ' nốt' + (G.holds ? ' · ngân trọn ' + G.holds + ' nốt' : '');
+    if (acc >= .9) hit('crash', 0, .3);
+    $('endCard').classList.add('on');
+  }
+  function quitStage() {
+    cancelAnimationFrame(raf); raf = 0;
+    if (G) { G.S.notes.forEach(function (n) { if (n.v) release(n.v, 0, .1); }); (G.voices || []).forEach(function (v) { release(v, 0, .1); }); }
+    G = null; paused = false; if (ctx && ctx.state === 'suspended') ctx.resume();
+    $('pauseCard').classList.remove('on'); $('endCard').classList.remove('on');
+    show('menu'); renderMenu();
+  }
+  function pause() { if (!G || G.done || paused) return; paused = true; ctx.suspend(); $('pauseCard').classList.add('on'); }
+  $('pauseBtn').addEventListener('click', pause);
+  $('pzGo').addEventListener('click', function () { paused = false; ctx.resume(); $('pauseCard').classList.remove('on'); });
+  $('pzRetry').addEventListener('click', function () { var i = G.idx; quitStage(); startSong(i); });
+  $('pzQuit').addEventListener('click', quitStage);
+  $('eQuit').addEventListener('click', quitStage);
+  $('eRetry').addEventListener('click', function () { var i = G.idx; quitStage(); startSong(i); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { pause(); stopPreview(); } });
+
+  // chạm theo hàng: ngón nào giữ hàng nào
+  var ptrLane = {};
+  function laneAt(y) { var L = geo(); return Math.max(0, Math.min(3, Math.floor((L.bot - y) / L.lh))); }
+  cv.addEventListener('pointerdown', function (e) { e.preventDefault(); ensureCtx(); var l = laneAt(e.clientY); ptrLane[e.pointerId] = l; press(l); });
+  function up(e) { var l = ptrLane[e.pointerId]; if (l == null) return; delete ptrLane[e.pointerId]; lift(l); }
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
+  var KEYL = { KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 }, keyDown = {};
+  addEventListener('keydown', function (e) {
+    if ($('stage').classList.contains('on')) {
+      if (e.code === 'Escape' || e.code === 'KeyP') { pause(); return; }
+      var l = KEYL[e.code]; if (l == null || e.repeat || keyDown[e.code]) return; keyDown[e.code] = 1; ensureCtx(); press(l); e.preventDefault();
+    } else if ($('free').classList.contains('on')) freeKey(e, true);
+  });
+  addEventListener('keyup', function (e) {
+    if (keyDown[e.code]) { delete keyDown[e.code]; lift(KEYL[e.code]); }
+    if ($('free').classList.contains('on')) freeKey(e, false);
+  });
+
+  /* ================= PHÒNG TẬP TỰ DO ================= */
+  var fPane = 'piano';
+  function openFree() { show('free'); setPane(save.free || 'piano'); }
+  $('fBack').addEventListener('click', function () { allOff(); show('menu'); renderMenu(); });
+  $('fTabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setPane(b.dataset.p); });
+  function setPane(p) {
+    allOff(); fPane = p; save.free = p; persist();
+    [].forEach.call($('fTabs').children, function (b) { b.classList.toggle('on', b.dataset.p === p); });
+    ['piano', 'guitar', 'flute', 'drum'].forEach(function (k) { $('p' + k[0].toUpperCase() + k.slice(1)).classList.toggle('on', k === p); });
+    withLoad([p === 'drum' ? 'perc' : p], function () {});
+    if (p === 'piano') buildKb();
+  }
+  var live = {};
+  function allOff() { Object.keys(live).forEach(function (k) { release(live[k].v, 0, .15); live[k].el && live[k].el.classList.remove('dn'); }); live = {}; }
+
+  // Piano: phím trắng/đen thật, lướt ngón để đàn liền
+  var kbOct = 0;
+  function buildKb() {
+    var land = innerWidth > innerHeight, start = 60, whites = land ? (innerWidth > 900 ? 22 : 15) : 10;
+    if (land && innerWidth > 900) start = 53;
+    var kb = $('kb'); kb.innerHTML = '';
+    var wl = [0, 2, 4, 5, 7, 9, 11], m = start, list = [];
+    while (list.length < whites) { if (wl.indexOf(m % 12) >= 0) list.push(m); m++; }
+    var ww = 100 / whites;
+    list.forEach(function (mm, i) {
+      var w = document.createElement('div'); w.className = 'wk'; w.dataset.m = mm;
+      w.innerHTML = '<span class="lbl">' + (mm % 12 === 0 ? 'Đô' + (Math.floor(mm / 12) - 1) : '') + '</span>'; kb.appendChild(w);
+      if ([0, 2, 5, 7, 9].indexOf(mm % 12) >= 0 && i < list.length - 1) {
+        var b = document.createElement('div'); b.className = 'bk'; b.dataset.m = mm + 1;
+        b.style.left = ((i + 1) * ww - ww * .3) + '%'; b.style.width = (ww * .6) + '%'; kb.appendChild(b);
+      }
+    });
+  }
+  var kbPtr = {};
+  function keyEl(x, y) { var el = document.elementFromPoint(x, y); return el && (el.classList.contains('wk') || el.classList.contains('bk')) ? el : el && el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('wk') ? el.parentNode : null; }
+  function kbOn(id, el) {
+    if (!el || !buf.piano) return;
+    var k = 'kb' + id; if (live[k] && live[k].el === el) return;
+    if (live[k]) { release(live[k].v); live[k].el.classList.remove('dn'); }
+    el.classList.add('dn'); live[k] = { el: el, v: note('piano', +el.dataset.m, 0, .85) };
+  }
+  function kbOff(id) { var k = 'kb' + id; if (!live[k]) return; release(live[k].v); live[k].el.classList.remove('dn'); delete live[k]; }
+  $('kb').addEventListener('pointerdown', function (e) { e.preventDefault(); ensureCtx(); kbPtr[e.pointerId] = 1; kbOn(e.pointerId, keyEl(e.clientX, e.clientY)); });
+  $('kb').addEventListener('pointermove', function (e) { if (!kbPtr[e.pointerId]) return; var el = keyEl(e.clientX, e.clientY); if (el) kbOn(e.pointerId, el); else kbOff(e.pointerId); });
+  ['pointerup', 'pointercancel'].forEach(function (ev) { addEventListener(ev, function (e) { if (kbPtr[e.pointerId]) { delete kbPtr[e.pointerId]; kbOff(e.pointerId); } }); });
+  var PKEYS = 'KeyA KeyW KeyS KeyE KeyD KeyF KeyT KeyG KeyY KeyH KeyU KeyJ KeyK KeyO KeyL KeyP Semicolon'.split(' ');
+  function freeKey(e, dn) {
+    if (fPane === 'piano') {
+      var i = PKEYS.indexOf(e.code); if (i < 0 || e.repeat) return;
+      var el = document.querySelector('#kb [data-m="' + (60 + i) + '"]'); if (!el) return;
+      if (dn) { ensureCtx(); kbOn('k' + i, el); } else kbOff('k' + i);
+    } else if (fPane === 'drum' && dn && !e.repeat) {
+      var d = DRUMS.filter(function (x) { return x.key === e.code; })[0]; if (d) { ensureCtx(); padHit(d, document.querySelector('[data-d="' + d.n + '"]')); }
+    } else if (fPane === 'guitar' && dn && !e.repeat) {
+      var ci = 'Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8'.split(' ').indexOf(e.code); if (ci >= 0) { ensureCtx(); strum(ci, false); }
+    } else if (fPane === 'flute') {
+      var fi = 'KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK'.split(' ').indexOf(e.code); if (fi < 0 || e.repeat) return;
+      if (dn) { ensureCtx(); holeOn('k' + fi, $('flute').children[fi]); } else holeOff('k' + fi);
+    }
+  }
+
+  // Guitar: thế bấm hợp âm thật, quạt từng dây lệch nhau
+  var CH = [
+    { n: 'C', s: 'Đô trưởng', m: [48, 52, 55, 60, 64] }, { n: 'G', s: 'Sol trưởng', m: [43, 47, 50, 55, 59, 67] },
+    { n: 'Am', s: 'La thứ', m: [45, 52, 57, 60, 64] }, { n: 'Em', s: 'Mi thứ', m: [40, 47, 52, 55, 59, 64] },
+    { n: 'F', s: 'Fa trưởng', m: [41, 48, 53, 57, 60, 65] }, { n: 'Dm', s: 'Rê thứ', m: [50, 57, 62, 65] },
+    { n: 'D', s: 'Rê trưởng', m: [50, 57, 62, 66] }, { n: 'E7', s: 'Mi bảy', m: [40, 47, 50, 56, 59, 64] }
+  ];
+  $('chords').innerHTML = CH.map(function (c, i) { return '<div class="ch" data-c="' + i + '">' + c.n + '<small>' + c.s + '</small></div>'; }).join('');
+  $('neck').innerHTML = [0, 1, 2, 3, 4, 5].map(function (i) { return '<i style="top:' + (12 + i * 15) + '%;height:' + (1 + (5 - i) * .35) + 'px"></i>'; }).join('');
+  var gtVoices = [];
+  function strum(ci, upward) {
+    if (!buf.guitar) return;
+    gtVoices.forEach(function (v) { release(v, 0, .06); }); gtVoices = [];
+    var ms = CH[ci].m.slice(); if (upward) ms.reverse();
+    var t = ctx.currentTime;
+    ms.forEach(function (m, j) { gtVoices.push(note('guitar', m, t + j * .022, upward ? .55 : .7 - j * .02)); });
+    var strs = $('neck').children;
+    [].forEach.call(strs, function (s) { s.classList.remove('ring'); void s.offsetWidth; s.classList.add('ring'); });
+    var el = document.querySelector('[data-c="' + ci + '"]'); el.classList.add('dn'); setTimeout(function () { el.classList.remove('dn'); }, 120);
+  }
+  var gtPtr = {};
+  $('chords').addEventListener('pointerdown', function (e) {
+    var el = e.target.closest('.ch'); if (!el) return; e.preventDefault(); ensureCtx();
+    gtPtr[e.pointerId] = { y: e.clientY, c: +el.dataset.c, up: false }; strum(+el.dataset.c, false);
+  });
+  $('chords').addEventListener('pointermove', function (e) {
+    var p = gtPtr[e.pointerId]; if (!p || p.up) return;
+    if (p.y - e.clientY > 28) { p.up = true; strum(p.c, true); }
+  });
+  ['pointerup', 'pointercancel'].forEach(function (ev) { $('chords').addEventListener(ev, function (e) { delete gtPtr[e.pointerId]; }); });
+
+  // Sáo: 8 lỗ, giữ để ngân
+  var FL = [72, 74, 76, 77, 79, 81, 83, 84];
+  $('flute').innerHTML = FL.map(function (m, i) { return '<div class="hole" data-f="' + i + '"><b>' + SOL[m % 12] + (i === 7 ? '′' : '') + '</b></div>'; }).join('');
+  function holeOn(id, el) {
+    if (!el || !buf.flute) return; var k = 'fl' + id; if (live[k] && live[k].el === el) return;
+    if (live[k]) { release(live[k].v); live[k].el.classList.remove('dn'); }
+    el.classList.add('dn'); live[k] = { el: el, v: note('flute', FL[+el.dataset.f], 0, .85) };
+  }
+  function holeOff(id) { var k = 'fl' + id; if (!live[k]) return; release(live[k].v); live[k].el.classList.remove('dn'); delete live[k]; }
+  var flPtr = {};
+  function holeAt(x, y) { var el = document.elementFromPoint(x, y); el = el && el.closest ? el.closest('.hole') : null; return el; }
+  $('flute').addEventListener('pointerdown', function (e) { e.preventDefault(); ensureCtx(); flPtr[e.pointerId] = 1; holeOn(e.pointerId, holeAt(e.clientX, e.clientY)); });
+  $('flute').addEventListener('pointermove', function (e) { if (!flPtr[e.pointerId]) return; var el = holeAt(e.clientX, e.clientY); if (el) holeOn(e.pointerId, el); });
+  ['pointerup', 'pointercancel'].forEach(function (ev) { addEventListener(ev, function (e) { if (flPtr[e.pointerId]) { delete flPtr[e.pointerId]; holeOff(e.pointerId); } }); });
+
+  // Bộ trống nhìn từ trên xuống
+  var DRUMS = [
+    { n: 'crash', t: 'Chũm chọe', c: 'cy', x: 17, y: 20, r: 11, key: 'KeyQ' },
+    { n: 'ride', t: 'Chũm chọe ngân', c: 'cy', x: 83, y: 22, r: 12, key: 'KeyP' },
+    { n: 'tamb', t: 'Lục lạc', c: 'sm', x: 50, y: 10, r: 6, key: 'KeyT' },
+    { n: 'conga', t: 'Conga', c: 'dr', x: 38, y: 32, r: 7.5, key: 'KeyG' },
+    { n: 'tumba', t: 'Tumba', c: 'dr', x: 62, y: 32, r: 8, key: 'KeyH' },
+    { n: 'snare', t: 'Trống lẫy', c: 'dr', x: 27, y: 62, r: 10, key: 'KeyF' },
+    { n: 'kick', t: 'Trống cái', c: 'dr', x: 50, y: 78, r: 13, key: 'Space' },
+    { n: 'timpani', t: 'Trống định âm', c: 'dr', x: 75, y: 62, r: 11, key: 'KeyK' },
+    { n: 'claves', t: 'Phách', c: 'sm', x: 7, y: 91, r: 5, key: 'KeyA' },
+    { n: 'cowbell', t: 'Mõ', c: 'sm', x: 93, y: 91, r: 5, key: 'KeyL' },
+    { n: 'triangle', t: 'Kẻng', c: 'sm', x: 93, y: 52, r: 5, key: 'KeyM' }
+  ];
+  $('kit').innerHTML = DRUMS.map(function (d) {
+    return '<div class="pad ' + d.c + '" data-d="' + d.n + '" style="left:' + d.x + '%;top:' + d.y + '%;width:' + (d.r * 2) + '%;aspect-ratio:1"><span>' + d.t + '</span></div>';
+  }).join('');
+  function padHit(d, el, vel) {
+    if (!buf.perc) return; hit(d.n, 0, vel || .85);
+    if (el) { el.classList.remove('dn'); void el.offsetWidth; el.classList.add('dn'); setTimeout(function () { el.classList.remove('dn'); }, 90); }
+  }
+  $('kit').addEventListener('pointerdown', function (e) {
+    var el = e.target.closest('.pad'); if (!el) return; e.preventDefault(); ensureCtx();
+    var d = DRUMS.filter(function (x) { return x.n === el.dataset.d; })[0], r = el.getBoundingClientRect();
+    // gõ giữa mặt trống mạnh hơn gõ mép
+    var dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5, off = Math.min(1, Math.sqrt(dx * dx + dy * dy) * 2);
+    padHit(d, el, .95 - off * .4);
+  });
+
+  addEventListener('resize', function () { resize(); if ($('free').classList.contains('on') && fPane === 'piano') { allOff(); buildKb(); } });
+  resize(); renderMenu();
+  window.__nc = { get G() { return G; }, press: press, lift: lift, songs: SONGS, build: buildSong, get ctx() { return ctx; } };
+})();
+</script>
+<script src="../shared/js/home-btn.js?v=20261201a" defer data-pos="tl" data-shape="leaf" data-color="#8c1d27e6" data-ink="#ffdf9a"></script>
+<script src="../shared/js/activity.js?v=20261103ban" defer></script>
+</body>
+</html>

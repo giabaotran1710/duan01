@@ -73,6 +73,7 @@
     { id: 'hotongbong', name: 'Hộ tống bóng bay', fmt: v => v.toLocaleString('vi-VN') + ' m' },
     { id: 'cocbachdang', name: 'Chiến lược cắm cọc', fmt: v => v + ' ★' },
     { id: 'thongthai', name: 'Thông thái trắc nghiệm', fmt: v => v.toLocaleString('vi-VN') + ' điểm' },
+    { id: 'nhaccong', name: 'Nhạc công', fmt: v => v.toLocaleString('vi-VN') + ' điểm' },
   ];
   const gameInfo = id => GAMES.find(g => g.id === id);
 
