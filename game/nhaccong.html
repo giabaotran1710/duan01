@@ -186,7 +186,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <div class="marq"><div class="t" id="sT"></div><div class="by" id="sB"></div></div>
   <div class="tally"><b id="sScore">0</b><span id="sCombo"></span></div>
   <button class="pz" id="pauseBtn" aria-label="Tạm dừng"><svg viewBox="0 0 16 16"><rect x="3" y="2" width="3.6" height="12" rx="1"/><rect x="9.4" y="2" width="3.6" height="12" rx="1"/></svg></button>
-  <div class="keys" id="keyHint">Chạm vào hàng có nốt khi nốt chạm vạch vàng · Bàn phím D F J K</div>
+  <div class="keys" id="keyHint">Mỗi hàng là một nốt · chạm đúng hàng khi nốt chạm vạch vàng · bàn phím A S D F…</div>
   <div class="card" id="pauseCard"><div class="box">
     <h2>Tạm nghỉ</h2><p>Dàn nhạc đang chờ bạn.</p>
     <div class="row"><button id="pzQuit">Về chương trình</button><button id="pzRetry">Chơi lại</button></div>
@@ -339,11 +339,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   function buildSong(song, inst) {
     var spb = 60 / song.bpm, sh = song.tr + shiftFor(song, inst);
     var mel = parseSeq(song.mel), ch = parseSeq(song.chords, true);
-    var pitches = []; mel.forEach(function (n) { if (pitches.indexOf(n.m) < 0) pitches.push(n.m); }); pitches.sort(function (a, b) { return a - b; });
+    // mỗi tên nốt (Đô, Rê, Mi...) một hàng riêng, không kể quãng tám; Đô ở dưới cùng
+    var pcs = []; mel.forEach(function (n) { var c = (n.m + sh + 120) % 12; if (pcs.indexOf(c) < 0) pcs.push(c); }); pcs.sort(function (a, b) { return a - b; });
     var notes = mel.map(function (n, i) {
-      var rk = pitches.indexOf(n.m), lane = pitches.length <= 4 ? Math.round(rk * 3 / Math.max(1, pitches.length - 1)) : Math.min(3, Math.floor(rk * 4 / pitches.length));
+      var lane = pcs.indexOf((n.m + sh + 120) % 12);
       var dur = n.d * spb;
-      return { i: i, t: n.b * spb, dur: dur, m: n.m + sh, lane: lane, hold: dur >= .9, name: SOL[(n.m % 12)], st: 0, held: false, v: null, fx: 0 };
+      return { i: i, t: n.b * spb, dur: dur, m: n.m + sh, lane: lane, hold: dur >= .9, name: SOL[(n.m + sh + 120) % 12], st: 0, held: false, v: null, fx: 0 };
     });
     var acc = inst === 'flute' ? 'piano' : inst, ev = [];
     ch.forEach(function (c) {
@@ -383,7 +384,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     var lead = meter < 2 ? 3 : meter;
     for (var q = 0; q < lead; q++) ev.push({ b: -lead + q, k: 'p', n: 'claves', v: q ? .32 : .45 });
     ev.forEach(function (e) { e.t = e.b * spb; }); ev.sort(function (a, b) { return a.t - b.t; });
-    return { notes: notes, ev: ev, spb: spb, lead: lead * spb, end: len * spb, acc: acc };
+    return { notes: notes, lanes: pcs.length, laneName: pcs.map(function (c) { return SOL[c]; }), ev: ev, spb: spb, lead: lead * spb, end: len * spb, acc: acc };
   }
 
   /* ================= MENU ================= */
@@ -460,9 +461,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); g.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
   function geo() {
-    var land = W > H, top = land ? Math.max(70, H * .2) : H * .2, bot = land ? H - Math.max(46, H * .12) : H * .84;
-    var lh = (bot - top) / 4, hx = Math.round(W * (land ? .16 : .17));
-    return { top: top, bot: bot, lh: lh, hx: hx, land: land };
+    var N = G ? G.S.lanes : 4;
+    var land = W > H, top = land ? Math.max(86, H * .22) : H * .2, bot = land ? H - Math.max(46, H * .12) : H * .84;
+    var lh = (bot - top) / N, hx = Math.round(W * (land ? .16 : .17));
+    return { top: top, bot: bot, lh: lh, hx: hx, land: land, N: N, sh: bot - top };
   }
   function laneY(L, i) { return L.bot - (i + .5) * L.lh; }
 
@@ -473,7 +475,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       var minGap = 9;
       for (var k = 1; k < S.notes.length; k++) minGap = Math.min(minGap, S.notes[k].t - S.notes[k - 1].t);
       G = { idx: i, song: song, S: S, inst: inst, t0: 0, ei: 0, ni: 0, score: 0, combo: 0, maxCombo: 0, pf: 0, gd: 0, ms: 0, holds: 0, ghost: 0,
-        minGap: minGap, fx: [], judge: null, done: false, held: [null, null, null, null], flash: [0, 0, 0, 0] };
+        minGap: minGap, fx: [], judge: null, done: false, held: [], flash: [] };
+      for (var q = 0; q < S.lanes; q++) { G.held.push(null); G.flash.push(0); }
       show('stage'); resize();
       $('sT').textContent = song.name; $('sB').textContent = song.by; $('sScore').textContent = '0'; $('sCombo').textContent = '';
       $('endCard').classList.remove('on'); $('pauseCard').classList.remove('on');
@@ -556,7 +559,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     var L = geo(), t = G ? songTime() : 0, S = G.S;
     g.clearRect(0, 0, W, H);
     // tờ giấy nhạc
-    var px = 0, pw = W, pad = L.lh * .55;
+    var px = 0, pw = W, pad = Math.max(14, Math.min(30, L.sh * .1));
     g.save();
     g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 24; g.shadowOffsetY = 8;
     g.fillStyle = '#f4ead3'; g.fillRect(px, L.top - pad, pw, L.bot - L.top + pad * 2);
@@ -576,7 +579,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       var bx = L.hx + (bt - t) * v; g.beginPath(); g.moveTo(bx, L.top); g.lineTo(bx, L.bot); g.stroke();
     }
     // vệt sáng khi chạm hàng
-    for (var ln = 0; ln < 4; ln++) {
+    for (var ln = 0; ln < L.N; ln++) {
       if (G.flash[ln] > 0) {
         var fy = laneY(L, ln);
         var fg = g.createLinearGradient(L.hx, 0, W, 0); fg.addColorStop(0, 'rgba(233,191,106,' + (.45 * G.flash[ln]) + ')'); fg.addColorStop(1, 'rgba(233,191,106,0)');
@@ -586,14 +589,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     }
     // 5 dòng kẻ
     g.strokeStyle = '#2b201b'; g.lineWidth = 1.6;
-    for (var k = 0; k <= 4; k++) { var y = L.bot - k * L.lh; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    for (var k = 0; k <= L.N; k++) { var y = L.bot - k * L.lh; g.lineWidth = k === 0 || k === L.N ? 1.8 : 1; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    // tên nốt đầu mỗi hàng
+    g.textAlign = 'right'; g.textBaseline = 'middle'; g.font = '800 ' + Math.max(10, Math.min(15, Math.round(L.lh * .42))) + 'px "Be Vietnam Pro",sans-serif';
+    for (var ln2 = 0; ln2 < L.N; ln2++) { g.fillStyle = G.flash[ln2] > .05 ? '#8c1d27' : '#6b4b2c'; g.fillText(S.laneName[ln2], L.hx - 9, laneY(L, ln2) + 1); }
     // khoá Sol và vạch chạm
-    g.fillStyle = '#2b201b'; g.font = Math.round(L.lh * 3.3) + 'px "Times New Roman",serif'; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
-    g.globalAlpha = .18; g.fillText('𝄞', L.hx * .45, L.bot + L.lh * .45); g.globalAlpha = 1;
+    g.fillStyle = '#2b201b'; g.font = Math.round(L.sh * .82) + 'px "Times New Roman",serif'; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+    g.globalAlpha = .18; g.fillText('𝄞', L.hx * .38, L.bot + L.sh * .11); g.globalAlpha = 1;
     g.fillStyle = '#e9bf6a'; g.fillRect(L.hx - 2.5, L.top - pad * .6, 5, L.bot - L.top + pad * 1.2);
     g.fillStyle = '#8c1d27'; g.fillRect(L.hx - 1, L.top - pad * .6, 2, L.bot - L.top + pad * 1.2);
     // nốt
-    var rx = Math.min(L.lh * .36, 24), ry = rx * .76;
+    var rx = Math.max(9, Math.min(L.lh * .46, 24)), ry = Math.min(rx * .76, L.lh * .42);
     for (var i = 0; i < S.notes.length; i++) {
       var n = S.notes[i], x = L.hx + (n.t - t) * v;
       if (x > W + rx * 2) break;
@@ -631,14 +637,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     if (G.judge) {
       var age = (performance.now() - G.judge.t) / 1000;
       if (age < .7) {
-        g.globalAlpha = 1 - age / .7; g.fillStyle = G.judge.c; g.font = 'italic 800 ' + Math.round(Math.min(30, L.lh * .5)) + 'px "Playfair Display",Georgia,serif';
+        g.globalAlpha = 1 - age / .7; g.fillStyle = G.judge.c; g.font = 'italic 800 ' + Math.round(Math.min(30, Math.max(18, L.sh * .09))) + 'px "Playfair Display",Georgia,serif';
         g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(G.judge.s, L.hx + 10, L.top - pad - 6 - age * 18); g.globalAlpha = 1;
       }
     }
     // đếm vào
     if (t < 0) {
       var c = Math.ceil(-t / S.spb);
-      g.fillStyle = 'rgba(140,29,39,.85)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'italic 800 ' + Math.round(L.lh * 1.3) + 'px "Playfair Display",Georgia,serif';
+      g.fillStyle = 'rgba(140,29,39,.85)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'italic 800 ' + Math.round(Math.min(90, L.sh * .3)) + 'px "Playfair Display",Georgia,serif';
       g.fillText(c, (L.hx + W) / 2, (L.top + L.bot) / 2);
     }
     if (t > 1.5) $('keyHint').style.display = 'none';
@@ -678,19 +684,20 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
   // chạm theo hàng: ngón nào giữ hàng nào
   var ptrLane = {};
-  function laneAt(y) { var L = geo(); return Math.max(0, Math.min(3, Math.floor((L.bot - y) / L.lh))); }
+  function laneAt(y) { var L = geo(); return Math.max(0, Math.min(L.N - 1, Math.floor((L.bot - y) / L.lh))); }
   cv.addEventListener('pointerdown', function (e) { e.preventDefault(); ensureCtx(); var l = laneAt(e.clientY); ptrLane[e.pointerId] = l; press(l); });
   function up(e) { var l = ptrLane[e.pointerId]; if (l == null) return; delete ptrLane[e.pointerId]; lift(l); }
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
-  var KEYL = { KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 }, keyDown = {};
+  var KEYS = 'KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote'.split(' '), keyDown = {};
+  function keyLane(c) { var i = KEYS.indexOf(c); return G && i >= 0 && i < G.S.lanes ? i : null; }
   addEventListener('keydown', function (e) {
     if ($('stage').classList.contains('on')) {
       if (e.code === 'Escape' || e.code === 'KeyP') { pause(); return; }
-      var l = KEYL[e.code]; if (l == null || e.repeat || keyDown[e.code]) return; keyDown[e.code] = 1; ensureCtx(); press(l); e.preventDefault();
+      var l = keyLane(e.code); if (l == null || e.repeat || keyDown[e.code]) return; keyDown[e.code] = 1; ensureCtx(); press(l); e.preventDefault();
     } else if ($('free').classList.contains('on')) freeKey(e, true);
   });
   addEventListener('keyup', function (e) {
-    if (keyDown[e.code]) { delete keyDown[e.code]; lift(KEYL[e.code]); }
+    if (keyDown[e.code]) { delete keyDown[e.code]; var kl = keyLane(e.code); if (kl != null) lift(kl); }
     if ($('free').classList.contains('on')) freeKey(e, false);
   });
 
