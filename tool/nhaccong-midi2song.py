@@ -7,6 +7,7 @@ Dùng: python3 tool/nhaccong-midi2song.py file.mid --mel 1 --bass 2 --meter 2 --
   --meter  số phách mỗi ô nhịp (1 phách = nốt đen); --win độ dài ô dò hợp âm (mặc định = meter)
   --key    giọng (Am, D, G#...) để chỉ chọn hợp âm hợp giọng
   --pickup độ dài ô lấy đà đầu bài; --end cắt bài ở phách này (tính từ đầu file)
+  --pick   high (nốt cao nhất mỗi lần bấm), low, near (gần nốt trước nhất, bám theo một bè)
   --grid   làm tròn chỗ bắt đầu nốt (vd .25 = móc kép) để bỏ nốt hoa mỹ
   --bpm, --min-gap: bỏ các nốt dồn sát hơn min-gap giây để người chơi bấm kịp
 In ra mel/chords để dán vào game/nhaccong/nhaccong-songs.js. Nguồn: https://www.mutopiaproject.org"""
@@ -33,12 +34,19 @@ def fmt(x):
     return s or '0'
 
 
-def melody(ns, end, bpm, gap, lo, hi, grid=0):
+def melody(ns, end, bpm, gap, lo, hi, grid=0, pick='high'):
     by = {}
     for a, b, p in ns:
         if a >= end - 1e-6: continue
         k = round(a / grid) * grid if grid else round(a * Q) / Q
-        if k not in by or p > by[k][1]: by[k] = (min(b, end), p)
+        by.setdefault(k, []).append((min(b, end), p))
+    last = None
+    for k in sorted(by):
+        c = by[k]
+        if pick == 'low': x = min(c, key=lambda t: t[1])
+        elif pick == 'near' and last is not None: x = min(c, key=lambda t: (abs(t[1] - last), -t[1]))
+        else: x = max(c, key=lambda t: t[1])
+        by[k] = x; last = x[1]
     seq = []
     for st in sorted(by):
         off, p = by[st]
@@ -111,11 +119,11 @@ if __name__ == '__main__':
     ap.add_argument('--bass', type=int, action='append', default=[]); ap.add_argument('--meter', type=float, required=True)
     ap.add_argument('--win', type=float); ap.add_argument('--key', default=''); ap.add_argument('--pickup', type=float, default=0)
     ap.add_argument('--end', type=float); ap.add_argument('--bpm', type=float, default=100); ap.add_argument('--min-gap', type=float, default=.18)
-    ap.add_argument('--fold', default='48,91'); ap.add_argument('--grid', type=float, default=0)
+    ap.add_argument('--fold', default='48,91'); ap.add_argument('--grid', type=float, default=0); ap.add_argument('--pick', default='high')
     a = ap.parse_args(); lo, hi = map(int, a.fold.split(',')); tr = load(a.mid)
     end = a.end or max(e for t in tr.values() for _, e, _ in t)
     end = round(end * Q) / Q
-    toks = melody(tr[a.mel], end, a.bpm, a.min_gap, lo, hi, a.grid)
+    toks = melody(tr[a.mel], end, a.bpm, a.min_gap, lo, hi, a.grid, a.pick)
     ch = chords(list(tr[a.mel]) + [n for t in a.bass for n in tr[t]], end, a.win or a.meter, a.key, a.pickup)
     print('# notes %d beats %s  ~%ds' % (sum(1 for n, _ in toks if n != 'R'), fmt(end), end * 60 / a.bpm))
     print("    mel: '%s'," % bars(toks, a.meter, a.pickup))
