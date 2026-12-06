@@ -119,7 +119,8 @@
     flushAll();
 
     var visible = body.join('\n').trim();
-    return { mode: mode, html: html, ups: structure(body), empty: !visible, id: hash(visible) };
+    var ups = structure(body);
+    return { mode: mode, html: html, ups: ups, renames: findRenames(ups), empty: !visible, id: hash(visible) };
   }
 
   // Tách file thành từng bản cập nhật (# ...) → mục (### ...) → game (## ...) → dòng (- ...)
@@ -150,7 +151,7 @@
   var W = '(?=[\\s,.:]|$)';
   var VERBS = [[new RegExp('^Sửa', 'i'), 'fix', 'SỬA'],
     [new RegExp('^(Cân bằng|Tăng|Giảm|Độ khó|Nâng cao|Điều chỉnh|Giới hạn|Hạ)' + W, 'i'), 'bal', 'CÂN BẰNG'],
-    [new RegExp('^Tối ưu', 'i'), 'opt', 'MƯỢT'],
+    [new RegExp('^Tối ưu', 'i'), 'opt', 'TỐI ƯU'],
     [new RegExp('^(Xoá|Xóa|Bỏ|Gỡ|Loại bỏ|Ẩn)' + W, 'i'), 'del', 'BỎ'],
     [new RegExp('^(Thêm|Có|Bổ sung|Mở rộng|Cập nhật thêm|Ra mắt|Mở)' + W, 'i'), 'add', 'MỚI'],
     [new RegExp('^(Thay đổi|Thay thế|Đổi|Sắp xếp|Chỉnh|Nâng cấp|Làm lại|Vẽ lại|Đồng bộ|Chia|Gộp|Chuyển|Viết lại)' + W, 'i'), 'chg', 'ĐỔI'],
@@ -164,11 +165,10 @@
   }
   // Tên game → icon trên trang chủ (nếu có)
   function key(t) { return String(t).normalize('NFC').toLowerCase().replace(/[\s!?.:'’-]+/g, ''); }
-  var ALIAS = { dũngsĩdiệtvirus: 'dungsidietvirus' }; // tên cũ của game đã đổi tên
   function gameOf(name) {
     var n = key(name), list = window.HOME_GAMES || [];
     for (var i = 0; i < list.length; i++) {
-      if (key(list[i].name) !== n && ALIAS[n] !== list[i].id) continue;
+      if (key(list[i].name) !== n) continue;
       var b = document.getElementById(list[i].id);
       return b ? { id: list[i].id, ico: b.outerHTML, diff: list[i].diff } : null;
     }
@@ -178,6 +178,25 @@
     if (g) return '<span class="h-ico pn-ico">' + g.ico + '</span>';
     var hue = 0; for (var i = 0; i < name.length; i++) hue = (hue * 31 + name.charCodeAt(i)) % 360;
     return '<span class="pn-ico pn-ico-l" style="--hue:' + hue + '">' + esc(Array.from(name.trim())[0] || '?') + '</span>';
+  }
+  // Game đã đổi tên: đọc các dòng "**A** ... đổi tên thành **B**" trong chính patchnote, rồi các bản cập nhật
+  // CŨ HƠN ngày đổi tên hiện tên mới (và icon của game hiện tại). Bản cùng ngày hoặc mới hơn giữ nguyên tên.
+  function dateOf(t) { var m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(t || ''); return m ? Date.UTC(+m[3], +m[2] - 1, +m[1]) : null; }
+  function findRenames(ups) {
+    var out = [], re = /\*\*([^*]+)\*\*[^*]*?đổi tên (?:thành|sang) \*\*([^*]+)\*\*/i;
+    ups.forEach(function (u) {
+      var d = dateOf(u.title); if (d === null) return;
+      function scan(its) { its.forEach(function (it) { var m = re.exec(it.t || ''); if (m) out.push({ from: key(m[1]), to: m[2].trim(), d: d }); }); }
+      u.secs.forEach(function (s) { scan(s.items); s.games.forEach(function (g) { scan(g.lines); }); });
+    });
+    return out.sort(function (a, b) { return a.d - b.d; });
+  }
+  function nowName(name, d, renames) {
+    return name.split(/\s*,\s*/).map(function (part) {
+      var n = part;
+      renames.forEach(function (r) { if (r.d > d && key(n) === r.from) n = r.to; });
+      return n;
+    }).join(', ');
   }
   function dayOf(t) { var m = /(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/.exec(t); return m ? { d: m[1], m: +m[2], full: m[0] } : null; }
   function launchHTML(g) {
@@ -209,11 +228,15 @@
       '<div><b>' + inline(name) + '</b>' + (sub ? '<small>' + inline(sub) + '</small>' : '') + '</div></div>' + lines.map(function (it) { return lineHTML(it); }).join('') + '</div>';
   }
   function updateHTML(u, i) {
+    var d = dateOf(u.title), rn = d === null ? [] : (note.renames || []);
     var h = '<section class="pn-up" data-i="' + i + '"><h3 class="pn-date">' + (i === 0 ? 'Mới nhất · ' : '') + esc(u.title.replace(/^Bản cập nhật\s*/i, '') || 'Cập nhật') + '</h3>';
     u.secs.forEach(function (s) {
       var launch = /RA MẮT/i.test(s.title), gen = /CHUNG/i.test(s.title) || !s.title;
       if (s.items.length) h += cardHTML(gen ? 'Trang chủ và cả trang' : s.title.charAt(0) + s.title.slice(1).toLowerCase(), gen ? 'Cập nhật chung' : '', s.items, true);
-      s.games.forEach(function (g) { h += launch ? launchHTML(g) : cardHTML(g.name, g.note, g.lines); });
+      s.games.forEach(function (g) {
+        var gg = rn.length ? { name: nowName(g.name, d, rn), note: g.note, lines: g.lines } : g;
+        h += launch ? launchHTML(gg) : cardHTML(gg.name, gg.note, gg.lines);
+      });
     });
     return h + '</section>';
   }
