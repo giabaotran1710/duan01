@@ -311,10 +311,11 @@
     '.pn-day i{display:block;width:5px;height:5px;border-radius:5px;background:#ff5d8f;margin:3px auto 0}' +
     '#pn-body{flex:1;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));font-size:14px;line-height:1.5;word-wrap:break-word}' +
     '#pn-body .pn-zz,#pn-body .pn-zz *{animation-play-state:paused!important}.pn-lbg,.pn-lbg *{animation:none!important}' +
-    '.pn-date{display:flex;align-items:center;gap:8px;margin:18px 2px 10px;font:800 12px "Be Vietnam Pro",sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#8a93ab}' +
+    '.pn-up{margin:14px 0;padding:2px 14px 6px;border-radius:18px;background:#131826;border:1px solid rgba(255,255,255,.06)}' +
+    '.pn-date{display:flex;align-items:center;gap:8px;margin:12px 0 8px;font:800 12px "Be Vietnam Pro",sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#8a93ab}' +
     '.pn-date::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.08)}' +
-    '.pn-cardx{background:#131826;border:1px solid rgba(255,255,255,.05);border-radius:18px;padding:12px 14px;margin-bottom:10px}' +
-    '.pn-gen{background:linear-gradient(135deg,#1c2440,#131826)}' +
+    '.pn-cardx{padding:12px 0 8px;border-top:1px solid rgba(255,255,255,.07)}' +
+    '.pn-date+.pn-cardx{border-top:0;padding-top:4px}' +
     '.pn-ctop{display:flex;align-items:center;gap:10px;margin-bottom:6px}' +
     '.pn-ctop b{display:block;font:800 15.5px/1.25 "Be Vietnam Pro",sans-serif;color:#fff}' +
     '.pn-ctop small{display:block;font-size:11.5px;font-weight:600;color:#f2c14e}' +
@@ -329,7 +330,7 @@
     '.pn-add{background:#1f4d33;color:#7cf0a8}.pn-fix{background:#5a1f26;color:#ff9aa6}.pn-chg{background:#1f3557;color:#8cc0ff}.pn-opt{background:#3d2a5c;color:#c9a6ff}.pn-del{background:#3a3f4d;color:#c5cbdb}.pn-bal{background:#5a3a14;color:#ffc27a}' +
     '.pn-dotv{min-width:0;width:6px;height:6px;padding:0;margin:7px 12px 0;border-radius:6px;background:#4a5470}' +
     '.pn-q{margin:6px 0;padding:6px 10px;border-left:3px solid #7fb4ff;background:rgba(127,180,255,.08);border-radius:0 8px 8px 0;font-size:13px;color:#cfdcf5}' +
-    '.pn-launch{position:relative;display:flex;gap:14px;align-items:center;padding:16px;margin-bottom:10px;border-radius:20px;overflow:hidden;background:#151a28}' +
+    '.pn-launch{position:relative;display:flex;gap:14px;align-items:center;padding:16px;margin:8px 0 6px;border-radius:16px;overflow:hidden;background:#1a2032}' +
     '.pn-launch>*{position:relative}' +
     '.pn-lbg{position:absolute!important;inset:0;display:grid;place-items:center;transform:scale(4);filter:blur(18px) saturate(1.5);opacity:.5;pointer-events:none}' +
     '.pn-lbg>.util-btn{pointer-events:none}' +
