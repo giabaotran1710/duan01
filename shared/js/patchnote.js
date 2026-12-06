@@ -214,7 +214,7 @@
     }).join(', ');
   }
   function dayOf(t) { var m = /(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/.exec(t); return m ? { d: m[1], m: +m[2], full: m[0] } : null; }
-  function launchHTML(g, more) {
+  function launchHTML(g) {
     var gm = gameOf(g.name), goal = '', diff = '', genres = [], rest = [];
     g.lines.forEach(function (it) {
       var m;
@@ -229,7 +229,6 @@
       '<div class="pn-ltxt"><span class="pn-ltag">' + (gone ? 'Ra mắt · đã gỡ khỏi trang' : 'Game mới ra mắt') + '</span><h3>' + inline(g.name) + '</h3>' + (goal ? '<p>' + inline(goal) + '</p>' : '') +
       ((diff || genres.length) ? '<div class="pn-chips">' + (diff ? '<span class="pn-dl">' + esc(diff) + '</span>' : '') + genres.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
       rest.map(function (it) { return lineHTML(it, true); }).join('') +
-      (more && more.length ? '<div class="pn-also">' + more.map(function (it) { return lineHTML(it); }).join('') + '</div>' : '') +
       (gm && gm.id ? '<button type="button" class="pn-play" data-id="' + gm.id + '">▶ Chơi ngay</button>' : '') + '</div></div>';
   }
   // Mục đặc biệt (### ĐỔI TÊN, MINI-GAME, BẢNG XẾP HẠNG, ⏳ THỬ NGHIỆM...): icon riêng, tên viết hoa chữ đầu
@@ -260,10 +259,9 @@
   function updateHTML(u, i) {
     var d = dateOf(u.title), rn = d === null ? [] : (note.renames || []);
     var nm = function (g) { return rn.length ? nowName(g.name, d, rn) : g.name; };
-    // game vừa ra mắt mà cùng ngày có thêm mục cập nhật riêng → gộp vào thẻ ra mắt
-    var launched = {}, merged = {};
-    u.secs.forEach(function (s) { if (/RA MẮT/i.test(s.title)) s.games.forEach(function (g) { launched[key(nm(g))] = []; }); });
-    u.secs.forEach(function (s) { if (!/RA MẮT/i.test(s.title)) s.games.forEach(function (g) { var k = key(nm(g)); if (launched[k] && !g.note) { launched[k] = launched[k].concat(g.lines); merged[k] = 1; } }); });
+    // game vừa ra mắt trong ngày thì không cần ghi cập nhật của chính ngày đó: bỏ qua mục cập nhật cùng tên
+    var launched = {};
+    u.secs.forEach(function (s) { if (/RA MẮT/i.test(s.title) && !/MINI/i.test(s.title)) s.games.forEach(function (g) { launched[key(nm(g))] = 1; }); });
     var h = '<section class="pn-up" data-i="' + i + '"><h3 class="pn-date">' + (i === 0 ? 'Mới nhất · ' : '') + esc(u.title.replace(/^Bản cập nhật\s*/i, '') || 'Cập nhật') + '</h3>';
     u.secs.forEach(function (s) {
       var launch = /RA MẮT/i.test(s.title) && !/MINI/i.test(s.title), gen = /CHUNG/i.test(s.title) || !s.title;
@@ -273,8 +271,8 @@
       }
       s.games.forEach(function (g) {
         var name = nm(g), k = key(name), gg = { name: name, note: g.note, lines: g.lines };
-        if (launch) h += launchHTML(gg, launched[k]);
-        else if (!merged[k] || g.note) h += cardHTML(gg.name, gg.note, gg.lines);
+        if (launch) h += launchHTML(gg);
+        else if (!launched[k]) h += cardHTML(gg.name, gg.note, gg.lines);
       });
     });
     return h + '</section>';
@@ -388,7 +386,6 @@
     '.pn-games{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}' +
     '.pn-games>span{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:99px;background:rgba(255,255,255,.06);font-size:12px;font-weight:600;color:#dfe3ee}' +
     '.pn-ico.pn-sm{width:22px;height:22px;border-radius:7px;font-size:11px}.pn-ico.pn-sm>.util-btn{zoom:.4231!important}' +
-    '.pn-also{margin-top:8px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.12)}' +
     '.pn-gone>.pn-ico{filter:grayscale(.6);opacity:.75}.pn-gone .pn-ltag{color:#8a93ab}' +
     '.pn-note{background:#4a4220;color:#f5d76e}.pn-intro{background:#2c2f45;color:#c7cdf0}' +
     '.pn-ln{display:flex;gap:8px;align-items:flex-start;margin:5px 0;color:#d6dbe8;font-size:13.5px;line-height:1.45}' +
