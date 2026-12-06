@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="shared/css/game.css?v=20261103dbv2">
     <link rel="stylesheet" href="shared/css/animations.css?v=20261013">
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&family=Quicksand:wght@400;500&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="shared/css/home.css?v=20261205a">
+    <link rel="stylesheet" href="shared/css/home.css?v=20261206a">
 </head>
 <body>
 <!-- ===== INTRO OVERLAY ===== -->
@@ -1421,6 +1421,7 @@
 
     <!-- ===== DANH SÁCH GAME ===== -->
     <main class="h-main">
+        <div class="hh" id="hHero" hidden></div>
         <p class="h-hello" id="hHello" aria-live="off"><span class="h-ph on">Bạn có phải là một game thủ châu Á?!</span></p>
         <div class="games-grid h-feed" id="hFeed"></div>
     </main>
@@ -1744,8 +1745,10 @@
             if (!list.length) return '';
             // game đang bảo trì xuống cuối mục (giữ nguyên thứ tự còn lại)
             list = list.map((g, i) => [g, i]).sort((a, b) => (maintenanceOff(a[0].id) - maintenanceOff(b[0].id)) || (a[1] - b[1])).map(x => x[0]);
-            return '<section class="h-sec' + (key === 'sieukho' ? ' hot' : '') + '" style="--c:' + (genreColor[key] || '#8a93ab') + '">' +
+            const fold = currentGenre === 'all' && !openSecs.has(key);
+            return '<section class="h-sec' + (key === 'sieukho' ? ' hot' : '') + (fold ? ' is-fold' : '') + '" data-key="' + key + '" style="--c:' + (genreColor[key] || '#8a93ab') + '">' +
                 '<h2 class="h-sec-title"><i></i><span>' + title + '</span><em>' + list.length + '</em></h2>' +
+                (currentGenre === 'all' ? '<button type="button" class="h-more" aria-expanded="' + !fold + '">' + (fold ? 'Xem thêm' : 'Thu gọn') + '</button>' : '') +
                 '<div class="h-grid">' + list.map(tileHTML).join('') + '</div></section>';
         }
 
@@ -1777,6 +1780,29 @@
         }
 
         let currentGenre = 'all';
+        // Mục đang mở hết (bấm XEM THÊM); mục khác chỉ hiện một hàng
+        const openSecs = new Set();
+        function foldRows() {
+            feed.querySelectorAll('.h-sec').forEach(sec => {
+                const grid = sec.querySelector('.h-grid'), btn = sec.querySelector('.h-more');
+                if (!grid || !btn) return;
+                const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length || 3;
+                const tiles = grid.children, fold = sec.classList.contains('is-fold');
+                for (let i = 0; i < tiles.length; i++) tiles[i].classList.toggle('h-cut', fold && i >= cols);
+                btn.hidden = tiles.length <= cols;
+            });
+        }
+        let foldT;
+        window.addEventListener('resize', () => { clearTimeout(foldT); foldT = setTimeout(foldRows, 150); });
+        feed.addEventListener('click', (e) => {
+            const b = e.target.closest('.h-more'); if (!b) return;
+            const sec = b.closest('.h-sec'), key = sec.dataset.key, open = sec.classList.contains('is-fold');
+            if (open) openSecs.add(key); else openSecs.delete(key);
+            sec.classList.toggle('is-fold', !open);
+            b.textContent = open ? 'Thu gọn' : 'Xem thêm'; b.setAttribute('aria-expanded', open);
+            foldRows();
+            if (!open) { const y = sec.getBoundingClientRect().top - document.querySelector('.h-top').offsetHeight - 8; if (y < 0) window.scrollBy(0, y); }
+        });
         function renderGames(genre) {
             let html = '';
             if (genre === 'all') {
@@ -1789,8 +1815,58 @@
                 html += sectionHTML(genre, genreNames[genre] || genre, genre === 'sieukho' ? playable.filter(g => HARD_IDS.includes(g.id)) : playable.filter(g => g.genre.includes(genre)));
             }
             feed.innerHTML = html;
+            foldRows();
             watchTiles();
+            renderHero(genre);
         }
+
+        // ========== BĂNG RÔN GAME MỚI (đầu trang, tự chuyển, vuốt được) ==========
+        const HERO_LINE = {
+            nhaccong: 'Đánh nhạc bằng tiếng nhạc cụ thật', ngare: 'Mỗi lựa chọn rẽ sang một kết thúc khác',
+            cocbachdang: 'Cắm cọc, dụ địch, giữ lấy khúc sông', hotongbong: 'Che chắn cho quả bóng bay lên thật cao',
+            bowling: 'Kéo ná, xoáy bóng, quét sạch ki', cauca: 'Thả câu khắp 11 vùng nước, săn hơn 200 loài',
+            phitieu: 'Phóng phi tiêu vào bánh trung thu đang xoay', hainam: 'Hái đúng nấm theo luật của từng ngày'
+        };
+        const hero = document.getElementById('hHero');
+        let heroI = 0, heroT = null, heroN = 0;
+        function heroGo(i) {
+            if (!heroN) return;
+            heroI = (i + heroN) % heroN;
+            hero.querySelectorAll('.hh-s').forEach((s, k) => { s.classList.toggle('on', k === heroI); s.setAttribute('aria-hidden', k !== heroI); });
+            hero.querySelectorAll('.hh-dots button').forEach((d, k) => d.classList.toggle('on', k === heroI));
+        }
+        function heroAuto() {
+            clearInterval(heroT); heroT = null;
+            if (heroN > 1 && !hero.hidden && !document.hidden && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) heroT = setInterval(() => heroGo(heroI + 1), 5000);
+        }
+        function renderHero(genre) {
+            const list = genre === 'all' ? NEW_IDS.map(gameById).filter(g => g && !maintenanceOff(g.id)).slice(0, 5) : [];
+            heroN = list.length; hero.hidden = !heroN;
+            if (!heroN) { clearInterval(heroT); hero.innerHTML = ''; return; }
+            if (heroI >= heroN) heroI = 0;
+            hero.innerHTML = list.map((g, k) =>
+                '<div class="hh-s' + (k === heroI ? ' on' : '') + '" data-id="' + g.id + '" aria-hidden="' + (k !== heroI) + '">' +
+                '<span class="hh-bg" aria-hidden="true"><span class="h-ico">' + iconHTML(g.id) + '</span></span>' +
+                '<span class="hh-txt"><b class="hh-tag">Mới ra mắt</b><strong class="hh-name">' + g.name + '</strong>' +
+                '<span class="hh-line">' + (HERO_LINE[g.id] || g.genre.map(k2 => genreNames[k2]).join(' · ')) + '</span>' +
+                '<button type="button" class="hh-play" tabindex="' + (k === heroI ? 0 : -1) + '">▶ Chơi ngay</button></span>' +
+                '<span class="h-ico hh-ico" aria-hidden="true">' + iconHTML(g.id) + '</span></div>').join('') +
+                (heroN > 1 ? '<div class="hh-dots">' + list.map((g, k) => '<button type="button" aria-label="' + g.name + '"' + (k === heroI ? ' class="on"' : '') + '></button>').join('') + '</div>' : '');
+            heroAuto();
+        }
+        hero.addEventListener('click', (e) => {
+            const d = e.target.closest('.hh-dots button');
+            if (d) { heroGo(Array.from(d.parentNode.children).indexOf(d)); heroAuto(); return; }
+            if (hero._swiped) return;
+            const s = e.target.closest('.hh-s.on'); if (s) openTile(s);
+        });
+        let heroX = null;
+        hero.addEventListener('pointerdown', (e) => { heroX = e.clientX; hero._swiped = false; });
+        hero.addEventListener('pointerup', (e) => {
+            if (heroX === null) return; const dx = e.clientX - heroX; heroX = null;
+            if (Math.abs(dx) > 40) { hero._swiped = true; heroGo(heroI + (dx < 0 ? 1 : -1)); heroAuto(); }
+        });
+        document.addEventListener('visibilitychange', heroAuto);
         // Chỉ chạy hoạt ảnh biểu tượng của thẻ đang nằm trong (hoặc sát) khung nhìn
         const tileIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => {
             es.forEach(e => e.target.classList.toggle('h-zz', !e.isIntersecting));
@@ -1799,6 +1875,7 @@
             if (!tileIO) return;
             tileIO.disconnect();
             feed.querySelectorAll('.h-tile').forEach(t => { t.classList.add('h-zz'); tileIO.observe(t); });
+            const hh = document.getElementById('hHero'); if (hh) tileIO.observe(hh);
         }
         setInterval(() => { const e = caucaEnergy(); document.querySelectorAll('.h-en').forEach(el => { el.classList.toggle('low', e.low); const b = el.querySelector('b'); if (b.textContent !== e.v) b.textContent = e.v; }); }, 20000);
 
