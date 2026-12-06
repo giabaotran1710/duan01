@@ -146,26 +146,36 @@
   }
 
   // Nhãn màu theo động từ đầu dòng
-  var VERBS = [[/^Sửa/i, 'fix', 'SỬA'], [/^(Thêm|Có)\b/i, 'add', 'MỚI'], [/^Tối ưu/i, 'opt', 'MƯỢT'], [/^(Xoá|Xóa|Bỏ|Gỡ)\b/i, 'del', 'BỎ'],
-    [/^(Cân bằng|Tăng|Giảm|Độ khó)/i, 'bal', 'CÂN'], [/^(Thay đổi|Đổi|Sắp xếp|Chỉnh|Nâng cấp|Làm lại)/i, 'chg', 'ĐỔI']];
-  function verb(t) { for (var i = 0; i < VERBS.length; i++) if (VERBS[i][0].test(t)) return VERBS[i]; return null; }
-  function lineHTML(it) {
+  // Nhãn màu theo động từ đầu dòng; dòng không khớp vẫn có nhãn (ĐỔI, hoặc MỚI trong thẻ game ra mắt)
+  var W = '(?=[\\s,.:]|$)';
+  var VERBS = [[new RegExp('^Sửa', 'i'), 'fix', 'SỬA'],
+    [new RegExp('^(Cân bằng|Tăng|Giảm|Độ khó|Nâng cao|Điều chỉnh|Giới hạn|Hạ)' + W, 'i'), 'bal', 'CÂN BẰNG'],
+    [new RegExp('^Tối ưu', 'i'), 'opt', 'MƯỢT'],
+    [new RegExp('^(Xoá|Xóa|Bỏ|Gỡ|Loại bỏ|Ẩn)' + W, 'i'), 'del', 'BỎ'],
+    [new RegExp('^(Thêm|Có|Bổ sung|Mở rộng|Cập nhật thêm|Ra mắt|Mở)' + W, 'i'), 'add', 'MỚI'],
+    [new RegExp('^(Thay đổi|Thay thế|Đổi|Sắp xếp|Chỉnh|Nâng cấp|Làm lại|Vẽ lại|Đồng bộ|Chia|Gộp|Chuyển|Viết lại)' + W, 'i'), 'chg', 'ĐỔI'],
+    [/(tăng|giảm) từ|→/i, 'bal', 'CÂN BẰNG']];
+  function verb(t, launch) { var x = t.replace(/^[`*_]+/, ''); for (var i = 0; i < VERBS.length; i++) if (VERBS[i][0].test(x)) return VERBS[i]; return launch ? VERBS[4] : VERBS[5]; }
+  function lineHTML(it, launch) {
     if (it.q) return '<p class="pn-q">' + inline(it.t) + '</p>';
-    var v = it.p ? null : verb(it.t);
-    return '<div class="pn-ln">' + (v ? '<em class="pn-v pn-' + v[1] + '">' + v[2] + '</em>' : '<em class="pn-v pn-dotv"></em>') +
+    var v = verb(it.t, launch === true);
+    return '<div class="pn-ln"><em class="pn-v pn-' + v[1] + '">' + v[2] + '</em>' +
       '<span>' + inline(it.t) + (it.sub.length ? '<ul>' + it.sub.map(function (x) { return '<li>' + inline(x) + '</li>'; }).join('') + '</ul>' : '') + '</span></div>';
   }
   // Tên game → icon trên trang chủ (nếu có)
+  function key(t) { return String(t).normalize('NFC').toLowerCase().replace(/[\s!?.:'’-]+/g, ''); }
+  var ALIAS = { dũngsĩdiệtvirus: 'dungsidietvirus' }; // tên cũ của game đã đổi tên
   function gameOf(name) {
-    var n = name.trim().toLowerCase(), els = document.querySelectorAll('.h-tile[aria-label], #hidden-buttons .util-btn[title]');
-    for (var i = 0; i < els.length; i++) {
-      var t = (els[i].getAttribute('aria-label') || els[i].getAttribute('title') || '').trim().toLowerCase();
-      if (t === n) { var id = els[i].dataset.id || els[i].id, b = document.getElementById(id); return b ? { id: id, ico: b.outerHTML } : null; }
+    var n = key(name), list = window.HOME_GAMES || [];
+    for (var i = 0; i < list.length; i++) {
+      if (key(list[i].name) !== n && ALIAS[n] !== list[i].id) continue;
+      var b = document.getElementById(list[i].id);
+      return b ? { id: list[i].id, ico: b.outerHTML, diff: list[i].diff } : null;
     }
     return null;
   }
   function icoHTML(name, g) {
-    if (g) return '<span class="pn-ico">' + g.ico + '</span>';
+    if (g) return '<span class="h-ico pn-ico">' + g.ico + '</span>';
     var hue = 0; for (var i = 0; i < name.length; i++) hue = (hue * 31 + name.charCodeAt(i)) % 360;
     return '<span class="pn-ico pn-ico-l" style="--hue:' + hue + '">' + esc(Array.from(name.trim())[0] || '?') + '</span>';
   }
@@ -179,13 +189,13 @@
       else if ((m = /^Thể loại\s*:\s*(.*)$/i.exec(it.t))) genres = m[1].replace(/[`.]/g, '').split(/\s*,\s*/).filter(Boolean);
       else rest.push(it);
     });
-    var bars = '';
-    if (diff) { bars = '<span class="pn-bars" title="Độ khó ' + diff + '/5">'; for (var i = 1; i <= 5; i++) bars += '<i' + (i <= diff ? ' class="on"' : '') + '></i>'; bars += '</span>'; }
+    if (!diff && gm && gm.diff) diff = parseInt(gm.diff, 10) || 0;
+    var bars = diff ? '<span class="pn-dl">Độ khó ' + diff + '/5</span>' : '';
     return '<div class="pn-launch">' + (gm ? '<span class="pn-lbg" aria-hidden="true">' + gm.ico + '</span>' : '') + icoHTML(g.name, gm) +
       '<div class="pn-ltxt"><span class="pn-ltag">Game mới ra mắt</span><h3>' + inline(g.name) + '</h3>' + (goal ? '<p>' + inline(goal) + '</p>' : '') +
       ((bars || genres.length) ? '<div class="pn-chips">' + bars + genres.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
-      rest.map(lineHTML).join('') +
-      (gm && document.querySelector('.h-tile[data-id="' + gm.id + '"]') ? '<button type="button" class="pn-play" data-id="' + gm.id + '">▶ Chơi ngay</button>' : '') + '</div></div>';
+      rest.map(function (it) { return lineHTML(it, true); }).join('') +
+      (gm ? '<button type="button" class="pn-play" data-id="' + gm.id + '">▶ Chơi ngay</button>' : '') + '</div></div>';
   }
   function cardHTML(name, sub, lines, gen) {
     var gm = gen ? null : gameOf(name), ico;
@@ -196,7 +206,7 @@
       ico = '<span class="pn-stack">' + parts.slice(0, 3).map(function (x) { return icoHTML(x[0], x[1]); }).join('') + '</span>';
     } else ico = icoHTML(name, gm);
     return '<div class="pn-cardx' + (gen ? ' pn-gen' : '') + '"><div class="pn-ctop">' + ico +
-      '<div><b>' + inline(name) + '</b>' + (sub ? '<small>' + inline(sub) + '</small>' : '') + '</div></div>' + lines.map(lineHTML).join('') + '</div>';
+      '<div><b>' + inline(name) + '</b>' + (sub ? '<small>' + inline(sub) + '</small>' : '') + '</div></div>' + lines.map(function (it) { return lineHTML(it); }).join('') + '</div>';
   }
   function updateHTML(u, i) {
     var h = '<section class="pn-up" data-i="' + i + '"><h3 class="pn-date">' + (i === 0 ? 'Mới nhất · ' : '') + esc(u.title.replace(/^Bản cập nhật\s*/i, '') || 'Cập nhật') + '</h3>';
@@ -217,6 +227,18 @@
     bd.innerHTML = ups.slice(0, shown).map(updateHTML).join('') + moreBtn();
     var sub = overlay.querySelector('#pn-sub'); if (sub) sub.textContent = 'Bản cập nhật gần nhất: ' + (dayOf(ups[0].title) || { full: ups[0].title }).full;
     if (days) days.innerHTML = ups.slice(0, 14).map(dayChip).join('');
+    watchIcons();
+  }
+  // Icon trong bảng chuyển động như ngoài trang chủ, nhưng chỉ khi đang nằm trong khung nhìn
+  var icoIO = null;
+  function watchIcons() {
+    var bd = overlay && overlay.querySelector('#pn-body');
+    if (!bd || !('IntersectionObserver' in window)) return;
+    if (!icoIO || icoIO.root !== bd) {
+      if (icoIO) icoIO.disconnect();
+      icoIO = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('pn-zz', !e.isIntersecting); }); }, { root: bd, rootMargin: '120px 0px' });
+    }
+    bd.querySelectorAll('.pn-ico:not(.pn-w)').forEach(function (el) { el.classList.add('pn-w', 'pn-zz'); icoIO.observe(el); });
   }
   function moreBtn() { return shown < (note.ups || []).length ? '<button type="button" class="pn-more">Xem các bản cũ hơn</button>' : ''; }
   function dayChip(u, i) {
@@ -229,6 +251,7 @@
     shown = Math.min(ups.length, Math.max(upTo + 1, shown + STEP));
     var old = bd.querySelector('.pn-more'); if (old) old.remove();
     bd.insertAdjacentHTML('beforeend', ups.slice(from, shown).map(function (u, k) { return updateHTML(u, from + k); }).join('') + moreBtn());
+    watchIcons();
   }
   function goDay(i) {
     if (i >= shown) showMore(i);
@@ -264,7 +287,7 @@
     '.pn-day.on{background:#f2c14e;color:#3a2a00}.pn-day.on b{color:#2a1d00}' +
     '.pn-day i{display:block;width:5px;height:5px;border-radius:5px;background:#ff5d8f;margin:3px auto 0}' +
     '#pn-body{flex:1;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));font-size:14px;line-height:1.5;word-wrap:break-word}' +
-    '#pn-body *{animation:none!important}' +
+    '#pn-body .pn-zz,#pn-body .pn-zz *{animation-play-state:paused!important}.pn-lbg,.pn-lbg *{animation:none!important}' +
     '.pn-date{display:flex;align-items:center;gap:8px;margin:18px 2px 10px;font:800 12px "Be Vietnam Pro",sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#8a93ab}' +
     '.pn-date::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.08)}' +
     '.pn-cardx{background:#131826;border:1px solid rgba(255,255,255,.05);border-radius:18px;padding:12px 14px;margin-bottom:10px}' +
@@ -295,7 +318,7 @@
     '.pn-ltxt p{margin:0 0 8px;font-size:12.5px;line-height:1.4;color:#dfe3ee}' +
     '.pn-chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:4px}' +
     '.pn-chips span{padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;font-size:10.5px;font-weight:700}' +
-    '.pn-chips .pn-bars{display:flex;gap:3px;padding:0;background:none;margin-right:4px}' +
+    '.pn-chips .pn-dl{background:rgba(63,207,116,.18);color:#7cf0a8}' +
     '.pn-bars i{width:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.2)}.pn-bars i.on{background:#3fcf74}' +
     '.pn-play{margin-top:10px;padding:8px 16px;border:0;border-radius:99px;background:#fff;color:#0b0e17;font:800 13px "Be Vietnam Pro",sans-serif;cursor:pointer}' +
     '.pn-play:active{transform:scale(.95)}' +
@@ -386,7 +409,14 @@
       var d = e.target.closest('.pn-day'); if (d) { goDay(+d.dataset.i); return; }
       if (e.target.closest('.pn-more')) { showMore(shown); return; }
       var pl = e.target.closest('.pn-play');
-      if (pl) { var t = document.querySelector('.h-tile[data-id="' + pl.dataset.id + '"]'); close(); if (t) t.click(); }
+      if (pl) {
+        var id = pl.dataset.id, t = document.querySelector('.h-tile[data-id="' + id + '"]');
+        close();
+        if (t) { t.click(); return; }
+        // game đang bị chip thể loại ẩn: về "Tất cả" rồi mở
+        var all = document.querySelector('.h-chip[data-genre="all"]'); if (all) all.click();
+        setTimeout(function () { var t2 = document.querySelector('.h-tile[data-id="' + id + '"]'); if (t2) t2.click(); }, 320);
+      }
     });
     document.addEventListener('keydown', onKey, true);
     document.body.appendChild(overlay);
