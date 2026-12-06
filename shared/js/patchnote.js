@@ -149,7 +149,7 @@
   // Nhãn màu theo động từ đầu dòng. Dòng không mở bằng động từ thì đoán theo nội dung;
   // trong thẻ game ra mắt, dòng giới thiệu không khớp gì mang nhãn GIỚI THIỆU.
   var W = '(?=[\\s,.:]|$)';
-  var T = { fix: [/./, 'fix', 'SỬA'], bal: [/./, 'bal', 'CÂN BẰNG'], opt: [/./, 'opt', 'TỐI ƯU'], del: [/./, 'del', 'BỎ'],
+  var T = { fix: [/./, 'fix', 'SỬA'], bal: [/./, 'bal', 'CÂN BẰNG'], opt: [/./, 'opt', 'TỐI ƯU'], del: [/./, 'del', 'XOÁ'],
     add: [/./, 'add', 'MỚI'], chg: [/./, 'chg', 'ĐỔI'], note: [/./, 'note', 'LƯU Ý'], intro: [/./, 'intro', 'GIỚI THIỆU'] };
   var VERBS = [[new RegExp('^Sửa', 'i'), 'fix'],
     [new RegExp('^(Cân bằng|Tăng|Giảm|Độ khó|Nâng cao|Điều chỉnh|Giới hạn|Hạ)' + W, 'i'), 'bal'],
@@ -223,11 +223,11 @@
       else if ((m = /^Thể loại\s*:\s*(.*)$/i.exec(it.t))) genres = m[1].replace(/[`.]/g, '').split(/\s*,\s*/).filter(Boolean);
       else rest.push(it);
     });
-    if (!diff && gm && gm.diff) diff = gm.diff === 'chill' ? 'Thư giãn' : 'Độ khó ' + (parseInt(gm.diff, 10) || '?') + '/5';
     var gone = !gm || gm.home;
     return '<div class="pn-launch' + (gone ? ' pn-gone' : '') + '">' + (gm && gm.ico ? '<span class="pn-lbg" aria-hidden="true">' + gm.ico + '</span>' : '') + icoHTML(g.name, gm) +
       '<div class="pn-ltxt"><h3>' + inline(g.name) + '</h3>' + (goal ? '<p>' + inline(goal) + '</p>' : '') +
       ((diff || genres.length) ? '<div class="pn-chips">' + (diff ? '<span class="pn-dl">' + esc(diff) + '</span>' : '') + genres.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
+      rest.map(function (it) { return lineHTML(it, true); }).join('') +
       (gm && gm.id ? '<button type="button" class="pn-play" data-id="' + gm.id + '">▶ Chơi ngay</button>' : '') + '</div></div>';
   }
   // Mục đặc biệt (### ĐỔI TÊN, MINI-GAME, BẢNG XẾP HẠNG, ⏳ THỬ NGHIỆM...): icon riêng, tên viết hoa chữ đầu
@@ -251,6 +251,8 @@
         sub = parts.length + ' trò chơi';
         extra = '<div class="pn-games">' + found.map(function (x) { return '<span>' + icoHTML(x[0], x[1], true) + esc(x[0]) + '</span>'; }).join('') + '</div>';
       } else ico = icoHTML(name, gm);
+      // một game (hoặc 2–3 game) có dòng "> ...": hiện như một dòng có nhãn, không phải chữ phụ dưới tên
+      if (!extra && sub) { lines = [{ t: sub, sub: [] }].concat(lines); sub = ''; }
     }
     return '<div class="pn-cardx"><div class="pn-ctop">' + ico +
       '<div><b>' + title + '</b>' + (sub ? '<small>' + inline(sub) + '</small>' : '') + '</div></div>' + extra + lines.map(function (it) { return lineHTML(it); }).join('') + '</div>';
@@ -266,6 +268,10 @@
       var launch = /RA MẮT/i.test(s.title) && !/MINI/i.test(s.title), gen = /CHUNG/i.test(s.title) || !s.title;
       if (s.items.length) {
         if (gen) h += cardHTML('Trang chủ và cả trang', 'Cập nhật chung', s.items, '🏠');
+        else if (/đổi tên/i.test(s.title)) s.items.forEach(function (it) {
+          var m = /\*\*([^*]+)\*\*[^*]*?(?:thành|sang) \*\*([^*]+)\*\*/i.exec(it.t || '');
+          h += m ? cardHTML(nowName(m[2].trim(), d, rn), '', [it]) : cardHTML('Đổi tên', '', [it], '✏️');
+        });
         else { var mt = secMeta(s.title); h += cardHTML(mt.name, '', s.items, mt.ico); }
       }
       if (launch && s.games.length) h += '<div class="pn-sech">Ra mắt trò chơi</div>';
@@ -393,7 +399,7 @@
     '.pn-note{background:#4a4220;color:#f5d76e}.pn-intro{background:#2c2f45;color:#c7cdf0}' +
     '.pn-ln{display:flex;gap:8px;align-items:flex-start;margin:5px 0;color:#d6dbe8;font-size:13.5px;line-height:1.45}' +
     '.pn-ln ul{margin:3px 0 0;padding-left:16px;color:#b8bfd0}' +
-    '.pn-v{flex:none;min-width:30px;margin-top:2px;padding:4px 6px;border-radius:6px;font:800 9.5px/1 "Be Vietnam Pro",sans-serif;font-style:normal;letter-spacing:.5px;text-align:center}' +
+    '.pn-v{flex:none;box-sizing:border-box;width:64px;white-space:nowrap;margin-top:2px;padding:4px 6px;border-radius:6px;font:800 9.5px/1 "Be Vietnam Pro",sans-serif;font-style:normal;letter-spacing:.5px;text-align:center}' +
     '.pn-add{background:#1f4d33;color:#7cf0a8}.pn-fix{background:#5a1f26;color:#ff9aa6}.pn-chg{background:#1f3557;color:#8cc0ff}.pn-opt{background:#3d2a5c;color:#c9a6ff}.pn-del{background:#3a3f4d;color:#c5cbdb}.pn-bal{background:#5a3a14;color:#ffc27a}' +
     '.pn-dotv{min-width:0;width:6px;height:6px;padding:0;margin:7px 12px 0;border-radius:6px;background:#4a5470}' +
     '.pn-q{margin:4px 0 6px;padding:0 0 0 10px;border-left:2px solid rgba(255,255,255,.18);font-size:12.5px;font-style:italic;color:#a9b2c7}' +
