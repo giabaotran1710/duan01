@@ -228,7 +228,7 @@
     return '<div class="pn-launch' + (gone ? ' pn-gone' : '') + '">' + (gm && gm.ico ? '<span class="pn-lbg" aria-hidden="true">' + gm.ico + '</span>' : '') + icoHTML(g.name, gm) +
       '<div class="pn-ltxt"><h3>' + inline(g.name) + '</h3>' + (goal ? '<p>' + inline(goal) + '</p>' : '') +
       ((diff || genres.length) ? '<div class="pn-chips">' + (diff ? '<span class="pn-dl">' + esc(diff) + '</span>' : '') + genres.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
-      '</div></div>';
+      (gm && gm.id ? '<button type="button" class="pn-play" data-id="' + gm.id + '">▶ Chơi ngay</button>' : '') + '</div></div>';
   }
   // Mục đặc biệt (### ĐỔI TÊN, MINI-GAME, BẢNG XẾP HẠNG, ⏳ THỬ NGHIỆM...): icon riêng, tên viết hoa chữ đầu
   function secMeta(title) {
@@ -387,6 +387,8 @@
     '.pn-games>span{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:99px;background:rgba(255,255,255,.06);font-size:12px;font-weight:600;color:#dfe3ee}' +
     '.pn-ico.pn-sm{width:22px;height:22px;border-radius:7px;font-size:11px}.pn-ico.pn-sm>.util-btn{zoom:.4231!important}' +
     '.pn-gone>.pn-ico{filter:grayscale(.6);opacity:.75}' +
+    '.pn-play{margin-top:10px;padding:8px 16px;border:0;border-radius:99px;background:#fff;color:#0b0e17;font:800 13px "Be Vietnam Pro",sans-serif;cursor:pointer}' +
+    '.pn-play:active{transform:scale(.95)}' +
     '.pn-sech{margin:10px 0 2px;font:800 11px "Be Vietnam Pro",sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#f2c14e}' +
     '.pn-note{background:#4a4220;color:#f5d76e}.pn-intro{background:#2c2f45;color:#c7cdf0}' +
     '.pn-ln{display:flex;gap:8px;align-items:flex-start;margin:5px 0;color:#d6dbe8;font-size:13.5px;line-height:1.45}' +
@@ -412,7 +414,7 @@
     '#pn-body code{font:12px ui-monospace,Consolas,monospace;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px}' +
     '#pn-body strong{color:#fff}#pn-body a{color:#8cc8ff}' +
     '.pn-plain{padding-top:8px!important}.pn-plain h2{font-size:20px;color:#fff}.pn-plain h3{font-size:16px;color:#ffd166}.pn-plain h4{font-size:15px;color:#9fd3ff}' +
-    '#pn-btn:focus-visible,#pn-x:focus-visible,.pn-day:focus-visible,.pn-more:focus-visible{outline:2px solid #8cc0ff;outline-offset:2px}' +
+    '#pn-btn:focus-visible,#pn-x:focus-visible,.pn-day:focus-visible,.pn-play:focus-visible,.pn-more:focus-visible{outline:2px solid #8cc0ff;outline-offset:2px}' +
     '#pn-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:8000;display:flex;align-items:center;gap:10px;' +
       'max-width:calc(100% - 24px);width:max-content;padding:10px 10px 10px 16px;border-radius:14px;color:#e8ecf6;' +
       'background:linear-gradient(160deg,rgba(30,36,60,.97),rgba(13,17,30,.97));border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 40px rgba(0,0,0,.5);' +
@@ -499,6 +501,15 @@
       if (e.target === overlay || e.target.id === 'pn-x') { close(); return; }
       var d = e.target.closest('.pn-day'); if (d) { goDay(+d.dataset.i); return; }
       if (e.target.closest('.pn-more')) { showMore(shown); return; }
+      var pl = e.target.closest('.pn-play');
+      if (pl) {
+        var id = pl.dataset.id, t = document.querySelector('.h-tile[data-id="' + id + '"]');
+        close();
+        if (t) { t.click(); return; }
+        // game đang bị chip thể loại ẩn: về "Tất cả" rồi mở
+        var all = document.querySelector('.h-chip[data-genre="all"]'); if (all) all.click();
+        setTimeout(function () { var t2 = document.querySelector('.h-tile[data-id="' + id + '"]'); if (t2) t2.click(); }, 320);
+      }
     });
     document.addEventListener('keydown', onKey, true);
     document.body.appendChild(overlay);
