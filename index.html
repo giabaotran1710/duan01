@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="shared/css/game.css?v=20261103dbv2">
     <link rel="stylesheet" href="shared/css/animations.css?v=20261013">
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&family=Quicksand:wght@400;500&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="shared/css/home.css?v=20261206a">
+    <link rel="stylesheet" href="shared/css/home.css?v=20261206b">
 </head>
 <body>
 <!-- ===== INTRO OVERLAY ===== -->
@@ -1745,10 +1745,8 @@
             if (!list.length) return '';
             // game đang bảo trì xuống cuối mục (giữ nguyên thứ tự còn lại)
             list = list.map((g, i) => [g, i]).sort((a, b) => (maintenanceOff(a[0].id) - maintenanceOff(b[0].id)) || (a[1] - b[1])).map(x => x[0]);
-            const fold = currentGenre === 'all' && !openSecs.has(key);
-            return '<section class="h-sec' + (key === 'sieukho' ? ' hot' : '') + (fold ? ' is-fold' : '') + '" data-key="' + key + '" style="--c:' + (genreColor[key] || '#8a93ab') + '">' +
+            return '<section class="h-sec' + (key === 'sieukho' ? ' hot' : '') + '" data-key="' + key + '" style="--c:' + (genreColor[key] || '#8a93ab') + '">' +
                 '<h2 class="h-sec-title"><i></i><span>' + title + '</span><em>' + list.length + '</em></h2>' +
-                (currentGenre === 'all' ? '<button type="button" class="h-more" aria-expanded="' + !fold + '">' + (fold ? 'Xem thêm' : 'Thu gọn') + '</button>' : '') +
                 '<div class="h-grid">' + list.map(tileHTML).join('') + '</div></section>';
         }
 
@@ -1780,29 +1778,26 @@
         }
 
         let currentGenre = 'all';
-        // Mục đang mở hết (bấm XEM THÊM); mục khác chỉ hiện một hàng
-        const openSecs = new Set();
-        function foldRows() {
-            feed.querySelectorAll('.h-sec').forEach(sec => {
-                const grid = sec.querySelector('.h-grid'), btn = sec.querySelector('.h-more');
-                if (!grid || !btn) return;
-                const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length || 3;
-                const tiles = grid.children, fold = sec.classList.contains('is-fold');
-                for (let i = 0; i < tiles.length; i++) tiles[i].classList.toggle('h-cut', fold && i >= cols);
-                btn.hidden = tiles.length <= cols;
+        // Game trượt vào khi cuộn tới: mỗi ô hiện một lần, các ô cùng hàng lần lượt từ trái sang
+        const revealIO = 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? new IntersectionObserver(es => {
+            es.forEach(e => {
+                if (!e.isIntersecting) return;
+                const t = e.target, grid = t.parentNode;
+                const cols = Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(' ').length);
+                t.style.transitionDelay = (Array.prototype.indexOf.call(grid.children, t) % cols) * 70 + 'ms';
+                t.classList.add('h-show'); revealIO.unobserve(t);
+            });
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 }) : null;
+        function revealTiles() {
+            if (!revealIO) return;
+            revealIO.disconnect();
+            const vh = window.innerHeight;
+            feed.querySelectorAll('.h-tile').forEach(t => {
+                // ô đã nằm trong màn lúc vẽ lại (đổi chip, ghim) thì hiện luôn, không chạy lại
+                if (t.getBoundingClientRect().top < vh * 0.92) return;
+                t.classList.add('h-rv'); revealIO.observe(t);
             });
         }
-        let foldT;
-        window.addEventListener('resize', () => { clearTimeout(foldT); foldT = setTimeout(foldRows, 150); });
-        feed.addEventListener('click', (e) => {
-            const b = e.target.closest('.h-more'); if (!b) return;
-            const sec = b.closest('.h-sec'), key = sec.dataset.key, open = sec.classList.contains('is-fold');
-            if (open) openSecs.add(key); else openSecs.delete(key);
-            sec.classList.toggle('is-fold', !open);
-            b.textContent = open ? 'Thu gọn' : 'Xem thêm'; b.setAttribute('aria-expanded', open);
-            foldRows();
-            if (!open) { const y = sec.getBoundingClientRect().top - document.querySelector('.h-top').offsetHeight - 8; if (y < 0) window.scrollBy(0, y); }
-        });
         function renderGames(genre) {
             let html = '';
             if (genre === 'all') {
@@ -1815,7 +1810,7 @@
                 html += sectionHTML(genre, genreNames[genre] || genre, genre === 'sieukho' ? playable.filter(g => HARD_IDS.includes(g.id)) : playable.filter(g => g.genre.includes(genre)));
             }
             feed.innerHTML = html;
-            foldRows();
+            revealTiles();
             watchTiles();
             renderHero(genre);
         }
