@@ -146,17 +146,27 @@
     return ups;
   }
 
-  // Nhãn màu theo động từ đầu dòng
-  // Nhãn màu theo động từ đầu dòng; dòng không khớp vẫn có nhãn (ĐỔI, hoặc MỚI trong thẻ game ra mắt)
+  // Nhãn màu theo động từ đầu dòng. Dòng không mở bằng động từ thì đoán theo nội dung;
+  // trong thẻ game ra mắt, dòng giới thiệu không khớp gì mang nhãn GIỚI THIỆU.
   var W = '(?=[\\s,.:]|$)';
-  var VERBS = [[new RegExp('^Sửa', 'i'), 'fix', 'SỬA'],
-    [new RegExp('^(Cân bằng|Tăng|Giảm|Độ khó|Nâng cao|Điều chỉnh|Giới hạn|Hạ)' + W, 'i'), 'bal', 'CÂN BẰNG'],
-    [new RegExp('^Tối ưu', 'i'), 'opt', 'TỐI ƯU'],
-    [new RegExp('^(Xoá|Xóa|Bỏ|Gỡ|Loại bỏ|Ẩn)' + W, 'i'), 'del', 'BỎ'],
-    [new RegExp('^(Thêm|Có|Bổ sung|Mở rộng|Cập nhật thêm|Ra mắt|Mở)' + W, 'i'), 'add', 'MỚI'],
-    [new RegExp('^(Thay đổi|Thay thế|Đổi|Sắp xếp|Chỉnh|Nâng cấp|Làm lại|Vẽ lại|Đồng bộ|Chia|Gộp|Chuyển|Viết lại)' + W, 'i'), 'chg', 'ĐỔI'],
-    [/(tăng|giảm) từ|→/i, 'bal', 'CÂN BẰNG']];
-  function verb(t, launch) { var x = t.replace(/^[`*_]+/, ''); for (var i = 0; i < VERBS.length; i++) if (VERBS[i][0].test(x)) return VERBS[i]; return launch ? VERBS[4] : VERBS[5]; }
+  var T = { fix: [/./, 'fix', 'SỬA'], bal: [/./, 'bal', 'CÂN BẰNG'], opt: [/./, 'opt', 'TỐI ƯU'], del: [/./, 'del', 'BỎ'],
+    add: [/./, 'add', 'MỚI'], chg: [/./, 'chg', 'ĐỔI'], note: [/./, 'note', 'LƯU Ý'], intro: [/./, 'intro', 'GIỚI THIỆU'] };
+  var VERBS = [[new RegExp('^Sửa', 'i'), 'fix'],
+    [new RegExp('^(Cân bằng|Tăng|Giảm|Độ khó|Nâng cao|Điều chỉnh|Giới hạn|Hạ)' + W, 'i'), 'bal'],
+    [new RegExp('^(Tối ưu|Tinh giản)', 'i'), 'opt'],
+    [new RegExp('^(Xoá|Xóa|Bỏ|Gỡ|Loại bỏ|Ẩn)' + W, 'i'), 'del'],
+    [new RegExp('^(Thêm|Có|Bổ sung|Mở rộng|Cập nhật thêm|Ra mắt|Mở)' + W, 'i'), 'add'],
+    [new RegExp('^(Thay đổi|Thay thế|Đổi|Sắp xếp|Chỉnh|Nâng cấp|Làm lại|Làm mới|Vẽ lại|Đồng bộ|Chia|Gộp|Chuyển|Viết lại)' + W, 'i'), 'chg']];
+  var GUESS = [[/thử nghiệm|chưa hoàn thiện/i, 'note'], [/(tăng|giảm) từ|→|khó hơn|dễ hơn|hao dần|cân bằng/i, 'bal'],
+    [/nhạy hơn|mượt|chính xác hơn|nhanh hơn|gọn|ngắn hơn|cụ thể hơn|rõ hơn/i, 'opt'],
+    [/thêm|mới|đã có|có thể|được|biết /i, 'add']];
+  function verb(t, launch) {
+    var x = t.replace(/^[`*_]+/, ''), i;
+    for (i = 0; i < VERBS.length; i++) if (VERBS[i][0].test(x)) return T[VERBS[i][1]];
+    if (launch) return T.intro;
+    for (i = 0; i < GUESS.length; i++) if (GUESS[i][0].test(x)) return T[GUESS[i][1]];
+    return T.chg;
+  }
   function lineHTML(it, launch) {
     if (it.q) return '<p class="pn-q">' + inline(it.t) + '</p>';
     var v = verb(it.t, launch === true);
@@ -167,6 +177,7 @@
   function key(t) { return String(t).normalize('NFC').toLowerCase().replace(/[\s!?.:'’-]+/g, ''); }
   function gameOf(name) {
     var n = key(name), list = window.HOME_GAMES || [];
+    if (n === 'trangchủ') return { home: true };
     for (var i = 0; i < list.length; i++) {
       if (key(list[i].name) !== n) continue;
       var b = document.getElementById(list[i].id);
@@ -174,19 +185,23 @@
     }
     return null;
   }
-  function icoHTML(name, g) {
-    if (g) return '<span class="h-ico pn-ico">' + g.ico + '</span>';
+  function icoHTML(name, g, small) {
+    if (g && g.home) return '<span class="pn-ico pn-ico-g' + (small ? ' pn-sm' : '') + '" aria-hidden="true">🏠</span>';
+    if (g) return '<span class="h-ico pn-ico' + (small ? ' pn-sm' : '') + '">' + g.ico + '</span>';
     var hue = 0; for (var i = 0; i < name.length; i++) hue = (hue * 31 + name.charCodeAt(i)) % 360;
-    return '<span class="pn-ico pn-ico-l" style="--hue:' + hue + '">' + esc(Array.from(name.trim())[0] || '?') + '</span>';
+    return '<span class="pn-ico pn-ico-l' + (small ? ' pn-sm' : '') + '" style="--hue:' + hue + '">' + esc(Array.from(name.trim())[0] || '?') + '</span>';
   }
+  // "Game A, Game B và Game C" → danh sách tên
+  function splitNames(name) { return name.split(/\s*,\s*|\s+và\s+/).filter(Boolean); }
   // Game đã đổi tên: đọc các dòng "**A** ... đổi tên thành **B**" trong chính patchnote, rồi các bản cập nhật
   // CŨ HƠN ngày đổi tên hiện tên mới (và icon của game hiện tại). Bản cùng ngày hoặc mới hơn giữ nguyên tên.
   function dateOf(t) { var m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(t || ''); return m ? Date.UTC(+m[3], +m[2] - 1, +m[1]) : null; }
   function findRenames(ups) {
-    var out = [], re = /\*\*([^*]+)\*\*[^*]*?đổi tên (?:thành|sang) \*\*([^*]+)\*\*/i;
+    // "**A** ... đổi tên thành **B**" hoặc "Đổi tên **A** ... thành **B**"
+    var out = [], re = /\*\*([^*]+)\*\*[^*]*?(?:thành|sang) \*\*([^*]+)\*\*/i;
     ups.forEach(function (u) {
       var d = dateOf(u.title); if (d === null) return;
-      function scan(its) { its.forEach(function (it) { var m = re.exec(it.t || ''); if (m) out.push({ from: key(m[1]), to: m[2].trim(), d: d }); }); }
+      function scan(its) { its.forEach(function (it) { var m = /đổi tên/i.test(it.t || '') && re.exec(it.t); if (m) out.push({ from: key(m[1]), to: m[2].trim(), d: d }); }); }
       u.secs.forEach(function (s) { scan(s.items); s.games.forEach(function (g) { scan(g.lines); }); });
     });
     return out.sort(function (a, b) { return a.d - b.d; });
@@ -199,43 +214,67 @@
     }).join(', ');
   }
   function dayOf(t) { var m = /(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/.exec(t); return m ? { d: m[1], m: +m[2], full: m[0] } : null; }
-  function launchHTML(g) {
-    var gm = gameOf(g.name), goal = '', diff = 0, genres = [], rest = [];
+  function launchHTML(g, more) {
+    var gm = gameOf(g.name), goal = '', diff = '', genres = [], rest = [];
     g.lines.forEach(function (it) {
       var m;
       if ((m = /^Mục tiêu\s*:\s*(.*)$/i.exec(it.t))) goal = m[1];
-      else if ((m = /^Độ khó\s*:\s*`?(\d)/i.exec(it.t))) diff = +m[1];
+      else if ((m = /^Độ khó\s*:\s*(.*)$/i.exec(it.t))) { var v = m[1].replace(/[`.\s]/g, ''); diff = /^\d/.test(v) ? 'Độ khó ' + v.replace(/\/?5?$/, '') + '/5' : m[1].replace(/[`.]/g, '').trim(); }
       else if ((m = /^Thể loại\s*:\s*(.*)$/i.exec(it.t))) genres = m[1].replace(/[`.]/g, '').split(/\s*,\s*/).filter(Boolean);
       else rest.push(it);
     });
-    if (!diff && gm && gm.diff) diff = parseInt(gm.diff, 10) || 0;
-    var bars = diff ? '<span class="pn-dl">Độ khó ' + diff + '/5</span>' : '';
-    return '<div class="pn-launch">' + (gm ? '<span class="pn-lbg" aria-hidden="true">' + gm.ico + '</span>' : '') + icoHTML(g.name, gm) +
-      '<div class="pn-ltxt"><span class="pn-ltag">Game mới ra mắt</span><h3>' + inline(g.name) + '</h3>' + (goal ? '<p>' + inline(goal) + '</p>' : '') +
-      ((bars || genres.length) ? '<div class="pn-chips">' + bars + genres.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
+    if (!diff && gm && gm.diff) diff = gm.diff === 'chill' ? 'Thư giãn' : 'Độ khó ' + (parseInt(gm.diff, 10) || '?') + '/5';
+    var gone = !gm || gm.home;
+    return '<div class="pn-launch' + (gone ? ' pn-gone' : '') + '">' + (gm && gm.ico ? '<span class="pn-lbg" aria-hidden="true">' + gm.ico + '</span>' : '') + icoHTML(g.name, gm) +
+      '<div class="pn-ltxt"><span class="pn-ltag">' + (gone ? 'Ra mắt · đã gỡ khỏi trang' : 'Game mới ra mắt') + '</span><h3>' + inline(g.name) + '</h3>' + (goal ? '<p>' + inline(goal) + '</p>' : '') +
+      ((diff || genres.length) ? '<div class="pn-chips">' + (diff ? '<span class="pn-dl">' + esc(diff) + '</span>' : '') + genres.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
       rest.map(function (it) { return lineHTML(it, true); }).join('') +
-      (gm ? '<button type="button" class="pn-play" data-id="' + gm.id + '">▶ Chơi ngay</button>' : '') + '</div></div>';
+      (more && more.length ? '<div class="pn-also">' + more.map(function (it) { return lineHTML(it); }).join('') + '</div>' : '') +
+      (gm && gm.id ? '<button type="button" class="pn-play" data-id="' + gm.id + '">▶ Chơi ngay</button>' : '') + '</div></div>';
+  }
+  // Mục đặc biệt (### ĐỔI TÊN, MINI-GAME, BẢNG XẾP HẠNG, ⏳ THỬ NGHIỆM...): icon riêng, tên viết hoa chữ đầu
+  function secMeta(title) {
+    var t = title.replace(/^[^\wÀ-ỹ]+/, '').trim(), lead = title.slice(0, title.length - title.replace(/^[^\wÀ-ỹ]+/, '').length).trim();
+    var ico = lead || (/đổi tên/i.test(t) ? '✏️' : /mini/i.test(t) ? '🎲' : /xếp hạng/i.test(t) ? '🏆' : /thử nghiệm/i.test(t) ? '⏳' : /giao diện/i.test(t) ? '🎨' : '📌');
+    t = t.toLowerCase(); return { ico: ico, name: t.charAt(0).toUpperCase() + t.slice(1) };
   }
   function cardHTML(name, sub, lines, gen) {
-    var gm = gen ? null : gameOf(name), ico;
-    if (gen) ico = '<span class="pn-ico pn-ico-g" aria-hidden="true">🏠</span>';
-    else if (!gm && /,/.test(name)) {
-      // "## Game A, Game B, ...": xếp chồng tối đa 3 icon
-      var parts = name.split(/\s*,\s*/).map(function (x) { return [x, gameOf(x)]; });
-      ico = '<span class="pn-stack">' + parts.slice(0, 3).map(function (x) { return icoHTML(x[0], x[1]); }).join('') + '</span>';
-    } else ico = icoHTML(name, gm);
-    return '<div class="pn-cardx' + (gen ? ' pn-gen' : '') + '"><div class="pn-ctop">' + ico +
-      '<div><b>' + inline(name) + '</b>' + (sub ? '<small>' + inline(sub) + '</small>' : '') + '</div></div>' + lines.map(function (it) { return lineHTML(it); }).join('') + '</div>';
+    var ico, title = inline(name), extra = '';
+    if (gen) { ico = '<span class="pn-ico pn-ico-g" aria-hidden="true">' + gen + '</span>'; }
+    else {
+      var gm = gameOf(name), parts = gm ? [] : splitNames(name);
+      if (!gm && parts.length > 1 && parts.length <= 3) {
+        ico = '<span class="pn-stack">' + parts.map(function (x) { return icoHTML(x, gameOf(x)); }).join('') + '</span>';
+      } else if (!gm && parts.length > 3) {
+        // nhiều game chung một mục: tiêu đề là dòng chú thích, bên dưới là hàng icon + tên từng game
+        var found = parts.map(function (x) { return [x, gameOf(x)]; });
+        ico = '<span class="pn-ico pn-ico-g pn-multi" aria-hidden="true">' + parts.length + '</span>';
+        title = sub ? inline(sub) : (lines.length ? 'Nhiều trò chơi' : 'Cập nhật cho nhiều trò chơi');
+        sub = parts.length + ' trò chơi';
+        extra = '<div class="pn-games">' + found.map(function (x) { return '<span>' + icoHTML(x[0], x[1], true) + esc(x[0]) + '</span>'; }).join('') + '</div>';
+      } else ico = icoHTML(name, gm);
+    }
+    return '<div class="pn-cardx"><div class="pn-ctop">' + ico +
+      '<div><b>' + title + '</b>' + (sub ? '<small>' + inline(sub) + '</small>' : '') + '</div></div>' + extra + lines.map(function (it) { return lineHTML(it); }).join('') + '</div>';
   }
   function updateHTML(u, i) {
     var d = dateOf(u.title), rn = d === null ? [] : (note.renames || []);
+    var nm = function (g) { return rn.length ? nowName(g.name, d, rn) : g.name; };
+    // game vừa ra mắt mà cùng ngày có thêm mục cập nhật riêng → gộp vào thẻ ra mắt
+    var launched = {}, merged = {};
+    u.secs.forEach(function (s) { if (/RA MẮT/i.test(s.title)) s.games.forEach(function (g) { launched[key(nm(g))] = []; }); });
+    u.secs.forEach(function (s) { if (!/RA MẮT/i.test(s.title)) s.games.forEach(function (g) { var k = key(nm(g)); if (launched[k] && !g.note) { launched[k] = launched[k].concat(g.lines); merged[k] = 1; } }); });
     var h = '<section class="pn-up" data-i="' + i + '"><h3 class="pn-date">' + (i === 0 ? 'Mới nhất · ' : '') + esc(u.title.replace(/^Bản cập nhật\s*/i, '') || 'Cập nhật') + '</h3>';
     u.secs.forEach(function (s) {
-      var launch = /RA MẮT/i.test(s.title), gen = /CHUNG/i.test(s.title) || !s.title;
-      if (s.items.length) h += cardHTML(gen ? 'Trang chủ và cả trang' : s.title.charAt(0) + s.title.slice(1).toLowerCase(), gen ? 'Cập nhật chung' : '', s.items, true);
+      var launch = /RA MẮT/i.test(s.title) && !/MINI/i.test(s.title), gen = /CHUNG/i.test(s.title) || !s.title;
+      if (s.items.length) {
+        if (gen) h += cardHTML('Trang chủ và cả trang', 'Cập nhật chung', s.items, '🏠');
+        else { var mt = secMeta(s.title); h += cardHTML(mt.name, '', s.items, mt.ico); }
+      }
       s.games.forEach(function (g) {
-        var gg = rn.length ? { name: nowName(g.name, d, rn), note: g.note, lines: g.lines } : g;
-        h += launch ? launchHTML(gg) : cardHTML(gg.name, gg.note, gg.lines);
+        var name = nm(g), k = key(name), gg = { name: name, note: g.note, lines: g.lines };
+        if (launch) h += launchHTML(gg, launched[k]);
+        else if (!merged[k] || g.note) h += cardHTML(gg.name, gg.note, gg.lines);
       });
     });
     return h + '</section>';
@@ -249,7 +288,7 @@
     shown = Math.min(ups.length, STEP);
     bd.innerHTML = ups.slice(0, shown).map(updateHTML).join('') + moreBtn();
     var sub = overlay.querySelector('#pn-sub'); if (sub) sub.textContent = 'Bản cập nhật gần nhất: ' + (dayOf(ups[0].title) || { full: ups[0].title }).full;
-    if (days) days.innerHTML = ups.slice(0, 14).map(dayChip).join('');
+    if (days) days.innerHTML = ups.map(dayChip).join('');
     watchIcons();
   }
   // Icon trong bảng chuyển động như ngoài trang chủ, nhưng chỉ khi đang nằm trong khung nhìn
@@ -279,8 +318,28 @@
   function goDay(i) {
     if (i >= shown) showMore(i);
     var bd = overlay.querySelector('#pn-body'), sec = bd.querySelector('.pn-up[data-i="' + i + '"]');
-    overlay.querySelectorAll('.pn-day').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === i); });
-    if (sec) bd.scrollTo({ top: sec.offsetTop - 4, behavior: 'smooth' });
+    setDay(i);
+    if (sec) { lockDay = Date.now() + 700; bd.scrollTo({ top: sec.offsetTop - 4, behavior: 'smooth' }); }
+  }
+  // Chip ngày sáng theo bản đang đọc khi cuộn, và tự trượt vào tầm nhìn
+  var lockDay = 0, curDay = 0, dayRaf = 0;
+  function setDay(i) {
+    if (!overlay) return;
+    curDay = i;
+    var on = null;
+    overlay.querySelectorAll('.pn-day').forEach(function (b) { var y = +b.dataset.i === i; b.classList.toggle('on', y); if (y) on = b; });
+    var bar = overlay.querySelector('#pn-days');
+    if (on && bar) { var l = on.offsetLeft - bar.offsetLeft, r = l + on.offsetWidth; if (l < bar.scrollLeft + 20 || r > bar.scrollLeft + bar.clientWidth - 20) bar.scrollTo({ left: l - bar.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth' }); }
+  }
+  function onBodyScroll() {
+    if (dayRaf) return;
+    dayRaf = requestAnimationFrame(function () {
+      dayRaf = 0;
+      if (!overlay || Date.now() < lockDay) return;
+      var bd = overlay.querySelector('#pn-body'), secs = bd.querySelectorAll('.pn-up'), top = bd.scrollTop + 40, i = 0;
+      for (var k = 0; k < secs.length; k++) { if (secs[k].offsetTop <= top) i = +secs[k].dataset.i; else break; }
+      if (i !== curDay) setDay(i);
+    });
   }
 
   var CSS = '' +
@@ -304,6 +363,7 @@
     '#pn-x{position:absolute;right:14px;top:16px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#cfd6e6;font-size:20px;line-height:1;cursor:pointer}' +
     '#pn-x:hover{background:rgba(255,255,255,.16);color:#fff}' +
     '#pn-days{flex:none;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.07)}' +
+    '@media (hover:hover){#pn-days{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}}' +
     '#pn-days::-webkit-scrollbar{display:none}#pn-days[hidden]{display:none}' +
     '.pn-day{flex:none;position:relative;width:52px;padding:6px 0;border:0;border-radius:14px;background:rgba(255,255,255,.05);color:#8a93ab;font:600 11px "Be Vietnam Pro",sans-serif;cursor:pointer;text-align:center}' +
     '.pn-day b{display:block;font:800 19px/1.2 "Be Vietnam Pro",sans-serif;color:#dfe3ee}' +
@@ -324,12 +384,19 @@
     '.pn-stack{flex:none;display:flex}.pn-stack .pn-ico{box-shadow:0 0 0 2px #131826}.pn-stack .pn-ico+.pn-ico{margin-left:-22px}' +
     '.pn-ico-l{background:hsl(var(--hue) 45% 32%);color:#fff;font:800 20px "Be Vietnam Pro",sans-serif}' +
     '.pn-ico-g{background:#f2c14e;font-size:20px}' +
+    '.pn-multi{background:#2a3352;color:#f2c14e;font:800 17px "Be Vietnam Pro",sans-serif}' +
+    '.pn-games{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}' +
+    '.pn-games>span{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:99px;background:rgba(255,255,255,.06);font-size:12px;font-weight:600;color:#dfe3ee}' +
+    '.pn-ico.pn-sm{width:22px;height:22px;border-radius:7px;font-size:11px}.pn-ico.pn-sm>.util-btn{zoom:.4231!important}' +
+    '.pn-also{margin-top:8px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.12)}' +
+    '.pn-gone>.pn-ico{filter:grayscale(.6);opacity:.75}.pn-gone .pn-ltag{color:#8a93ab}' +
+    '.pn-note{background:#4a4220;color:#f5d76e}.pn-intro{background:#2c2f45;color:#c7cdf0}' +
     '.pn-ln{display:flex;gap:8px;align-items:flex-start;margin:5px 0;color:#d6dbe8;font-size:13.5px;line-height:1.45}' +
     '.pn-ln ul{margin:3px 0 0;padding-left:16px;color:#b8bfd0}' +
     '.pn-v{flex:none;min-width:30px;margin-top:2px;padding:4px 6px;border-radius:6px;font:800 9.5px/1 "Be Vietnam Pro",sans-serif;font-style:normal;letter-spacing:.5px;text-align:center}' +
     '.pn-add{background:#1f4d33;color:#7cf0a8}.pn-fix{background:#5a1f26;color:#ff9aa6}.pn-chg{background:#1f3557;color:#8cc0ff}.pn-opt{background:#3d2a5c;color:#c9a6ff}.pn-del{background:#3a3f4d;color:#c5cbdb}.pn-bal{background:#5a3a14;color:#ffc27a}' +
     '.pn-dotv{min-width:0;width:6px;height:6px;padding:0;margin:7px 12px 0;border-radius:6px;background:#4a5470}' +
-    '.pn-q{margin:6px 0;padding:6px 10px;border-left:3px solid #7fb4ff;background:rgba(127,180,255,.08);border-radius:0 8px 8px 0;font-size:13px;color:#cfdcf5}' +
+    '.pn-q{margin:4px 0 6px;padding:0 0 0 10px;border-left:2px solid rgba(255,255,255,.18);font-size:12.5px;font-style:italic;color:#a9b2c7}' +
     '.pn-launch{position:relative;display:flex;gap:14px;align-items:center;padding:16px;margin:8px 0 6px;border-radius:16px;overflow:hidden;background:#1a2032}' +
     '.pn-launch>*{position:relative}' +
     '.pn-lbg{position:absolute!important;inset:0;display:grid;place-items:center;transform:scale(4);filter:blur(18px) saturate(1.5);opacity:.5;pointer-events:none}' +
@@ -426,6 +493,11 @@
         '<div id="pn-body"></div>' +
       '</div>';
     renderBody();
+    curDay = 0;
+    overlay.querySelector('#pn-body').addEventListener('scroll', onBodyScroll, { passive: true });
+    var bar = overlay.querySelector('#pn-days');
+    // chuột thường chỉ có lăn dọc: đổi thành kéo ngang hàng chip
+    bar.addEventListener('wheel', function (e) { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { bar.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
     // Chặn click lan ra trang (trang chủ đóng thanh game khi click ra ngoài)
     overlay.addEventListener('click', function (e) {
       e.stopPropagation();
