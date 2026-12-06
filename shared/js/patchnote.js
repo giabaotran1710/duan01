@@ -119,7 +119,122 @@
     flushAll();
 
     var visible = body.join('\n').trim();
-    return { mode: mode, html: html, empty: !visible, id: hash(visible) };
+    return { mode: mode, html: html, ups: structure(body), empty: !visible, id: hash(visible) };
+  }
+
+  // Tách file thành từng bản cập nhật (# ...) → mục (### ...) → game (## ...) → dòng (- ...)
+  function structure(body) {
+    var ups = [], u = null, sec = null, g = null, m;
+    function target() { return g ? g.lines : sec.items; }
+    body.forEach(function (ln) {
+      var line = ln.replace(/\t/g, '  ');
+      if (!line.trim() || /^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) return;
+      if ((m = /^\s*#\s+(.*)$/.exec(line))) { u = { title: m[1].trim(), secs: [] }; ups.push(u); sec = g = null; return; }
+      if (!u) { u = { title: '', secs: [] }; ups.push(u); }
+      if ((m = /^\s*###\s+(.*)$/.exec(line))) { sec = { title: m[1].trim(), items: [], games: [] }; u.secs.push(sec); g = null; return; }
+      if (!sec) { sec = { title: '', items: [], games: [] }; u.secs.push(sec); }
+      if ((m = /^\s*##\s+(.*)$/.exec(line))) { g = { name: m[1].trim(), lines: [], note: '' }; sec.games.push(g); return; }
+      if ((m = /^\s*>\s?(.*)$/.exec(line))) { if (g && !g.note) g.note = m[1]; else target().push({ t: m[1], q: 1 }); return; }
+      if ((m = /^(\s*)(?:[-*+]|\d+[.)])\s+(.*)$/.exec(line))) {
+        var arr = target();
+        if (m[1].length && arr.length) arr[arr.length - 1].sub.push(m[2]); else arr.push({ t: m[2], sub: [] });
+        return;
+      }
+      target().push({ t: line.trim(), sub: [], p: 1 });
+    });
+    return ups;
+  }
+
+  // Nhãn màu theo động từ đầu dòng
+  var VERBS = [[/^Sửa/i, 'fix', 'SỬA'], [/^(Thêm|Có)\b/i, 'add', 'MỚI'], [/^Tối ưu/i, 'opt', 'MƯỢT'], [/^(Xoá|Xóa|Bỏ|Gỡ)\b/i, 'del', 'BỎ'],
+    [/^(Cân bằng|Tăng|Giảm|Độ khó)/i, 'bal', 'CÂN'], [/^(Thay đổi|Đổi|Sắp xếp|Chỉnh|Nâng cấp|Làm lại)/i, 'chg', 'ĐỔI']];
+  function verb(t) { for (var i = 0; i < VERBS.length; i++) if (VERBS[i][0].test(t)) return VERBS[i]; return null; }
+  function lineHTML(it) {
+    if (it.q) return '<p class="pn-q">' + inline(it.t) + '</p>';
+    var v = it.p ? null : verb(it.t);
+    return '<div class="pn-ln">' + (v ? '<em class="pn-v pn-' + v[1] + '">' + v[2] + '</em>' : '<em class="pn-v pn-dotv"></em>') +
+      '<span>' + inline(it.t) + (it.sub.length ? '<ul>' + it.sub.map(function (x) { return '<li>' + inline(x) + '</li>'; }).join('') + '</ul>' : '') + '</span></div>';
+  }
+  // Tên game → icon trên trang chủ (nếu có)
+  function gameOf(name) {
+    var n = name.trim().toLowerCase(), els = document.querySelectorAll('.h-tile[aria-label], #hidden-buttons .util-btn[title]');
+    for (var i = 0; i < els.length; i++) {
+      var t = (els[i].getAttribute('aria-label') || els[i].getAttribute('title') || '').trim().toLowerCase();
+      if (t === n) { var id = els[i].dataset.id || els[i].id, b = document.getElementById(id); return b ? { id: id, ico: b.outerHTML } : null; }
+    }
+    return null;
+  }
+  function icoHTML(name, g) {
+    if (g) return '<span class="pn-ico">' + g.ico + '</span>';
+    var hue = 0; for (var i = 0; i < name.length; i++) hue = (hue * 31 + name.charCodeAt(i)) % 360;
+    return '<span class="pn-ico pn-ico-l" style="--hue:' + hue + '">' + esc(Array.from(name.trim())[0] || '?') + '</span>';
+  }
+  function dayOf(t) { var m = /(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/.exec(t); return m ? { d: m[1], m: +m[2], full: m[0] } : null; }
+  function launchHTML(g) {
+    var gm = gameOf(g.name), goal = '', diff = 0, genres = [], rest = [];
+    g.lines.forEach(function (it) {
+      var m;
+      if ((m = /^Mục tiêu\s*:\s*(.*)$/i.exec(it.t))) goal = m[1];
+      else if ((m = /^Độ khó\s*:\s*`?(\d)/i.exec(it.t))) diff = +m[1];
+      else if ((m = /^Thể loại\s*:\s*(.*)$/i.exec(it.t))) genres = m[1].replace(/[`.]/g, '').split(/\s*,\s*/).filter(Boolean);
+      else rest.push(it);
+    });
+    var bars = '';
+    if (diff) { bars = '<span class="pn-bars" title="Độ khó ' + diff + '/5">'; for (var i = 1; i <= 5; i++) bars += '<i' + (i <= diff ? ' class="on"' : '') + '></i>'; bars += '</span>'; }
+    return '<div class="pn-launch">' + (gm ? '<span class="pn-lbg" aria-hidden="true">' + gm.ico + '</span>' : '') + icoHTML(g.name, gm) +
+      '<div class="pn-ltxt"><span class="pn-ltag">Game mới ra mắt</span><h3>' + inline(g.name) + '</h3>' + (goal ? '<p>' + inline(goal) + '</p>' : '') +
+      ((bars || genres.length) ? '<div class="pn-chips">' + bars + genres.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
+      rest.map(lineHTML).join('') +
+      (gm && document.querySelector('.h-tile[data-id="' + gm.id + '"]') ? '<button type="button" class="pn-play" data-id="' + gm.id + '">▶ Chơi ngay</button>' : '') + '</div></div>';
+  }
+  function cardHTML(name, sub, lines, gen) {
+    var gm = gen ? null : gameOf(name), ico;
+    if (gen) ico = '<span class="pn-ico pn-ico-g" aria-hidden="true">🏠</span>';
+    else if (!gm && /,/.test(name)) {
+      // "## Game A, Game B, ...": xếp chồng tối đa 3 icon
+      var parts = name.split(/\s*,\s*/).map(function (x) { return [x, gameOf(x)]; });
+      ico = '<span class="pn-stack">' + parts.slice(0, 3).map(function (x) { return icoHTML(x[0], x[1]); }).join('') + '</span>';
+    } else ico = icoHTML(name, gm);
+    return '<div class="pn-cardx' + (gen ? ' pn-gen' : '') + '"><div class="pn-ctop">' + ico +
+      '<div><b>' + inline(name) + '</b>' + (sub ? '<small>' + inline(sub) + '</small>' : '') + '</div></div>' + lines.map(lineHTML).join('') + '</div>';
+  }
+  function updateHTML(u, i) {
+    var h = '<section class="pn-up" data-i="' + i + '"><h3 class="pn-date">' + (i === 0 ? 'Mới nhất · ' : '') + esc(u.title.replace(/^Bản cập nhật\s*/i, '') || 'Cập nhật') + '</h3>';
+    u.secs.forEach(function (s) {
+      var launch = /RA MẮT/i.test(s.title), gen = /CHUNG/i.test(s.title) || !s.title;
+      if (s.items.length) h += cardHTML(gen ? 'Trang chủ và cả trang' : s.title.charAt(0) + s.title.slice(1).toLowerCase(), gen ? 'Cập nhật chung' : '', s.items, true);
+      s.games.forEach(function (g) { h += launch ? launchHTML(g) : cardHTML(g.name, g.note, g.lines); });
+    });
+    return h + '</section>';
+  }
+  var STEP = 6, shown = 0;
+  function renderBody() {
+    var bd = overlay && overlay.querySelector('#pn-body'), days = overlay && overlay.querySelector('#pn-days');
+    if (!bd) return;
+    var ups = note.ups || [];
+    if (!ups.length || !ups.some(function (u) { return u.title; })) { bd.innerHTML = note.html; bd.classList.add('pn-plain'); if (days) days.hidden = true; return; }
+    shown = Math.min(ups.length, STEP);
+    bd.innerHTML = ups.slice(0, shown).map(updateHTML).join('') + moreBtn();
+    var sub = overlay.querySelector('#pn-sub'); if (sub) sub.textContent = 'Bản cập nhật gần nhất: ' + (dayOf(ups[0].title) || { full: ups[0].title }).full;
+    if (days) days.innerHTML = ups.slice(0, 14).map(dayChip).join('');
+  }
+  function moreBtn() { return shown < (note.ups || []).length ? '<button type="button" class="pn-more">Xem các bản cũ hơn</button>' : ''; }
+  function dayChip(u, i) {
+    var d = dayOf(u.title), launch = u.secs.some(function (s) { return /RA MẮT/i.test(s.title) && s.games.length; });
+    return '<button type="button" class="pn-day' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" aria-label="' + esc(u.title) + '">' +
+      (d ? '<b>' + d.d + '</b>Th ' + d.m : '<b>' + (i + 1) + '</b>') + (launch ? '<i title="Có game mới"></i>' : '') + '</button>';
+  }
+  function showMore(upTo) {
+    var bd = overlay.querySelector('#pn-body'), ups = note.ups, from = shown;
+    shown = Math.min(ups.length, Math.max(upTo + 1, shown + STEP));
+    var old = bd.querySelector('.pn-more'); if (old) old.remove();
+    bd.insertAdjacentHTML('beforeend', ups.slice(from, shown).map(function (u, k) { return updateHTML(u, from + k); }).join('') + moreBtn());
+  }
+  function goDay(i) {
+    if (i >= shown) showMore(i);
+    var bd = overlay.querySelector('#pn-body'), sec = bd.querySelector('.pn-up[data-i="' + i + '"]');
+    overlay.querySelectorAll('.pn-day').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === i); });
+    if (sec) bd.scrollTo({ top: sec.offsetTop - 4, behavior: 'smooth' });
   }
 
   var CSS = '' +
@@ -131,34 +246,64 @@
     '#pn-btn .pn-dot{position:absolute;top:-7px;right:-7px;width:12px;height:12px;border-radius:50%;background:#ff4d6d;' +
       'box-shadow:0 0 0 3px rgba(10,14,23,.9);animation:pnPulse 1.6s ease-in-out infinite}' +
     '@keyframes pnPulse{50%{transform:scale(1.35);opacity:.7}}' +
-    '#pn-overlay{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;' +
-      'padding:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));' +
-      'background:rgba(4,6,12,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .25s ease}' +
+    '#pn-overlay{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,6,12,.66);opacity:0;transition:opacity .25s ease}' +
     '#pn-overlay.pn-open{opacity:1}' +
-    '#pn-card{width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;color:#e8ecf6;border-radius:18px;' +
-      'background:linear-gradient(160deg,rgba(30,36,60,.97),rgba(13,17,30,.97));border:1px solid rgba(255,255,255,.14);' +
-      'box-shadow:0 24px 64px rgba(0,0,0,.55);transform:translateY(14px) scale(.97);transition:transform .25s ease;overflow:hidden}' +
+    '#pn-card{position:relative;width:100%;max-width:560px;height:calc(100% - 40px - env(safe-area-inset-top,0px));display:flex;flex-direction:column;color:#e8ecf6;background:#0b0e17;border:1px solid rgba(255,255,255,.1);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.5);transform:translateY(40px);transition:transform .3s cubic-bezier(.2,.8,.2,1);overflow:hidden;font-family:"Be Vietnam Pro","Quicksand",system-ui,sans-serif}' +
     '.pn-open #pn-card{transform:none}' +
-    '#pn-head{display:flex;align-items:center;gap:10px;padding:14px 14px 12px 20px;border-bottom:1px solid rgba(255,255,255,.08)}' +
-    '#pn-title{margin:0;font:700 13px/1 "Exo 2","Segoe UI",sans-serif;letter-spacing:2.5px;text-transform:uppercase;color:#8cc0ff}' +
-    '#pn-x{margin-left:auto;width:36px;height:36px;border-radius:10px;border:0;background:rgba(255,255,255,.07);color:#cfd6e6;font-size:20px;line-height:1;cursor:pointer}' +
-    '#pn-x:hover{background:rgba(255,255,255,.15);color:#fff}' +
-    '#pn-body{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 22px 10px;' +
-      'font:15px/1.6 "Quicksand","Segoe UI",system-ui,sans-serif;word-wrap:break-word}' +
-    '#pn-body h2{margin:14px 0 6px;font:700 22px/1.25 "Exo 2","Segoe UI",sans-serif;color:#fff}' +
-    '#pn-body h3{margin:16px 0 4px;font:700 17px/1.3 "Exo 2","Segoe UI",sans-serif;color:#ffd166}' +
-    '#pn-body h4{margin:12px 0 2px;font:700 15px/1.3 "Exo 2","Segoe UI",sans-serif;color:#9fd3ff}' +
-    '#pn-body p{margin:6px 0}#pn-body ul,#pn-body ol{margin:4px 0 8px;padding-left:22px}#pn-body li{margin:3px 0}' +
-    '#pn-body li::marker{color:#7fb4ff}#pn-body strong{color:#fff}' +
-    '#pn-body blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid #7fb4ff;background:rgba(127,180,255,.08);border-radius:0 10px 10px 0;color:#cfdcf5}' +
-    '#pn-body code{font:13px ui-monospace,Consolas,monospace;background:rgba(255,255,255,.09);padding:1px 6px;border-radius:6px}' +
-    '#pn-body hr{border:0;height:1px;background:rgba(255,255,255,.12);margin:16px 0}#pn-body a{color:#8cc8ff}' +
-    '#pn-foot{display:flex;justify-content:flex-end;padding:12px 18px 16px;border-top:1px solid rgba(255,255,255,.08)}' +
-    '#pn-ok{font:700 14px "Exo 2","Segoe UI",sans-serif;letter-spacing:.5px;padding:10px 24px;border:0;border-radius:12px;color:#fff;cursor:pointer;' +
-      'background:linear-gradient(135deg,#4f8cff,#7a5cff);box-shadow:0 6px 18px rgba(80,110,255,.35)}#pn-ok:hover{filter:brightness(1.1)}' +
-    '#pn-btn:focus-visible,#pn-x:focus-visible,#pn-ok:focus-visible{outline:2px solid #8cc0ff;outline-offset:2px}' +
-    '@media (max-width:480px){#pn-body{font-size:14px;padding:2px 16px 8px}#pn-body h2{font-size:19px}#pn-head{padding-left:16px}}' +
-    '@media (max-height:500px){#pn-head{padding:8px 10px 8px 16px}#pn-x{width:32px;height:32px}#pn-foot{padding:8px 14px}#pn-ok{padding:8px 20px}#pn-body h2{font-size:18px;margin-top:8px}}' +
+    '@media (min-width:600px) and (min-height:560px){#pn-overlay{align-items:center}#pn-card{height:min(780px,calc(100% - 48px));border-radius:22px;border-bottom:1px solid rgba(255,255,255,.1)}#pn-head .pn-grab{display:none}}' +
+    '#pn-head{position:relative;padding:16px 60px 0 20px}' +
+    '#pn-head .pn-grab{position:absolute;left:50%;top:7px;width:40px;height:4px;border-radius:4px;background:rgba(255,255,255,.2);transform:translateX(-50%)}' +
+    '#pn-title{margin:6px 0 2px;font:800 24px/1.2 "Be Vietnam Pro",sans-serif;color:#fff}' +
+    '#pn-sub{margin:0;font-size:12.5px;color:#8a93ab}' +
+    '#pn-x{position:absolute;right:14px;top:16px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#cfd6e6;font-size:20px;line-height:1;cursor:pointer}' +
+    '#pn-x:hover{background:rgba(255,255,255,.16);color:#fff}' +
+    '#pn-days{flex:none;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.07)}' +
+    '#pn-days::-webkit-scrollbar{display:none}#pn-days[hidden]{display:none}' +
+    '.pn-day{flex:none;position:relative;width:52px;padding:6px 0;border:0;border-radius:14px;background:rgba(255,255,255,.05);color:#8a93ab;font:600 11px "Be Vietnam Pro",sans-serif;cursor:pointer;text-align:center}' +
+    '.pn-day b{display:block;font:800 19px/1.2 "Be Vietnam Pro",sans-serif;color:#dfe3ee}' +
+    '.pn-day.on{background:#f2c14e;color:#3a2a00}.pn-day.on b{color:#2a1d00}' +
+    '.pn-day i{display:block;width:5px;height:5px;border-radius:5px;background:#ff5d8f;margin:3px auto 0}' +
+    '#pn-body{flex:1;position:relative;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));font-size:14px;line-height:1.5;word-wrap:break-word}' +
+    '#pn-body *{animation:none!important}' +
+    '.pn-date{display:flex;align-items:center;gap:8px;margin:18px 2px 10px;font:800 12px "Be Vietnam Pro",sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#8a93ab}' +
+    '.pn-date::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.08)}' +
+    '.pn-cardx{background:#131826;border:1px solid rgba(255,255,255,.05);border-radius:18px;padding:12px 14px;margin-bottom:10px}' +
+    '.pn-gen{background:linear-gradient(135deg,#1c2440,#131826)}' +
+    '.pn-ctop{display:flex;align-items:center;gap:10px;margin-bottom:6px}' +
+    '.pn-ctop b{display:block;font:800 15.5px/1.25 "Be Vietnam Pro",sans-serif;color:#fff}' +
+    '.pn-ctop small{display:block;font-size:11.5px;font-weight:600;color:#f2c14e}' +
+    '.pn-ico{flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden;display:grid;place-items:center}' +
+    '.pn-ico>.util-btn{zoom:.846;pointer-events:none;margin:0;transform:none!important;border-radius:13px}' +
+    '.pn-stack{flex:none;display:flex}.pn-stack .pn-ico{box-shadow:0 0 0 2px #131826}.pn-stack .pn-ico+.pn-ico{margin-left:-22px}' +
+    '.pn-ico-l{background:hsl(var(--hue) 45% 32%);color:#fff;font:800 20px "Be Vietnam Pro",sans-serif}' +
+    '.pn-ico-g{background:#f2c14e;font-size:20px}' +
+    '.pn-ln{display:flex;gap:8px;align-items:flex-start;margin:5px 0;color:#d6dbe8;font-size:13.5px;line-height:1.45}' +
+    '.pn-ln ul{margin:3px 0 0;padding-left:16px;color:#b8bfd0}' +
+    '.pn-v{flex:none;min-width:30px;margin-top:2px;padding:4px 6px;border-radius:6px;font:800 9.5px/1 "Be Vietnam Pro",sans-serif;font-style:normal;letter-spacing:.5px;text-align:center}' +
+    '.pn-add{background:#1f4d33;color:#7cf0a8}.pn-fix{background:#5a1f26;color:#ff9aa6}.pn-chg{background:#1f3557;color:#8cc0ff}.pn-opt{background:#3d2a5c;color:#c9a6ff}.pn-del{background:#3a3f4d;color:#c5cbdb}.pn-bal{background:#5a3a14;color:#ffc27a}' +
+    '.pn-dotv{min-width:0;width:6px;height:6px;padding:0;margin:7px 12px 0;border-radius:6px;background:#4a5470}' +
+    '.pn-q{margin:6px 0;padding:6px 10px;border-left:3px solid #7fb4ff;background:rgba(127,180,255,.08);border-radius:0 8px 8px 0;font-size:13px;color:#cfdcf5}' +
+    '.pn-launch{position:relative;display:flex;gap:14px;align-items:center;padding:16px;margin-bottom:10px;border-radius:20px;overflow:hidden;background:#151a28}' +
+    '.pn-launch>*{position:relative}' +
+    '.pn-lbg{position:absolute!important;inset:0;display:grid;place-items:center;transform:scale(4);filter:blur(18px) saturate(1.5);opacity:.5;pointer-events:none}' +
+    '.pn-lbg>.util-btn{pointer-events:none}' +
+    '.pn-launch>.pn-ico{width:88px;height:88px;border-radius:22px;align-self:flex-start;box-shadow:0 10px 26px rgba(0,0,0,.45)}' +
+    '.pn-launch>.pn-ico>.util-btn{zoom:1.6923}' +
+    '.pn-ltxt{flex:1;min-width:0}' +
+    '.pn-ltag{font:800 10.5px "Be Vietnam Pro",sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#f2c14e}' +
+    '.pn-ltxt h3{margin:2px 0 4px;font:800 22px/1.15 "Be Vietnam Pro",sans-serif;color:#fff}' +
+    '.pn-ltxt p{margin:0 0 8px;font-size:12.5px;line-height:1.4;color:#dfe3ee}' +
+    '.pn-chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:4px}' +
+    '.pn-chips span{padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;font-size:10.5px;font-weight:700}' +
+    '.pn-chips .pn-bars{display:flex;gap:3px;padding:0;background:none;margin-right:4px}' +
+    '.pn-bars i{width:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.2)}.pn-bars i.on{background:#3fcf74}' +
+    '.pn-play{margin-top:10px;padding:8px 16px;border:0;border-radius:99px;background:#fff;color:#0b0e17;font:800 13px "Be Vietnam Pro",sans-serif;cursor:pointer}' +
+    '.pn-play:active{transform:scale(.95)}' +
+    '.pn-more{display:block;margin:14px auto 4px;padding:10px 18px;border:1px solid rgba(255,255,255,.14);border-radius:99px;background:rgba(255,255,255,.05);color:#dfe3ee;font:700 13px "Be Vietnam Pro",sans-serif;cursor:pointer}' +
+    '#pn-body code{font:12px ui-monospace,Consolas,monospace;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px}' +
+    '#pn-body strong{color:#fff}#pn-body a{color:#8cc8ff}' +
+    '.pn-plain{padding-top:8px!important}.pn-plain h2{font-size:20px;color:#fff}.pn-plain h3{font-size:16px;color:#ffd166}.pn-plain h4{font-size:15px;color:#9fd3ff}' +
+    '#pn-btn:focus-visible,#pn-x:focus-visible,.pn-day:focus-visible,.pn-play:focus-visible,.pn-more:focus-visible{outline:2px solid #8cc0ff;outline-offset:2px}' +
     '#pn-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:8000;display:flex;align-items:center;gap:10px;' +
       'max-width:calc(100% - 24px);width:max-content;padding:10px 10px 10px 16px;border-radius:14px;color:#e8ecf6;' +
       'background:linear-gradient(160deg,rgba(30,36,60,.97),rgba(13,17,30,.97));border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 40px rgba(0,0,0,.5);' +
@@ -199,7 +344,7 @@
         load().then(function (n) {
           if (!overlay || n.empty || n.id === note.id) return;
           note = n;
-          overlay.querySelector('#pn-body').innerHTML = n.html;
+          renderBody();
           markSeen();
         }).catch(function () {});
       });
@@ -228,21 +373,25 @@
     overlay.id = 'pn-overlay';
     overlay.innerHTML =
       '<div id="pn-card" role="dialog" aria-modal="true" aria-labelledby="pn-title">' +
-        '<div id="pn-head"><h2 id="pn-title">📋 Patch Note</h2>' +
+        '<div id="pn-head"><span class="pn-grab" aria-hidden="true"></span><h2 id="pn-title">Có gì mới?</h2><p id="pn-sub"></p>' +
           '<button id="pn-x" type="button" aria-label="Đóng">×</button></div>' +
+        '<div id="pn-days"></div>' +
         '<div id="pn-body"></div>' +
-        '<div id="pn-foot"><button id="pn-ok" type="button">Đã hiểu</button></div>' +
       '</div>';
-    overlay.querySelector('#pn-body').innerHTML = note.html;
+    renderBody();
     // Chặn click lan ra trang (trang chủ đóng thanh game khi click ra ngoài)
     overlay.addEventListener('click', function (e) {
       e.stopPropagation();
-      if (e.target === overlay || e.target.id === 'pn-x' || e.target.id === 'pn-ok') close();
+      if (e.target === overlay || e.target.id === 'pn-x') { close(); return; }
+      var d = e.target.closest('.pn-day'); if (d) { goDay(+d.dataset.i); return; }
+      if (e.target.closest('.pn-more')) { showMore(shown); return; }
+      var pl = e.target.closest('.pn-play');
+      if (pl) { var t = document.querySelector('.h-tile[data-id="' + pl.dataset.id + '"]'); close(); if (t) t.click(); }
     });
     document.addEventListener('keydown', onKey, true);
     document.body.appendChild(overlay);
     requestAnimationFrame(function () { requestAnimationFrame(function () { if (overlay) overlay.classList.add('pn-open'); }); });
-    overlay.querySelector('#pn-ok').focus({ preventScroll: true });
+    overlay.querySelector('#pn-x').focus({ preventScroll: true });
     markSeen();
   }
 
