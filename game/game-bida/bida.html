@@ -3780,6 +3780,19 @@ const squash = clamp(0.30 + visibleDepth * 0.70, 0.30, 1);
   Vẽ ở độ phân giải gấp ~1,5 lần điểm ảnh thật rồi thu nhỏ nên vẫn nét. Dựng lại khi đổi kích thước/chất lượng.
 */
 let ballSprites = null;
+
+// Ảnh dựng bằng Blender (tool/blender/bida_table.py): phòng + bàn (nỉ, khung gỗ, kim cương) và lớp ánh sáng cho bi.
+// Chưa tải xong thì vẫn vẽ bằng code như cũ; tải xong thì dựng lại lớp tĩnh / sprite bi.
+function loadArt(src, onReady){
+  const im = new Image();
+  im.onload = onReady;
+  im.src = src;
+  return im;
+}
+function artReady(im){ return !!(im && im.complete && im.naturalWidth); }
+const TABLE_IMG = loadArt("table.webp?v=20261207", () => { staticKey = ""; });
+const BALL_SHADE_IMG = loadArt("ballshade.webp?v=20261207", () => { ballSprites = null; });
+function tableArtReady(){ return artReady(TABLE_IMG); }
 const BALL_BADGE_R = BALL_R * 0.52;
 
 function ballSpriteSS(){
@@ -3804,6 +3817,14 @@ function getBallSprites(){
   g.translate(size / 2, size / 2);
   g.scale(ss, ss);
 
+  if(artReady(BALL_SHADE_IMG)){
+    g.drawImage(BALL_SHADE_IMG, -half, -half, half * 2, half * 2);
+    g.strokeStyle = "rgba(0,0,0,.35)";
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.arc(0, 0, BALL_R, 0, Math.PI * 2);
+    g.stroke();
+  }else{
   g.save();
   g.beginPath();
   g.arc(0, 0, BALL_R, 0, Math.PI * 2);
@@ -3828,6 +3849,7 @@ function getBallSprites(){
   g.beginPath();
   g.arc(0, 0, BALL_R, 0, Math.PI * 2);
   g.stroke();
+  }
 
   ballSprites.overlay = { canvas: c, size: size / ss };
 
@@ -6324,9 +6346,32 @@ function drawBackground(){
   ctx.fillStyle = vg;
   ctx.fillRect(0,0,VW,VH);
   ctx.globalAlpha = 1;
+
+  // Bàn dựng sẵn (kèm bóng đổ xuống sàn)
+  if(tableArtReady()) ctx.drawImage(TABLE_IMG, 0, 0, VW, VH);
 }
 
 function drawTable(){
+  if(!tableArtReady()) drawTableBase();
+
+if(GAME_MODE === "carom"){
+  // Bida phăng: băng liền, không lỗ, vạch vùng góc và chấm đặt bi
+  drawCaromTableParts();
+  return;
+}
+
+// Mép bao cao su quanh bàn
+drawCushionRails();
+
+// Kim cương ngắm trên băng (ảnh bàn đã có sẵn kim cương).
+if(!tableArtReady()) drawDiamonds();
+
+// Vẽ lòng lỗ
+drawRealPockets();
+}
+
+// Bàn vẽ bằng code (dùng khi ảnh bàn chưa tải xong)
+function drawTableBase(){
   // Bóng bàn.
   ctx.shadowColor = "rgba(0,0,0,.7)";
   ctx.shadowBlur = 30;
@@ -6366,24 +6411,6 @@ function drawTable(){
   }
   ctx.restore();
   ctx.globalAlpha = 1;
-
-if(GAME_MODE === "carom"){
-  // Bida phăng: băng liền, không lỗ, vạch vùng góc và chấm đặt bi
-  drawCaromTableParts();
-  return;
-}
-
-// Mép bao cao su quanh bàn
-drawCushionRails();
-
-// Kim cương ngắm trên băng.
-drawDiamonds();
-    
-    // Bo lại 2 mép nhọn ở lỗ giữa
-
-
-// Vẽ lòng lỗ
-drawRealPockets();
 }
 
 function drawDiamonds(){
@@ -9165,7 +9192,7 @@ function loop(){
 fsRefresh();
 loop();
 </script>
-<script src="carom.js?v=20261020"></script>
+<script src="carom.js?v=20261207"></script>
 <script src="aiengine.js?v=20261022"></script>
 <script src="aicarom.js?v=20261021"></script>
 <script src="menu.js?v=20261027"></script>
