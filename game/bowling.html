@@ -620,6 +620,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
   // dáng ki theo chiều cao (tỉ lệ 0..1) -> bán kính (m)
   var PROF = [[0, .026], [.08, .043], [.24, .061], [.4, .053], [.56, .03], [.66, .024], [.78, .032], [.9, .029], [.97, .016], [1, 0]];
   var PIN_H = 0.38;
+  // Ảnh ki và 16 khung bóng lăn render bằng Blender (tool/blender/bowling_sprites.py); chưa tải xong thì vẽ tay như cũ.
+  function sprite(src) { var im = new Image(); im.src = src; return im; }
+  var PIN_IMG = sprite('bowling/pin.webp?v=20261207a'), BALL_IMG = sprite('bowling/ball.webp?v=20261207a');
+  var ready = function (im) { return im.complete && im.naturalWidth > 0; };
   function drawPin(p, alpha) {
     var tilt = p.st === 0 ? 0 : p.tilt, dx = p.dx, dz = p.dz;
     if (p.st === 0 && p.wob > 0) { tilt = p.wob * 0.35 * Math.sin(p.wobT * 26); dx = 1; dz = 0; }
@@ -633,6 +637,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
     // bóng đổ
     var sh = P(p.x + dx * PIN_H * sT * 0.5, 0, p.z + dz * PIN_H * sT * 0.5);
     g.fillStyle = 'rgba(40,18,6,.28)'; g.beginPath(); g.ellipse(sh[0], sh[1], (0.07 + 0.12 * sT) * sh[2], 0.03 * sh[2], 0, 0, 6.29); g.fill();
+    if (ready(PIN_IMG)) {
+      // ảnh ki đứng thẳng: khung cao 0.40 m, rộng 0.40/3 m, đáy ki ở mép dưới; xoay theo trục đáy → đỉnh
+      var hpx = L * 0.40 / PIN_H, wpx = 0.40 / 3 * s;
+      g.save(); g.translate(b[0], b[1]); g.rotate(Math.atan2(ax, -ay));
+      g.drawImage(PIN_IMG, -wpx / 2, -hpx, wpx, hpx);
+      g.restore(); g.globalAlpha = 1;
+      return;
+    }
     g.beginPath();
     var i, pr;
     for (i = 0; i < PROF.length; i++) { pr = PROF[i]; g.lineTo(b[0] + ax * pr[0] + nx * pr[1] * s, b[1] + ay * pr[0] + ny * pr[1] * s); }
@@ -653,6 +665,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
     var y = gutter ? BW.BALL_R - 0.07 : BW.BALL_R, c = P(bx, y, bz), R = BW.BALL_R * c[2];
     var sh = P(bx, gutter ? -0.07 : 0, bz);
     g.fillStyle = 'rgba(30,10,4,.35)'; g.beginPath(); g.ellipse(sh[0], sh[1], R * 0.95, R * 0.3, 0, 0, 6.29); g.fill();
+    if (ready(BALL_IMG)) {
+      // khung k: cụm lỗ ngón tay đã lăn k/16 vòng (cùng quy ước với nét vẽ tay bên dưới)
+      var k = Math.round((((roll % 6.283) + 6.283) % 6.283) / 6.283 * 16) % 16, d = R * 2.04;
+      g.drawImage(BALL_IMG, k * 96, 0, 96, 96, c[0] - d / 2, c[1] - d / 2, d, d);
+      return c;
+    }
     var gr = g.createRadialGradient(c[0] - R * 0.35, c[1] - R * 0.4, R * 0.1, c[0], c[1], R);
     gr.addColorStop(0, '#9e7bff'); gr.addColorStop(0.45, '#4b2bb0'); gr.addColorStop(1, '#170b45');
     g.fillStyle = gr; g.beginPath(); g.arc(c[0], c[1], R, 0, 6.29); g.fill();
