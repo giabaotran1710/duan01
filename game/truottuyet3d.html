@@ -251,6 +251,8 @@
   document.getElementById('backBtn').addEventListener('click', () => { location.href = '../'; });
 </script>
 
+<script src="../shared/js/meshpack.js?v=20261207a"></script>
+<script src="truottuyet3d/models.js?v=20261207a"></script>
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
 </script>
@@ -619,6 +621,15 @@ const treeParts = [];
     scene.add(m);
     treeParts.push({ mesh: m, local: new THREE.Matrix4().makeTranslation(0, y, 0) });
   };
+  // Cây thông dựng bằng Blender (một lưới có màu sẵn); thiếu file mô hình thì dùng bản ghép nón cũ.
+  if (window.MeshPack && window.TT_MODELS) {
+    const m = new THREE.InstancedMesh(MeshPack.geometry(THREE, TT_MODELS.tree), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), TREE_MAX);
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    m.frustumCulled = false; m.count = TREE_MAX;
+    scene.add(m);
+    treeParts.push({ mesh: m, local: new THREE.Matrix4() });
+    return;
+  }
   add(new THREE.CylinderGeometry(0.12, 0.2, 1.0, 7), trunkMat, 0.5);
   const tiers = [{ y: 0.8, r: 1.15, h: 1.6 }, { y: 1.85, r: 0.9, h: 1.45 }, { y: 2.8, r: 0.62, h: 1.25 }, { y: 3.6, r: 0.36, h: 0.9 }];
   for (const t of tiers) {
@@ -661,6 +672,7 @@ function hideTree(t) { t.active = false; setTreeMatrix(t); }
 // ============================================================
 function buildRock() {
   const g = new THREE.Group();
+  if (window.MeshPack && window.TT_MODELS) { g.add(MeshPack.mesh(THREE, TT_MODELS.rock, { roughness: 0.9 })); return g; }
   const rockMat = new THREE.MeshStandardMaterial({ color: 0x6f7280, roughness: 0.95, flatShading: true });
   const geo = new THREE.IcosahedronGeometry(0.8, 1);
   const pa = geo.attributes.position;
@@ -682,6 +694,7 @@ function buildRock() {
 }
 function buildLog() {
   const g = new THREE.Group();
+  if (window.MeshPack && window.TT_MODELS) { g.add(MeshPack.mesh(THREE, TT_MODELS.log, { roughness: 0.9 })); return g; }
   const log = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 3.5, 12), new THREE.MeshStandardMaterial({ color: 0x5a3a1a, roughness: 0.95 }));
   log.rotation.z = Math.PI / 2;
   log.position.y = 0.3;
@@ -702,6 +715,7 @@ function buildLog() {
 }
 function buildHouse() {
   const g = new THREE.Group();
+  if (window.MeshPack && window.TT_MODELS) { g.add(MeshPack.mesh(THREE, TT_MODELS.house, { roughness: 0.9, receiveShadow: true })); return g; }
   const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.9 });
   const walls = new THREE.Mesh(new THREE.BoxGeometry(6, 3.2, 5), woodMat);
   walls.position.y = 1.6;
