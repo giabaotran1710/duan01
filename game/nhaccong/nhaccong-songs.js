@@ -41,6 +41,16 @@ window.NC_SONGS = [
     chords: '-:3 | C:3 | C:3 | C:3 | G:3 | G7:3 | G7:3 | G:3 | C:3 | F:3 | C:3 | G:3 | C:3 | F:3 | C:3 | G:3 | C:3'
   },
   {
+    id: 'ocome', name: 'O Come, All Ye Faithful', by: 'J. F. Wade', diff: 1, bpm: 100, meter: 4, tr: 0, style: 'pop', perc: 'bells',
+    mel: 'G4 | G4:2 D4 G4 | A4:2 D4:2 | B4 A4 B4 C5 | B4:2 A4 G4 | G4:2 F#4 E4 | F#4 G4 A4 B4 | F#4:2 E4:1.5 D4:0.5 | D4:4 | D5:2 C5 B4 | C5:2 B4:2 | A4 B4 G4 A4 | F#4:2 D4 G4 | F#4 G4 A4 G4:2 | D4 B4 B4 | A4 B4 C5 B4',
+    chords: 'G:5 | D:4 | Bm:4 | G:4 | Em:8 | D:8 | Bm:8 | Am:4 | D:8 | G:8'
+  },
+  {
+    id: 'arirang', name: 'Arirang', by: 'Dân ca Triều Tiên', diff: 1, bpm: 80, meter: 4.5, tr: 0, style: 'waltz', perc: 'none',
+    mel: 'C4:2.5 D4:0.5 C4 D4:0.5 | F4:2.5 G4:0.5 F4 G4:0.5 | A4:1.5 G4:0.5 A4:0.5 G4:0.5 F4 D4:0.5 | C4:2.5 D4:0.5 C4:0.5 D4:0.5 R:0.5 | F4:2.5 G4:0.5 F4 G4:0.5 | A4 G4:0.5 F4 D4:0.5 C4 D4:0.5 | F4:2.5 G4:0.5 F4:1.5 | F4:3 R:1.5 | C5:3 C5:1.5 | C5:1.5 A4:1.5 G4:1.5 | A4:1.5 G4 A4:0.5 F4 D4:0.5 | C4:2.5 D4:0.5 C4:0.5 D4:0.5 R:0.5 | F4:2.5 G4:0.5 F4 G4:0.5 | A4 G4:0.5 F4 D4:0.5 C4 D4:0.5',
+    chords: 'C:4.5 | F:4.5 | Dm:4.5 | C:4.5 | F:18 | C:9 | Dm:4.5 | C:4.5 | F:9'
+  },
+  {
     id: 'largo', name: 'Symphony No. 9 – Largo', by: 'A. Dvořák', diff: 1, bpm: 54, meter: 4, tr: 0, style: 'arp', perc: 'none', arpStep: 1, arpLen: 4,
     mel: 'F4:0.75 G#4:0.25 G#4 F4:0.75 D#4:0.25 C#4 | D#4:0.75 F4:0.25 G#4:0.75 F4:0.25 D#4:2 | F4:0.75 G#4:0.25 G#4 F4:0.75 D#4:0.25 C#4 | D#4:0.5 F4:0.5 D#4:0.75 C#4:0.25 C#4:2 | A#4:0.75 C#5:0.25 C#5 C5:0.5 G#4:0.5 A#4 | A#4:0.5 C#5:0.5 C5:0.5 G#4:0.5 A#4:2 | A#4:0.75 C#5:0.25 C#5 C5:0.5 G#4:0.5 A#4 | A#4:0.5 C#5:0.5 C5:0.5 G#4:0.5 A#4:2 | F4:0.75 G#4:0.25 G#4 F4:0.5 D#4:0.5 C#4 | D#4:0.75 F4:0.25 G#4:0.75 F4:0.25 D#4:2 | F4:0.75 G#4:0.25 G#4 C#5:0.75 D#5:0.25 F5 | D#5:0.75 C#5:0.25 D#5:0.5 A#4:0.5 C#5:2',
     chords: 'C#:16 | F#:16 | C#:16'
@@ -71,6 +81,11 @@ window.NC_SONGS = [
     chords: 'C:4 | C:4 | C:4 | C:4 | F:4 | C:4 | D7:4 | G:4 | C:4 | C:4 | C:4 | C:4 | F:4 | C:4 | G7:4 | C:4'
   },
   {
+    id: 'manger', name: 'Away in a Manger', by: 'W. J. Kirkpatrick', diff: 1, bpm: 96, meter: 3, tr: 0, style: 'waltz', perc: 'bells',
+    mel: 'C5 | C5:1.5 A#4:0.5 A4 | A4:1.5 G4:0.5 F4 | F4 E4 D4 | C4:2 C4 | C4:1.5 D4:0.5 C4 | C4 G4 E4 | D4 C4 F4 | A4:2 C5 | C5:1.5 A#4:0.5 A4 | A4:1.5 G4:0.5 F4 | F4 E4 D4 | C4:2 C4 | A#4:1.5 A4:0.5 G4 | A4 G4 F4 | G4 D4 E4 | F4:2',
+    chords: 'C:1 | Am:3 | F:3 | Dm:3 | C:9 | Dm:3 | Am:6 | F:3 | Dm:3 | C:3 | Gm:3 | F:3 | Gm:3 | F:2'
+  },
+  {
     id: 'twinkle', name: 'Twinkle, Twinkle, Little Star', by: 'Dân ca Pháp', diff: 1, bpm: 112, meter: 4, tr: 12, style: 'pop', perc: 'none',
     mel: 'C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2 | G4 G4 F4 F4 | E4 E4 D4:2 | G4 G4 F4 F4 | E4 E4 D4:2 | C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2',
     chords: 'C:4 | F:2 C:2 | F:2 C:2 | G:2 C:2 | C:2 F:2 | C:2 G:2 | C:2 F:2 | C:2 G:2 | C:4 | F:2 C:2 | F:2 C:2 | G:2 C:2'
@@ -86,6 +101,16 @@ window.NC_SONGS = [
     chords: '-:4 | C:4 | C:4 | C:4 | G:4 | C:4 | C:4 | G:4 | C:4'
   },
   {
+    id: 'hark', name: 'Hark! The Herald Angels Sing', by: 'F. Mendelssohn', diff: 2, bpm: 100, meter: 4, tr: 0, style: 'pop', perc: 'bells',
+    mel: 'C4 F4 F4:1.5 E4:0.5 | F4 A4 A4 G4 | C5 C5 C5:1.5 A#4:0.5 | A4 G4 A4:2 | C4 F4 F4:1.5 E4:0.5 | F4 A4 A4 G4 | C5 G4 G4:1.5 E4:0.5 | E4 D4 C4:2 | C5 C5 C5 F4 | A#4 A4 A4 G4 | C5 C5 C5 F4 | A#4 A4 A4 G4 | D5 D5 D5 C5 | A#4 A4 A#4:2 | G4 A4:0.5 A#4:0.5 C5:1.5 F4:0.5 | F4 G4 A4:2',
+    chords: 'F:8 | C:4 | Am:4 | F:8 | C:8 | F:16 | Dm:4 | A#:4 | C:4 | F:4'
+  },
+  {
+    id: 'molihua', name: 'Mò Lì Huā', by: 'Dân ca Trung Quốc', diff: 2, bpm: 80, meter: 4, tr: 12, style: 'arp', perc: 'none', arpStep: .5, arpLen: 4,
+    mel: 'E4 E4:0.5 G4:0.5 A4:0.5 C5:0.5 C5:0.5 A4:0.5 | G4 G4:0.5 A4:0.5 G4 R | E4 E4:0.5 G4:0.5 A4:0.5 C5:0.5 C5:0.5 A4:0.5 | G4 G4:0.5 A4:0.5 G4 R | G4 G4 G4 E4:0.5 G4:0.5 | A4 A4 G4:2 | E4 D4:0.5 E4:0.5 G4 E4:0.5 D4:0.5 | C4 C4:0.5 D4:0.5 C4:2 | E4:0.5 D4:0.5 C4:0.5 E4:0.5 D4:1.5 E4:0.5 | G4 A4:0.5 C5:0.5 G4:2 | D4 E4:0.5 G4:0.5 D4:0.5 E4:0.5 C4:0.5 A3:0.5 | G3:2 A3 C4 | D4:1.5 E4:0.5 C4:0.5 D4:0.5 C4:0.5 A3:0.5 | G3:2 R:2',
+    chords: 'Am:4 | G:4 | Am:4 | G:12 | Em:4 | C:20 | Dm:4 | G:4'
+  },
+  {
     id: 'birthday', name: 'Happy Birthday to You', by: 'Mildred & Patty Hill', diff: 2, bpm: 94, meter: 3, tr: 0, style: 'waltz', perc: 'none',
     mel: 'R:2 G4:.75 G4:.25 | A4 G4 C5 | B4:2 G4:.75 G4:.25 | A4 G4 D5 | C5:2 G4:.75 G4:.25 | G5 E5 C5 | B4 A4 F5:.75 F5:.25 | E5 C5 D5 | C5:3',
     chords: '-:3 | C:3 | G:3 | G:3 | C:3 | C:3 | F:3 | C:2 G:1 | C:3'
@@ -96,14 +121,29 @@ window.NC_SONGS = [
     chords: 'D#:6 | C:6 | Cm:6 | D#:6.5'
   },
   {
+    id: 'godrest', name: 'God Rest Ye Merry, Gentlemen', by: 'Dân ca Anh', diff: 2, bpm: 110, meter: 4, tr: 0, style: 'pop', perc: 'bells',
+    mel: 'E4 | E4 B4 B4 A4 | G4 F#4 E4 D4 | E4 F#4 G4 A4 | B4:3 E4 | E4 B4 B4 A4 | G4 F#4 E4 D4 | E4 F#4 G4 A4 | B4:3 B4 | C5 A4 B4 C5 | D5 E5 B4 A4 | G4 E4 F#4 G4 | A4:2 A4:2 | B4:2 C5 B4 | B4 A4 G4 F#4 | E4:2 G4:0.5 F#4:0.5 E4',
+    chords: 'Em:29 | B:4 | Am:8 | Em:4 | Am:4 | B:8 | Em:4'
+  },
+  {
     id: 'yankee', name: 'Yankee Doodle', by: 'Dân ca Mỹ', diff: 2, bpm: 120, meter: 4, tr: 12, style: 'pop', perc: 'march',
     mel: 'C4 C4 D4 E4 | C4 E4 D4 G3 | C4 C4 D4 E4 | C4:2 B3:2 | C4 C4 D4 E4 | F4 E4 D4 C4 | B3 G3 A3 B3 | C4:2 C4:2',
     chords: 'C:4 | C:2 G:2 | C:4 | C:2 G:2 | C:4 | F:2 C:2 | G:4 | C:4'
   },
   {
+    id: 'redriver', name: 'Red River Valley', by: 'Dân ca Mỹ', diff: 2, bpm: 100, meter: 4, tr: 0, style: 'pop', perc: 'none',
+    mel: 'R:2 R D4:0.5 G4:0.5 | B4 B4:0.5 B4:0.5 B4 A4:0.5 B4:0.5 | A4 G4:2 B4:0.5 B4:0.5 | B4 G4:0.5 B4:0.5 D5 C5:0.5 B4:0.5 | A4:3 D5:0.5 C5:0.5 | B4 B4:0.5 A4:0.5 G4 A4:0.5 B4:0.5 | D5 C5:2 E4:0.5 E4:0.5 | D4 E4:0.5 G4:0.5 A4 B4:0.5 A4:0.5 | G4:4',
+    chords: 'G:4 | Bm:4 | G:8 | Am:4 | G:4 | C:4 | D:4 | G:4'
+  },
+  {
     id: 'swanee', name: 'Old Folks at Home', by: 'S. Foster', diff: 2, bpm: 80, meter: 4, tr: 0, style: 'pop', perc: 'none',
     mel: 'C#4 A3 B3:0.5 A3:0.5 C#4:0.5 B3:0.5 | A3 A4 F#4:0.5 A4:1.5 | E4 A3 C#4 A3 | B3:0.5 E3:0.5 D#3:0.5 E3:0.5 F#3:0.5 E3:0.5 D3:0.5 B3:0.5 | C#4 A3 B3:0.5 A3:0.5 C#4:0.5 B3:0.5 | A3 A4 F#4:0.5 A4:1.5 | E4 C#4:0.5 A3:0.5 B3 B3 | A3 C#4 A3 R | C#4 E3 B3:0.5 A3:0.5 C#4:0.5 B3:0.5 | A3 A4 F#4:0.5 A4:1.5 | E4 E3 C#4 A3 | B3 E3 F#3:0.5 D3:0.5 C#3:0.5 B3:0.5 | C#4 A3 B3:0.5 A3:0.5 C#4:0.5 B3:0.5 | A3 A4 F#4:0.5 A4:1.5 | E4 C#4 B3 B3 | A3 E3 A3 R',
     chords: 'A:4 | D:4 | A:4 | E:4 | A:4 | D:4 | E:4 | A:8 | D:4 | A:4 | E:4 | A:4 | D:4 | A:8'
+  },
+  {
+    id: 'itsybitsy', name: 'Itsy Bitsy Spider', by: 'Dân ca Mỹ', diff: 2, bpm: 110, meter: 3, tr: 0, style: 'waltz', perc: 'none',
+    mel: 'D4:0.5 | G4 G4:0.5 G4 A4:0.5 | B4:1.5 B4 B4:0.5 | A4 G4:0.5 A4 B4:0.5 | G4:3 | B4:1.5 B4 C5:0.5 | D5:1.5 D5:1.5 | C5 B4:0.5 C5 D5:0.5 | B4:3 | G4:1.5 G4 A4:0.5 | B4:1.5 B4:1.5 | A4 G4:0.5 A4 B4:0.5 | G4:1.5 F#4 F#4:0.5 | G4 G4:0.5 G4 A4:0.5 | B4:1.5 B4 B4:0.5 | A4 G4:0.5 A4 B4:0.5 | G4:2.5',
+    chords: 'D:0.5 | G:3 | Bm:3 | Am:3 | G:3 | Bm:3 | D:3 | C:3 | Bm:3 | G:3 | Bm:3 | Am:3 | G:6 | Bm:3 | Am:3 | G:2.5'
   },
   {
     id: 'odejoy', name: 'Ode to Joy', by: 'L. v. Beethoven', diff: 2, bpm: 120, meter: 4, tr: 12, style: 'pop', perc: 'none',
@@ -126,6 +166,11 @@ window.NC_SONGS = [
     chords: 'C:4 | C:4 | C:4 | C:4 | C:4 | C:4 | C:1 G:1 C:2 | C:1 G:1 C:2'
   },
   {
+    id: 'alouette', name: 'Alouette', by: 'Dân ca Pháp', diff: 2, bpm: 112, meter: 4, tr: 0, style: 'pop', perc: 'none',
+    mel: 'G4:1.5 A4:0.5 B4 B4 | A4:0.5 G4:0.5 A4:0.5 B4:0.5 G4 D4 | G4:1.5 A4:0.5 B4 B4 | A4:0.5 G4:0.5 A4:0.5 B4:0.5 G4:2',
+    chords: 'G:16'
+  },
+  {
     id: 'deck', name: 'Deck the Halls', by: 'Dân ca xứ Wales', diff: 2, bpm: 112, meter: 4, tr: 12, style: 'pop', perc: 'bells',
     mel: 'G4:1.5 F4:.5 E4 D4 | C4 D4 E4 C4 | D4:.5 E4:.5 F4:.5 D4:.5 E4:1.5 D4:.5 | C4 B3 C4:2 | G4:1.5 F4:.5 E4 D4 | C4 D4 E4 C4 | D4:.5 E4:.5 F4:.5 D4:.5 E4:1.5 D4:.5 | C4 B3 C4:2 | D4:1.5 E4:.5 F4 D4 | E4:1.5 F4:.5 G4 D4 | E4:.5 F4:.5 G4 A4:.5 B4:.5 C5 | B4 A4 G4:2 | G4:1.5 F4:.5 E4 D4 | C4 D4 E4 C4 | A4:.5 A4:.5 A4:.5 A4:.5 G4:1.5 F4:.5 | E4 D4 C4:2',
     chords: 'C:4 | C:4 | G:2 C:2 | G:2 C:2 | C:4 | C:4 | G:2 C:2 | G:2 C:2 | G:4 | C:2 G:2 | C:4 | D7:2 G:2 | C:4 | C:4 | F:2 C:2 | G:2 C:2'
@@ -146,6 +191,16 @@ window.NC_SONGS = [
     chords: 'C:15 | G:12 | Dm:9 | G:3 | F:3 | Am:3 | C:21 | F:3 | Dm:9 | F:3 | C:6 | Am:3 | Dm:3 | C:5'
   },
   {
+    id: 'weasel', name: 'Pop Goes the Weasel', by: 'Dân ca Anh', diff: 3, bpm: 120, meter: 3, tr: 0, style: 'waltz', perc: 'none',
+    mel: 'C4 C4:0.5 D4 D4:0.5 | E4:0.5 G4:0.5 E4:0.5 C4:1.5 | C4 C4:0.5 D4 D4:0.5 | E4:1.5 C4:0.5 R:0.5 R:0.5 | C4 C4:0.5 D4 D4:0.5 | E4:0.5 G4:0.5 E4:0.5 C4:1.5 | A4:0.5 R:0.5 R:0.5 D4 F4:0.5 | E4:1.5 C4:0.5 R:0.5 R:0.5',
+    chords: 'C:18 | Dm:3 | C:3'
+  },
+  {
+    id: 'joyworld', name: 'Joy to the World', by: 'L. Mason', diff: 3, bpm: 80, meter: 2, tr: 0, style: 'pop', perc: 'bells',
+    mel: 'D5 C#5:0.75 B4:0.25 | A4:1.5 G4:0.5 | F#4 E4 | D4:1.5 A4:0.5 | B4:1.5 B4:0.5 | C#5:1.5 C#5:0.5 | D5:3.5 | D5:0.5 | D5:0.5 C#5:0.5 B4:0.5 A4:0.5 | A4:0.75 G4:0.25 F#4:0.5 D5:0.5 | D5:0.5 C#5:0.5 B4:0.5 A4:0.5 | A4:0.75 G4:0.25 F#4:0.5 F#4:0.5 | F#4:0.5 F#4:0.5 F#4:0.25 G4:0.25 A4:1.5 | F#4:1.5 | E4:0.5 E4:0.5 E4:0.5 | E4:0.25 F#4:0.25 G4:1.5 | F#4:0.25 E4:0.25 F#4:0.5 D5 | B4:0.5 A4:0.75 G4:0.25 F#4:0.5 | G4:0.5 F#4 E4 | D4:2',
+    chords: 'Bm:2 | A:4 | D:2 | Bm:2 | F#m:2 | D:12 | F#m:4 | Em:4 | D:8.5'
+  },
+  {
     id: 'linhchi', name: 'March of the Wooden Soldiers', by: 'P. I. Tchaikovsky', diff: 3, bpm: 120, meter: 2, tr: 0, style: 'pop', perc: 'march',
     mel: 'D5:0.5 R:0.5 D5:0.5 R:0.5 | B4:0.75 A#4:0.25 R:0.75 C#5:0.25 | R D5:0.5 R:0.5 | B4:0.75 A#4:0.25 R:0.75 C#5:0.25 | R E5:0.5 R:0.5 | F#5:0.5 R:0.5 F#5:0.5 R:0.5 | G5:0.75 F#5:0.25 R:0.75 D5:0.25 | R:2 | D5:0.5 R:0.5 D5:0.5 R:0.5 | B4:0.75 A#4:0.25 R:0.75 C#5:0.25 | R D5:0.5 R:0.5 | B4:0.75 A#4:0.25 R:0.75 C#5:0.25 | R E5:0.5 R:0.5 | F#5:0.5 R:0.5 F#5:0.5 R:0.5 | E5:0.75 D5:0.25 R:0.75 B4:0.25 | R:2 | A4:0.5 R:0.5 A4:0.5 R:0.5 | A#4:0.75 A4:0.25 R:0.75 G#4:0.25 | R A4:0.5 R:0.5 | A#4:0.75 A4:0.25 R:0.75 G#4:0.25 | R B4:0.5 R:0.5 | C#5:0.5 R:0.5 C#5:0.5 R:0.5 | D5:0.75 C#5:0.25 R:0.75 A4:0.25 | R:2 | A4:0.5 R:0.5 A4:0.5 R:0.5 | A#4:0.75 A4:0.25 R:0.75 G#4:0.25 | R A4:0.5 R:0.5 | A#4:0.75 A4:0.25 R:0.75 G#4:0.25 | R B4:0.5 R:0.5 | C#5:0.5 R:0.5 C#5:0.5 R:0.5 | D5:0.75 C#5:0.25 R:0.75 C#5:0.25 | R:2 | D5:0.5 R:0.5 D5:0.5 R:0.5 | B4:0.75 A#4:0.25 R:0.75 C#5:0.25 | R D5:0.5 R:0.5 | B4:0.75 A#4:0.25 R:0.75 C#5:0.25 | R E5:0.5 R:0.5 | F#5:0.5 R:0.5 F#5:0.5 R:0.5 | G5:0.75 F#5:0.25 R:0.75 D5:0.25 | R:2 | D5:0.5 R:0.5 D5:0.5 R:0.5 | B4:0.75 A#4:0.25 R:0.75 C#5:0.25 | R D5:0.5 R:0.5 | B4:0.75 A#4:0.25 R:0.75 C#5:0.25 | R E5:0.5 R:0.5 | F#5:0.5 R:0.5 F#5:0.5 R:0.5 | E5:0.75 D#5:0.25 R:0.75 F#5:0.25 | R:0.5',
     chords: 'D:2 | G:2 | D:2 | G:2 | D:6 | A:2 | D:2 | G:2 | D:2 | G:2 | D:4 | A:6 | D:2 | A:2 | D:2 | A:2 | F#m:2 | Bm:2 | E:2 | A:2 | D:2 | A:2 | D:2 | A:2 | F#m:2 | Bm:2 | A:2 | D:2 | G:2 | D:2 | G:2 | D:6 | A:2 | D:2 | G:2 | D:2 | G:2 | D:2 | Bm:2 | Em:2 | D:0.5'
@@ -159,6 +214,16 @@ window.NC_SONGS = [
     id: 'phapco', name: 'Old French Song', by: 'P. I. Tchaikovsky', diff: 3, bpm: 80, meter: 2, tr: 0, style: 'pop', perc: 'none',
     mel: 'D4:0.5 | G4:0.5 A4:0.5 A#4:0.5 C5:0.5 | D5:1.5 D5:0.5 | C5:0.5 D5:0.5 D#5:0.5 C5:0.5 | D5:1.5 D5:0.5 | C5:0.5 D5:0.5 D#5:0.5 C5:0.5 | D5:0.5 D#5:0.25 D5:0.25 C5:0.5 A#4:0.5 | A4:1.75 G4:0.25 | G4:1.5 D4:0.5 | G4:0.5 A4:0.5 A#4:0.5 C5:0.5 | D5:1.5 D5:0.5 | C5:0.5 D5:0.5 D#5:0.5 C5:0.5 | D5:1.5 D5:0.5 | C5:0.5 D5:0.5 D#5:0.5 C5:0.5 | D5:0.5 D#5:0.25 D5:0.25 C5:0.5 A#4:0.5 | A4:1.75 G4:0.25 | G4:2 | G4 G4:0.5 A4:0.5 | A#4:1.5 A#4:0.5 | C5 C5 | A4:1.5 A4:0.5 | D5:1.5 D5:0.5 | D#5:0.5 F5:0.25 D#5:0.25 D5:0.5 C5:0.5 | A#4 A4:0.5 G4:0.5 | A4:1.5 D4:0.5 | G4:0.5 A4:0.5 A#4:0.5 C5:0.5 | D5:1.5 D5:0.5 | C5:0.5 D5:0.5 D#5:0.5 C5:0.5 | D5:1.5 D5:0.5 | C5:0.5 D5:0.5 D#5:0.5 C5:0.5 | D5:0.5 D#5:0.25 D5:0.25 C5:0.5 A#4:0.5 | A4 D4:0.75 G4:0.25 | G4:2',
     chords: 'D:0.5 | Gm:4 | Cm:2 | Gm:2 | Cm:2 | Gm:2 | D:2 | Gm:6 | Cm:2 | Gm:2 | Cm:2 | Gm:2 | D:2 | Gm:2 | Cm:2 | D#:2 | Cm:2 | D:2 | Gm:2 | Cm:2 | Gm:2 | D:2 | Gm:4 | Cm:2 | Gm:2 | Cm:2 | Gm:2 | D:2 | Gm:2'
+  },
+  {
+    id: 'hickory', name: 'Hickory Dickory Dock', by: 'Đồng dao Anh', diff: 3, bpm: 110, meter: 3, tr: 0, style: 'waltz', perc: 'none',
+    mel: 'F#4:0.5 G4:0.5 A4:0.5 A4:0.5 B4:0.5 C#5:0.5 | D5:2.5 A4:0.5 | F#4:0.5 G4:0.5 A4:0.5 A4:0.5 B4:0.5 C#5:0.5 | D5:2.5 A4:0.5 | D5 D5:0.5 C#5 C#5:0.5 | B4 B4:0.5 A4:1.5 | A4:0.5 B4:0.5 A4:0.5 G4:0.5 F#4:0.5 E4:0.5 | D4:3',
+    chords: 'F#m:3 | D:3 | F#m:3 | D:15'
+  },
+  {
+    id: 'bellaciao', name: 'Bella ciao', by: 'Dân ca Ý', diff: 3, bpm: 120, meter: 4, tr: 12, style: 'pop', perc: 'march',
+    mel: 'A3:0.5 D4:0.5 E4:0.5 | F4:0.5 D4:2 A3:0.5 D4:0.5 E4:0.5 | F4:0.5 D4:2 A3:0.5 D4:0.5 E4:0.5 | F4 E4:0.5 D4:0.5 F4 E4:0.5 D4:0.5 | A4 A4 A4:0.5 A4:0.5 G4:0.5 A4:0.5 | A#4:0.5 A#4:2 A#4:0.5 A4:0.5 G4:0.5 | A#4:0.5 A4:2 A4:0.5 G4:0.5 F4:0.5 | E4 A4 F4 E4 | D4:2 R:0.5',
+    chords: 'Am:1.5 | Dm:12 | Am:4 | Gm:4 | F:4 | Am:4 | Dm:2.5'
   },
   {
     id: 'hallelujah', name: 'Hallelujah', by: 'G. F. Handel', diff: 3, bpm: 96, meter: 4, tr: 0, style: 'pop', perc: 'none',
@@ -181,6 +246,11 @@ window.NC_SONGS = [
     chords: 'E:4 | Am:4 | E:4 | Am:4 | Dm:4 | C:4 | E:4 | Am:4 | E:4 | Am:4 | E:4 | Am:4 | Dm:4 | C:4 | E:4 | Am:4'
   },
   {
+    id: 'cucaracha', name: 'La Cucaracha', by: 'Dân ca Mexico', diff: 3, bpm: 120, meter: 3, tr: 0, style: 'waltz', perc: 'none',
+    mel: 'C4:0.5 C4:0.5 C4:0.5 | F4 A4:0.5 C4:0.5 C4:0.5 C4:0.5 | F4 A4:2 | F4:0.5 F4:0.5 E4:0.5 E4:0.5 D4:0.5 D4:0.5 | C4:1.5 C4:0.5 C4:0.5 C4:0.5 | E4 G4:0.5 C4:0.5 C4:0.5 C4:0.5 | E4 G4:2 | C5:0.5 D5:0.5 C5:0.5 A#4:0.5 A4:0.5 G4:0.5 | F4:3 | C4:0.5 C4:0.5 F4:0.5 F4:0.5 A4:0.5 A4:0.5 | C5 A4:2 | C5:0.5 D5:0.5 C5:0.5 A#4:0.5 A4:0.5 C5:0.5 | A#4 G4:2 | C4:0.5 C4:0.5 E4:0.5 E4:0.5 G4:0.5 G4:0.5 | A#4 G4:2 | C5:0.5 D5:0.5 C5:0.5 A#4:0.5 A4:0.5 G4:0.5 | A4 F4:2 | C4:0.5 C4:0.5 C4:0.5 F4 A4:0.5 | C4:0.5 C4:0.5 C4:0.5 F4 A4:2 | F4:0.5 F4:0.5 E4:0.5 | E4:0.5 D4:0.5 D4:0.5 C4:1.5',
+    chords: 'C:1.5 | F:6 | Dm:3 | C:12 | F:6 | Am:6 | Gm:3 | C:3 | Gm:6 | F:12 | C:3'
+  },
+  {
     id: 'minuetgm', name: 'Minuet in G minor', by: 'J. S. Bach', diff: 3, bpm: 112, meter: 3, tr: 0, style: 'waltz', perc: 'none',
     mel: 'A#5 A5 G5 | A5 D5 D5 | G5 G4:0.5 A4:0.5 A#4:0.5 C5:0.5 | D5:3 | D#5 F5:0.5 D#5:0.5 D5:0.5 C5:0.5 | D5 D#5:0.5 D5:0.5 C5:0.5 A#4:0.5 | C5 D5:0.5 C5:0.5 A#4:0.5 C5:0.5 | A4:3 | A#5 A5 G5 | A5 D5 D5 | G5 G4:0.5 A4:0.5 A#4:0.5 C5:0.5 | D5:3 | F5 G5:0.5 F5:0.5 D#5:0.5 D5:0.5 | D#5 F5:0.5 D#5:0.5 D5:0.5 C5:0.5 | D5 G5 C5 | A#4:3 | D5 A#4:0.5 C5:0.5 D5:0.5 E5:0.5 | F5 G5 A5 | A#5 G5:0.5 A5:0.5 A#5:0.5 G5:0.5 | A5 G5:0.5 A5:0.5 F5 | F4:0.5 G4:0.5 A4:0.5 A#4:0.5 C5:0.5 D5:0.5 | D#5 D5 C5 | F5 A#4 A4 | A#4:3 | G4 D5:0.5 C5:0.5 D5 | G4 D#5:0.5 D5:0.5 D#5 | G4:0.5 D5:0.5 F#4:0.5 C5:0.5 G4:0.5 A#4:0.5 | A4:2 R | D4:0.5 E4:0.5 F#4:0.5 G4:0.5 A4:0.5 A#4:0.5 | C5 A#4 A4 | A#4:0.5 C5:0.5 G4 F#4 | G4:3',
     chords: 'Gm:3 | Dm:3 | D#:3 | D:3 | D#:3 | Gm:3 | Am:3 | D:3 | Gm:3 | Dm:3 | D#:3 | D:3 | G:3 | F:6 | A#:6 | F:3 | C:3 | F:6 | Cm:3 | Dm:3 | A#:3 | G:3 | Cm:3 | Gm:3 | D:6 | Cm:3 | Gm:6'
@@ -194,6 +264,11 @@ window.NC_SONGS = [
     id: 'minuet', name: 'Minuet in G', by: 'C. Petzold', diff: 4, bpm: 120, meter: 3, tr: 0, style: 'waltz', perc: 'none',
     mel: 'D5 G4:.5 A4:.5 B4:.5 C5:.5 | D5 G4 G4 | E5 C5:.5 D5:.5 E5:.5 F#5:.5 | G5 G4 G4 | C5 D5:.5 C5:.5 B4:.5 A4:.5 | B4 C5:.5 B4:.5 A4:.5 G4:.5 | F#4 G4:.5 A4:.5 B4:.5 G4:.5 | A4:3 | D5 G4:.5 A4:.5 B4:.5 C5:.5 | D5 G4 G4 | E5 C5:.5 D5:.5 E5:.5 F#5:.5 | G5 G4 G4 | C5 D5:.5 C5:.5 B4:.5 A4:.5 | B4 C5:.5 B4:.5 A4:.5 G4:.5 | A4 B4:.5 A4:.5 G4:.5 F#4:.5 | G4:3',
     chords: 'G:3 | G:3 | C:3 | G:3 | C:3 | G:3 | D:3 | D:3 | G:3 | G:3 | C:3 | G:3 | C:3 | G:3 | D:3 | G:3'
+  },
+  {
+    id: 'avignon', name: 'Sur le pont d\'Avignon', by: 'Dân ca Pháp', diff: 4, bpm: 100, meter: 2, tr: 0, style: 'pop', perc: 'none',
+    mel: 'G4:0.5 G4:0.5 G4 | A4:0.5 A4:0.5 A4 | B4:0.75 C5:0.25 D5:0.5 G4:0.5 | F#4:0.75 G4:0.25 A4:0.5 D4:0.5 | G4:0.5 G4:0.5 G4 | A4:0.5 A4:0.5 A4 | B4:0.75 C5:0.25 D5:0.5 G4:0.5 | A4:0.5 F#4:0.5 G4:0.5 R:0.5',
+    chords: 'G:2 | Am:2 | G:2 | D:2 | G:2 | Am:2 | G:2 | D:2'
   },
   {
     id: 'cancan', name: 'Can-Can', by: 'J. Offenbach', diff: 4, bpm: 120, meter: 4, tr: 12, style: 'pop', perc: 'march',
