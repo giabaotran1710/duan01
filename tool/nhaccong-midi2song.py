@@ -7,6 +7,7 @@ Dùng: python3 tool/nhaccong-midi2song.py file.mid --mel 1 --bass 2 --meter 2 --
   --meter  số phách mỗi ô nhịp (1 phách = nốt đen); --win độ dài ô dò hợp âm (mặc định = meter)
   --key    giọng (Am, D, G#...) để chỉ chọn hợp âm hợp giọng
   --pickup độ dài ô lấy đà đầu bài; --end cắt bài ở phách này (tính từ đầu file)
+  --start  bỏ đoạn trước phách này (tính từ đầu file); --end vẫn tính từ đầu file
   --pick   high (nốt cao nhất mỗi lần bấm), low, near (gần nốt trước nhất, bám theo một bè)
   --grid   làm tròn chỗ bắt đầu nốt (vd .25 = móc kép) để bỏ nốt hoa mỹ
   --bpm, --min-gap: bỏ các nốt dồn sát hơn min-gap giây để người chơi bấm kịp
@@ -119,8 +120,12 @@ if __name__ == '__main__':
     ap.add_argument('--bass', type=int, action='append', default=[]); ap.add_argument('--meter', type=float, required=True)
     ap.add_argument('--win', type=float); ap.add_argument('--key', default=''); ap.add_argument('--pickup', type=float, default=0)
     ap.add_argument('--end', type=float); ap.add_argument('--bpm', type=float, default=100); ap.add_argument('--min-gap', type=float, default=.18)
-    ap.add_argument('--fold', default='48,91'); ap.add_argument('--grid', type=float, default=0); ap.add_argument('--pick', default='high')
+    ap.add_argument('--fold', default='48,91'); ap.add_argument('--grid', type=float, default=0); ap.add_argument('--pick', default='high'); ap.add_argument('--start', type=float, default=0)
     a = ap.parse_args(); lo, hi = map(int, a.fold.split(',')); tr = load(a.mid)
+    if a.start:  # bỏ phần trước phách --start (đoạn dạo), dời cả bài về 0
+        tr = {k: [(x - a.start, y - a.start, p) for x, y, p in v if y > a.start + 1e-6] for k, v in tr.items()}
+        tr = {k: [(max(0, x), y, p) for x, y, p in v] for k, v in tr.items()}
+        if a.end: a.end -= a.start
     end = a.end or max(e for t in tr.values() for _, e, _ in t)
     end = round(end * Q) / Q
     toks = melody(tr[a.mel], end, a.bpm, a.min_gap, lo, hi, a.grid, a.pick)
