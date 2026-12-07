@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
 <script src="../shared/js/maintenance.js?v=20261123a" data-game="ganangdong"></script>
 <script src="../shared/js/scene.js" data-game="ganangdong"></script>
+<script src="ganangdong/atlas.js?v=20261207"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, maximum-scale=1.0, minimum-scale=1.0">
     <title>Gà năng động</title>
     <style>
@@ -225,9 +226,53 @@ function playJumpSound() {
                 return { c, w, h };
             }
 
+            // ==================== HÌNH DỰNG BẰNG BLENDER (tool/blender/gad_*.py) ====================
+            // Hai tấm ảnh ghép: objects (gà, đại bàng, vật cản, giao diện) và scenery (cây, bụi, mây).
+            // Ảnh chưa tải xong thì mọi thứ vẫn vẽ bằng code như cũ.
+            const GAD = { o: null, s: null };
+            (function() {
+                if (!window.GAD_ATLAS) return;
+                [['objects', 'o'], ['scenery', 's']].forEach(function(p) {
+                    const im = new Image();
+                    im.onload = function() {
+                        GAD[p[1]] = im;
+                        if (p[1] === 's' && typeof bgElements !== 'undefined' && bgElements) bgElements.init();
+                    };
+                    im.src = 'ganangdong/' + p[0] + '.webp?v=20261207';
+                });
+            })();
+            function gadR(sheet, name) {
+                const im = GAD[sheet];
+                if (!im || !window.GAD_ATLAS) return null;
+                const r = window.GAD_ATLAS[sheet === 'o' ? 'objects' : 'scenery'][name];
+                return r ? { im: im, r: r } : null;
+            }
+            function gadDraw(ctx, sheet, name, dx, dy, dw, dh) {
+                const s = gadR(sheet, name);
+                if (!s) return false;
+                ctx.drawImage(s.im, s.r[0], s.r[1], s.r[2], s.r[3], dx, dy, dw, dh);
+                return true;
+            }
+            // Cắt 9 mảnh: bốn góc giữ nguyên, cạnh và giữa co giãn (biển gỗ, bảng, nút)
+            function gadSlice9(ctx, name, x, y, w, h, sc, dc) {
+                const s = gadR('o', name);
+                if (!s) return false;
+                const sx = s.r[0], sy = s.r[1], sw = s.r[2], sh = s.r[3];
+                const c = Math.min(dc, w / 2, h / 2), m = Math.min(sc, sw / 2, sh / 2);
+                const xs = [0, m, sw - m, sw], ys = [0, m, sh - m, sh], xd = [0, c, w - c, w], yd = [0, c, h - c, h];
+                for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+                    const dw = xd[i + 1] - xd[i], dh = yd[j + 1] - yd[j];
+                    if (dw <= 0 || dh <= 0) continue;
+                    ctx.drawImage(s.im, sx + xs[i], sy + ys[j], xs[i + 1] - xs[i], ys[j + 1] - ys[j], x + xd[i], y + yd[j], dw, dh);
+                }
+                return true;
+            }
+            const GAD_FLOWERS = ['#FFFFFF', '#FFD93D', '#FF7C8A', '#FF5A5A', '#C9A7FF'];
+
             // Thùng gỗ có khung, ván, thanh chéo, đinh
             function drawCrate(ctx, x, y, w, h, v) {
                 const S = CONSTANTS.SIZE_SCALE;
+                if (gadDraw(ctx, 'o', 'crate_' + (v % 3), x - w * 0.047, y - h * 0.047, w * 1.094, h * 1.094)) return;
                 const T = [['#D2A46B', '#B58750', '#8A5E37'], ['#C7965E', '#A97A46', '#7C5330'], ['#D8AE78', '#BB8D57', '#93663D']][v % 3];
                 const b = Math.max(3.2 * S, w * 0.13);
                 let g = ctx.createLinearGradient(x, y, x + w, y);
@@ -577,6 +622,18 @@ function playJumpSound() {
                     return true;
                 }
 
+                // Khung hình dựng sẵn theo trạng thái (null nếu ảnh chưa tải)
+                artFrame() {
+                    if (!gadR('o', 'chicken_run0')) return null;
+                    const b = this.isBlinking ? '_b' : '';
+                    if (!this.isOnGround) {
+                        const wf = Math.sin(this.wingFlapPhase);
+                        return 'chicken_air' + (wf > 0.5 ? 0 : wf < -0.5 ? 2 : 1) + b;
+                    }
+                    if (gameState !== 'playing') return 'chicken_stand' + b;
+                    return 'chicken_run' + (this.animFrame % 4) + b;
+                }
+
                 getCollisionBox() {
                     const m = 8 * CONSTANTS.SIZE_SCALE;
                     const n = 6 * CONSTANTS.SIZE_SCALE;
@@ -613,6 +670,11 @@ function playJumpSound() {
                     if (this.shieldTimer > 0 || this.invincibleTimer > 0) {
                         const pulse = 0.5 + 0.5 * Math.sin(frameCount * 0.2);
                         const R = W * 0.8, mx = cx, my = this.y + H / 2;
+                        if (gadR('o', 'shield')) {
+                            ctx.globalAlpha = 0.8 + 0.2 * pulse;
+                            gadDraw(ctx, 'o', 'shield', mx - R * 1.1, my - R * 1.1, R * 2.2, R * 2.2);
+                            ctx.globalAlpha = 1;
+                        } else {
                         const bg = ctx.createRadialGradient(mx - R * 0.3, my - R * 0.3, R * 0.1, mx, my, R);
                         bg.addColorStop(0, 'rgba(210,245,255,0.12)');
                         bg.addColorStop(0.75, `rgba(90,190,255,${0.2 + pulse * 0.1})`);
@@ -625,8 +687,12 @@ function playJumpSound() {
                         ctx.strokeStyle = 'rgba(255,255,255,0.75)';
                         ctx.lineWidth = 2 * S;
                         ctx.beginPath(); ctx.arc(mx, my, R * 0.82, -2.6, -1.6); ctx.stroke();
+                        }
                     }
 
+                    const _art = this.artFrame();
+                    if (_art) gadDraw(ctx, 'o', _art, this.x, this.y - 2 * S, 72 * S, 74 * S);
+                    else {
                     const running = this.isOnGround && gameState === 'playing';
                     const bob = running ? Math.sin(this.animFrame * Math.PI / 2) * 2.2 * S : 0;
                     const bx = cx - W * 0.05;
@@ -778,6 +844,7 @@ function playJumpSound() {
                     ctx.closePath(); ctx.fill();
                     ctx.fillStyle = 'rgba(120,50,0,0.6)';
                     ctx.beginPath(); ctx.arc(mx0 + 4 * S, headY - 0.6 * S, 0.6 * S, 0, 6.2832); ctx.fill();
+                    }
 
                     ctx.restore();
 
@@ -888,6 +955,11 @@ function playJumpSound() {
                         }
                     }
                     this.shadow(ctx, cx, y + h, w * 0.7);
+                    if (this._hv === undefined) this._hv = Math.floor(Math.random() * 2);
+                    {
+                        const k = w / 3.6, dw = 4.4 * k, dh = 3.8 * k;
+                        if (gadDraw(ctx, 'o', 'haystack_' + this._hv, cx - dw / 2, y + h + 0.28 * k - dh, dw, dh)) return;
+                    }
 
                     const body = () => {
                         ctx.beginPath();
@@ -1005,6 +1077,13 @@ function playJumpSound() {
                     const S = CONSTANTS.SIZE_SCALE;
                     const inner = ex + dir * ww, hw = 130 * S;
                     const x = Math.min(ex, inner);
+                    if (gadR('o', 'wall')) {
+                        ctx.save();
+                        if (dir < 0) { ctx.translate(ex, 0); ctx.scale(-1, 1); gadDraw(ctx, 'o', 'wall', 0, y - 2, ww, hw); }
+                        else gadDraw(ctx, 'o', 'wall', ex, y - 2, ww, hw);
+                        ctx.restore();
+                        return;
+                    }
                     const g = ctx.createLinearGradient(ex, 0, inner, 0);
                     g.addColorStop(0, dir > 0 ? '#8A5B30' : '#5E3B1D');
                     g.addColorStop(0.55, dir > 0 ? '#5E3B1D' : '#3E2411');
@@ -1130,6 +1209,11 @@ function playJumpSound() {
                     ctx.beginPath(); ctx.arc(0, 0, w * 0.7, 0, 6.2832); ctx.fill();
                     ctx.restore();
 
+                    {
+                        const k = (w + 4 * S) / 3.64, dw = 4.8 * k, dh = 3.6 * k;
+                        if (gadDraw(ctx, 'o', 'spike', x + w / 2 - dw / 2, (y - 1 * S) - 2.78 * k, dw, dh)) return;
+                    }
+
                     // Đế gỗ + đinh tán
                     const bg = ctx.createLinearGradient(0, y - 1 * S, 0, y + 6 * S);
                     bg.addColorStop(0, '#8B6238'); bg.addColorStop(1, '#4E3320');
@@ -1217,6 +1301,14 @@ function playJumpSound() {
                         ctx.beginPath(); ctx.ellipse(vx + sway * 1.5, y + h + len, 2.2, 1.2, 0.6, 0, 6.2832); ctx.fill();
                     }
 
+                    if (gadR('o', 'platform_mid')) {
+                        const tw = 34 * S;
+                        ctx.save();
+                        ctx.beginPath(); ctx.rect(x, y - 14 * S, w, 30 * S); ctx.clip();
+                        for (let px = x; px < x + w - 0.5; px += tw) gadDraw(ctx, 'o', 'platform_mid', px, y - 10.5 * S, tw, 26 * S);
+                        ctx.restore();
+                        return;
+                    }
                     const g = ctx.createLinearGradient(0, y, 0, y + h);
                     g.addColorStop(0, '#A9743C'); g.addColorStop(0.35, '#8B5A2B'); g.addColorStop(1, '#4F311A');
                     ctx.fillStyle = g;
@@ -1309,6 +1401,24 @@ function playJumpSound() {
                     gg.addColorStop(0, `rgba(${col},0.35)`); gg.addColorStop(1, `rgba(${col},0)`);
                     ctx.fillStyle = gg;
                     ctx.beginPath(); ctx.arc(0, 0, r * 2, 0, 6.2832); ctx.fill();
+
+                    {
+                        const ph = frameCount * 0.07 + this.x * 0.02;
+                        const nm = this.type === 'gold' ? 'item_gold_' + (Math.floor((((ph % Math.PI) + Math.PI) % Math.PI) / Math.PI * 8) % 8) : 'item_' + this.type;
+                        if (gadDraw(ctx, 'o', nm, -r * 1.5, -r * 1.5, r * 3, r * 3)) {
+                            const tw0 = Math.max(0, Math.sin(frameCount * 0.05 + this.x * 0.03));
+                            if (this.type === 'gold' && tw0 > 0.2) {
+                                ctx.strokeStyle = `rgba(255,255,255,${tw0})`; ctx.lineWidth = 1;
+                                const k0 = r * 0.5 * tw0;
+                                ctx.beginPath();
+                                ctx.moveTo(r * 0.55 - k0, -r * 0.65); ctx.lineTo(r * 0.55 + k0, -r * 0.65);
+                                ctx.moveTo(r * 0.55, -r * 0.65 - k0); ctx.lineTo(r * 0.55, -r * 0.65 + k0);
+                                ctx.stroke();
+                            }
+                            ctx.restore();
+                            return;
+                        }
+                    }
 
                     if (this.type === 'gold') {
                         const sx = Math.max(0.18, Math.abs(Math.cos(frameCount * 0.07 + this.x * 0.02)));
@@ -1488,6 +1598,10 @@ function playJumpSound() {
                     ctx.translate(cx, cy);
                     ctx.scale(S, S);
                     ctx.rotate(this.active ? 0.06 : 0);
+                    {
+                        const fk = Math.floor((((t % 6.2832) + 6.2832) % 6.2832) / 6.2832 * 6) % 6;
+                        if (gadDraw(ctx, 'o', 'eagle_' + fk, -46, -50, 90, 70)) { ctx.restore(); return; }
+                    }
                     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
 
                     const A = flap * 1.1 + 0.7;
@@ -1687,7 +1801,7 @@ function playJumpSound() {
                     // Mây (sprite vẽ sẵn)
                     this.cloudSprites = [];
                     for (let v = 0; v < 4; v++) {
-                        this.cloudSprites.push(makeSprite(220, 100, (g, w, h) => {
+                        this.cloudSprites.push(this.artSprite('cloud_' + v, 220, 100, 0) || makeSprite(220, 100, (g, w, h) => {
                             const r2 = makeRng(v * 77 + 3), base = h * 0.78, n = 90;
                             const lobes = [0.2 + r2() * 0.1, 0.5 + r2() * 0.1, 0.75 + r2() * 0.08];
                             const env = f => { let e = 0.16; for (const c of lobes) e = Math.max(e, 1 - Math.abs(f - c) * 3.2); return e; };
@@ -1720,8 +1834,8 @@ function playJumpSound() {
                     this.treeSprites = { near: [], far: [] };
                     for (const layer of ['near', 'far']) {
                         const haze = layer === 'near' ? 0 : 0.42;
-                        for (let v = 0; v < 3; v++) this.treeSprites[layer].push(this.makeBroadleaf(rng, haze));
-                        for (let v = 0; v < 2; v++) this.treeSprites[layer].push(this.makePalm(rng, haze));
+                        for (let v = 0; v < 3; v++) this.treeSprites[layer].push(this.makeBroadleaf(rng, haze, v));
+                        for (let v = 0; v < 2; v++) this.treeSprites[layer].push(this.makePalm(rng, haze, v));
                     }
                     this.trees = [];
                     for (const d of [{ layer: 'far', scale: 0.42, gap: 170, par: 0.2 }, { layer: 'near', scale: 0.72, gap: 230, par: 0.36 }]) {
@@ -1737,7 +1851,7 @@ function playJumpSound() {
 
                     // Bụi cây + hoa
                     this.bushSprites = [];
-                    for (let v = 0; v < 3; v++) this.bushSprites.push(this.makeBush(rng));
+                    for (let v = 0; v < 3; v++) this.bushSprites.push(this.makeBush(rng, v));
                     this.bushes = [];
                     for (let i = 0; i < Math.floor(W / 100) + 5; i++) {
                         const dw = (46 + rng() * 44) * S;
@@ -1756,12 +1870,28 @@ function playJumpSound() {
                         const tone = rng();
                         this.pebbles.push({
                             x: rng() * this.roadP, d: Math.pow(rng(), 0.85), s: rng(),
-                            col: mixColor('#6E5030', '#C9AE7C', tone), hi: mixColor('#A88C5C', '#F1E0B8', tone)
+                            tn: tone, col: mixColor('#6E5030', '#C9AE7C', tone), hi: mixColor('#A88C5C', '#F1E0B8', tone)
                         });
                     }
                 }
 
-                makeBroadleaf(rng, haze) {
+                // Sprite dựng sẵn; lớp xa phủ sương (haze) bằng source-atop
+                artSprite(name, w, h, haze) {
+                    const s = gadR('s', name);
+                    if (!s) return null;
+                    return makeSprite(w, h, (g, W, H) => {
+                        g.drawImage(s.im, s.r[0], s.r[1], s.r[2], s.r[3], 0, 0, W, H);
+                        if (haze) {
+                            g.globalCompositeOperation = 'source-atop';
+                            g.fillStyle = 'rgba(169,196,194,' + haze + ')';
+                            g.fillRect(0, 0, W, H);
+                        }
+                    });
+                }
+
+                makeBroadleaf(rng, haze, v) {
+                    const _a = this.artSprite('tree_' + v, 150, 235, haze);
+                    if (_a) return _a;
                     return makeSprite(150, 235, (g, w, h) => {
                         const mc = c => haze ? mixColor(c, '#A9C4C2', haze) : c;
                         const bx = w / 2, base = h - 3, trunkH = h * 0.44;
@@ -1828,7 +1958,9 @@ function playJumpSound() {
                     g.globalAlpha = 1;
                 }
 
-                makePalm(rng, haze) {
+                makePalm(rng, haze, v) {
+                    const _a = this.artSprite('palm_' + v, 130, 250, haze);
+                    if (_a) return _a;
                     return makeSprite(130, 250, (g, w, h) => {
                         const mc = c => haze ? mixColor(c, '#A9C4C2', haze) : c;
                         const bx = w * 0.42, base = h - 3, topX = w * 0.6, topY = h * 0.24, c1x = bx - 8, c1y = h * 0.6;
@@ -1868,7 +2000,9 @@ function playJumpSound() {
                     });
                 }
 
-                makeBush(rng) {
+                makeBush(rng, v) {
+                    const _a = this.artSprite('bush_' + v, 80, 52, 0);
+                    if (_a) return _a;
                     return makeSprite(80, 52, (g, w, h) => {
                         this.paintFoliage(g, rng, w / 2, h * 0.58, w * 0.44, h * 0.34, 95, 4, 8, c => c);
                         const fcs = ['#FFFFFF', '#FFD93D', '#FF7C8A'];
@@ -2004,10 +2138,12 @@ function playJumpSound() {
                         const s = (1.2 + p.s * 2.6) * (0.55 + p.d * 1.5);
                         ctx.fillStyle = 'rgba(0,0,0,0.22)';
                         ctx.beginPath(); ctx.ellipse(px + s * 0.25, py + s * 0.35, s * 1.6, s * 0.7, 0, 0, 6.2832); ctx.fill();
+                        if (!gadDraw(ctx, 'o', 'pebble_' + Math.min(3, Math.floor(p.tn * 4)), px - s * 1.7, py - s * 1.02, s * 3.4, s * 2.04)) {
                         ctx.fillStyle = p.col;
                         ctx.beginPath(); ctx.ellipse(px, py, s * 1.5, s * 0.85, 0, 0, 6.2832); ctx.fill();
                         ctx.fillStyle = p.hi;
                         ctx.beginPath(); ctx.ellipse(px - s * 0.3, py - s * 0.25, s * 0.7, s * 0.3, 0, 0, 6.2832); ctx.fill();
+                        }
                     }
                     const cs = ctx.createLinearGradient(0, gy + 3, 0, gy + 17);
                     cs.addColorStop(0, 'rgba(30,18,5,0.4)'); cs.addColorStop(1, 'rgba(30,18,5,0)');
@@ -2071,12 +2207,14 @@ function playJumpSound() {
                         mg.addColorStop(0, 'rgba(220,230,255,0.35)'); mg.addColorStop(1, 'rgba(220,230,255,0)');
                         ctx.fillStyle = mg;
                         ctx.beginPath(); ctx.arc(mx, my, mr * 3, 0, 6.2832); ctx.fill();
+                        if (gadDraw(ctx, 'o', 'moon', mx - mr * 1.2, my - mr * 1.2, mr * 2.4, mr * 2.4)) { ctx.globalAlpha = 1; } else {
                         const dg = ctx.createRadialGradient(mx - 6, my - 6, 3, mx, my, mr);
                         dg.addColorStop(0, '#FFFFF2'); dg.addColorStop(1, '#D5DCEA');
                         ctx.fillStyle = dg;
                         ctx.beginPath(); ctx.arc(mx, my, mr, 0, 6.2832); ctx.fill();
                         ctx.fillStyle = 'rgba(150,160,185,0.35)';
                         for (const c of [[-8, -6, 5], [7, -9, 3.5], [5, 6, 6], [-10, 8, 3]]) { ctx.beginPath(); ctx.arc(mx + c[0], my + c[1], c[2], 0, 6.2832); ctx.fill(); }
+                        }
                         ctx.globalAlpha = 1;
                     }
 
@@ -2113,6 +2251,8 @@ function playJumpSound() {
                         const sw = Math.sin(f.sway) * 1.5, fx = f.x + sw, fy = gy - f.h;
                         ctx.strokeStyle = '#3F8F3A'; ctx.lineWidth = 1.2;
                         ctx.beginPath(); ctx.moveTo(f.x, gy); ctx.quadraticCurveTo(f.x + sw * 0.3, gy - f.h * 0.5, fx, fy); ctx.stroke();
+                        const _fi = GAD_FLOWERS.indexOf(f.col);
+                        if (_fi >= 0 && gadDraw(ctx, 'o', 'flower_' + _fi, fx - f.size * 1.25, fy - f.size * 1.25, f.size * 2.5, f.size * 2.5)) continue;
                         ctx.fillStyle = f.col;
                         for (let p = 0; p < 5; p++) {
                             const a = (p / 5) * 6.2832;
@@ -2606,6 +2746,7 @@ function playLoseSound() {
                 ctx.save();
                 ctx.fillStyle = 'rgba(0,0,0,0.28)';
                 ctx.beginPath(); ctx.roundRect(x, y + 3, w, h, r); ctx.fill();
+                if (gadSlice9(ctx, 'ui_plank', x, y, w, h, 48, r * 1.1)) { ctx.restore(); return; }
                 const g = ctx.createLinearGradient(0, y, 0, y + h);
                 g.addColorStop(0, UI.woodLight); g.addColorStop(1, UI.wood);
                 ctx.fillStyle = g;
@@ -2618,6 +2759,7 @@ function playLoseSound() {
             function drawEgg(ctx, cx, cy, s, full) {
                 ctx.save();
                 ctx.translate(cx, cy);
+                if (gadDraw(ctx, 'o', full ? 'ui_egg' : 'ui_egg_empty', -s * 0.6, -s * 0.72, s * 1.2, s * 1.44)) { ctx.restore(); return; }
                 ctx.beginPath();
                 ctx.moveTo(0, -s * 0.62);
                 ctx.bezierCurveTo(s * 0.55, -s * 0.62, s * 0.5, s * 0.6, 0, s * 0.62);
@@ -2667,6 +2809,7 @@ function playLoseSound() {
             }
             function drawNest(ctx, x, y, w, h) {
                 ctx.save();
+                if (gadDraw(ctx, 'o', 'ui_nest', x - w * 0.02, y + h * 0.12, w * 1.04, h * 0.95)) { ctx.restore(); return; }
                 ctx.fillStyle = '#7A5426';
                 ctx.beginPath(); ctx.ellipse(x + w / 2, y + h * 0.62, w / 2, h * 0.42, 0, 0, Math.PI * 2); ctx.fill();
                 ctx.strokeStyle = 'rgba(227,189,110,0.85)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
@@ -2685,6 +2828,14 @@ function playLoseSound() {
                 ctx.save();
                 ctx.fillStyle = UI.bambooDark;
                 [R.x + R.w * 0.18, R.x + R.w * 0.82].forEach(px => {
+                    if (gadR('o', 'ui_post')) {
+                        const ph = R.h + 30;
+                        ctx.save();
+                        ctx.beginPath(); ctx.rect(px - 6, R.y - 22, 12, ph); ctx.clip();
+                        for (let yy = R.y - 22; yy < R.y - 22 + ph; yy += 40) gadDraw(ctx, 'o', 'ui_post', px - 5.25, yy - 1, 10.5, 42);
+                        ctx.restore();
+                        return;
+                    }
                     ctx.fillRect(px - 5, R.y - 22, 10, R.h + 30);
                     ctx.fillStyle = UI.bamboo; ctx.fillRect(px - 5, R.y - 22, 3, R.h + 30);
                     ctx.fillStyle = '#7C5A22'; ctx.fillRect(px - 6, R.y - 22 + (R.h + 30) * 0.4, 12, 3);
@@ -2807,8 +2958,10 @@ function playLoseSound() {
                 const y = L.py + slide;
                 // Biển gỗ
                 drawPlank(ctx, L.px, y, L.pw, L.ph, 16 * k);
+                if (!gadSlice9(ctx, 'ui_board', L.px + 12, y + 12, L.pw - 24, L.ph - 24, 28, 10 * k)) {
                 ctx.fillStyle = UI.board;
                 ctx.beginPath(); ctx.roundRect(L.px + 12, y + 12, L.pw - 24, L.ph - 24, 10 * k); ctx.fill();
+                }
                 const rec = lastRunNewRecord;
                 if (L.wide) {
                     const cx = L.px + 30 + (L.bx - L.px - 50) / 2;
@@ -2844,10 +2997,12 @@ function playLoseSound() {
                 ctx.save();
                 ctx.translate(L.bx + L.bw / 2, L.by + slide + L.bh / 2);
                 ctx.scale(bump, bump);
+                if (!gadSlice9(ctx, 'ui_button', -L.bw / 2, -L.bh / 2, L.bw, L.bh + 3, 34, 12 * k)) {
                 ctx.fillStyle = UI.redDark;
                 ctx.beginPath(); ctx.roundRect(-L.bw / 2, -L.bh / 2 + 3, L.bw, L.bh, 12 * k); ctx.fill();
                 ctx.fillStyle = UI.red;
                 ctx.beginPath(); ctx.roundRect(-L.bw / 2, -L.bh / 2, L.bw, L.bh, 12 * k); ctx.fill();
+                }
                 ctx.fillStyle = '#FFF';
                 ctx.font = `bold ${Math.round(20 * k)}px ${UI.font}`;
                 ctx.fillText('Chạy lại', 0, 7 * k);
