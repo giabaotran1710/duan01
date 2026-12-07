@@ -56,6 +56,11 @@ window.NC_SONGS = [
     chords: 'C#:16 | F#:16 | C#:16'
   },
   {
+    id: 'sym7', name: 'Symphony No. 7 – Allegretto', by: 'L. v. Beethoven', diff: 1, bpm: 72, meter: 2, tr: 0, style: 'pop', perc: 'none',
+    mel: 'E3 E3:0.5 E3:0.5 | E3 E3 | E3 E3:0.5 E3:0.5 | E3 E3 | E3 E3:0.5 F#3:0.5 | G3 G3 | G3 G3:0.5 G3:0.5 | G3 R | G3 G3:0.5 A3:0.5 | B3 B3 | F#3 F#3:0.5 G#3:0.5 | A3 A3 | E3 E3:0.5 E3:0.5 | E3 E3 | E3 F#3:0.5 G#3:0.5 | A3 R | G3 G3:0.5 A3:0.5 | B3 B3 | F#3 F#3:0.5 G#3:0.5 | A3 A3 | E3 E3:0.5 E3:0.5 | E3 E3 | E3 F#3:0.5 G#3:0.5 | A3 R',
+    chords: 'Am:2 | E:4 | Am:6 | G:2 | C:4 | Bm:4 | A:2 | Am:4 | E:2 | Am:2 | C:2 | Bm:4 | A:2 | Am:4 | E:2 | Am:2'
+  },
+  {
     id: 'clair', name: 'Clair de lune', by: 'C. Debussy', diff: 1, bpm: 50, meter: 4.5, tr: 0, style: 'arp', perc: 'none', arpStep: .5, arpLen: 9,
     mel: 'R G#5:2 F5:2 | D#5:0.5 F5:0.5 D#5:3.5 | C#5:0.5 D#5:0.5 C#5:0.5 F5:2 C#5 | C5:0.5 C#5:0.5 C5:3 | F#4:0.5 A#4:0.5 C5:0.5 A#4:0.5 D#5:0.5 A#4:0.5 G#4:0.5 A#4:0.5 G#4:0.5 | D#4:0.5 F#4:0.5 G#4:0.5 F#4:1.5 F4:1.5 | C#4:0.5 F4:0.5 F#4:0.5 F4:0.5 A#4:0.5 F4:0.5 D#4:0.5 F4:0.5 D#4:0.5 | A#3:0.5 C#4:0.5 D#4:0.5 C#4:1.5 C4:1.5 | R:0.5 G#3 G#5:1.5 F5:2 | D#5:0.5 F5:0.5 D#5:3.5 | C#5:0.5 D#5:0.5 G#5:1.5 F5:2 | D#5:0.5 F5:0.5 D#5:1.5 C#5:2 | C#5:0.5 D#5:0.5 A#5:0.5 G#5:2 F4:0.5 | F5:0.5 D#5:0.5 F5:0.5 D#5 C#5:1.25 R:0.75',
     chords: 'C#:4.5 | F:4.5 | C#:4.5 | G#:4.5 | D#m:9 | A#m:4.5 | Fm:9 | F#:4.5 | C#:4.5 | F#:4.5 | C#:4.5 | A#m:4.5'
@@ -131,6 +136,11 @@ window.NC_SONGS = [
     chords: 'C:4 | C:2 G:2 | C:4 | C:2 G:2 | C:4 | F:2 C:2 | G:4 | C:4'
   },
   {
+    id: 'diesirae', name: 'Requiem – Dies irae', by: 'W. A. Mozart', diff: 2, bpm: 132, meter: 4, tr: 0, style: 'pop', perc: 'none',
+    mel: 'D5:2 A4:2 | E5 A4 R:2 | E5:2 A4:2 | F5 D5 R D5:0.5 D5:0.5 | C#5 D5 R D5:0.5 D5:0.5 | E5 F5 D5:1.5 D5:0.5 | G5 F5 E5 D5 | D5 C#5 R:6 | F5:3 C5',
+    chords: 'D:8 | A:4 | Dm:12 | Gm:4 | A:8 | F:4'
+  },
+  {
     id: 'redriver', name: 'Red River Valley', by: 'Dân ca Mỹ', diff: 2, bpm: 100, meter: 4, tr: 0, style: 'pop', perc: 'none',
     mel: 'R:2 R D4:0.5 G4:0.5 | B4 B4:0.5 B4:0.5 B4 A4:0.5 B4:0.5 | A4 G4:2 B4:0.5 B4:0.5 | B4 G4:0.5 B4:0.5 D5 C5:0.5 B4:0.5 | A4:3 D5:0.5 C5:0.5 | B4 B4:0.5 A4:0.5 G4 A4:0.5 B4:0.5 | D5 C5:2 E4:0.5 E4:0.5 | D4 E4:0.5 G4:0.5 A4 B4:0.5 A4:0.5 | G4:4',
     chords: 'G:4 | Bm:4 | G:8 | Am:4 | G:4 | C:4 | D:4 | G:4'
@@ -191,6 +201,11 @@ window.NC_SONGS = [
     chords: 'C:15 | G:12 | Dm:9 | G:3 | F:3 | Am:3 | C:21 | F:3 | Dm:9 | F:3 | C:6 | Am:3 | Dm:3 | C:5'
   },
   {
+    id: 'kv331', name: 'Sonata K. 331 – Andante grazioso', by: 'W. A. Mozart', diff: 3, bpm: 84, meter: 3, tr: 0, style: 'waltz', perc: 'none',
+    mel: 'C#5:0.75 D5:0.25 C#5:0.5 E5 E5:0.5 | B4:0.75 C#5:0.25 B4:0.5 D5 D5:0.5 | A4 A4:0.5 B4 B4:0.5 | C#5 E5:0.25 D5:0.25 C#5 B4:0.5 | C#5:0.75 D5:0.25 C#5:0.5 E5 E5:0.5 | B4:0.75 C#5:0.25 B4:0.5 D5 D5:0.5 | A4 B4:0.5 C#5 D5:0.5 | C#5 B4:0.5 A4 R:0.5',
+    chords: 'A:3 | E:6 | A:6 | E:3 | A:6'
+  },
+  {
     id: 'weasel', name: 'Pop Goes the Weasel', by: 'Dân ca Anh', diff: 3, bpm: 120, meter: 3, tr: 0, style: 'waltz', perc: 'none',
     mel: 'C4 C4:0.5 D4 D4:0.5 | E4:0.5 G4:0.5 E4:0.5 C4:1.5 | C4 C4:0.5 D4 D4:0.5 | E4:1.5 C4:0.5 R:0.5 R:0.5 | C4 C4:0.5 D4 D4:0.5 | E4:0.5 G4:0.5 E4:0.5 C4:1.5 | A4:0.5 R:0.5 R:0.5 D4 F4:0.5 | E4:1.5 C4:0.5 R:0.5 R:0.5',
     chords: 'C:18 | Dm:3 | C:3'
@@ -221,6 +236,11 @@ window.NC_SONGS = [
     chords: 'F#m:3 | D:3 | F#m:3 | D:15'
   },
   {
+    id: 'sonata49', name: 'Sonata Op. 49 No. 2 – Menuetto', by: 'L. v. Beethoven', diff: 3, bpm: 120, meter: 3, tr: 0, style: 'waltz', perc: 'none',
+    mel: 'G4 F#4:2 | F#4 G4:2 | G4 D5:1.5 E5:0.5 | D5:0.5 C5:0.5 B4 G4:0.5 R:0.5 | G4 F#4:2 | F#4 G4:2 | G4 D5:1.5 C#5:0.5 | C5:0.5 A4:0.5 G4 R | B4 B4 C5:0.5 R:0.5 | C5 C5 B4:0.5 R:0.5 | B4 B4:0.5 A4:0.5 G#4:0.5 A4:0.5 | D#5:0.5 E5:0.5 G4 F#4:0.5 R:0.5 | G5 F#5:2 | F#5 G5:2 | G5 D6:1.5 E6:0.5 | D6:0.5 C6:0.5 B5 G5:0.5 R:0.5',
+    chords: 'D:3 | G:9 | D:3 | G:9 | B:3 | C:3 | Am:3 | G:3 | D:3 | G:9'
+  },
+  {
     id: 'bellaciao', name: 'Bella ciao', by: 'Dân ca Ý', diff: 3, bpm: 120, meter: 4, tr: 12, style: 'pop', perc: 'march',
     mel: 'A3:0.5 D4:0.5 E4:0.5 | F4:0.5 D4:2 A3:0.5 D4:0.5 E4:0.5 | F4:0.5 D4:2 A3:0.5 D4:0.5 E4:0.5 | F4 E4:0.5 D4:0.5 F4 E4:0.5 D4:0.5 | A4 A4 A4:0.5 A4:0.5 G4:0.5 A4:0.5 | A#4:0.5 A#4:2 A#4:0.5 A4:0.5 G4:0.5 | A#4:0.5 A4:2 A4:0.5 G4:0.5 F4:0.5 | E4 A4 F4 E4 | D4:2 R:0.5',
     chords: 'Am:1.5 | Dm:12 | Am:4 | Gm:4 | F:4 | Am:4 | Dm:2.5'
@@ -249,6 +269,11 @@ window.NC_SONGS = [
     id: 'cucaracha', name: 'La Cucaracha', by: 'Dân ca Mexico', diff: 3, bpm: 120, meter: 3, tr: 0, style: 'waltz', perc: 'none',
     mel: 'C4:0.5 C4:0.5 C4:0.5 | F4 A4:0.5 C4:0.5 C4:0.5 C4:0.5 | F4 A4:2 | F4:0.5 F4:0.5 E4:0.5 E4:0.5 D4:0.5 D4:0.5 | C4:1.5 C4:0.5 C4:0.5 C4:0.5 | E4 G4:0.5 C4:0.5 C4:0.5 C4:0.5 | E4 G4:2 | C5:0.5 D5:0.5 C5:0.5 A#4:0.5 A4:0.5 G4:0.5 | F4:3 | C4:0.5 C4:0.5 F4:0.5 F4:0.5 A4:0.5 A4:0.5 | C5 A4:2 | C5:0.5 D5:0.5 C5:0.5 A#4:0.5 A4:0.5 C5:0.5 | A#4 G4:2 | C4:0.5 C4:0.5 E4:0.5 E4:0.5 G4:0.5 G4:0.5 | A#4 G4:2 | C5:0.5 D5:0.5 C5:0.5 A#4:0.5 A4:0.5 G4:0.5 | A4 F4:2 | C4:0.5 C4:0.5 C4:0.5 F4 A4:0.5 | C4:0.5 C4:0.5 C4:0.5 F4 A4:2 | F4:0.5 F4:0.5 E4:0.5 | E4:0.5 D4:0.5 D4:0.5 C4:1.5',
     chords: 'C:1.5 | F:6 | Dm:3 | C:12 | F:6 | Am:6 | Gm:3 | C:3 | Gm:6 | F:12 | C:3'
+  },
+  {
+    id: 'moonlight', name: 'Moonlight Sonata', by: 'L. v. Beethoven', diff: 3, bpm: 54, meter: 4, tr: 0, style: 'pop', perc: 'none',
+    mel: 'G#3:0.333 C#4:0.333 E4:0.333 G#3:0.333 C#4:0.333 E4:0.333 G#3:0.333 C#4:0.333 E4:0.333 G#3:0.333 C#4:0.333 E4:0.333 | G#3:0.333 C#4:0.333 E4:0.333 G#3:0.333 C#4:0.333 E4:0.333 G#3:0.333 C#4:0.333 E4:0.333 G#3:0.333 C#4:0.333 E4:0.333 | A3:0.333 C#4:0.333 E4:0.333 A3:0.333 C#4:0.333 E4:0.333 A3:0.333 D4:0.333 F#4:0.333 A3:0.333 D4:0.333 F#4:0.333 | G#3:0.333 C4:0.333 F#4:0.333 G#3:0.333 C#4:0.333 E4:0.333 G#3:0.333 C#4:0.333 D#4:0.333 F#3:0.333 C4:0.333 D#4:0.333 | R G#3:0.333 C#4:0.333 E4:0.333 G#3:0.333 C#4:0.333 E4:0.333 G#4:0.333 C#4:0.333 E4:0.333 | G#4:0.333 D#4:0.333 F#4:0.333 G#3:0.333 D#4:0.333 F#4:0.333 G#3:0.333 D#4:0.333 F#4:0.333 G#4:0.333 D#4:0.333 F#4:0.333 | G#4:0.333 C#4:0.333 E4:0.333 G#3:0.333 C#4:0.333 E4:0.333 A4:0.333 C#4:0.333 F#4:0.333 A3:0.333 C#4:0.333 F#4:0.333 | G#4:0.333 B3:0.333 E4:0.333 G#3:0.333 B3:0.333 E4:0.333 F#4:0.333 B3:0.333 D#4:0.333 B4:0.333 B3:0.333 D#4:0.333',
+    chords: 'C#m:4 | B:4 | F#m:4 | G#:4 | C#m:4 | G#:4 | F#m:4 | B:4'
   },
   {
     id: 'minuetgm', name: 'Minuet in G minor', by: 'J. S. Bach', diff: 3, bpm: 112, meter: 3, tr: 0, style: 'waltz', perc: 'none',
