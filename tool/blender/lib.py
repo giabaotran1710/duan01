@@ -69,3 +69,33 @@ def render_preview(path, cam_loc, target=(0,0,0), size=(512,512), lens=50, bg=No
     sc.render.engine='CYCLES'; sc.cycles.samples=samples; sc.cycles.device='CPU'; sc.cycles.use_denoising=True
     sc.render.resolution_x,sc.render.resolution_y=size; sc.render.film_transparent = bg is None
     sc.render.filepath=path; bpy.ops.render.render(write_still=True)
+
+def setup_sprite(size, ortho_scale, cam_loc, target, outline=None, samples=32):
+    """Camera trực giao, nền trong suốt, đèn mềm; outline=(độ dày px, màu RGB) bật nét viền Freestyle."""
+    sc = bpy.context.scene
+    bpy.ops.object.light_add(type='SUN', location=(4, -4, 8)); l = bpy.context.object; l.data.energy = 3.2
+    l.rotation_euler = (math.radians(35), math.radians(20), math.radians(25)); l.data.angle = math.radians(20)
+    bpy.ops.object.light_add(type='AREA', location=(-3, -4, 3)); a = bpy.context.object; a.data.energy = 180; a.data.size = 6
+    a.rotation_euler = (Vector(target) - a.location).to_track_quat('-Z', 'Y').to_euler()
+    bpy.ops.object.camera_add(location=cam_loc); c = bpy.context.object; c.data.type = 'ORTHO'; c.data.ortho_scale = ortho_scale
+    c.rotation_euler = (Vector(target) - Vector(cam_loc)).to_track_quat('-Z', 'Y').to_euler(); sc.camera = c
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
+    w.node_tree.nodes['Background'].inputs[0].default_value = (0.9, 0.95, 1, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 0.7
+    sc.render.engine = 'CYCLES'; sc.cycles.samples = samples; sc.cycles.device = 'CPU'; sc.cycles.use_denoising = True
+    sc.render.resolution_x, sc.render.resolution_y = size; sc.render.film_transparent = True
+    sc.view_settings.view_transform = 'Standard'
+    if outline:
+        sc.render.use_freestyle = True; sc.render.line_thickness_mode = 'ABSOLUTE'; sc.render.line_thickness = outline[0]
+        ls = sc.view_layers[0].freestyle_settings.linesets[0] if sc.view_layers[0].freestyle_settings.linesets else sc.view_layers[0].freestyle_settings.linesets.new('L')
+        ls.select_by_visibility = True; ls.select_silhouette = True; ls.select_border = True; ls.select_crease = False
+        if ls.linestyle is None: ls.linestyle = bpy.data.linestyles.new('LS')
+        ls.linestyle.color = outline[1]; ls.linestyle.thickness = outline[0]
+    return c
+
+def render_to(path):
+    sc = bpy.context.scene; sc.render.filepath = path; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
+    bpy.ops.render.render(write_still=True)
+
+def clear_meshes():
+    for o in list(bpy.context.scene.objects):
+        if o.type == 'MESH': bpy.data.objects.remove(o, do_unlink=True)

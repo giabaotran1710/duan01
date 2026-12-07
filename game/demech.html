@@ -326,115 +326,11 @@ button{font-family:inherit}
   z-index:12;
   filter:drop-shadow(0 6px 5px rgba(10,50,40,.25));
 }
-.frog-body{
-  position:absolute;
-  left:10px;
-  top:14px;
-  width:50px;
-  height:36px;
-  background:
-    radial-gradient(circle at 30% 25%,rgba(255,255,255,.4),transparent 38%),
-    linear-gradient(180deg,#7be35e,#36a845);
-  border-radius:50% 50% 46% 46%;
-  border:2px solid #1d6a32;
+.frog{
+  background:url(demech/frog.webp?v=20261207a) 0 0/140px 55px no-repeat;
 }
-.frog-body::after{
-  content:"";
-  position:absolute;
-  left:50%;
-  bottom:3px;
-  width:28px;
-  height:15px;
-  transform:translateX(-50%);
-  border-radius:50%;
-  background:#e8f7c2;
-  opacity:.9;
-}
-.frog-head{
-  position:absolute;
-  left:13px;
-  top:5px;
-  width:44px;
-  height:25px;
-  background:linear-gradient(180deg,#86ee68,#43b84d);
-  border-radius:22px 22px 18px 18px;
-  border:2px solid #1d6a32;
-  z-index:2;
-}
-.frog-head::before,.frog-head::after{
-  content:"";
-  position:absolute;
-  top:13px;
-  width:8px;
-  height:5px;
-  border-radius:50%;
-  background:rgba(255,120,130,.6);
-}
-.frog-head::before{left:4px}
-.frog-head::after{right:4px}
-.eye{
-  position:absolute;
-  top:-9px;
-  width:15px;
-  height:15px;
-  background:#fff;
-  border-radius:50%;
-  border:2px solid #1d6a32;
-}
-.eye.left{left:3px}
-.eye.right{right:3px}
-.pupil{
-  position:absolute;
-  left:55%;
-  top:50%;
-  width:6px;
-  height:7px;
-  background:#132a1c;
-  border-radius:50%;
-  transform:translate(-50%,-50%);
-}
-.pupil::after{
-  content:"";
-  position:absolute;
-  left:1px;
-  top:1px;
-  width:2px;
-  height:2px;
-  border-radius:50%;
-  background:#fff;
-}
-.frog-mouth{
-  position:absolute;
-  left:50%;
-  top:22px;
-  width:18px;
-  height:7px;
-  transform:translateX(-50%);
-  border-bottom:2px solid #174d27;
-  border-radius:0 0 20px 20px;
-  z-index:3;
-}
-.leg{
-  position:absolute;
-  background:#2f9a43;
-  border:2px solid #1d6a32;
-}
-.back-left,.back-right{
-  width:20px;
-  height:12px;
-  top:32px;
-  border-radius:20px;
-}
-.back-left{left:0;transform:rotate(-30deg)}
-.back-right{right:0;transform:rotate(30deg)}
-.front-left,.front-right{
-  width:12px;
-  height:8px;
-  bottom:1px;
-  border-radius:12px;
-}
-.front-left{left:18px}
-.front-right{right:18px}
+/* Đang bay: khung bật nhảy (dựng bằng Blender) */
+.frog.air{background-position:-70px 0}
 
 .splash{
   position:absolute;
@@ -1405,17 +1301,6 @@ button{font-family:inherit}
   function createFrog(){
     const el = document.createElement('div');
     el.className = 'frog';
-    el.innerHTML = `
-      <div class="leg back-left"></div>
-      <div class="leg back-right"></div>
-      <div class="frog-body"></div>
-      <div class="frog-head">
-        <div class="eye left"><div class="pupil"></div></div>
-        <div class="eye right"><div class="pupil"></div></div>
-      </div>
-      <div class="frog-mouth"></div>
-      <div class="leg front-left"></div>
-      <div class="leg front-right"></div>`;
     scene.appendChild(el);
     return el;
   }
@@ -1570,6 +1455,7 @@ button{font-family:inherit}
       }
 
       el.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg) scaleX(${frog.direction === 'rtl' ? -1 : 1})`;
+      el.classList.toggle('air', y < trackY - 6 || (!frog.success && p > 0.05 && p < 0.95));
 
       if (record.postLeaf === 'fall' && y > trackY + 25) {
         splashAt(x + frogW / 2, y + frogH);
