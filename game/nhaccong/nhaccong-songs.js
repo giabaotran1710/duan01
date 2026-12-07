@@ -171,11 +171,6 @@ window.NC_SONGS = [
     chords: 'C:1 | F:12 | C:4 | F:4 | Am:8 | C:4'
   },
   {
-    id: 'buomvang', name: 'Kìa con bướm vàng', by: 'Giai điệu dân gian Pháp', diff: 2, bpm: 104, meter: 4, tr: 12, style: 'pop', perc: 'none',
-    mel: 'C4 D4 E4 C4 | C4 D4 E4 C4 | E4 F4 G4:2 | E4 F4 G4:2 | G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 | C4 G3 C4:2 | C4 G3 C4:2',
-    chords: 'C:4 | C:4 | C:4 | C:4 | C:4 | C:4 | C:1 G:1 C:2 | C:1 G:1 C:2'
-  },
-  {
     id: 'alouette', name: 'Alouette', by: 'Dân ca Pháp', diff: 2, bpm: 112, meter: 4, tr: 0, style: 'pop', perc: 'none',
     mel: 'G4:1.5 A4:0.5 B4 B4 | A4:0.5 G4:0.5 A4:0.5 B4:0.5 G4 D4 | G4:1.5 A4:0.5 B4 B4 | A4:0.5 G4:0.5 A4:0.5 B4:0.5 G4:2',
     chords: 'G:16'
