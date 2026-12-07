@@ -1754,7 +1754,7 @@
         }
 
         // Mỗi game nằm ở đúng một mục (không lặp): Siêu khó, rồi Cờ, còn lại theo thể loại đầu tiên
-        function homeKey(g) { return HARD_IDS.includes(g.id) ? 'sieukho' : g.genre.includes('co') ? 'co' : g.genre[0]; }
+        function homeKey(g) { return g.genre.includes('co') ? 'co' : g.genre[0]; }
 
         // ========== CHƠI TIẾP + YÊU THÍCH (lưu trên máy) ==========
         const RECENT_KEY = 'home:recent', FAV_KEY = 'home:fav';
@@ -1807,7 +1807,7 @@
                 html += sectionHTML('fav', 'Yêu thích', favList());
                 html += sectionHTML('recent', 'Chơi tiếp', recentList());
                 html += sectionHTML('moi', 'Mới ra mắt', NEW_IDS.map(id => games.find(g => g.id === id)).filter(Boolean));
-                genreOrder.forEach(k => { html += sectionHTML(k, genreNames[k], playable.filter(g => homeKey(g) === k)); });
+                genreOrder.forEach(k => { html += sectionHTML(k, genreNames[k], k === 'sieukho' ? playable.filter(g => HARD_IDS.includes(g.id)) : playable.filter(g => homeKey(g) === k)); });
                 html += sectionHTML('sap', 'Sắp ra mắt', games.filter(g => g.status));
             } else {
                 html += sectionHTML(genre, genreNames[genre] || genre, genre === 'sieukho' ? playable.filter(g => HARD_IDS.includes(g.id)) : playable.filter(g => g.genre.includes(genre)));
