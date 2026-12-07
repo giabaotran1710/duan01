@@ -25,10 +25,10 @@ NGARE.story({
 
 - `text`, `res`, `p`, `who` có thể là hàm `s => ...` (s.st.than/tomo/yen, s.it.<đồ>, s.f.<cờ>).
 - `t`: 0 sáng sớm, 1 trưa, 2 chiều, 3 hoàng hôn, 4 đêm. Một ngả đường có thể ở lại cùng một `t` qua nhiều cảnh hoặc nhảy cóc.
-- `loc`: nha, cho, song, songcong, dong, doi, luytre, ngo, dinh.
+- `loc`: nha, cho, song, songcong, dong, doi, luytre, ngo, dinh, truong (sân trường: cây bàng, cột cờ, trống), lop (lớp học, cửa sổ nhìn ra trời).
 - `w` (thời tiết): cloud, wind, rain, rainbow, drip (mưa lác đác sau mưa).
-- `who`: ba (bà), ti (Tí), ong (ông lão đánh cá). Người chơi tự có mặt; mèo mướp tự đi theo nếu có đồ `meo`.
-- `o` (hình thêm): fire (bếp lửa/nến), lion (múa lân), kids (lũ trẻ cầm đèn), kite, float (đèn trôi sông), boat (đò có ông lão), ff: số đom đóm, mieu (miếu), moon (trăng rằm to), dog (chó Vện), boats (thuyền giấy trên bậu), treelamp (đèn ông sao trên cây đa), phao (pháo hoa, chỉ đêm), dao (cây đào), chu (chữ Phúc trên cửa), nome (không vẽ người chơi), cat: 'tree' (mèo trên cây ổi), lua (cánh đồng `dong` thành lúa chín vàng, có gốc rạ), rom (đống rơm), trau (con trâu đứng cạnh người chơi).
+- `who`: ba (bà), ti (Tí), ong (ông lão đánh cá), na (Na, bạn mới từ phố về), co (cô giáo Hạnh). Người chơi tự có mặt; mèo mướp tự đi theo nếu có đồ `meo`.
+- `o` (hình thêm): fire (bếp lửa/nến), lion (múa lân), kids (lũ trẻ cầm đèn), kite, float (đèn trôi sông), boat (đò có ông lão), ff: số đom đóm, mieu (miếu), moon (trăng rằm to), dog (chó Vện), boats (thuyền giấy trên bậu), treelamp (đèn ông sao trên cây đa), phao (pháo hoa, chỉ đêm), dao (cây đào), chu (chữ Phúc trên cửa), nome (không vẽ người chơi), cat: 'tree' (mèo trên cây ổi), lua (cánh đồng `dong` thành lúa chín vàng, có gốc rạ), rom (đống rơm), trau (con trâu đứng cạnh người chơi), kt_bong (chùm bóng bay ở sân trường), kt_hs (học trò xếp hàng hoặc ngồi bàn), kt_chu (chữ phấn trên bảng).
 - Tối đa 5 lựa chọn mỗi cảnh (nên 3, cảnh cuối 3–4). Lựa chọn khóa vẫn hiện, ghi rõ còn thiếu gì: đó chính là "hệ quả" của lựa chọn trước.
 
 ## Nguyên tắc viết
@@ -50,3 +50,4 @@ NGARE.story({
 | Đêm Trung thu | trungthu | `tt_` |
 | Tết ở quê | tet | `tet_` |
 | Mùa gặt | muagat | `mg_` |
+| Ngày khai trường | khaitruong | `kt_` |

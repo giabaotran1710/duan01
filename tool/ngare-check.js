@@ -5,11 +5,11 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const DIR = path.join(__dirname, '..', 'game', 'ngare');
-const ORDER = ['he', 'giong', 'trungthu', 'tet', 'muagat'];
-const LOCS = ['nha', 'cho', 'song', 'songcong', 'dong', 'doi', 'luytre', 'ngo', 'dinh'];
+const ORDER = ['he', 'giong', 'trungthu', 'tet', 'muagat', 'khaitruong'];
+const LOCS = ['nha', 'cho', 'song', 'songcong', 'dong', 'doi', 'luytre', 'ngo', 'dinh', 'truong', 'lop'];
 const WS = [undefined, 'cloud', 'wind', 'rain', 'rainbow', 'drip'];
-const OS = ['cat', 'fire', 'lion', 'kids', 'who', 'kite', 'nome', 'float', 'boat', 'ff', 'mieu', 'moon', 'dog', 'boats', 'treelamp', 'phao', 'dao', 'chu', 'lua', 'rom', 'trau', 'he_ruong', 'he_raica', 'g_tu', 'g_vit', 'tt_caybuoi', 'tt_mamco'];
-const WHO = ['ba', 'ti', 'ong'];
+const OS = ['cat', 'fire', 'lion', 'kids', 'who', 'kite', 'nome', 'float', 'boat', 'ff', 'mieu', 'moon', 'dog', 'boats', 'treelamp', 'phao', 'dao', 'chu', 'lua', 'rom', 'trau', 'he_ruong', 'he_raica', 'g_tu', 'g_vit', 'tt_caybuoi', 'tt_mamco', 'kt_bong', 'kt_hs', 'kt_chu'];
+const WHO = ['ba', 'ti', 'ong', 'na', 'co'];
 const STATS = ['than', 'tomo', 'yen'];
 const LIM = { text: 260, l: 44, res: 220, p: 380, n: 26, hint: 46 };
 

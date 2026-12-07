@@ -10,7 +10,7 @@ html,body{background:var(--h-bg);height:auto;min-height:100%;overflow-x:clip}
 body{color:var(--h-text);font-family:'Be Vietnam Pro','Quicksand',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 
 /* ---------- thanh đầu trang + chip ---------- */
-.h-top{position:sticky;top:0;z-index:50;background:rgba(11,14,23,.92);-webkit-backdrop-filter:saturate(1.3) blur(10px);backdrop-filter:saturate(1.3) blur(10px);border-bottom:1px solid var(--h-line)}
+.h-top{position:sticky;top:0;z-index:50;background:rgba(7,9,15,.9);-webkit-backdrop-filter:saturate(1.3) blur(10px);backdrop-filter:saturate(1.3) blur(10px);border-bottom:1px solid var(--h-line)}
 .h-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;height:58px;padding:0 14px;padding-top:env(safe-area-inset-top,0px);max-width:1040px;margin:0 auto;box-sizing:content-box}
 .h-brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit;min-width:0}
 .h-mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;color:#1a1300;font-size:17px;
@@ -66,10 +66,12 @@ body{color:var(--h-text);font-family:'Be Vietnam Pro','Quicksand',system-ui,sans
   animation:hIn .32s ease both}
 @keyframes hIn{from{opacity:0;transform:translateY(8px)}}
 .h-ico{position:relative;width:88px;height:88px;border-radius:22px;display:block;
-  transition:transform .18s cubic-bezier(.2,.9,.3,1.3),filter .18s;filter:drop-shadow(0 6px 10px rgba(0,0,0,.28))}
+  transition:transform .18s cubic-bezier(.2,.9,.3,1.3),box-shadow .18s,filter .18s;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+/* thẻ ngoài khung nhìn: dừng mọi hoạt ảnh của biểu tượng để đỡ tốn CPU/GPU */
+.h-tile.h-zz .h-ico,.h-tile.h-zz .h-ico *{animation-play-state:paused!important}
 /* biểu tượng gốc 52px của mỗi game, phóng to lấp đầy ô (88px) như biểu tượng ứng dụng */
 .h-ico>.util-btn{zoom:1.6923;pointer-events:none;border-radius:13px;transform:none!important;margin:0;background-color:var(--h-tile);border-color:rgba(255,255,255,.08)}
-.h-tile:hover .h-ico{transform:translateY(-3px);filter:drop-shadow(0 10px 14px rgba(0,0,0,.35)) brightness(1.06)}
+.h-tile:hover .h-ico{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.35);filter:brightness(1.06)}
 .h-tile:active .h-ico{transform:scale(.94)}
 .h-tile:focus-visible .h-ico{outline:2px solid var(--h-gold);outline-offset:3px}
 .h-name{margin-top:10px;font:600 14px/1.25 'Be Vietnam Pro',sans-serif;color:var(--h-text);max-width:100%;
@@ -104,6 +106,7 @@ body{color:var(--h-text);font-family:'Be Vietnam Pro','Quicksand',system-ui,sans
 .h-badge.soon{background:#2f6fde;color:#fff}
 .h-tile.is-off,.h-tile.is-soon{cursor:default}
 .h-tile.is-off .h-ico>.util-btn{filter:grayscale(1);opacity:.45}
+.h-tile.is-off .h-ico{box-shadow:0 6px 20px rgba(0,0,0,.13)}
 .h-tile.is-off:hover .h-ico,.h-tile.is-soon:hover .h-ico{transform:none}
 
 @media (prefers-reduced-motion:reduce){.h-tile{animation:none}.h-ico,.h-feed{transition:none}}
@@ -1279,3 +1282,45 @@ body.h-find-open{overflow:hidden}
 @keyframes nrF{50%{opacity:.2}}
 @keyframes nrS{to{transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){.lg-nr *{animation:none!important}}
+.lg-nc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lg-nc .nc-n1,.lg-nc .nc-n2{transform-box:view-box;animation:ncSlide 2.4s linear infinite}
+.lg-nc .nc-ring{transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:ncRing 2.4s ease-out infinite}
+@keyframes ncSlide{0%{transform:translateX(6px)}100%{transform:translateX(-2px)}}
+@keyframes ncRing{0%,70%{opacity:0;transform:scale(.4)}78%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
+@media (prefers-reduced-motion:reduce){.lg-nc *{animation:none!important}}
+
+/* ============================================================
+   KỆ MÁY CHƠI GAME (06/12/2026): băng rôn game mới ở đầu trang, mỗi mục một hàng + nút XEM THÊM
+   ============================================================ */
+:root{--h-bg:#07090f}
+.h-hello{display:none}
+/* băng rôn */
+.hh{position:relative;height:236px;margin:12px -16px 4px;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.hh-s{position:absolute;inset:0;display:flex;align-items:flex-end;gap:12px;padding:0 18px 40px;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s;cursor:pointer}
+.hh-s.on{opacity:1;visibility:visible;transition:opacity .5s ease}
+.hh-s:not(.on) *,.hh-bg *,.hh.h-zz *{animation-play-state:paused!important}
+.hh-bg{position:absolute;inset:0;display:grid;place-items:center;transform:scale(4.2);filter:blur(16px) saturate(1.4);opacity:.7;pointer-events:none}
+.hh-bg *{animation:none!important}
+.hh-s::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,9,15,.15) 10%,rgba(7,9,15,.55) 55%,var(--h-bg) 97%);pointer-events:none}
+.hh-txt{position:relative;z-index:2;flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.hh-tag{font:800 11px 'Be Vietnam Pro',sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:var(--h-gold);margin-bottom:6px}
+.hh-name{font:800 30px/1.05 'Be Vietnam Pro',sans-serif;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5);overflow-wrap:anywhere}
+.hh-line{font:500 13px/1.35 'Be Vietnam Pro',sans-serif;color:#cfd4e2;margin-top:6px}
+.hh-play{margin-top:14px;border:0;background:#fff;color:#07090f;font:800 14px 'Be Vietnam Pro',sans-serif;padding:10px 20px;border-radius:99px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .15s}
+.hh-play:active{transform:scale(.95)}
+.hh-ico{z-index:2;flex:none;align-self:center;margin:-10px 4px 0 0;box-shadow:0 12px 30px rgba(0,0,0,.5);transform:rotate(4deg) scale(1.1)!important}
+.hh-dots{position:absolute;z-index:3;right:18px;bottom:18px;display:flex;gap:6px}
+.hh-dots button{width:7px;height:7px;padding:0;border:0;border-radius:9px;background:rgba(255,255,255,.35);cursor:pointer;transition:width .3s,background .3s}
+.hh-dots button.on{width:20px;background:#fff}
+@media (min-width:560px){.hh{height:280px;margin:16px 0 6px;border-radius:24px}.hh-s{padding:0 36px 48px}.hh-name{font-size:40px}.hh-ico{transform:rotate(4deg) scale(1.45)!important;margin-right:40px}}
+@media (prefers-reduced-motion:reduce){.hh-s,.hh-s.on,.hh-dots button{transition:none}}
+/* mục: vạch màu phát sáng, đường kẻ nhạt dần, quầng màu sau mỗi kệ */
+.h-sec{position:relative;margin-top:24px;isolation:isolate}
+.h-sec::before{content:"";position:absolute;left:-16px;right:-16px;top:-14px;bottom:-14px;z-index:-1;pointer-events:none;
+  background:radial-gradient(55% 60% at 20% 50%,color-mix(in srgb,var(--c) 14%,transparent),transparent 100%)}
+.h-sec-title{font-size:17px;letter-spacing:.3px;text-transform:none;margin-bottom:16px}
+.h-sec-title i{width:4px;height:22px;border-radius:2px;box-shadow:0 0 12px var(--c)}
+.h-sec-title::after{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 60%,transparent),transparent)}
+.h-tile.h-rv{animation:none;opacity:0;transform:translateY(34px) scale(.9);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.9,.3,1.2)}
+.h-tile.h-rv.h-show{opacity:1;transform:none}
+.h-badge.new{background:var(--h-gold)}

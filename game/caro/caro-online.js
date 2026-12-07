@@ -139,7 +139,7 @@
   const content = document.querySelector('#overlay .overlay-content');
   const pvpBtn = document.getElementById('pvpBtn');
   const btn = document.createElement('button');
-  btn.className = 'mode-btn'; btn.id = 'onlineBtn'; btn.textContent = 'ONLINE';
+  btn.className = 'mode-btn'; btn.id = 'onlineBtn'; btn.innerHTML = '<i class="gi-ico" data-gi="globe"></i>Online'; if (window.GI) GI.mount(btn);
   pvpBtn.after(btn);
 
   const panel = document.createElement('div');
