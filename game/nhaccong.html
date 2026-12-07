@@ -511,7 +511,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       if (Math.abs(d) <= WIN && Math.abs(d) < bd) { bd = Math.abs(d); best = n; }
     }
     G.flash[lane] = 1;
-    if (!best) { // chạm hụt: không có nốt nào gần
+    if (!best) { // chạm hụt: không có nốt nào gần, vẫn vang đúng tên nốt của hàng (lấy quãng tám của nốt gần nhất trong hàng)
+      var near = null, nd = 1e9;
+      G.S.notes.forEach(function (n) { if (n.lane === lane && Math.abs(n.t - t) < nd) { nd = Math.abs(n.t - t); near = n; } });
+      if (near) { var gv = note(G.inst, near.m, 0, .55); release(gv, ctx.currentTime + (INST[G.inst].sus ? .25 : .6), .1); }
       G.ghost++; if (G.combo > 4) toast('Lạc nhịp', '#c9a27a'); G.combo = 0; refreshTally(); return;
     }
     var dt = t - best.t, q = Math.abs(dt) <= PERF ? 2 : Math.abs(dt) <= GOOD ? 1 : 0;
