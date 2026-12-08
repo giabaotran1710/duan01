@@ -226,7 +226,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <footer class="tbFooter" id="footer">Version: D20261205100000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 
 <script src="../shared/js/scores.js?v=20261116a"></script>
-<script src="nhaccong/nhaccong-songs.js?v=14"></script>
+<script src="nhaccong/nhaccong-songs.js?v=15"></script>
 <script>
 (function () {
   'use strict';
@@ -349,7 +349,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   }
   function buildSong(song, inst) {
     var spb = 60 / song.bpm, sh = song.tr + shiftFor(song, inst);
-    var mel = parseSeq(song.mel), ch = parseSeq(song.chords, true);
+    var mel = parseSeq(song.mel), ch = parseSeq(song.chords || '', true);
     // mỗi tên nốt (Đô, Rê, Mi...) một hàng riêng, không kể quãng tám; Đô ở dưới cùng
     var pcs = []; mel.forEach(function (n) { var c = (n.m + sh + 120) % 12; if (pcs.indexOf(c) < 0) pcs.push(c); }); pcs.sort(function (a, b) { return a - b; });
     var notes = mel.map(function (n, i) {
@@ -374,6 +374,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       }
     });
     var len = mel.len, meter = song.meter;
+    // phần đệm và trống chép nguyên từ bản gốc: "phách:NỐT:dài:lực" và "phách:tiếng gõ:âm lượng"
+    (song.acc || []).forEach(function (a) {
+      a.n.split(' ').forEach(function (tk) {
+        var p = tk.split(':'), b = +p[0], d = +p[2];
+        ev.push({ b: b, k: 'n', i: a.i, m: midiOf(p[1]) + song.tr, v: a.v * (+p[3] || 7) / 9, r: d * spb + (INST[a.i].sus ? .05 : .3) });
+        len = Math.max(len, b + d);
+      });
+    });
+    if (song.drums) song.drums.split(' ').forEach(function (tk) { var p = tk.split(':'); hitEv(+p[0], p[1], +p[2]); len = Math.max(len, +p[0] + .5); });
     if (song.perc === 'bells') {
       for (var bb = 0; bb < len - 1e-6; bb += 1) {
         var inBar = bb % meter;
@@ -432,7 +441,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   function startPreview(i) {
     stopPreview();
     var inst = save.inst, song = SONGS[i];
-    withLoad([inst, buildAccName(inst), 'perc'], function () {
+    withLoad(loadList(song, inst), function () {
       var S = buildSong(song, inst), t0 = ctx.currentTime + .15 + S.lead;
       var P = { idx: i, S: S, t0: t0, ei: 0, ni: 0, auto: true, timer: 0 };
       preview = P;
@@ -441,6 +450,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     });
   }
   function buildAccName(inst) { return inst === 'guitar' ? 'guitar' : 'piano'; }
+  // bài có phần đệm chép từ MIDI gốc (acc) thì nạp đúng các nhạc cụ đệm đó
+  function loadList(song, inst) {
+    var L = [inst, 'perc'];
+    (song.acc || [{ i: buildAccName(inst) }]).forEach(function (a) { if (L.indexOf(a.i) < 0) L.push(a.i); });
+    return L;
+  }
   function stopPreview() {
     if (!preview) return; clearInterval(preview.timer);
     preview.voices && preview.voices.forEach(function (v) { release(v, 0, .2); });
@@ -456,7 +471,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       var e = S.ev[P.ei++], t = P.t0 + e.t;
       if (t < now - .05) continue;
       if (e.k === 'p') hit(e.n, t, e.v);
-      else { var v = note(S.acc, e.m, t, e.v); release(v, t + e.r); P.voices.push(v); }
+      else { var v = note(e.i || S.acc, e.m, t, e.v); release(v, t + e.r); P.voices.push(v); }
     }
     if (auto) while (P.ni < S.notes.length && P.t0 + S.notes[P.ni].t < horizon) {
       var n = S.notes[P.ni++], tn = P.t0 + n.t, vv = note(save.inst, n.m, tn, .85);
@@ -482,7 +497,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
   function startSong(i) {
     var inst = save.inst, song = SONGS[i];
-    withLoad([inst, buildAccName(inst), 'perc'], function () {
+    withLoad(loadList(song, inst), function () {
       var S = buildSong(song, inst);
       var minGap = 9;
       for (var k = 1; k < S.notes.length; k++) minGap = Math.min(minGap, S.notes[k].t - S.notes[k - 1].t);
