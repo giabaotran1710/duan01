@@ -217,8 +217,8 @@ window.NC_SONGS = [
   },
   {
     id: 'wewish', name: 'We Wish You a Merry Christmas', by: 'Dân ca Anh', diff: 3, bpm: 120, meter: 3, tr: 0, style: 'waltz', perc: 'bells',
-    mel: 'R:2 G4 | C5 C5:.5 D5:.5 C5:.5 B4:.5 | A4 A4 A4 | D5 D5:.5 E5:.5 D5:.5 C5:.5 | B4 G4 G4 | E5 E5:.5 F5:.5 E5:.5 D5:.5 | C5 A4 G4:.5 G4:.5 | A4 D5 B4 | C5:2 G4 | C5 C5 C5 | B4:2 B4 | C5 B4 A4 | G4:2 D5 | E5 D5:.5 D5:.5 C5:.5 C5:.5 | G5 G4 G4:.5 G4:.5 | A4 D5 B4 | C5:3',
-    chords: '-:3 | C:3 | F:3 | D7:3 | G:3 | C:3 | F:3 | G:3 | C:3 | C:3 | G:3 | C:3 | G:3 | C:3 | C:3 | G:3 | C:3'
+    mel: 'R:2 G4 | C5 C5:.5 D5:.5 C5:.5 B4:.5 | A4 A4 A4 | D5 D5:.5 E5:.5 D5:.5 C5:.5 | B4 G4 G4 | E5 E5:.5 F5:.5 E5:.5 D5:.5 | C5 A4 G4:.5 G4:.5 | A4 D5 B4 | C5:2 G4 | C5 C5 C5 | B4:2 B4 | C5 B4 A4 | G4:2 D5 | E5 D5:.5 D5:.5 C5:.5 C5:.5 | G5 G4 G4:.5 G4:.5 | A4 D5 B4 | C5:2 G4 | C5 C5:.5 D5:.5 C5:.5 B4:.5 | A4 A4 A4 | D5 D5:.5 E5:.5 D5:.5 C5:.5 | B4 G4 G4 | E5 E5:.5 F5:.5 E5:.5 D5:.5 | C5 A4 G4:.5 G4:.5 | A4 D5 B4 | C5:3',
+    chords: '-:3 | C:3 | F:3 | D7:3 | G:3 | C:3 | F:3 | G:3 | C:3 | C:3 | G:3 | C:3 | G:3 | C:3 | C:3 | G:3 | C:3 | C:3 | F:3 | D7:3 | G:3 | C:3 | F:3 | G:3 | C:3'
   },
   {
     id: 'phapco', name: 'Old French Song', by: 'P. I. Tchaikovsky', diff: 3, bpm: 80, meter: 2, tr: 0, style: 'pop', perc: 'none',
