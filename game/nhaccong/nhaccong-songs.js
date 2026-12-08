@@ -81,9 +81,9 @@ window.NC_SONGS = [
     chords: 'G:3 | D:3 | G:3 | D:3 | G:3 | D:3 | G:3 | D:3 | G:3 | D:3 | G:3 | D:3 | G:3 | D:3 | G:3 | D:3 | F#m:3 | Bm:3 | Em:6 | D:3 | A:3 | G:6 | D:12 | G:3 | D:6 | Em:3 | F#m:3 | Bm:3 | A:6 | Em:3 | C:3 | D:3'
   },
   {
-    id: 'jingle', name: 'Jingle Bells', by: 'J. Pierpont', diff: 1, bpm: 104, meter: 4, tr: 12, style: 'pop', perc: 'bells',
-    mel: 'E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:.5 | E4:4 | F4 F4 F4:1.5 F4:.5 | F4 E4 E4 E4:.5 E4:.5 | E4 D4 D4 E4 | D4:2 G4:2 | E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:.5 | E4:4 | F4 F4 F4 F4 | F4 E4 E4 E4:.5 E4:.5 | G4 G4 F4 D4 | C4:4',
-    chords: 'C:4 | C:4 | C:4 | C:4 | F:4 | C:4 | D7:4 | G:4 | C:4 | C:4 | C:4 | C:4 | F:4 | C:4 | G7:4 | C:4'
+    id: 'jingle', name: 'Jingle Bells', by: 'J. Pierpont', diff: 2, bpm: 112, meter: 4, tr: 12, style: 'pop', perc: 'bells',
+    mel: 'G3:0.5 E4:0.5 D4:0.5 C4:0.5 G3:1 R:0.5 G3:0.25 G3:0.25 G3:0.5 E4:0.5 D4:0.5 C4:0.5 A3:2 A3:0.5 F4:0.5 E4:0.5 D4:0.5 B3:2 B3:0.5 A4:0.5 G4:0.5 F4:0.5 E4:2 G3:0.5 E4:0.5 D4:0.5 C4:0.5 G3:2 G3:0.5 E4:0.5 D4:0.5 C4:0.5 A3:2 A3:0.5 F4:0.5 E4:0.5 D4:0.5 B3:0.5 G4:0.5 F#4:0.5 G4:0.5 A4:0.5 G4:0.5 F4:0.5 D4:0.5 C4:2 | E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:.5 | E4:4 | F4 F4 F4:1.5 F4:.5 | F4 E4 E4 E4:.5 E4:.5 | E4 D4 D4 E4 | D4:2 G4:2 | E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:.5 | E4:4 | F4 F4 F4 F4 | F4 E4 E4 E4:.5 E4:.5 | G4 G4 F4 D4 | C4:4 | G3:0.5 E4:0.5 D4:0.5 C4:0.5 G3:1 R:0.5 G3:0.25 G3:0.25 G3:0.5 E4:0.5 D4:0.5 C4:0.5 A3:2 A3:0.5 F4:0.5 E4:0.5 D4:0.5 B3:2 B3:0.5 A4:0.5 G4:0.5 F4:0.5 E4:2 G3:0.5 E4:0.5 D4:0.5 C4:0.5 G3:2 G3:0.5 E4:0.5 D4:0.5 C4:0.5 A3:2 A3:0.5 F4:0.5 E4:0.5 D4:0.5 B3:0.5 G4:0.5 F#4:0.5 G4:0.5 A4:0.5 G4:0.5 F4:0.5 D4:0.5 C4:2 | E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:.5 | E4:4 | F4 F4 F4:1.5 F4:.5 | F4 E4 E4 E4:.5 E4:.5 | E4 D4 D4 E4 | D4:2 G4:2 | E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:.5 | E4:4 | F4 F4 F4 F4 | F4 E4 E4 E4:.5 E4:.5 | G4 G4 F4 D4 | C4:4',
+    chords: 'C:2 C:2 C:2 F:2 F:2 G:2 G:2 C:2 | C:2 C:2 C:2 F:2 F:2 G:2 G:2 C:2 | C:4 | C:4 | C:4 | C:4 | F:4 | C:4 | D7:4 | G:4 | C:4 | C:4 | C:4 | C:4 | F:4 | C:4 | G7:4 | C:4 | C:2 C:2 C:2 F:2 F:2 G:2 G:2 C:2 | C:2 C:2 C:2 F:2 F:2 G:2 G:2 C:2 | C:4 | C:4 | C:4 | C:4 | F:4 | C:4 | D7:4 | G:4 | C:4 | C:4 | C:4 | C:4 | F:4 | C:4 | G7:4 | C:4'
   },
   {
     id: 'manger', name: 'Away in a Manger', by: 'W. J. Kirkpatrick', diff: 1, bpm: 96, meter: 3, tr: 0, style: 'waltz', perc: 'bells',
