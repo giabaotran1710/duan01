@@ -38,6 +38,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .song{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;padding:11px 4px;border-bottom:1px dotted #c7ad7c;cursor:pointer}
 .song:last-child{border-bottom:0}
 .lv{list-style:none;margin:14px 0 2px;padding:3px 10px;font:800 11px var(--sans);letter-spacing:2px;text-transform:uppercase;color:#fff3dc;background:#6b4b2c;border-radius:2px;display:flex;justify-content:space-between}
+.lv{cursor:pointer;user-select:none;-webkit-user-select:none}
+.lv .ar{display:inline-block;margin-right:6px;transition:transform .15s}.lv.off .ar{transform:rotate(-90deg)}
+.lv em{font-style:normal;opacity:.7;margin-left:4px;flex:1}
+.song.hid{display:none}
+.foldbar{display:flex;gap:8px;margin:6px 0 2px}.foldbar button{flex:1;font:700 12px var(--sans);padding:7px 4px;border:1px solid #6b4b2c;background:transparent;color:#6b4b2c;border-radius:3px;cursor:pointer}
 .lv:first-child{margin-top:2px}
 .lv i{font-style:normal;color:#e9bf6a;letter-spacing:1px}
 .song .no{font:italic 800 22px var(--serif);color:#b4884a;text-align:center}
@@ -207,6 +212,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div class="inst" id="instPick">
     </div>
     <div class="orn"><b>Chương trình</b></div>
+    <div class="foldbar"><button type="button" id="foldAll">Thu gọn tất cả</button><button type="button" id="foldNone">Mở rộng tất cả</button></div>
     <ol class="songs" id="songs"></ol>
     <div class="orn"><b>Ngoài chương trình</b></div>
     <button class="free" id="goFree">Phòng tập tự do</button>
@@ -273,7 +279,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <link rel="stylesheet" href="../shared/css/rotate-lock.css?v=20261128b">
 <script src="../shared/js/rotate-lock.js?v=20261128b" data-mode="none"></script>
 <script src="../shared/js/scores.js?v=20261116a"></script>
-<script src="nhaccong/nhaccong-songs.js?v=26"></script>
+<script src="nhaccong/nhaccong-songs.js?v=27"></script>
 <script>
 (function () {
   'use strict';
@@ -475,13 +481,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   /* ================= MENU ================= */
   var ear = '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>';
   var earStop = '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="3.5" width="9" height="9" rx="1"/></svg>';
+  var folded = {}; try { folded = JSON.parse(localStorage.getItem('nhaccong_fold') || '{}') || {}; } catch (e) {}
+  function setFold(d, f) {
+    if (f) folded[d] = 1; else delete folded[d];
+    try { localStorage.setItem('nhaccong_fold', JSON.stringify(folded)); } catch (e) {}
+    var q = $('songs'), h = q.querySelector('.lv[data-lv="' + d + '"]'); if (h) h.classList.toggle('off', !!f);
+    [].forEach.call(q.querySelectorAll('.song[data-d="' + d + '"]'), function (x) { x.classList.toggle('hid', !!f); });
+  }
+  function foldAll(f) { [].forEach.call($('songs').querySelectorAll('.lv'), function (h) { setFold(h.dataset.lv, f); }); }
   function renderMenu() {
     var tot = 0;
-    var LV = ['', 'Nhập môn', 'Dễ', 'Vừa', 'Khó', 'Rất khó', 'Kỳ ảo', 'Khác'], order = SONGS.map(function (s, i) { return i; }).sort(function (a, b) { return SONGS[a].diff - SONGS[b].diff || a - b; }), lastLv = 0;
+    var LV = ['', 'Nhập môn', 'Dễ', 'Vừa', 'Khó', 'Rất khó', 'Kỳ ảo', 'Nhạc game', 'Khác'], order = SONGS.map(function (s, i) { return i; }).sort(function (a, b) { return SONGS[a].diff - SONGS[b].diff || a - b; }), lastLv = 0;
+    var cnt = {}; SONGS.forEach(function (s) { cnt[s.diff] = (cnt[s.diff] || 0) + 1; });
     $('songs').innerHTML = order.map(function (i, k) {
       var s = SONGS[i], b = save.best[s.id]; if (b) tot += b.score;
-      var hd = s.diff !== lastLv ? '<li class="lv">' + LV[s.diff] + ' <i>' + (s.diff < 6 ? '♪'.repeat(s.diff) : '') + '</i></li>' : ''; lastLv = s.diff;
-      return hd + '<li class="song" data-s="' + i + '"><span class="no">' + (k + 1) + '</span><div><div class="t">' + s.name + '</div><div class="by">' + s.by +
+      var hd = s.diff !== lastLv ? '<li class="lv' + (folded[s.diff] ? ' off' : '') + '" data-lv="' + s.diff + '"><span class="ar">▾</span>' + LV[s.diff] + ' <em>' + cnt[s.diff] + '</em> <i>' + (s.diff < 6 ? '♪'.repeat(s.diff) : '') + '</i></li>' : ''; lastLv = s.diff;
+      return hd + '<li class="song' + (folded[s.diff] ? ' hid' : '') + '" data-d="' + s.diff + '" data-s="' + i + '"><span class="no">' + (k + 1) + '</span><div><div class="t">' + s.name + '</div><div class="by">' + s.by +
         '</div></div><div class="r"><button class="ear" data-ear="' + i + '" aria-label="Nghe thử">' + ear + '</button>' +
         (b ? '<span class="seal" title="' + b.score + ' điểm">' + b.grade + '</span>' : '<span class="seal none">—</span>') + '</div></li>';
     }).join('');
@@ -531,11 +546,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     $('dock').classList.toggle('show', !vis); if (vis) closeTray();
   }).observe($('instPick'));
   $('songs').addEventListener('click', function (e) {
+    var lv = e.target.closest('.lv');
+    if (lv) { setFold(lv.dataset.lv, !folded[lv.dataset.lv]); return; }
     var eb = e.target.closest('.ear');
     if (eb) { e.stopPropagation(); var i = +eb.dataset.ear; if (preview && preview.idx === i) { stopPreview(); return; } startPreview(i); return; }
     var li = e.target.closest('.song'); if (!li) return;
     stopPreview(); startSong(+li.dataset.s);
   });
+  $('foldAll').addEventListener('click', function () { foldAll(true); });
+  $('foldNone').addEventListener('click', function () { foldAll(false); });
   $('goFree').addEventListener('click', function () { stopPreview(); openFree(); });
 
   function show(id) { ['menu', 'stage', 'free'].forEach(function (k) { $(k).classList.toggle('on', k === id); }); $('footer').hidden = id !== 'menu'; }
