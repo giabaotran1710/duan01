@@ -528,8 +528,8 @@
     const n = names(), me = NC.snap(), op = oppProg(), N = me ? me.N : 1;
     const lost = on.oppLost && !on.forfeit;
     $('dcMe').innerHTML = `<div class="nm">${esc(n.me)}</div><div class="sc">${fmt(me ? me.s : 0)}</div><div class="br"><i style="width:${me ? Math.round(me.n / N * 100) : 0}%"></i></div>`;
-    $('dcOpp').innerHTML = `<div class="nm">${esc(n.opp)}</div><div class="sc">${fmt(op ? op.s : 0)}</div><div class="br"><i style="width:${op ? Math.min(100, Math.round(op.n / N * 100)) : 0}%"></i></div>` +
-      (on.forfeit ? '<div class="st">ĐÃ THOÁT</div>' : lost ? '<div class="st">MẤT KẾT NỐI</div>' : op && op.d ? '<div class="st">ĐÃ DIỄN XONG</div>' : '');
+    // đang chơi chỉ hiện tên và trạng thái của đối thủ; điểm chỉ biết khi có kết quả
+    $('dcOpp').innerHTML = `<div class="nm">${esc(n.opp)}</div><div class="sc" style="font-size:12px;color:#e7cfa8">${on.forfeit ? 'Đã thoát' : lost ? 'Mất kết nối' : op && op.d ? 'Đã diễn xong' : 'Đang diễn…'}</div>`;
   }
 
   // ---------- Thoát ----------
