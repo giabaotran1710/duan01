@@ -211,7 +211,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div class="orn"><b>Ngoài chương trình</b></div>
     <button class="free" id="goFree">Phòng tập tự do</button>
     <div class="foot">Tổng điểm: <b id="total">0</b></div>
-    <div class="credit">Tiếng đàn thu từ nhạc cụ thật: Salamander Grand Piano (Alexander Holm), tonejs-instruments (N. Brosowsky, Đại học Iowa, VSCO 2, Karoryfer), giấy phép CC BY 3.0 · Bộ gõ VSCO 2 CE, CC0.</div>
+    <div class="credit">Tiếng đàn thu từ nhạc cụ thật: Salamander Grand Piano (Alexander Holm), tonejs-instruments (N. Brosowsky, Đại học Iowa, VSCO 2, Karoryfer), giấy phép CC BY 3.0 · Bộ gõ VSCO 2 CE và VCSL (Versilian Studios), CC0.</div>
   </div>
 </section>
 
@@ -309,8 +309,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     horn: { dir: 'horn', notes: 'A1 C2 Ds2 G2 D3 F3 A3 C4 D5 F5', vol: .75, rel: .15, sus: 1, lo: 41, hi: 77 },
     trombone: { dir: 'trombone', notes: 'As1 Cs2 Ds2 F2 Gs2 As2 C3 Ds3 F3 Gs3 As3 Cs4 Ds4 F4', vol: .7, rel: .12, sus: 1, lo: 40, hi: 72 },
     tuba: { dir: 'tuba', notes: 'F1 As1 Ds2 F2 As2 D3 F3 As3 D4', vol: .85, rel: .15, sus: 1, lo: 29, hi: 62 },
+    dantranh: { dir: 'dantranh', notes: 'Cs2 Ds2 Fs2 Gs2 B2 Cs3 Ds3 Fs3 Gs3 B3 Cs4 Ds4 Fs4 Gs4 B4', vol: .9, rel: .35, lo: 49, hi: 81 },
+    glock: { dir: 'glock', notes: 'G4 C5 G5 C6 G6 C7', vol: .6, rel: .3, lo: 67, hi: 100 },
+    kalimba: { dir: 'kalimba', notes: 'G3 As3 Cs4 D4 Ds4 F4 G4 As4 B4 Cs5 E5 Fs5 Gs5 Cs6', vol: .9, rel: .3, lo: 55, hi: 88 },
+    ocarina: { dir: 'ocarina', notes: 'A3 B3 Cs4 D4 E4 Fs4 Gs4 A4 As4 C5 Cs5', vol: .7, rel: .12, sus: 1, lo: 57, hi: 79 },
+    recorder: { dir: 'recorder', notes: 'C4 D4 E4 Fs4 Gs4 As4 C5 D5 E5 Fs5 G5 As5 C6', vol: .7, rel: .1, sus: 1, lo: 60, hi: 86 },
+    harpsi: { dir: 'harpsi', notes: 'E3 Fs3 Gs3 Cs4 D4 E4 Fs4 Gs4 As4 C5 D5 E5 Fs5 Gs5 As5 C6', vol: .8, rel: .3, lo: 52, hi: 88 },
     synth: { dir: 'synth', notes: 'C3 Ds3 Fs3 A3 C4 Ds4 Fs4 A4 C5 Ds5 Fs5 A5 C6', vol: .5, rel: .2, sus: 1, lo: 48, hi: 84 },
-    perc: { dir: 'perc', names: 'kick snare ride crash tamb conga tumba claves cowbell triangle timpani', vol: .9, rel: .2 }
+    perc: { dir: 'perc', names: 'kick snare ride crash tamb conga tumba claves cowbell triangle timpani hat ohat shaker', vol: .9, rel: .2 }
   };
   var buf = {}, loading = {};
   function ensureCtx() {
@@ -364,24 +370,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     t = Math.max(t || 0, ctx.currentTime); src.start(t);
     return { src: src, g: g, inst: inst };
   }
-  // hi-hat, shaker: tiếng gõ ngắn tự tổng hợp từ nhiễu (mẫu ride ngân dài nên dùng cho hi-hat nghe toàn "beng")
-  var NOISE = { hat: [7500, 0, .045], ohat: [7000, 0, .32], shaker: [5200, 1, .07] }, noiseBuf = null, crashV = null;
-  function hitNoise(d, t, vel) {
-    if (!noiseBuf) { noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); var a = noiseBuf.getChannelData(0); for (var i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
-    var src = ctx.createBufferSource(); src.buffer = noiseBuf;
-    var f = ctx.createBiquadFilter(); f.type = d[1] ? 'bandpass' : 'highpass'; f.frequency.value = d[0]; f.Q.value = d[1] ? 1.2 : .7;
-    var g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * 1.6, t + .002); g.gain.setTargetAtTime(0, t + .004, d[2] / 3);
-    src.connect(f); f.connect(g); g.connect(buses.perc); src.start(t); src.stop(t + d[2] * 2 + .05);
-  }
   function hit(name, t, vel) {
     vel = vel == null ? .8 : vel; t = Math.max(t || 0, ctx.currentTime);
-    if (NOISE[name]) return hitNoise(NOISE[name], t, vel);
-    var B = buf.perc; if (!B || !B[name]) return;
+    var B = buf.perc, crashV = hit.cv; if (!B || !B[name]) return;
     var src = ctx.createBufferSource(); src.buffer = B[name];
     var g = ctx.createGain(); g.gain.value = vel;
     src.connect(g); g.connect(buses.perc); src.start(t);
     // chũm choẹ không ngân đè lên nhau: crash mới chặn crash cũ, ride tắt dần sau ~0,6 giây
-    if (name === 'crash') { if (crashV) try { crashV.gain.cancelScheduledValues(t); crashV.gain.setTargetAtTime(0, t, .03); } catch (e) {} crashV = g; g.gain.setTargetAtTime(0, t + .9, .35); src.stop(t + 2.6); }
+    if (name === 'crash') { if (crashV) try { crashV.gain.cancelScheduledValues(t); crashV.gain.setTargetAtTime(0, t, .03); } catch (e) {} hit.cv = g; g.gain.setTargetAtTime(0, t + .9, .35); src.stop(t + 2.6); }
     else if (name === 'ride') { g.gain.setTargetAtTime(0, t + .25, .12); src.stop(t + 1); }
   }
   function release(v, t, rel) {
@@ -391,7 +387,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   }
 
   /* ================= BÀI HÁT ================= */
-  var VOICES = [['piano', 'Piano'], ['guitar', 'Guitar'], ['flute', 'Sáo'], ['violin', 'Violin'], ['cello', 'Cello'], ['harp', 'Đàn hạc'], ['xylophone', 'Mộc cầm'], ['trumpet', 'Kèn trumpet'], ['saxophone', 'Saxophone'], ['organ', 'Organ'], ['synth', 'Synthesizer'], ['eguitar', 'Guitar điện'], ['clarinet', 'Clarinet']];
+  var VOICES = [['piano', 'Piano'], ['guitar', 'Guitar'], ['flute', 'Sáo'], ['violin', 'Violin'], ['cello', 'Cello'], ['harp', 'Đàn hạc'], ['xylophone', 'Mộc cầm'], ['trumpet', 'Kèn trumpet'], ['saxophone', 'Saxophone'], ['organ', 'Organ'], ['synth', 'Synthesizer'], ['eguitar', 'Guitar điện'], ['clarinet', 'Clarinet'], ['dantranh', 'Đàn tranh'], ['glock', 'Glockenspiel'], ['kalimba', 'Kalimba'], ['ocarina', 'Ocarina'], ['recorder', 'Sáo dọc'], ['harpsi', 'Harpsichord']];
   var SOL = ['Đô', 'Đô#', 'Rê', 'Rê#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
   function parseSeq(str, isChord) {
     var out = [], b = 0;
