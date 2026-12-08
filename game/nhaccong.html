@@ -262,6 +262,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <button class="opt" data-h="left"><svg viewBox="0 0 52 52"><rect x="2" y="8" width="48" height="36" rx="4" fill="#f4ead3" stroke="#b99a62"/><path d="M6 18h40M6 26h40M6 34h40" stroke="#c7ad7c"/><rect x="9" y="10" width="3" height="32" fill="#e9bf6a"/><ellipse cx="38" cy="22" rx="4" ry="3" fill="#1d1512"/><ellipse cx="26" cy="30" rx="4" ry="3" fill="#1d1512"/></svg><span><b>Thuận tay trái</b><small>Vạch vàng bên trái, nốt chạy từ phải sang.</small></span></button>
     <button class="opt" data-h="mid"><svg viewBox="0 0 52 52"><rect x="8" y="2" width="36" height="48" rx="4" fill="#f4ead3" stroke="#b99a62"/><path d="M18 6v40M26 6v40M34 6v40" stroke="#c7ad7c"/><rect x="10" y="38" width="32" height="3" fill="#e9bf6a"/><ellipse cx="18" cy="14" rx="4" ry="3" fill="#1d1512"/><ellipse cx="30" cy="25" rx="4" ry="3" fill="#1d1512"/></svg><span><b>Giữa</b><small>Nốt rơi từ trên cao xuống vạch vàng ở dưới.</small></span></button>
   </div>
+  <div class="opts" style="margin-top:8px"><button class="opt" id="arpOpt" aria-pressed="false" style="grid-template-columns:1fr auto"><span><b>Rải</b><small>Lướt ngón qua các nốt thì ngón tới đâu đàn nốt đó.</small></span><span id="arpSw" style="font:800 12px var(--sans);padding:5px 12px;border-radius:999px;background:#d8c9a8;color:#6b4b2c">Tắt</span></button></div>
   <div class="row"><button class="pri" id="setClose">Xong</button></div>
 </div></div>
 <div class="rl-screen rl-port" id="pcLock" role="alertdialog"><div class="rl-card"><svg class="rl-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="1.5" width="13" height="21" rx="3" fill="currentColor"/><rect x="7.3" y="4" width="9.4" height="14.2" rx="1" fill="#fff"/><circle cx="12" cy="20.2" r="1" fill="#fff"/></svg><h2 id="pcLockT">Vui lòng dùng điện thoại</h2><p id="pcLockP">Trò chơi chỉ hỗ trợ điện thoại hoặc máy tính bảng ở màn hình dọc.</p></div></div>
@@ -482,8 +483,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   $('dockScrim').addEventListener('click', closeTray);
   // Cài đặt: hướng nốt chạy theo tay thuận (right: vạch bên phải, left: vạch bên trái, mid: nốt rơi dọc)
   function hand() { return save.hand === 'left' || save.hand === 'mid' ? save.hand : 'right'; }
+  function drawArp() { var on = !!save.arp; $('arpOpt').classList.toggle('on', on); $('arpOpt').setAttribute('aria-pressed', on); $('arpSw').textContent = on ? 'Bật' : 'Tắt'; $('arpSw').style.background = on ? '#8c1d27' : '#d8c9a8'; $('arpSw').style.color = on ? '#fff3dc' : '#6b4b2c'; }
+  $('arpOpt').addEventListener('click', function () { save.arp = !save.arp; persist(); drawArp(); });
   function drawHand() { [].forEach.call($('handOpts').children, function (b) { b.classList.toggle('on', b.dataset.h === hand()); }); }
-  function openSet() { closeTray(); drawHand(); $('setCard').classList.add('on'); }
+  function openSet() { closeTray(); drawHand(); drawArp(); $('setCard').classList.add('on'); }
   $('setOpen').addEventListener('click', openSet); $('setOpen2').addEventListener('click', openSet);
   $('handOpts').addEventListener('click', function (e) { var b = e.target.closest('.opt'); if (!b) return; save.hand = b.dataset.h; persist(); drawHand(); });
   $('setClose').addEventListener('click', function () { $('setCard').classList.remove('on'); });
@@ -608,7 +611,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   function songTime() { return ctx.currentTime - lat() - G.t0; }
 
   var PERF = .075, GOOD = .145, WIN = .2;
-  function press(lane) {
+  function press(lane, slide) {
     if (!G || G.done || paused) return;
     var t = songTime(), best = null, bd = 9;
     for (var i = 0; i < G.S.notes.length; i++) {
@@ -621,6 +624,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       var near = null, nd = 1e9;
       G.S.notes.forEach(function (n) { if (n.lane === lane && Math.abs(n.t - t) < nd) { nd = Math.abs(n.t - t); near = n; } });
       if (near) { var gv = note(G.inst, near.m, 0, .55); release(gv, ctx.currentTime + (INST[G.inst].sus ? .25 : .6), .1); }
+      if (slide) return;   // lướt ngón qua cột (Cài đặt Rải): chỉ vang nốt, không bị tính lạc nhịp
       G.ghost++; if (G.combo > 4) toast('Lạc nhịp', '#c9a27a'); G.combo = 0; refreshTally(); return;
     }
     var dt = t - best.t, q = Math.abs(dt) <= PERF ? 2 : Math.abs(dt) <= GOOD ? 1 : 0;
@@ -906,6 +910,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   }
   cv.addEventListener('pointerdown', function (e) { e.preventDefault(); ensureCtx(); var l = laneAt(e.clientX, e.clientY); ptrLane[e.pointerId] = l; press(l); });
   function up(e) { var l = ptrLane[e.pointerId]; if (l == null) return; delete ptrLane[e.pointerId]; lift(l); }
+  // Cài đặt "Rải": ngón đang chạm mà lướt sang cột khác thì cột đó vang nốt ngay, ngón tới đâu đàn tới đó
+  cv.addEventListener('pointermove', function (e) {
+    var cur = ptrLane[e.pointerId]; if (cur == null || !save.arp || !G) return;
+    var l = laneAt(e.clientX, e.clientY); if (l === cur) return;
+    ptrLane[e.pointerId] = l; lift(cur); press(l, true);
+  });
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
   var KEYS = 'KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Enter'.split(' '), keyDown = {};
   function keyLane(c) { var i = KEYS.indexOf(c); return G && i >= 0 && i < G.S.lanes ? i : null; }
