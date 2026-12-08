@@ -273,7 +273,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <link rel="stylesheet" href="../shared/css/rotate-lock.css?v=20261128b">
 <script src="../shared/js/rotate-lock.js?v=20261128b" data-mode="none"></script>
 <script src="../shared/js/scores.js?v=20261116a"></script>
-<script src="nhaccong/nhaccong-songs.js?v=20"></script>
+<script src="nhaccong/nhaccong-songs.js?v=21"></script>
 <script>
 (function () {
   'use strict';
@@ -356,11 +356,25 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     t = Math.max(t || 0, ctx.currentTime); src.start(t);
     return { src: src, g: g, inst: inst };
   }
+  // hi-hat, shaker: tiếng gõ ngắn tự tổng hợp từ nhiễu (mẫu ride ngân dài nên dùng cho hi-hat nghe toàn "beng")
+  var NOISE = { hat: [7500, 0, .045], ohat: [7000, 0, .32], shaker: [5200, 1, .07] }, noiseBuf = null, crashV = null;
+  function hitNoise(d, t, vel) {
+    if (!noiseBuf) { noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); var a = noiseBuf.getChannelData(0); for (var i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
+    var src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    var f = ctx.createBiquadFilter(); f.type = d[1] ? 'bandpass' : 'highpass'; f.frequency.value = d[0]; f.Q.value = d[1] ? 1.2 : .7;
+    var g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * 1.6, t + .002); g.gain.setTargetAtTime(0, t + .004, d[2] / 3);
+    src.connect(f); f.connect(g); g.connect(buses.perc); src.start(t); src.stop(t + d[2] * 2 + .05);
+  }
   function hit(name, t, vel) {
+    vel = vel == null ? .8 : vel; t = Math.max(t || 0, ctx.currentTime);
+    if (NOISE[name]) return hitNoise(NOISE[name], t, vel);
     var B = buf.perc; if (!B || !B[name]) return;
     var src = ctx.createBufferSource(); src.buffer = B[name];
-    var g = ctx.createGain(); g.gain.value = vel == null ? .8 : vel;
-    src.connect(g); g.connect(buses.perc); src.start(Math.max(t || 0, ctx.currentTime));
+    var g = ctx.createGain(); g.gain.value = vel;
+    src.connect(g); g.connect(buses.perc); src.start(t);
+    // chũm choẹ không ngân đè lên nhau: crash mới chặn crash cũ, ride tắt dần sau ~0,6 giây
+    if (name === 'crash') { if (crashV) try { crashV.gain.cancelScheduledValues(t); crashV.gain.setTargetAtTime(0, t, .03); } catch (e) {} crashV = g; g.gain.setTargetAtTime(0, t + .9, .35); src.stop(t + 2.6); }
+    else if (name === 'ride') { g.gain.setTargetAtTime(0, t + .25, .12); src.stop(t + 1); }
   }
   function release(v, t, rel) {
     if (!v) return;

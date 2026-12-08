@@ -16,11 +16,11 @@ NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 # trống General MIDI -> mẫu gõ của game (tên, hệ số âm lượng)
 GM = {35: ('kick', 1), 36: ('kick', 1), 37: ('claves', .6), 38: ('snare', .8), 39: ('claves', .8), 40: ('snare', .8),
       41: ('tumba', .7), 43: ('tumba', .7), 45: ('tumba', .7), 47: ('conga', .7), 48: ('conga', .7), 50: ('conga', .7),
-      42: ('ride', .3), 44: ('ride', .25), 46: ('tamb', .35), 49: ('crash', .6), 57: ('crash', .6), 55: ('crash', .4),
-      51: ('ride', .45), 59: ('ride', .45), 53: ('ride', .5), 52: ('crash', .5), 54: ('tamb', .5), 56: ('cowbell', .5),
+      42: ('hat', .45), 44: ('hat', .35), 46: ('ohat', .4), 49: ('crash', .45), 57: ('crash', .45), 55: ('crash', .4),
+      51: ('ride', .35), 59: ('ride', .35), 53: ('ride', .5), 52: ('crash', .35), 54: ('tamb', .5), 56: ('cowbell', .5),
       58: ('claves', .5), 60: ('conga', .6), 61: ('tumba', .6), 62: ('conga', .6), 63: ('conga', .7), 64: ('tumba', .7),
-      69: ('tamb', .3), 70: ('tamb', .3), 75: ('claves', .6), 76: ('claves', .6), 77: ('claves', .5), 80: ('triangle', .5),
-      81: ('triangle', .6), 82: ('tamb', .3), 85: ('claves', .4)}
+      69: ('shaker', .4), 70: ('shaker', .4), 75: ('claves', .6), 76: ('claves', .6), 77: ('claves', .5), 80: ('triangle', .5),
+      81: ('triangle', .6), 82: ('shaker', .4), 85: ('claves', .4)}
 
 
 def notes(m, ti):
