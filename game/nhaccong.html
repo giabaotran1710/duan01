@@ -51,6 +51,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ear svg{width:16px;height:16px}
 .ear.play{background:#6b4b2c;color:#fff3dc;border-color:#6b4b2c}
 .song:active{background:#efe2c2}
+.dock{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;justify-content:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:linear-gradient(180deg,rgba(42,15,20,.96),rgba(42,15,20,.82));border-bottom:1px solid rgba(233,191,106,.4);transform:translateY(-110%);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.dock.show{transform:none;opacity:1;pointer-events:auto}
+.pill{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:999px;background:var(--red);color:#fff3dc;border:1.5px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.5);font:700 13.5px var(--sans)}
+.pill svg{width:18px;height:18px;flex:none}
+.pill small{font:600 10.5px var(--sans);color:#f1cf94;letter-spacing:1px;text-transform:uppercase;display:block;line-height:1}
+.pill span{display:block;line-height:1.2}
+.pill .car{margin-left:2px;transition:transform .2s}
+.pill[aria-expanded=true] .car{transform:rotate(180deg)}
+.tray{position:fixed;top:calc(52px + env(safe-area-inset-top));left:12px;right:12px;z-index:21;max-width:536px;margin:0 auto;background:var(--paper);border-radius:10px;padding:12px;box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 0 2px #b99a62;opacity:0;transform:scale(.96);transform-origin:top center;pointer-events:none;transition:opacity .15s,transform .15s}
+.tray.open{opacity:1;transform:none;pointer-events:auto}
+.tray h4{font:800 10.5px var(--sans);letter-spacing:2px;text-transform:uppercase;color:#8a6a45;text-align:center;margin-bottom:8px}
+.scrim{position:fixed;inset:0;z-index:19;display:none}
+.scrim.on{display:block}
 .free{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:6px;padding:14px;border:1.5px dashed #b99a62;border-radius:6px;
   font:700 15px var(--serif);color:#6b4b2c;background:repeating-linear-gradient(135deg,#f7efdc 0 8px,#f1e5c8 8px 16px)}
 .foot{text-align:center;font:500 11px var(--sans);color:#8a6a45;margin-top:14px}
@@ -166,6 +179,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 <!-- Tờ chương trình -->
 <section class="scr on" id="menu">
+  <div class="scrim" id="dockScrim"></div>
+  <div class="dock" id="dock"><button class="pill" id="pill" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V7h6V3z"/></svg><span><small>Nhạc cụ</small><span id="pillName">Piano</span></span><svg class="car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <div class="tray" id="tray"><h4>Chọn nhạc cụ</h4><div class="inst" id="trayPick"></div></div>
   <div class="prog">
     <h1>Nhạc công</h1>
     <div class="sub">Đêm hòa nhạc · Tiếng đàn thật</div>
@@ -422,10 +438,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     }).join('');
     $('total').textContent = tot.toLocaleString('vi-VN');
     if (!INST[save.inst]) save.inst = 'piano';
-    $('instPick').innerHTML = VOICES.map(function (v) { return '<button data-i="' + v[0] + '"' + (v[0] === save.inst ? ' class="on"' : '') + '>' + v[1] + '</button>'; }).join('');
+    var chips = VOICES.map(function (v) { return '<button data-i="' + v[0] + '"' + (v[0] === save.inst ? ' class="on"' : '') + '>' + v[1] + '</button>'; }).join('');
+    $('instPick').innerHTML = chips; $('trayPick').innerHTML = chips;
+    $('pillName').textContent = VOICES.filter(function (v) { return v[0] === save.inst; })[0][1];
     return tot;
   }
-  $('instPick').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; save.inst = b.dataset.i; persist(); renderMenu(); });
+  function pickInst(e) { var b = e.target.closest('button'); if (!b) return; save.inst = b.dataset.i; persist(); closeTray(); renderMenu(); }
+  $('instPick').addEventListener('click', pickInst); $('trayPick').addEventListener('click', pickInst);
+  // cuộn khỏi hàng chọn nhạc cụ thì có nút đi theo ở đầu màn hình, ghi rõ nhạc cụ đang chọn
+  function openTray() { $('tray').classList.add('open'); $('pill').setAttribute('aria-expanded', 'true'); $('dockScrim').classList.add('on'); }
+  function closeTray() { $('tray').classList.remove('open'); $('pill').setAttribute('aria-expanded', 'false'); $('dockScrim').classList.remove('on'); }
+  $('pill').addEventListener('click', function () { $('tray').classList.contains('open') ? closeTray() : openTray(); });
+  $('dockScrim').addEventListener('click', closeTray);
+  if (window.IntersectionObserver) new IntersectionObserver(function (en) {
+    var vis = en[0].isIntersecting || !$('menu').classList.contains('on');
+    $('dock').classList.toggle('show', !vis); if (vis) closeTray();
+  }).observe($('instPick'));
   $('songs').addEventListener('click', function (e) {
     var eb = e.target.closest('.ear');
     if (eb) { e.stopPropagation(); var i = +eb.dataset.ear; if (preview && preview.idx === i) { stopPreview(); return; } startPreview(i); return; }
