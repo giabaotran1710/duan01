@@ -60,6 +60,7 @@
     cocbachdang: ['curtain', '#1a1410', '#7a2418', '#e8b44a'],
     ngare: ['tiles', '#2c3a26', '#a8703f', '#ffd76a'],
     nhaccong: ['curtain', '#2a0f14', '#8c1d27', '#e9bf6a'],
+    luavit: ['tiles', '#4b8429', '#e9c77a', '#e0482f'],
     thongthai: ['blinds', '#0d2320', '#1c3b4f', '#f4c04e'],
     demsao: ['iris', '#020617', '#312e81', '#fde68a'],
     bongnay: ['iris', '#7c2d12', '#ea580c', '#fed7aa'],
