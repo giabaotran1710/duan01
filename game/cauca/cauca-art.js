@@ -1300,7 +1300,7 @@
   CA.sprite = function (e) {
     if (e.ev) return CA.item(e.id);
     if (spriteCache[e.id]) return spriteCache[e.id];
-    if (e.mut) return (spriteCache[e.id] = mutantSprite(CA.sprite(e.base), e.id));
+    if (e.mut) return (spriteCache[e.id] = mutantSprite(CA.sprite(e.base), e.id, e.base.a && e.base.a.s));
     var pre = window.CA_SPR && window.CA_SPR[e.id];
     if (pre) return (spriteCache[e.id] = fromSpr(pre));
     var a = e.a, cv;
@@ -1316,30 +1316,29 @@
     return cv;
   };
   /* Cá đột biến: đảo sắc màu của hình gốc (giữ nét viền tối), thêm quầng tím và vài đốm sáng. */
-  function mutantSprite(src, id) {
+  function mutantSprite(src, id, shape) {
     var w = src.width + 4, h = src.height + 4, cv = canvas(w, h), c = cv.getContext('2d');
     c.drawImage(src, 2, 2);
     var im = c.getImageData(0, 0, w, h), d = im.data, i, seed = 0;
     for (i = 0; i < id.length; i++) seed = (seed * 31 + id.charCodeAt(i)) >>> 0;
-    var shift = .42 + (seed % 17) / 100;
+    /* màu đột biến thường thấy ngoài đời: bạch tạng, vàng, đỏ; giáp xác (cua, tôm) chỉ đỏ hoặc trắng */
+    var crust = shape === 'crab' || shape === 'shrimp', kind = crust ? seed % 2 * 2 : seed % 3;  // 0 trắng, 1 vàng, 2 đỏ
+    var th = kind === 1 ? .125 : 0;
     for (i = 0; i < d.length; i += 4) {
       if (!d[i + 3]) continue;
-      var r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, hh = 0, ss = 0;
+      var r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, ss;
       if (l < .17) continue;                      // nét viền, mắt: giữ nguyên
-      if (mx !== mn) {
-        var dd = mx - mn; ss = l > .5 ? dd / (2 - mx - mn) : dd / (mx + mn);
-        hh = mx === r ? (g - b) / dd + (g < b ? 6 : 0) : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4; hh /= 6;
-      }
-      if (ss < .12) { hh = .8; ss = .35; } else { hh = (hh + shift) % 1; ss = Math.min(1, ss * 1.25 + .1); }
+      if (kind === 0) { l = Math.min(.98, .58 + l * .42); ss = .2; th = .1; }
+      else { ss = Math.min(.9, .5 + (mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1) + .001)) * .35); if (kind === 2) l = Math.min(l, .62) * .92; }
       var q = l < .5 ? l * (1 + ss) : l + ss - l * ss, p2 = 2 * l - q;
       var f = function (t) { t = (t + 1) % 1; return t < 1 / 6 ? p2 + (q - p2) * 6 * t : t < .5 ? q : t < 2 / 3 ? p2 + (q - p2) * (2 / 3 - t) * 6 : p2; };
-      d[i] = f(hh + 1 / 3) * 255; d[i + 1] = f(hh) * 255; d[i + 2] = f(hh - 1 / 3) * 255;
+      d[i] = f(th + 1 / 3) * 255; d[i + 1] = f(th) * 255; d[i + 2] = f(th - 1 / 3) * 255;
     }
     var al = new Uint8Array(w * h); for (i = 0; i < w * h; i++) al[i] = d[i * 4 + 3] > 0 ? 1 : 0;
     for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
       var k = y * w + x; if (al[k]) continue;
       if ((x > 0 && al[k - 1]) || (x < w - 1 && al[k + 1]) || (y > 0 && al[k - w]) || (y < h - 1 && al[k + w])) {
-        d[k * 4] = 214; d[k * 4 + 1] = 120; d[k * 4 + 2] = 255; d[k * 4 + 3] = 150;
+        d[k * 4] = 255; d[k * 4 + 1] = 236; d[k * 4 + 2] = 160; d[k * 4 + 3] = 150;
       }
     }
     c.putImageData(im, 0, 0);
