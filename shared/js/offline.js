@@ -98,14 +98,52 @@
     '.ol-b{flex:1 1 140px;min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#e6eaf5;font:inherit;font-weight:600;cursor:pointer;padding:0 14px}' +
     '.ol-b.pri{background:#f2c14e;border-color:#f2c14e;color:#1a1405}.ol-b.bad{color:#ff9aa8}.ol-b:focus-visible{outline:2px solid #f2c14e;outline-offset:2px}' +
     '.ol-note{font-size:13px;color:#98a2c0;margin-top:10px}.ol-ok{color:#7ee0a0;font-weight:600}.ol-err{color:#ff9aa8}' +
+
+    '.ol-art{display:block;width:min(240px,70%);height:auto;margin:2px auto 4px;overflow:visible}' +
+    '.ol-art *{transform-box:fill-box;transform-origin:center}' +
+    '.ol-glow{opacity:0;filter:blur(14px)}.ol-art.done .ol-glow{animation:olGlow 2.4s ease-in-out infinite}' +
+    '.ol-cloud{fill:#26305a;stroke:#8fa0d8;stroke-width:2;animation:olFloat 3.2s ease-in-out infinite}.ol-cloud rect{stroke:none}' +
+    '.ol-pk{opacity:0;animation:olFall 1.6s cubic-bezier(.5,0,.8,.6) infinite;animation-delay:calc(var(--i)*.5s)}' +
+    '.ol-art.done .ol-pk{animation:none}.ol-art.idle .ol-pk{animation-duration:2.2s}' +
+    '.ol-tile{opacity:.22}.ol-art.busy .ol-tile{animation:olLit 1.8s ease-in-out infinite;animation-delay:calc(var(--i)*.22s)}' +
+    '.ol-art.done .ol-tile{opacity:1;animation:olPop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i)*.08s)}' +
+    '.ol-art.idle .ol-wifi{animation:olWob 2.8s ease-in-out infinite}.ol-art.busy .ol-slash,.ol-art.done .ol-slash{opacity:1}' +
+    '.ol-badge{opacity:0;transform:scale(.2)}.ol-art.done .ol-badge{animation:olBadge .55s .5s cubic-bezier(.3,1.7,.5,1) both}' +
+    '.ol-spark{opacity:0}.ol-art.done .ol-spark{opacity:1}.ol-art.done .s1{animation:olTw 1.8s .6s ease-in-out infinite}.ol-art.done .s2{animation:olTw 1.8s 1.2s ease-in-out infinite}' +
+    '@keyframes olFloat{50%{transform:translateY(-3px)}}' +
+    '@keyframes olFall{0%{opacity:0;transform:translateY(0) scale(.7)}15%{opacity:1}75%{opacity:1;transform:translateY(34px) scale(1)}100%{opacity:0;transform:translateY(42px) scale(.4)}}' +
+    '@keyframes olLit{0%,100%{opacity:.22}40%{opacity:1}}' +
+    '@keyframes olPop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}' +
+    '@keyframes olBadge{to{opacity:1;transform:scale(1)}}' +
+    '@keyframes olTw{0%,100%{opacity:.2;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(25deg)}}' +
+    '@keyframes olGlow{50%{opacity:.28}0%,100%{opacity:.12}}' +
+    '@keyframes olWob{50%{transform:translateX(-2px)}}' +
     '@media (min-width:620px){#ol-ov{align-items:center}#ol-card{border-radius:18px;border-bottom:1px solid rgba(255,255,255,.12)}}' +
-    '@media (prefers-reduced-motion:reduce){#ol-ov,#ol-card,.ol-bar i{transition:none}}';
+    '@media (prefers-reduced-motion:reduce){#ol-ov,#ol-card,.ol-bar i{transition:none}.ol-art *{animation:none!important}.ol-art.done .ol-badge{opacity:1;transform:none}.ol-art.done .ol-tile{opacity:1}.ol-art .ol-pk{opacity:.8;transform:translateY(20px)}}';
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 
+
+  // Hình minh hoạ: đám mây thả các ô game xuống máy; xong thì các ô sáng lên, hiện dấu tick
+  var TILE = ['#f2c14e', '#ff7a90', '#6ad0ff', '#7ee0a0', '#b68cff', '#ffa45c'];
+  function art(mode) {
+    var tiles = '', i;
+    for (i = 0; i < 6; i++) tiles += '<rect class="ol-tile" style="--i:' + i + '" x="' + (87 + (i % 3) * 18) + '" y="' + (71 + Math.floor(i / 3) * 18) + '" width="14" height="14" rx="3.5" fill="' + TILE[i] + '"/>';
+    var pk = '';
+    for (i = 0; i < 3; i++) pk += '<rect class="ol-pk" style="--i:' + i + '" x="' + (97 + i * 13) + '" y="30" width="9" height="9" rx="2.5" fill="' + TILE[(i * 2 + 1) % 6] + '"/>';
+    return '<svg class="ol-art ' + mode + '" viewBox="0 0 220 122" role="img" aria-label="Game được tải về máy để chơi khi không có mạng">' +
+      '<ellipse class="ol-glow" cx="110" cy="92" rx="52" ry="26" fill="#f2c14e"/>' +
+      '<g class="ol-cloud"><circle cx="96" cy="24" r="12"/><circle cx="113" cy="18" r="16"/><circle cx="131" cy="26" r="11"/><rect x="85" y="24" width="57" height="13" rx="6.5"/></g>' + pk +
+      '<rect x="78" y="62" width="64" height="52" rx="11" fill="#0d1229" stroke="#f2c14e" stroke-width="2.5"/>' + tiles +
+      '<g class="ol-wifi" fill="none" stroke-linecap="round" stroke-width="3"><path d="M22 84a26 26 0 0 1 36 0" stroke="#98a2c0"/><path d="M29 92a16 16 0 0 1 22 0" stroke="#98a2c0"/><circle cx="40" cy="100" r="2.4" fill="#98a2c0" stroke="none"/><path class="ol-slash" d="M24 74l32 34" stroke="#ff9aa8"/></g>' +
+      '<g class="ol-badge"><circle cx="142" cy="64" r="12" fill="#3ec97a"/><path d="M136 64.5l4.2 4.2 7.6-8.4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+      '<g class="ol-spark" fill="#ffd978"><path class="s1" d="M170 56l2.4 6.2 6.2 2.4-6.2 2.4-2.4 6.2-2.4-6.2-6.2-2.4 6.2-2.4z"/><path class="s2" d="M186 86l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z"/></g>' +
+      '</svg>';
+  }
+
   function render(state) {
     var st = store(FLAG), size = manifest ? manifest.files.reduce(function (s, f) { return s + f[1]; }, 0) : 0;
-    var h = '<span class="ol-grab" aria-hidden="true"></span><h2 id="ol-t">Chơi khi không có mạng</h2>';
+    var h = '<span class="ol-grab" aria-hidden="true"></span>' + (supported ? art(state && state.type === 'busy' ? 'busy' : st ? 'done' : 'idle') : '') + '<h2 id="ol-t">Chơi khi không có mạng</h2>';
     if (!supported) {
       h += '<p>Trình duyệt này chưa hỗ trợ chơi offline. Hãy mở trang bằng Chrome, Edge hoặc Safari mới và dùng địa chỉ https.</p><div class="ol-row"><button class="ol-b" data-a="close">Đóng</button></div>';
     } else if (state && state.type === 'busy') {
@@ -117,7 +155,7 @@
         (state && state.type === 'err' ? '<p class="ol-err">' + state.msg + '</p>' : '') +
         '<div class="ol-row"><button class="ol-b pri" data-a="dl" data-r="1">Cập nhật</button><button class="ol-b bad" data-a="rm">Xoá khỏi máy</button></div>';
     } else {
-      h += '<p>Tải toàn bộ game về máy' + (size ? ' (khoảng <b>' + mb(size) + '</b>)' : '') + '. Sau đó mất mạng vẫn chơi được.</p>' +
+      h += '<p>Tải toàn bộ game về máy' + (size ? ' (khoảng <b>' + mb(size) + '</b>)' : '') + '.</p>' +
         (state && state.type === 'err' ? '<p class="ol-err">' + state.msg + '</p>' : '') +
         '<div class="ol-row"><button class="ol-b pri" data-a="dl">Tải xuống</button><button class="ol-b" data-a="close">Để sau</button></div>' +
         '<p class="ol-note">' + (cellular() ? 'Bạn đang dùng dữ liệu di động, nên nối Wi-Fi để đỡ tốn dung lượng. ' : '') + 'Cần có mạng trong lúc tải. Có thể xoá bất cứ lúc nào.</p>';
