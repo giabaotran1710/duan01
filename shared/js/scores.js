@@ -4,7 +4,8 @@
 //   Scores.top('nedan', 50)        -> Promise<{ online, scores: [{ name, score, at, me }] }>
 //   Scores.getName() / Scores.setName('Bảo')
 //   Scores.games                   -> danh sách game có bảng xếp hạng: [{ id, name }]
-//   Scores.format('thadieu', 123)  -> chuỗi điểm để hiển thị (ví dụ "12.3 giây")
+//   Scores.format('thadieu', 123)  -> chuỗi điểm để hiển thị (ví dụ "12.3 giây"); truyền thêm dòng bảng (có lv) nếu game hiện cả số màn
+//   Scores.submit(game, điểm, tên, { lv: số màn })  -> ghi kèm số màn đạt được (tuỳ chọn, chỉ để hiển thị)
 //
 // Nơi lưu: Firebase Realtime Database (giao diện REST, không cần SDK). Mỗi người chơi một khoá ngẫu nhiên
 // tạo trên máy (lb_uid) nên mỗi game mỗi người chỉ có MỘT dòng, giữ điểm cao nhất. Quy tắc bảo mật nằm ở
@@ -49,7 +50,7 @@
     { id: 'noithu', name: 'Nối thú' },
     { id: 'xepthap', name: 'Xây tháp', fmt: v => v.toLocaleString('vi-VN') + ' tầng' },
     { id: 'xepgach', name: 'Xếp gạch' },
-    { id: 'cotuhuyenbi', name: 'Cổ tự huyền bí' },
+    { id: 'cotuhuyenbi', name: 'Cổ tự huyền bí', fmt: (v, row) => (row && row.lv ? 'Màn ' + row.lv + ' · ' : '') + v.toLocaleString('vi-VN') + ' điểm' },
     { id: 'noitu', name: 'Nối từ' },
     { id: 'dauba', name: 'Đấu bài Thạch Sanh', fmt: v => v + ' tầng' },
     { id: 'biendoithichung', name: 'Biến đổi thích ứng' },
@@ -152,9 +153,9 @@
     if (r.taken) { try { localStorage.removeItem(NAME_KEY); localStorage.removeItem(ASKED_KEY); } catch (e) {} }
   })().catch(() => {});
 
-  function format(game, score) {
+  function format(game, score, row) {
     const g = gameInfo(game), v = Number(score) || 0;
-    return g && g.fmt ? g.fmt(v) : v.toLocaleString('vi-VN');
+    return g && g.fmt ? g.fmt(v, row) : v.toLocaleString('vi-VN');
   }
 
   // ---------- Bảng điểm trên máy ----------
@@ -189,11 +190,18 @@
   function postScore(entry) {
     if (apiBase()) {   // server riêng (tuỳ chọn)
       return http(apiBase() + '/api/scores/' + encodeURIComponent(entry.game), {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: entry.name, score: entry.score }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: entry.name, score: entry.score, lv: entry.lv }),
       });
     }
-    return fbWrite('PUT', '/leaderboards/' + encodeURIComponent(entry.game) + '/' + getUid(),
-      { name: entry.name, score: entry.score, at: { '.sv': 'timestamp' } });
+    const path = '/leaderboards/' + encodeURIComponent(entry.game) + '/' + getUid();
+    const body = { name: entry.name, score: entry.score, at: { '.sv': 'timestamp' } };
+    if (entry.lv) body.lv = entry.lv;
+    // Nếu quy tắc trên máy chủ chưa cho phép trường lv thì gửi lại không kèm lv để điểm vẫn được ghi
+    return fbWrite('PUT', path, body).catch(e => {
+      if (!entry.lv || !isPermanent(e)) throw e;
+      delete body.lv;
+      return fbWrite('PUT', path, body);
+    });
   }
 
   // Lỗi do dữ liệu/quy tắc (4xx) thì bỏ, không gửi lại mãi; lỗi mạng / quá tải thì giữ lại.
@@ -247,11 +255,13 @@
     }
   }
 
-  async function submit(game, score, name) {
+  async function submit(game, score, name, extra) {
     const s = Math.floor(Number(score));
     if (!game || !Number.isFinite(s) || s < 0 || s > MAX_SCORE) return { ok: false, online: false };
     const entry = { game, name: name ? setName(name) : getName(), score: s, at: new Date().toISOString() };
-    localAdd(game, { name: entry.name, score: entry.score, at: entry.at });
+    const lv = Math.floor(Number(extra && extra.lv));
+    if (lv >= 1 && lv <= 999) entry.lv = lv;
+    localAdd(game, { name: entry.name, score: entry.score, at: entry.at, lv: entry.lv });
     maybeAskName();
     // chưa đặt tên thì chỉ lưu trên máy, không gửi lên bảng xếp hạng chung (tránh dòng vô danh / điểm do bot)
     if (!hasName() && !name) return { ok: true, online: false, local: true };
@@ -277,7 +287,8 @@
       const me = getUid();
       const scores = Object.keys(data || {}).filter(uid => !isAnon((data[uid] || {}).name)).map(uid => {
         const d = data[uid] || {};
-        return { name: cleanName(d.name), score: Number(d.score) || 0, at: d.at ? new Date(d.at).toISOString() : '', me: uid === me, _t: d.at || 0 };
+        const lv = Math.floor(Number(d.lv));
+        return { name: cleanName(d.name), score: Number(d.score) || 0, lv: lv >= 1 && lv <= 999 ? lv : 0, at: d.at ? new Date(d.at).toISOString() : '', me: uid === me, _t: d.at || 0 };
       }).sort((a, b) => b.score - a.score || a._t - b._t).slice(0, limit);
       scores.forEach(s => delete s._t);
       return { online: true, scores };

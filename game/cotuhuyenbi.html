@@ -271,6 +271,8 @@ body.playing #stage{display:flex}
     const h = $('hearts'); h.innerHTML = '';
     for (let i = 0; i < 3; i++) { const e = document.createElement('i'); e.className = 'fa-solid fa-heart' + (i >= S.hearts ? ' lost' : ''); h.appendChild(e); }
   }
+  // Điểm theo độ khó: màn càng cao mỗi mảnh ghép càng đáng giá; thưởng qua màn tính theo phần thời gian còn lại
+  const lvValue = n => 100 + 25 * (n - 1);
   function addScore(v) { S.score += v; const el = $('score'); el.textContent = S.score.toLocaleString('vi-VN'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   function floatText(text, x, y) { const e = document.createElement('div'); e.className = 'float'; e.textContent = text; e.style.left = x + 'px'; e.style.top = y + 'px'; document.body.appendChild(e); setTimeout(() => e.remove(), 950); }
 
@@ -380,7 +382,7 @@ body.playing #stage{display:flex}
       const lit = path(pathsOf(c.segs), 'lit'); gl.svg.appendChild(lit); gl.found++;
       gl.cnt.textContent = gl.found + '/' + gl.k;
       flyIn(el, c, gl, lit);
-      const pts = 100 + Math.min(5, S.combo - 1) * 25;
+      const pts = Math.round(lvValue(S.n) * (1 + Math.min(5, S.combo - 1) * .25));
       addScore(pts); floatText('+' + pts, x, y); SND.ok(S.combo - 1); buzz(15);
       if (gl.found === gl.k) { S.glyphsDone++; setTimeout(() => { gl.el.classList.add('done'); SND.glyph(); }, FLY_MS); }
       if (S.found === S.need) levelClear();
@@ -396,9 +398,12 @@ body.playing #stage{display:flex}
   function levelClear() {
     S.mode = 'clear';
     S.level.cards.forEach(c => { if (!c.done) c.el.classList.add('fade'); });
-    const left = Math.ceil(S.time), bonus = left * 5 + S.n * 50;
+    // thưởng qua màn cố định theo màn + thưởng tốc độ theo tỉ lệ thời gian còn lại (còn ít thời gian thì thưởng ít)
+    const frac = Math.max(0, Math.min(1, S.time / S.timeMax));
+    const clearB = lvValue(S.n) * 2, speedB = Math.round(lvValue(S.n) * 5 * frac / 5) * 5, bonus = clearB + speedB;
     addScore(bonus); SND.win(); buzz([20, 40, 20]);
-    floatText('+' + bonus, window.innerWidth / 2, window.innerHeight * .4);
+    floatText('+' + clearB + ' qua màn', window.innerWidth / 2, window.innerHeight * .36);
+    if (speedB > 0) floatText('+' + speedB + ' nhanh tay', window.innerWidth / 2, window.innerHeight * .36 + 40);
     setTimeout(() => { if (S.mode === 'clear') startLevel(S.n + 1); }, FLY_MS + 800);   // chờ mảnh cuối bay vào khuôn và sáng xong rồi mới qua màn
   }
 
@@ -407,7 +412,7 @@ body.playing #stage{display:flex}
     S.mode = 'over'; SND.lose();
     const isNew = S.score > S.best;
     if (isNew) { S.best = S.score; store.set('cth-best', S.best); }
-    if (window.Scores && S.score > 0) Scores.submit('cotuhuyenbi', S.score);
+    if (window.Scores && S.score > 0) Scores.submit('cotuhuyenbi', Math.min(S.score, 10000000), undefined, { lv: S.n });
     $('oWhy').textContent = why; $('oScore').textContent = S.score.toLocaleString('vi-VN');
     $('oNew').style.display = isNew && S.score > 0 ? 'block' : 'none';
     $('oLvl').textContent = S.n; $('oGlyph').textContent = S.glyphsDone; $('oBest').textContent = S.best.toLocaleString('vi-VN');

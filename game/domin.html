@@ -5,6 +5,8 @@
 <script src="../shared/js/maintenance.js?v=20261123a" data-game="domin"></script>
 <script src="../shared/js/scene.js" data-game="domin"></script>
 <script src="../shared/js/motion.js?v=20261130a"></script>
+<script src="../shared/js/fx.js?v=20261112a"></script>
+<script src="../shared/js/sfx.js?v=20261125a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Dò mìn</title>
 <style>
@@ -42,7 +44,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: calc(10px + env(safe-area-inset-top)) 12px calc(30px + env(safe-area-inset-bottom));
+    padding: calc(10px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
     overflow-x: hidden;
     user-select: none;
     -webkit-user-select: none;
@@ -119,7 +121,23 @@
     box-shadow: inset 0 1px 2px rgba(80, 50, 10, .35);
     animation: opened .18s ease-out;
   }
-  @keyframes opened { from { transform: scale(.8); opacity: .4; } }
+  @keyframes opened { 0% { transform: scale(.6); opacity: .3; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+  .cell.open.n1, .cell.open.n2, .cell.open.n3, .cell.open.n4, .cell.open.n5, .cell.open.n6, .cell.open.n7, .cell.open.n8 { animation: opened .22s ease-out, numpop .3s .05s ease-out backwards; }
+  @keyframes numpop { 0% { font-size: 0; } 70% { font-size: calc(var(--cell) * .7); } 100% { font-size: calc(var(--cell) * .56); } }
+  .cell.exploded.scorch { background: radial-gradient(circle, #3a2a1a, #1d140b 70%) !important; animation: none; }
+  .grid-blur-wrapper.zoomed { overflow: auto; max-height: 66dvh; -webkit-overflow-scrolling: touch; border-radius: 6px; }
+  .grid-blur-wrapper.zoomed #grid { margin: 0; }
+  .flash { position: fixed; inset: 0; z-index: 50; pointer-events: none; background: #fff6d8; animation: flash .26s ease-out forwards; }
+  @keyframes flash { 0% { opacity: .85; } 100% { opacity: 0; } }
+  .overlay-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+  .overlay-stats div { background: rgba(23, 20, 12, .08); border-radius: 6px; padding: 6px 2px; }
+  .overlay-stats b { display: block; font-family: 'Orbitron', sans-serif; font-size: 17px; line-height: 1.1; }
+  .overlay-stats span { font-size: 9.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; opacity: .7; }
+  .record-badge { display: inline-block; margin-top: 10px; padding: 3px 12px; border-radius: 99px; background: var(--hazard); border: 2px solid var(--ink); font-size: 12px; font-weight: 800; animation: pop .45s .2s cubic-bezier(.2, .9, .3, 1.4) backwards; }
+  .switch .tool { min-width: 46px; padding: 11px 10px; color: #cfd8b4; }
+  .switch .tool svg { width: 20px; height: 20px; }
+  .switch .tool[hidden] { display: none; }
+  .switch .tool.off { color: #6d7659; }
 
   .cell.flagged::after, .cell.reveal-mine::after, .cell.wrong-flag::after {
     content: ''; position: absolute; inset: 12%; background-repeat: no-repeat; background-position: center; background-size: contain;
@@ -196,7 +214,7 @@
   }
   .btn-reset:active { transform: translateY(3px); box-shadow: 0 1px 0 #5e0d07; }
 
-  .switch { grid-area: sw; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 12px; background: #1d2414; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .5); }
+  .switch { grid-area: sw; display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 4px; padding: 4px; border-radius: 12px; background: #1d2414; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .5); }
   .switch button {
     border: 0; border-radius: 9px; padding: 11px 8px; font: inherit; font-size: 14px; font-weight: 800; color: #9aa486;
     background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
@@ -259,6 +277,8 @@
           <div class="overlay-icon" id="overlay-icon"></div>
           <div class="overlay-title" id="overlay-title"></div>
           <div class="overlay-msg" id="overlay-msg"></div>
+          <div class="overlay-stats" id="overlay-stats"></div>
+          <div id="overlay-badge"></div>
           <div class="row">
             <button type="button" id="btn-review" onclick="reviewBoard()">XEM LẠI</button>
             <button type="button" class="primary" onclick="initGame()">↻ CHƠI LẠI</button>
@@ -279,6 +299,8 @@
     <div class="switch mode" role="tablist" aria-label="Chế độ chạm">
       <button type="button" data-mode="open" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l9-9"/><path d="M10 6c3-3 7-3 10 0-2-1-5-1-7 1l-3-1z"/></svg>Mở ô</button>
       <button type="button" data-mode="flag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M8 3.5l11 4.2L8 12z" fill="currentColor"/></svg>Cắm cờ</button>
+      <button type="button" class="tool" id="btn-zoom" data-no-scene hidden aria-label="Phóng to bàn" aria-pressed="false" title="Phóng to bàn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button>
+      <button type="button" class="tool" id="btn-snd" data-no-scene aria-label="Bật tắt âm thanh" title="Âm thanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h4l5 4v-13l-5 4z" fill="currentColor"/><path id="snd-wave" d="M16.5 9a4.2 4.2 0 010 6M19 6.5a7.6 7.6 0 010 11"/></svg></button>
     </div>
   </section>
 
@@ -295,7 +317,11 @@
 // Ba cỡ bàn: [cột, hàng] khi xoay ngang, màn dọc thì đảo lại; nhớ lựa chọn của người chơi
 const SIZES = { de: { w: 9, h: 9, mines: 10 }, vua: { w: 16, h: 12, mines: 30 }, kho: { w: 22, h: 16, mines: 80 } };
 let sizeKey = 'kho';
-try { const k = localStorage.getItem('domin_size'); if (SIZES[k]) sizeKey = k; } catch (_) {}
+try {
+  const k = localStorage.getItem('domin_size');
+  if (SIZES[k]) sizeKey = k;
+  else if (window.innerWidth < 700) sizeKey = 'vua';   // lần đầu trên điện thoại: cỡ Vừa cho ô đủ to để chạm
+} catch (_) {}
 let MINES = SIZES[sizeKey].mines;
 let COLS = 22, ROWS = 16;
 let board = [], revealed = [], flagged = [];
@@ -306,6 +332,30 @@ let tapMode = 'open';
 let cells = [];
 
 function fmt(n) { return String(n).padStart(3, '0'); }
+
+// ── Âm thanh, hiệu ứng, kỷ lục ─────────────────────────────
+const sfx = (name, o) => { try { if (window.SFX) SFX.play(name, o); } catch (_) {} };
+const fxOn = () => !!window.FX && !FX.reduced();
+function cellCenter(el) { return el ? FX.center(el) : { x: innerWidth / 2, y: innerHeight / 2 }; }
+function refreshSndBtn() {
+  const off = window.SFX && SFX.muted();
+  const b = document.getElementById('btn-snd');
+  b.classList.toggle('off', !!off);
+  b.setAttribute('aria-pressed', off ? 'true' : 'false');
+  document.getElementById('snd-wave').style.display = off ? 'none' : '';
+}
+document.getElementById('btn-snd').addEventListener('click', () => {
+  if (window.SFX) SFX.mute(!SFX.muted());
+  refreshSndBtn(); sfx('tap');
+});
+refreshSndBtn();
+
+const bestKey = () => 'domin_best_' + sizeKey;
+function getBest() { try { const v = +localStorage.getItem(bestKey()); return v > 0 ? v : 0; } catch (_) { return 0; } }
+function setBest(v) { try { localStorage.setItem(bestKey(), String(v)); } catch (_) {} }
+const SIZE_NAME = { de: 'Dễ', vua: 'Vừa', kho: 'Khó' };
+
+let zoomed = false;
 
 function blurGrid() { document.getElementById('grid-blur-wrapper').classList.add('blurred'); }
 function unblurGrid() { document.getElementById('grid-blur-wrapper').classList.remove('blurred'); }
@@ -373,8 +423,18 @@ function fitCells() {
     const availH = window.innerHeight - box.getBoundingClientRect().top - 22 - 10;
     size = Math.min(size, Math.floor((availH - (ROWS - 1)) / ROWS));
   }
-  grid.style.setProperty('--cell', Math.max(14, Math.min(44, size)) + 'px');
+  size = Math.max(14, Math.min(44, size));
+  // ô quá nhỏ để chạm (dưới 30px): hiện nút phóng to bàn, ô thành 34px và bàn cuộn được
+  const small = size < 30, zb = document.getElementById('btn-zoom'), wrap = document.getElementById('grid-blur-wrapper');
+  zb.hidden = !small;
+  if (!small) zoomed = false;
+  const z = small && zoomed;
+  zb.setAttribute('aria-pressed', z ? 'true' : 'false');
+  zb.classList.toggle('off', !z);
+  wrap.classList.toggle('zoomed', z);
+  grid.style.setProperty('--cell', (z ? 34 : size) + 'px');
 }
+document.getElementById('btn-zoom').addEventListener('click', () => { zoomed = !zoomed; fitCells(); sfx('tap'); });
 
 function initGame() {
   clearInterval(timerInterval);
@@ -393,7 +453,8 @@ function initGame() {
   document.getElementById('open-count').textContent = '000';
   document.getElementById('overlay').classList.remove('show');
   unblurGrid();
-  setStatus('dot-green', 'SẴN SÀNG · chạm một ô để bắt đầu', true);
+  const b0 = getBest();
+  setStatus('dot-green', 'SẴN SÀNG · ' + (b0 ? 'kỷ lục ' + SIZE_NAME[sizeKey] + ': ' + b0 + ' giây' : 'chạm một ô để bắt đầu'), true);
   renderGrid();
 }
 
@@ -512,7 +573,9 @@ function reveal(r, c) {
     setStatus('dot-green', 'ĐANG DÒ MÌN · chúc may mắn!');
   }
   if (board[r][c] === -1) { triggerExplosion(r, c); return; }
+  const before = openCount;
   openCell(r, c);
+  sfx(openCount - before > 2 ? 'whoosh' : 'tap', { pitch: 1 + Math.min(.4, board[r][c] * .06) });
   checkWin();
 }
 
@@ -530,6 +593,7 @@ function chord(r, c) {
     else openCell(nr, nc);
   });
   if (boom) { triggerExplosion(...boom); return; }
+  sfx('select');
   checkWin();
 }
 
@@ -539,6 +603,12 @@ function toggleFlag(r, c) {
   flagCount += flagged[r][c] ? 1 : -1;
   updateCell(r, c);
   if (flagged[r][c] && window.Motion) Motion.squash(getCell(r, c), 0, 0, { k: .2, ms: 220 });
+  sfx(flagged[r][c] ? 'place' : 'undo');
+  if (fxOn()) {
+    const pc = cellCenter(getCell(r, c));
+    if (flagged[r][c]) FX.burst(pc.x, pc.y + 8, { n: 6, colors: ['#c9a66a', '#b88f55', '#e6d3a4'], speed: 70, spread: 2.6, angle: -1.57, gravity: 260, size: 4, life: .45 });   // bụi khi cắm cờ
+    else FX.burst(pc.x, pc.y, { n: 5, colors: ['#f2c21b', '#e5392d'], speed: 120, spread: 1.4, angle: -1.57, gravity: 300, size: 5, life: .5, shape: 'tri' });   // cờ bật lên khi gỡ
+  }
   const rem = MINES - flagCount;
   document.getElementById('mine-count').textContent = fmt(Math.max(0, rem));
   document.getElementById('mine-count').className = rem <= 10 ? 'stat-value danger' : 'stat-value';
@@ -564,6 +634,11 @@ function openCell(r, c) {
     }, 18);
   }
   document.getElementById('open-count').textContent = fmt(openCount);
+  // ô đơn lẻ bật lên và rụng vài sợi cỏ
+  if (opened.length <= 2 && fxOn()) {
+    const pc = cellCenter(opened[0].el);
+    FX.burst(pc.x, pc.y, { n: 5, colors: ['#6fa043', '#4f7d2c', '#8cbd5a'], speed: 110, spread: 3.4, angle: -1.57, gravity: 320, size: 4, life: .5, shape: 'tri' });
+  }
 }
 
 // ── Nổ ─────────────────────────────────────────────────────
@@ -572,6 +647,17 @@ function triggerExplosion(r, c) {
   clearInterval(timerInterval);
   const el = getCell(r, c);
   if (el) { el.className = 'cell exploded'; el.textContent = '💥'; }
+  sfx('boom'); sfx('lose');
+  if (fxOn()) {
+    const pc = cellCenter(el);
+    const fl = document.createElement('div'); fl.className = 'flash'; document.body.appendChild(fl); setTimeout(() => fl.remove(), 320);   // chớp sáng
+    FX.ring(pc.x, pc.y, '#ffd27a', 120, 6);
+    setTimeout(() => FX.ring(pc.x, pc.y, '#ff7a3a', 190, 4), 90);
+    FX.burst(pc.x, pc.y, { n: 28, colors: ['#ffdf6a', '#ff8a2a', '#e5392d'], speed: 380, gravity: 200, size: 7, life: .7 });   // lửa
+    FX.burst(pc.x, pc.y, { n: 24, colors: ['#8a6a3e', '#c9a66a', '#4a3620'], speed: 300, spread: 4.2, angle: -1.57, gravity: 700, size: 8, life: 1, shape: 'square' });   // đất bắn
+    setTimeout(() => FX.shake(document.getElementById('grid-container'), 12, 420), 80);   // khựng một nhịp rồi mới rung
+    setTimeout(() => { if (el) el.classList.add('scorch'); }, 450);   // hố cháy xém
+  }
   setStatus('dot-red', 'KÍCH NỔ · NHIỆM VỤ THẤT BẠI');
   document.getElementById('timer').className = 'stat-value danger';
   if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
@@ -622,6 +708,7 @@ function checkWin() {
     gameWon = true;
     clearInterval(timerInterval);
     setStatus('dot-gold', `HOÀN THÀNH · ${seconds} giây`);
+    sfx('win');
     const plant = [];
     for (let i = 0; i < ROWS; i++) for (let j = 0; j < COLS; j++) if (board[i][j] === -1 && !flagged[i][j]) plant.push({ el: getCell(i, j), r: i, c: j });
     for (let i = 0; i < ROWS; i++) for (let j = 0; j < COLS; j++) if (board[i][j] === -1 && !flagged[i][j]) { flagged[i][j] = true; updateCell(i, j); }
@@ -633,7 +720,10 @@ function checkWin() {
         { duration: 260, delay, easing: Motion.SPRING, fill: 'backwards' });
     }, 40);
     const wait = reduced ? 0 : Math.min(900, 300 + Math.max(ROWS, COLS) * 20);
-    setTimeout(() => { if (!gameWon) return; blurGrid(); showOverlay(true, seconds); }, wait);
+    setTimeout(() => {
+      if (!gameWon) return; blurGrid(); showOverlay(true, seconds);
+      if (fxOn()) FX.rain({ n: 50, colors: ['#f2c21b', '#6fa043', '#e5392d', '#f4efdc'], shapes: ['square', 'tri'], size: 9 });
+    }, wait);
   }
 }
 
@@ -642,9 +732,23 @@ function showOverlay(win, time) {
   const t = document.getElementById('overlay-title');
   t.className = 'overlay-title ' + (win ? 'win' : 'lose');
   t.textContent = win ? 'HOÀN THÀNH!' : 'THẤT BẠI!';
-  document.getElementById('overlay-msg').textContent = win
-    ? `Xuất sắc! Bạn đã rà phá ${MINES} quả mìn trong ${time} giây.`
-    : `Một quả mìn đã phát nổ sau ${time} giây.`;
+  let flagsOk = 0;
+  for (let i = 0; i < ROWS; i++) for (let j = 0; j < COLS; j++) if (flagged[i][j] && board[i][j] === -1) flagsOk++;
+  const safeTotal = ROWS * COLS - MINES, pct = win ? 100 : Math.floor(openCount / safeTotal * 100);
+  const badge = document.getElementById('overlay-badge'); badge.innerHTML = '';
+  let msg;
+  if (win) {
+    const best = getBest(), isNew = !best || time < best;
+    if (isNew) { setBest(time); badge.innerHTML = '<span class="record-badge">★ KỶ LỤC MỚI · ' + SIZE_NAME[sizeKey] + '</span>'; }
+    msg = isNew ? `Xuất sắc! Bạn đã rà phá ${MINES} quả mìn.` : `Xuất sắc! Kỷ lục cỡ ${SIZE_NAME[sizeKey]} của bạn: ${best} giây.`;
+  } else msg = 'Một quả mìn đã phát nổ.';
+  document.getElementById('overlay-msg').textContent = msg;
+  const st = document.getElementById('overlay-stats');
+  st.innerHTML = '<div><b data-k="t">0</b><span>Giây</span></div><div><b data-k="p">0%</b><span>Đã rà</span></div><div><b>' + (win ? MINES : flagsOk) + '/' + MINES + '</b><span>Cờ đúng</span></div>';
+  if (window.FX) {
+    FX.count(st.querySelector('[data-k="t"]'), 0, time, 600);
+    FX.count(st.querySelector('[data-k="p"]'), 0, pct, 600, v => v + '%');
+  } else { st.querySelector('[data-k="t"]').textContent = time; st.querySelector('[data-k="p"]').textContent = pct + '%'; }
   document.getElementById('btn-review').style.display = win ? 'none' : '';
   document.getElementById('overlay').classList.add('show');
 }
