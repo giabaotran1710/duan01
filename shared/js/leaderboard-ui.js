@@ -173,7 +173,7 @@
     el.textContent = (Array.from(name.trim())[0] || '?').toUpperCase();
     return el;
   }
-  const fmt = v => Scores.format(current, v);
+  const fmt = (v, row) => Scores.format(current, v, row);
 
   // ---------- Chọn game ----------
   function buildMenu() {
@@ -222,7 +222,7 @@
         if (i === 0) d.innerHTML = '<i class="fa-solid fa-crown lbCrown"></i>';
         d.appendChild(avatar(s.name));
         const n = document.createElement('div'); n.className = 'lbPodName'; n.textContent = s.name; d.appendChild(n);
-        const sc = document.createElement('div'); sc.className = 'lbPodScore'; sc.textContent = fmt(s.score); d.appendChild(sc);
+        const sc = document.createElement('div'); sc.className = 'lbPodScore'; sc.textContent = fmt(s.score, s); d.appendChild(sc);
         const step = document.createElement('div'); step.className = 'lbStep'; step.textContent = i + 1; d.appendChild(step);
         pod.appendChild(d);
       });
@@ -233,15 +233,15 @@
         const rk = document.createElement('div'); rk.className = 'lbRk'; rk.textContent = k + 4;
         const nm = document.createElement('div'); nm.className = 'lbNm'; nm.textContent = s.name;
         if (isMe(s)) { const t = document.createElement('small'); t.textContent = 'BẠN'; nm.appendChild(t); }
-        const sc = document.createElement('div'); sc.className = 'lbSc'; sc.textContent = fmt(s.score);
+        const sc = document.createElement('div'); sc.className = 'lbSc'; sc.textContent = fmt(s.score, s);
         row.append(bar, rk, avatar(s.name), nm, sc); list.appendChild(row);
       });
     }
     // thẻ của bạn
     const idx = S.findIndex(isMe), local = Scores.localTop(current, 1)[0];
     $('lbMeRk').textContent = idx >= 0 ? '#' + (idx + 1) : '—';
-    const best = idx >= 0 ? S[idx].score : (local ? local.score : null);
-    $('lbMeSub').innerHTML = best != null ? `Điểm cao nhất: <b>${fmt(best)}</b>` : 'Bạn chưa chơi game này';
+    const bestRow = idx >= 0 ? S[idx] : local, best = bestRow ? bestRow.score : null;
+    $('lbMeSub').innerHTML = best != null ? `Điểm cao nhất: <b>${fmt(best, bestRow)}</b>` : 'Bạn chưa chơi game này';
     if (idx < 0 && local && res.online) $('lbMeSub').innerHTML += ' · ngoài top 50';
   }
   function renderMe() {
