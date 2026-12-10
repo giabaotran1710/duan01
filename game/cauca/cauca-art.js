@@ -1321,18 +1321,23 @@
     c.drawImage(src, 2, 2);
     var im = c.getImageData(0, 0, w, h), d = im.data, i, seed = 0;
     for (i = 0; i < id.length; i++) seed = (seed * 31 + id.charCodeAt(i)) >>> 0;
-    /* màu đột biến thường thấy ngoài đời: bạch tạng, vàng, đỏ; giáp xác (cua, tôm) chỉ đỏ hoặc trắng */
+    /* màu đột biến thường thấy ngoài đời: bạch tạng, vàng, đỏ; giáp xác (cua, tôm) chỉ đỏ hoặc trắng.
+       Đổi màu theo độ sáng từng điểm (bảng chuyển tối → giữa → sáng) nên vảy, đốm, bóng khối vẫn còn, không bị nhuộm phẳng. */
     var crust = shape === 'crab' || shape === 'shrimp', kind = crust ? seed % 2 * 2 : seed % 3;  // 0 trắng, 1 vàng, 2 đỏ
-    var th = kind === 1 ? .125 : 0;
+    var RAMP = [
+      [[120, 108, 104], [222, 212, 204], [255, 251, 246]],
+      [[88, 54, 18], [214, 160, 48], [252, 232, 160]],
+      [[78, 16, 12], [188, 44, 30], [238, 142, 112]]
+    ][kind], keep = kind === 0 ? .18 : .1;
     for (i = 0; i < d.length; i += 4) {
       if (!d[i + 3]) continue;
-      var r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, ss;
-      if (l < .17) continue;                      // nét viền, mắt: giữ nguyên
-      if (kind === 0) { l = Math.min(.98, .58 + l * .42); ss = .2; th = .1; }
-      else { ss = Math.min(.9, .5 + (mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1) + .001)) * .35); if (kind === 2) l = Math.min(l, .62) * .92; }
-      var q = l < .5 ? l * (1 + ss) : l + ss - l * ss, p2 = 2 * l - q;
-      var f = function (t) { t = (t + 1) % 1; return t < 1 / 6 ? p2 + (q - p2) * 6 * t : t < .5 ? q : t < 2 / 3 ? p2 + (q - p2) * (2 / 3 - t) * 6 : p2; };
-      d[i] = f(th + 1 / 3) * 255; d[i + 1] = f(th) * 255; d[i + 2] = f(th - 1 / 3) * 255;
+      var r = d[i], g = d[i + 1], b = d[i + 2], yy = (.299 * r + .587 * g + .114 * b) / 255;
+      if (yy < .15) continue;                     // nét viền, mắt: giữ nguyên
+      var t = Math.max(0, Math.min(1, (yy - .12) / .78)); if (!kind) t = .32 + t * .68;
+      var lo = t < .5 ? RAMP[0] : RAMP[1], hi = t < .5 ? RAMP[1] : RAMP[2], u = t < .5 ? t * 2 : t * 2 - 1;
+      d[i] = (lo[0] + (hi[0] - lo[0]) * u) * (1 - keep) + r * keep;
+      d[i + 1] = (lo[1] + (hi[1] - lo[1]) * u) * (1 - keep) + g * keep;
+      d[i + 2] = (lo[2] + (hi[2] - lo[2]) * u) * (1 - keep) + b * keep;
     }
     var al = new Uint8Array(w * h); for (i = 0; i < w * h; i++) al[i] = d[i * 4 + 3] > 0 ? 1 : 0;
     for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
