@@ -1301,6 +1301,8 @@
     if (e.ev) return CA.item(e.id);
     if (spriteCache[e.id]) return spriteCache[e.id];
     if (e.mut) return (spriteCache[e.id] = mutantSprite(CA.sprite(e.base), e.id));
+    var pre = window.CA_SPR && window.CA_SPR[e.id];
+    if (pre) return (spriteCache[e.id] = fromSpr(pre));
     var a = e.a, cv;
     if (e.r === 'rac') cv = junk(a);
     else {
@@ -1343,6 +1345,17 @@
     c.putImageData(im, 0, 0);
     c.fillStyle = '#fff6c0';
     for (i = 0; i < 4; i++) { seed = (seed * 1103515245 + 12345) >>> 0; var sx = 1 + seed % (w - 3); seed = (seed * 1103515245 + 12345) >>> 0; var sy = 1 + seed % Math.max(1, (h >> 1) - 1); c.fillRect(sx, sy, 1, 1); }
+    return cv;
+  }
+  /* Giải mã hình vẽ sẵn trong cauca-sprites.js thành canvas (đồng bộ, không cần chờ tải ảnh). */
+  function fromSpr(d) {
+    var w = d[0], h = d[1], hp = d[2], raw = atob(d[3]), cv = canvas(w, h), c = cv.getContext('2d'), im = c.createImageData(w, h), px = im.data;
+    for (var i = 0; i < w * h; i++) {
+      var k = raw.charCodeAt(i); if (!k) continue;
+      var o = (k - 1) * 6;
+      px[i * 4] = parseInt(hp.substr(o, 2), 16); px[i * 4 + 1] = parseInt(hp.substr(o + 2, 2), 16); px[i * 4 + 2] = parseInt(hp.substr(o + 4, 2), 16); px[i * 4 + 3] = 255;
+    }
+    c.putImageData(im, 0, 0);
     return cv;
   }
   CA.silhouette = function (e) {
