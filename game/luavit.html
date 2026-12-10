@@ -17,6 +17,7 @@
    - Dải trời dọc mép phải là đồng hồ: mặt trời trượt xuống và đỏ dần theo lượt, có vạch mốc sao.
    - Cờ và chó nằm trong chiếc nón lá úp ở góc dưới trái; nút Lùa! là tấm biển đỏ góc dưới phải.
    - Lùi / Chơi lại / Gợi ý là ba hòn đá cuội nằm lệch nhau trên bờ ruộng giữa nón và nút Lùa!.
+   - Nút Menu là tấm ván gỗ cắm lệch phía trên dải trời. 4 lượt cuối trời tối dần, 3-4 đèn lồng gắn trên tường sáng lên soi đồng.
    - Chọn màn: 20 thửa ruộng xếp bậc thang, mỗi thửa ghi số và sao.
    Màu: cỏ #5d9d35, đất #7a4a22, rơm #e9c77a, trời cam #ffb02e, son #e0482f. Chữ số dùng Pixelify Sans, chữ có dấu dùng Be Vietnam Pro. */
 :root{--grass:#5d9d35;--grass2:#4b8429;--earth:#7a4a22;--earth2:#5a3416;--straw:#e9c77a;--straw2:#b88a3e;--sun:#ffb02e;--red:#e0482f;--red2:#8e2414;--cream:#fff6dc;--ink:#3a2a18;
@@ -99,6 +100,10 @@ canvas.pix{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .card .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .card .wood{font-size:16px;padding:8px 14px;min-height:46px}
 .card canvas{width:96px;height:48px;margin:0 auto 6px}
+#play::before{content:"";position:fixed;inset:0;background:#0a1030;opacity:var(--dusk,0);pointer-events:none;z-index:0}
+#play>div,#play>.msg{position:relative;z-index:1}
+.menub{position:absolute;right:48px;top:-46px;z-index:4;font:800 14px var(--ui);color:var(--cream);background:linear-gradient(#b5763c,#9c5b2c);border:3px solid var(--earth2);border-radius:4px;padding:6px 12px;min-height:40px;box-shadow:0 4px 0 var(--earth2);transform:rotate(1.5deg)}
+.menub:active{transform:rotate(1.5deg) translateY(3px);box-shadow:0 1px 0 var(--earth2)}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.card{animation:none}.sun{transition:none}}
 @media (max-width:380px){.pebs{left:170px;right:104px}.peb{width:38px;height:34px;font-size:16px}.go{font-size:20px;padding:8px 12px}.hat{left:-20px;transform:scale(.92);transform-origin:left bottom}}
@@ -130,6 +135,7 @@ canvas.pix{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
         <div class="badge" id="badge"></div>
       </div>
       <div class="sky" id="sky"><div class="sun" id="sun"></div><div class="skyn" id="skyn"></div></div>
+      <button class="menub" id="bMenu" aria-label="Về menu">☰ Menu</button>
     </div>
     <div class="under">
       <div class="hat">
@@ -220,10 +226,58 @@ var cv = $('cv'), cx = cv.getContext('2d'), R = Pen(cx);
 var G = null; /* {lv, P, s, base, hist, ch, tool, idx, far, hint, onSol, over, anim} */
 var tick = 0;
 function lvOf(idx) { return idx >= 0 ? LV[idx] : farLv; }
+/* 3-4 đèn trên các ô tường có sẵn (ô tường giáp ô trống), chọn rải đều, cố định theo bản đồ */
+function pickLamps(P) {
+  var cand = [], top = [], h = 7, x, y, i;
+  for (y = 0; y < P.H; y++) for (x = 0; x < P.W; x++) {
+    h = (h * 31 + P.g[y].charCodeAt(x)) | 0;
+    if (P.g[y][x] !== '#') continue;
+    for (i = 0; i < 4; i++) if (C.T(P, x + C.DIRS[i][0], y + C.DIRS[i][1]) !== '#') { (y === 0 ? top : cand).push([x, y]); break; }
+  }
+  if (cand.length < 4) cand = cand.concat(top); /* hàng trên cùng hay bị biển tên màn và nút Menu che, chỉ dùng khi thiếu ô */
+  h = Math.abs(h);
+  var n = Math.min(cand.length, 3 + (h % 2)), out = [cand[h % cand.length]];
+  while (out.length < n) {
+    var best = null, bd = -1;
+    cand.forEach(function (c) {
+      var m = 1e9; out.forEach(function (o) { m = Math.min(m, (c[0] - o[0]) * (c[0] - o[0]) + (c[1] - o[1]) * (c[1] - o[1])); });
+      if (m > bd) { bd = m; best = c; }
+    });
+    out.push(best);
+  }
+  return out;
+}
+function disc(c, cx, cy, r) { for (var dy = -r; dy <= r; dy++) { var w = Math.floor(Math.sqrt(r * r - dy * dy)); c.fillRect(cx - w, cy + dy, 2 * w + 1, 1); } }
+var dk = document.createElement('canvas'); dk.width = 144; dk.height = 176; var dkx = dk.getContext('2d');
+function drawLamp(X, Y, lit, t) {
+  R('#3a2010', X + 7, Y + 1, 2, 2);
+  R('#e0482f', X + 5, Y + 2, 6, 1); R('#8e2414', X + 4, Y + 3, 8, 2);
+  R('#3a2010', X + 4, Y + 5, 1, 6); R('#3a2010', X + 11, Y + 5, 1, 6);
+  R(lit ? '#ffe98a' : '#c9a24a', X + 5, Y + 5, 6, 6);
+  if (lit) R((t & 1) ? '#fff9d0' : '#fff2a8', X + 6, Y + 6, 4, 4);
+  R('#5a3416', X + 4, Y + 11, 8, 2); R('#e0482f', X + 7, Y + 13, 2, 2);
+}
+/* trời tối dần ở 4 lượt cuối; đèn soi sáng vùng quanh mình */
+function duskLayer(t) {
+  var rem = G.lv.turns - G.s.turn, target = rem <= 4 ? (5 - rem) * 0.13 : 0;
+  G.dusk += (target - G.dusk) * (reduce ? 1 : 0.06);
+  var a = G.dusk, lit = a > 0.02;
+  $('play').style.setProperty('--dusk', (a * 0.85).toFixed(3));
+  if (lit) {
+    dkx.globalCompositeOperation = 'source-over'; dkx.clearRect(0, 0, 144, 176);
+    dkx.fillStyle = 'rgba(8,14,52,' + a.toFixed(3) + ')'; dkx.fillRect(0, 0, 144, 176);
+    dkx.globalCompositeOperation = 'destination-out'; dkx.fillStyle = 'rgba(0,0,0,.24)';
+    G.lamps.forEach(function (l) { [48, 40, 32, 24, 16].forEach(function (r) { disc(dkx, l[0] * 16 + 8, l[1] * 16 + 8, r); }); });
+    cx.drawImage(dk, 0, 0);
+    cx.fillStyle = 'rgba(255,196,90,' + (0.07 * Math.min(1, a / 0.3)).toFixed(3) + ')';
+    G.lamps.forEach(function (l) { disc(cx, l[0] * 16 + 8, l[1] * 16 + 8, 30); disc(cx, l[0] * 16 + 8, l[1] * 16 + 8, 18); });
+  }
+  G.lamps.forEach(function (l) { drawLamp(l[0] * 16, l[1] * 16, lit, t); });
+}
 function start(idx, hint) {
   var lv = lvOf(idx); if (!lv) return;
   var P = C.load(lv), s = C.init(P);
-  G = { lv: lv, P: P, s: s, base: C.clone(s), hist: [], ch: null, tool: lv.flags ? 'f' : 'g', idx: idx, hint: !!hint, usedHint: !!hint, onSol: !!hint, over: false, anim: null };
+  G = { lamps: pickLamps(P), dusk: 0, lv: lv, P: P, s: s, base: C.clone(s), hist: [], ch: null, tool: lv.flags ? 'f' : 'g', idx: idx, hint: !!hint, usedHint: !!hint, onSol: !!hint, over: false, anim: null };
   $('lvNo').textContent = idx >= 0 ? 'Màn ' + (idx + 1) : 'Đồng xa ' + lv.n;
   $('lvName').textContent = idx >= 0 ? lv.name : 'Cánh đồng lạ';
   show('play'); layout(); notches(); hud();
@@ -304,11 +358,13 @@ function render() {
       drawDuck(R, X, Y, a.k, a.dir, t); cx.globalAlpha = 1;
     });
     A.foxes.forEach(function (a) { drawFox(R, (a.from[0] + (a.to[0] - a.from[0]) * e) * 16, (a.from[1] + (a.to[1] - a.from[1]) * e) * 16, t); });
+    duskLayer(t);
     if (k >= 1) { G.anim = null; afterStep(); }
     return;
   }
   s.ducks.forEach(function (d) { drawDuck(R, d.x * 16, d.y * 16, d.k, d.dir || 1, t); });
   s.foxes.forEach(function (f) { drawFox(R, f[0] * 16, f[1] * 16, t); });
+  duskLayer(t);
   if (G.over) return;
   var pl = C.plan(P, s);
   pl.ducks.forEach(function (r) { var to = r.mid || r.to; if (r.mid && r.mid[0] === r.from[0] && r.mid[1] === r.from[1]) to = r.to; arrow(r.from, to, r.inn ? '#9dff6a' : '#ffe14a'); });
@@ -376,6 +432,7 @@ function afterStep() {
   if (s.turn >= lv.turns) return finish(false, 'dark');
   if (G.hint && !G.onSol) say('Bạn đã đi khác gợi ý. Bấm ? để xem lại từ đầu.');
   else if (G.hint) say('Gợi ý: làm theo ô sáng vàng, rồi bấm Lùa!');
+  else if (lv.turns - s.turn <= 4) say('Trời sắp tối, còn ' + (lv.turns - s.turn) + ' lượt!');
   else say('Lượt này còn một lần đổi.');
 }
 $('bUndo').onclick = function () {
@@ -385,6 +442,7 @@ $('bUndo').onclick = function () {
   else return;
   sfx('undo'); hud(); say('Đã lùi lại.');
 };
+$('bMenu').onclick = function () { sfx('tap'); $('ov').hidden = true; G = null; openMenu(); };
 $('bReset').onclick = function () { if (!G || G.anim) return; sfx('undo'); start(G.idx, false); };
 $('bHint').onclick = function () {
   if (!G || G.anim) return;
