@@ -2,10 +2,11 @@
    Chỉ được đăng ký sau khi người chơi bấm "Tải xuống" ở trang chủ (shared/js/offline.js),
    nên người chưa bấm không bị ảnh hưởng gì. */
 'use strict';
-var CACHE = 'gb-offline-v1';
+var CACHE = 'gb-offline-v1';   // giữ tên này: đổi tên sẽ làm mất bản người chơi đã tải
 var EXT = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com|unpkg\.com|cdn\.jsdelivr\.net)\//;
 var LIVE = /\/(maintenance\.json|patchnote\.txt|offline-manifest\.json)$/;   // luôn thử mạng trước
-var TEXTY = /\.(html|js|css|json|txt|webmanifest)$/;                          // có mạng thì làm mới ngầm
+var TEXTY = /\.(html|js|css|json|txt|webmanifest)$/;                          // có mạng thì lấy bản mới trước
+var WAIT = 4000;                                                                // mạng chậm quá thì dùng bản đã lưu
 
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
@@ -61,9 +62,33 @@ function handle(e, req, u, same) {
       return fetch(req).then(function (res) { e.waitUntil(store(cache, key, res)); return res; })
         .catch(function () { return find(0).then(function (r) { return r || new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }); }); });
     }
+    // Trang và mã game (html, js, css...) cùng trang: có mạng thì lấy bản mới trước để bản cập nhật hiện ngay,
+    // mạng lỗi hoặc chậm quá WAIT thì dùng bản đã lưu. Ảnh, nhạc, phông vẫn lấy từ bản đã lưu trước.
+    var fresh = same && !req.headers.get('range') && navigator.onLine !== false &&
+      (req.mode === 'navigate' || TEXTY.test(u.pathname) || /\/$/.test(u.pathname));
+    if (fresh) {
+      var net = fetch(u.href, { cache: 'no-cache', credentials: 'same-origin', redirect: req.mode === 'navigate' ? 'manual' : 'follow' })
+        .then(function (res) { e.waitUntil(store(cache, key, res)); return res; });
+      e.waitUntil(net.catch(function () {}));
+      return new Promise(function (done) {
+        var settled = false, finish = function (r) { if (!settled) { settled = true; done(r); } };
+        var fallback = function () {
+          return find(0).then(function (hit) { return hit || null; });
+        };
+        net.then(function (res) {
+          if (res.status === 200 || res.type === 'opaqueredirect') return finish(res);
+          fallback().then(function (hit) { finish(hit || res); });
+        }, function () {
+          fallback().then(function (hit) { finish(hit || (req.mode === 'navigate' ? offlinePage() : Response.error())); });
+        });
+        setTimeout(function () {
+          fallback().then(function (hit) { if (hit) finish(hit); });
+        }, WAIT);
+      });
+    }
     return find(0).then(function (hit) {
       if (hit) {
-        if (navigator.onLine !== false && (TEXTY.test(u.pathname) || (same && /\/$/.test(u.pathname)))) {
+        if (navigator.onLine !== false && TEXTY.test(u.pathname)) {
           e.waitUntil(netFetch(new Request(key.url, { cache: 'no-cache' }), same).then(function (res) { return store(cache, key, res); }).catch(function () {}));
         }
         var range = req.headers.get('range');
