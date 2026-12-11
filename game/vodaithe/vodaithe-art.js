@@ -1344,3 +1344,44 @@ Object.assign(A.FG,{
  vayham:fz+'<circle cx="50" cy="52" r="34" fill="none" '+SW(3)+'/><path d="M26 28l48 48M74 28L26 76M50 18v68M16 52h68" stroke="'+P.metalS+'" stroke-width="3"/><circle cx="50" cy="52" r="34" fill="none" stroke="'+P.metal+'" stroke-width="1.6" stroke-dasharray="5 4"/><circle cx="50" cy="52" r="9" '+f(P.red)+'/>'+[[10,52],[90,52],[50,12],[50,92]].map(a=>'<circle cx="'+a[0]+'" cy="'+a[1]+'" r="4" '+f(P.metal)+'/>').join(''),
  baolua:'<path d="M4 14c10-10 26-12 38-4 6-8 22-8 30 2 10-2 20 6 18 16H4z" '+f('#5a3a3a')+'/>'+[[22,40],[44,34],[66,44],[34,62],[58,70],[78,28]].map(a=>'<path d="M'+a[0]+' '+a[1]+'c6-6 6-14 4-18 10 4 18 14 12 24a10 10 0 11-16-6z" '+f(P.fireS)+'/><path d="M'+(a[0]+3)+' '+(a[1]+4)+'c2-4 4-6 3-10 6 4 7 10 3 14z" fill="'+P.fire+'"/>').join('')+'<path d="M0 94c20-6 40-6 100 0" stroke="'+P.fireS+'" stroke-width="6"/>'
 });})();
+/* Hình đợt 3: Lính Tăng tiến, Sinh sôi, Tập kết/Đoàn kết và 12 Mưu dùng ngay. */
+(function(){const A=window.VDTART,P=A.P,S=A.S,B=A.B,f=B.f,SW=B.SW,man=B.man,wall=B.wall,star=B.star;
+const fz='<ellipse cx="50" cy="90" rx="30" ry="4" fill="#000" opacity=".3"/>';
+const sc=(k,s,dx,dy)=>'<g transform="translate('+dx+' '+dy+') scale('+s+')">'+A.FG[k]+'</g>';
+const up='<path d="M80 40V18M72 26l8-8 8 8" fill="none" stroke="'+P.gold+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+const leafs='<path d="M80 46V24" stroke="'+P.leafS+'" stroke-width="3" fill="none"/><path d="M80 32c-8 0-12-5-12-11 8 0 12 5 12 11zM80 32c8 0 12-5 12-11-8 0-12 5-12 11z" '+f(P.leaf)+'/>';
+const crowd=n=>{let s='';for(let i=0;i<n;i++){const x=16+i*(68/(n-1||1));s+='<circle cx="'+x+'" cy="'+(36+(i%2)*8)+'" r="6" '+f(P.skin)+'/><path d="M'+(x-9)+' '+(66+(i%2)*8)+'c0-12 4-18 9-18s9 6 9 18z" '+f(i%2?P.blue:P.red)+'/>';}return s;};
+Object.assign(A.FG,{
+linhtapsu:man({c:P.cloth,cs:P.clothS,h:'bare',w:'spear',front:up}),
+hocon:sc('hovan',.78,10,18)+up,
+vosiluyen:man({c:P.cloth,cs:P.clothS,h:'bare',w:'axe',front:up}),
+xathuluyen:man({c:'#3f6a3a',cs:'#27421f',h:'hood',hc:'#3f6a3a',w:'bow',front:up}),
+votuongthanhdanh:man({c:P.red,cs:P.redS,h:'helm',w:'sword',front:star(70,34)+up}),
+cocngam:wall(P.wood,P.woodS,'<path d="M10 44l6-18 6 18M30 44l6-22 6 22M54 44l6-22 6 22M74 44l6-18 6 18" '+f(P.woodS)+'/>')+leafs,
+thunon:sc('gaunau',.78,10,18)+leafs,
+trauruong:sc('gaunau',1,0,0)+'<path d="M52 12l8 14M84 12l-8 14" '+SW(4)+'/>'+leafs,
+cothuthan:B.SH+'<path d="M44 94V54c-14-2-26-12-26-28 0-14 12-22 32-22s32 8 32 22c0 16-12 26-26 28v40z" '+f('#4f7a3c')+'/><path d="M44 94V54h12v40z" '+f('#7a5a32')+'/><circle cx="38" cy="26" r="4" '+f('#7aa65c')+'/><circle cx="60" cy="20" r="4" '+f('#7aa65c')+'/>'+leafs,
+casausong:fz+'<path d="M6 66c8-14 24-18 42-14l30-8c8-2 14 2 16 8l-14 2 10 8c-4 8-14 8-22 4H34c-10 4-22 2-28-6z" '+f('#4f7a3c')+'/><path d="M16 56l4-8 4 8M30 52l4-8 4 8M44 52l4-8 4 8" '+f('#2f5a26')+'/><circle cx="82" cy="50" r="2.4" fill="'+P.ink+'"/><path d="M74 62l6 0M82 62l4 0" stroke="#fff" stroke-width="2"/><path d="M2 76c6-3 10-3 16 0s10 3 16 0" fill="none" stroke="'+P.blue+'" stroke-width="2.4"/>'+leafs,
+doitruong:man({c:P.blue,cs:P.blueS,h:'helm',w:'banner',wc:P.red,front:crowd(3).replace(/cy="/g,'cy="')}),
+bayloi:sc('soichien',.9,4,6)+'<path d="M8 84c-4-6-2-14 4-16M92 84c4-6 2-14-4-16" fill="none" '+SW(3)+'/>'+star(80,24),
+lienquan:man({c:P.gold,cs:'#9a7620',h:'crown',w:'banner',wc:P.blue,front:star(70,34)}),
+quantruong:man({c:P.redS,cs:'#5a1a1a',h:'helm',w:'sword',front:crowd(3)}),
+dainguyensoai:man({c:'#7a1f2a',cs:'#4a1018',h:'crown',hc:P.gold,w:'banner',wc:P.gold,front:star(72,34)+star(24,40)})
+});
+// Mưu dùng ngay
+const cardBack=(x,y,r,c)=>'<g transform="rotate('+r+' '+(x+10)+' '+(y+14)+')"><rect x="'+x+'" y="'+y+'" width="20" height="28" rx="3" '+f(c||P.cloth)+'/><path d="M'+(x+5)+' '+(y+8)+'h10M'+(x+5)+' '+(y+14)+'h10" stroke="'+P.woodS+'" stroke-width="1.6"/></g>';
+Object.assign(A.FG,{
+doibai:cardBack(18,34,-12,P.cloth)+cardBack(60,34,12,P.blue)+'<path d="M40 30q10-14 20 0M60 76q-10 14-20 0" fill="none" stroke="'+P.gold+'" stroke-width="4" stroke-linecap="round"/><path d="M58 26l4 4-6 2M42 80l-4-4 6-2" fill="none" stroke="'+P.gold+'" stroke-width="3" stroke-linecap="round"/>',
+tiepluong:'<path d="M18 90c-8-16 2-30 12-34l-5-10h20l-5 10c10 4 20 18 12 34z" '+f(P.clothS)+'/><path d="M24 44h20" stroke="'+P.red+'" stroke-width="3"/>'+cardBack(58,30,8,P.cloth)+cardBack(72,38,18,P.blue),
+haucan:'<rect x="14" y="52" width="60" height="22" rx="4" '+f(P.wood)+'/><circle cx="28" cy="80" r="9" '+f(P.woodS)+'/><circle cx="62" cy="80" r="9" '+f(P.woodS)+'/><path d="M74 58h16" '+SW(4)+'/>'+cardBack(22,22,-10,P.cloth)+cardBack(42,18,0,P.blue)+cardBack(62,22,10,P.cloth),
+dieubinh:man({x:28,c:P.blue,cs:P.blueS,h:'helm',w:'banner',wc:P.red})+'<path d="M52 30q18-20 40 0" fill="none" stroke="'+P.gold+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 6"/><path d="M88 22l6 8-10 2" fill="none" stroke="'+P.gold+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+hoathieu:'<path d="M6 92V58l16-14 16 14v34zM46 92V64l14-12 14 12v28z" '+f(P.cloth)+'/><path d="M10 66c-6-14 6-22 4-34 10 8 12 18 8 26 6-4 8-10 8-16 10 14 6 28-2 40H10z" '+f(P.fire)+'/><path d="M52 70c-4-10 4-16 2-26 8 6 10 14 6 20 4-2 6-6 6-10 8 10 4 22-2 30H52z" '+f(P.gold)+'/><path d="M74 92c-4-12 4-18 2-28 8 6 12 16 8 28z" '+f(P.fire)+'/>',
+thientru:'<path d="M2 92h96V70L84 56 70 70 56 54 42 68 28 52 14 68 2 56z" '+f('#5a5a70')+'/><path d="M58 4l-14 34h12l-16 40 30-46H58l10-28z" '+f(P.gold)+'/><path d="M16 6l-8 20h8l-8 18 16-22h-8l6-16zM86 6l-8 20h8l-8 18 16-22h-8l6-16z" '+f(P.fire)+'/>',
+cungco:B.SH+'<path d="M50 12l32 12v26c0 20-16 32-32 38-16-6-32-18-32-38V24z" '+f(P.blue)+'/><path d="M50 30v40M30 50h40" stroke="'+P.white+'" stroke-width="8" stroke-linecap="round"/>'+'<path d="M50 30v40M30 50h40" stroke="'+P.red+'" stroke-width="4" stroke-linecap="round"/>',
+maidao:'<path d="M24 80L72 20l8 6-48 60z" '+f(P.metal)+'/><path d="M28 86l-6 6M20 78l-6 6" '+SW(4)+'/><rect x="50" y="74" width="40" height="14" rx="3" '+f(P.metalS)+'/><path d="M64 70l-4-14M72 68l2-16M78 72l10-10" stroke="'+P.gold+'" stroke-width="3" stroke-linecap="round"/>',
+binhhung:'<circle cx="50" cy="48" r="34" '+f(P.gold)+'/><path d="M50 14l8 20 22 2-17 14 6 22-19-12-19 12 6-22L20 36l22-2z" '+f(P.red)+'/><path d="M50 62v22M38 74h24" stroke="'+P.white+'" stroke-width="6" stroke-linecap="round"/>',
+captoc:crowd(3).replace(/cy="36"/g,'cy="46"')+'<path d="M10 90h80" '+SW(3)+'/><path d="M50 22v-12M42 16l8-8 8 8" fill="none" stroke="'+P.gold+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+daylui:man({x:30,c:P.red,cs:P.redS,h:'helm',w:'shield'})+'<path d="M56 56h30M76 46l10 10-10 10" fill="none" stroke="'+P.gold+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+tongdongvien:'<path d="M20 94V10" '+SW(3.6)+'/><path d="M20 94V10" stroke="'+P.wood+'" stroke-width="2.2"/><path d="M20 12h56l-12 14 12 14H20z" '+f(P.red)+'/>'+star(48,26)+'<ellipse cx="62" cy="78" rx="22" ry="12" '+f(P.wood)+'/><ellipse cx="62" cy="70" rx="22" ry="10" '+f(P.cloth)+'/><path d="M82 52l8-8M90 60l8-4" '+SW(3)+'/>'
+});
+})();

@@ -57,6 +57,13 @@
     soai:   { n: 'Thống soái', d: 'Mọi Lính khác của bạn, ở mọi làn, được +1 Công.' },
     tranthu:{ n: 'Trấn thủ', d: 'Khi còn trên sân: mỗi đòn đánh vào Thành của bạn giảm 1 sát thương.' },
     bat:    { n: 'Bất khuất', d: 'Lần đầu bị hạ trong ván, còn lại 1 Máu.' },
+    tangtien: { n: 'Tăng tiến', d: 'Sau mỗi lần Khai chiến: +1 Công vĩnh viễn.' },
+    sinhsoi:  { n: 'Sinh sôi', d: 'Sau mỗi lần Khai chiến: +2 Máu.' },
+    tapket:   { n: 'Tập kết', d: 'Khi xuất hiện: +1 Công và +1 Máu vĩnh viễn cho mỗi Lính khác của bạn trên sân.' },
+    tapketc:  { n: 'Tập kết', d: 'Khi xuất hiện: +1 Công vĩnh viễn cho mỗi Lính khác của bạn trên sân.' },
+    doanket:  { n: 'Đoàn kết', d: 'Khi xuất hiện: +1 Công và +1 Máu vĩnh viễn cho mỗi binh chủng khác nhau trong Lính của bạn trên sân, tính cả chính nó.' },
+    doanketh: { n: 'Đoàn kết', d: 'Khi xuất hiện: +1 Máu vĩnh viễn cho mỗi binh chủng khác nhau trong Lính của bạn trên sân, tính cả chính nó.' },
+    daudan:   { n: 'Đầu đàn', d: 'Khi xuất hiện: +1 Công vĩnh viễn cho mỗi Lính khác thuộc binh chủng Thú chiến của bạn trên sân.' },
     khichle:{ n: 'Khích lệ', d: 'Lính của bạn có Công gốc 0, ở mọi làn, được +2 Công, kể cả chính nó.' },
     phanve: { n: 'Phản vệ', d: 'Khi bị tấn công: gây 1 sát thương cho kẻ tấn công.' },
     giamcam:{ n: 'Giam cầm', d: 'Khi xuất hiện: chọn một Lính địch đang lộ, nó không đánh trong vòng này.' },
@@ -248,6 +255,33 @@
     hoatien:   { t: 'trick', n: 'Hỏa tiễn trận', c: 7, txt: 'Gây 3 sát thương cho mọi Lính địch ở làn này và hai làn kề bên.' },
     thienla:   { t: 'trick', n: 'Thiên la địa võng', c: 9, txt: 'Mọi Lính địch ở làn này và hai làn kề bên mất 2 Máu và không đánh trong vòng này. Rút 2 lá.' },
     // --- Tuyệt kỹ (dùng ngay, giá 1). need: own | foe | room | foeBien | any | global ---
+    linhtapsu: { t: 'unit', n: 'Lính tập sự', c: 1, a: 1, h: 2, sz: 1, tr: { tangtien: 1 }, txt: '' },
+    hocon: { t: 'unit', n: 'Hổ con', c: 2, a: 1, h: 3, sz: 1, tr: { tangtien: 1 }, txt: '' },
+    vosiluyen: { t: 'unit', n: 'Võ sĩ luyện công', c: 3, a: 1, h: 4, sz: 1, tr: { tangtien: 1 }, txt: '' },
+    xathuluyen: { t: 'unit', n: 'Xạ thủ luyện tên', c: 4, a: 2, h: 3, sz: 1, tr: { xa: 1, tangtien: 1 }, txt: '' },
+    votuongthanhdanh: { t: 'unit', n: 'Võ tướng thành danh', c: 6, a: 3, h: 5, sz: 1, tr: { giap: 1, tangtien: 1 }, txt: '' },
+    cocngam: { t: 'unit', n: 'Cọc ngầm', c: 2, a: 0, h: 3, sz: 1, tr: { sinhsoi: 1 }, txt: 'Công gốc 0: không tấn công, chỉ đỡ đòn.' },
+    thunon: { t: 'unit', n: 'Thú non', c: 3, a: 1, h: 3, sz: 1, tr: { sinhsoi: 1 }, txt: '' },
+    trauruong: { t: 'unit', n: 'Trâu rừng', c: 4, a: 2, h: 4, sz: 1, tr: { sinhsoi: 1 }, txt: '' },
+    cothuthan: { t: 'unit', n: 'Cổ thụ thần', c: 5, a: 0, h: 6, sz: 1, tr: { giap: 1, sinhsoi: 1 }, txt: 'Công gốc 0: không tấn công, chỉ đỡ đòn.' },
+    casausong: { t: 'unit', n: 'Cá sấu sông', c: 5, a: 3, h: 5, sz: 1, tr: { thuy: 1, sinhsoi: 1 }, txt: '' },
+    doitruong: { t: 'unit', n: 'Đội trưởng', c: 3, a: 1, h: 2, sz: 1, tr: { tapket: 1 }, txt: '' },
+    bayloi: { t: 'unit', n: 'Bầy sói đầu đàn', c: 4, a: 2, h: 3, sz: 1, tr: { daudan: 1 }, txt: '' },
+    lienquan: { t: 'unit', n: 'Liên quân thống lĩnh', c: 5, a: 1, h: 3, sz: 1, tr: { doanket: 1 }, txt: '' },
+    quantruong: { t: 'unit', n: 'Quân trưởng', c: 6, a: 2, h: 3, sz: 1, tr: { tapket: 1 }, txt: '' },
+    dainguyensoai: { t: 'unit', n: 'Đại nguyên soái', c: 9, a: 3, h: 5, sz: 1, tr: { tapketc: 1, doanketh: 1 }, txt: '' },
+    doibai: { t: 'trick', n: 'Đổi bài', c: 0, now: 'draw', dn: 1, foe: 0, txt: 'Dùng ngay: rút 1 lá.' },
+    tiepluong: { t: 'trick', n: 'Tiếp lương', c: 1, now: 'draw', dn: 2, foe: 0, txt: 'Dùng ngay: rút 2 lá.' },
+    haucan: { t: 'trick', n: 'Hậu cần cho cả hai', c: 2, now: 'draw', dn: 3, foe: 1, txt: 'Dùng ngay: rút 3 lá. Đối thủ rút 1 lá.' },
+    dieubinh: { t: 'trick', n: 'Điều binh khiển tướng', c: 2, now: 'move', txt: 'Dùng ngay: chọn một Lính của bạn, rồi chọn một làn khác còn chỗ để chuyển nó sang. Rút 1 lá.' },
+    hoathieu: { t: 'trick', n: 'Hỏa thiêu liên doanh', c: 6, now: 'wipeLane', txt: 'Dùng ngay: chọn một làn. Tiêu diệt mọi Lính địch đang lộ ở làn đó.' },
+    thientru: { t: 'trick', n: 'Thiên tru địa diệt', c: 10, now: 'wipeAll', txt: 'Dùng ngay: tiêu diệt mọi Lính địch đang lộ ở mọi làn.' },
+    cungco: { t: 'trick', n: 'Củng cố', c: 2, now: 'buff', ba: 0, bh: 4, txt: 'Dùng ngay: chọn một Lính của bạn, nó được +4 Máu vĩnh viễn.' },
+    maidao: { t: 'trick', n: 'Mài đao', c: 2, now: 'buff', ba: 2, bh: 0, txt: 'Dùng ngay: chọn một Lính của bạn, nó được +2 Công vĩnh viễn.' },
+    binhhung: { t: 'trick', n: 'Binh hùng tướng mạnh', c: 5, now: 'buff', ba: 3, bh: 3, txt: 'Dùng ngay: chọn một Lính của bạn, nó được +3 Công và +3 Máu vĩnh viễn.' },
+    captoc: { t: 'trick', n: 'Cấp tốc chi viện', c: 3, now: 'reinf', txt: 'Dùng ngay: chọn một Lính của bạn. Thêm 2 Dân binh vào làn của nó, làn đầy thì vào làn kề bên còn chỗ (không phải Biển).' },
+    daylui: { t: 'trick', n: 'Đẩy lui', c: 2, now: 'push', txt: 'Dùng ngay: chọn một Lính địch đang lộ, rồi chọn một làn khác còn chỗ để đẩy nó sang. Rút 1 lá.' },
+    tongdongvien: { t: 'trick', n: 'Tổng động viên', c: 6, now: 'mass', txt: 'Dùng ngay: mọi Lính của bạn, ở mọi làn, được +1 Công và +1 Máu vĩnh viễn.' },
     gamthet:   { t: 'sp', n: 'Gầm thét',  c: 1, need: 'own', txt: 'Lính đầu tiên của bạn ở làn được +3 Công và Đánh trước trong vòng này.' },
     phavay:    { t: 'sp', n: 'Phá vây',   c: 1, need: 'foe', txt: 'Gây 3 sát thương cho Lính địch đầu tiên ở làn.' },
     hieutrieu: { t: 'sp', n: 'Hiệu triệu', c: 1, need: 'room', txt: 'Thêm 1 Dân binh vào làn (không phải Biển) và rút 1 lá.' },
@@ -282,7 +316,7 @@
     soichien: 'thu', gaunau: 'thu', hovan: 'thu', tegiac: 'thu', ruagai: 'thu',
     cokhichtuong: 'khi', trongkhichle: 'khi', khoidoc: 'khi', suongmu: 'khi',
     giapgai: 'bo', linhcanhnguc: 'bo', hovethan: 'bo', thienbinh: 'bo', daikiemsi: 'bo', thuthanh: 'bo',
-    thamtu: 'muu', matvu: 'muu', langtrung: 'muu', quanytruong: 'muu',
+linhtapsu: 'bo', hocon: 'thu', vosiluyen: 'bo', xathuluyen: 'cung', votuongthanhdanh: 'tuong', cocngam: 'khi', thunon: 'thu', trauruong: 'thu', cothuthan: 'khi', casausong: 'thuy', doitruong: 'bo', bayloi: 'thu', lienquan: 'tuong', quantruong: 'tuong', dainguyensoai: 'tuong', thamtu: 'muu', matvu: 'muu', langtrung: 'muu', quanytruong: 'muu',
     phosoai: 'tuong', tranthutuong: 'tuong', hoquoccong: 'tuong', thienbinhvuong: 'tuong',
     langy: 'bo', dukich: 'bo', sontac: 'bo', dahanhgia: 'bo', haclongdao: 'bo', daxoa: 'bo', hophap: 'bo', cumave: 'bo', tusi: 'bo', satthubongdem: 'bo', luoihai: 'bo', kenlenh: 'bo', quanluong: 'bo', doivanluong: 'bo', tuonggo: 'bo', cuthuan: 'bo', cainguc: 'bo', nguctruong: 'bo', thietbi: 'bo', kimcuonghophap: 'bo', mauthu: 'bo', nhidaolang: 'bo', kiemkhach: 'bo',
     nguy: 'muu', thany: 'muu', thuatsikhoi: 'muu', muusi: 'muu', quanco: 'muu', mattham: 'muu', thaykhichtuong: 'muu',
@@ -299,20 +333,20 @@
   // Mỗi ván một bộ khác nhau nên phải ứng biến; tỉ lệ Mưu cao để có nhiều cửa lật kèo.
   // Số bản mỗi thẻ trong bộ bài: Lính 1–3 Quân lệnh có 3 bản, 4–6 có 2 bản, từ 7 trở lên 1 bản.
   // Mưu mặc định 1 bản; vài Mưu thông dụng và không mạnh có 2 bản.
-  const DUP_TRICKS = ['phuckich', 'hochong', 'rutquan', 'nghibinh', 'tangvien', 'phitieu', 'hothan', 'troibuoc', 'phagiap', 'catgan', 'diemhuyet'];
+  const DUP_TRICKS = ['doibai', 'tiepluong', 'phuckich', 'hochong', 'rutquan', 'nghibinh', 'tangvien', 'phitieu', 'hothan', 'troibuoc', 'phagiap', 'catgan', 'diemhuyet'];
   const copiesOf = k => { const d = CARDS[k]; if (!d) return 1; if (d.t === 'unit') return d.c <= 3 ? 3 : d.c <= 6 ? 2 : 1; return DUP_TRICKS.indexOf(k) >= 0 ? 2 : 1; };
   const expand = (list, f) => { const out = []; for (const k of list) for (let i = f ? f(k) : copiesOf(k); i > 0; i--) out.push(k); return out; };
   const BASIC = expand(['danbinh', 'cungthu', 'khienthu', 'kybinh', 'thuybinh']);
-  const UNIT_POOL = ['tuongbinh', 'songdao', 'nothan', 'daotac', 'quydien', 'sugia', 'dailua', 'hoamu',
+  const UNIT_POOL = ['linhtapsu', 'hocon', 'vosiluyen', 'xathuluyen', 'votuongthanhdanh', 'cocngam', 'thunon', 'trauruong', 'cothuthan', 'casausong', 'doitruong', 'bayloi', 'lienquan', 'quantruong', 'tuongbinh', 'songdao', 'nothan', 'daotac', 'quydien', 'sugia', 'dailua', 'hoamu',
     'quansu', 'giapsi', 'camtu', 'phaoda', 'giandiep', 'truongthuong',
     'phuluong', 'ngudan', 'vosinh', 'cauliem', 'cungky', 'douy', 'hoathuyen', 'photuong', 'thietky', 'thantien', 'hotuong', 'chienham', 'thammuu',
     'cungthulua', 'xathusongtien', 'thanxa', 'kybinhnhe', 'khinhky', 'soichien', 'gaunau', 'hovan', 'tegiac', 'cokhichtuong', 'trongkhichle', 'ruagai', 'giapgai', 'linhcanhnguc', 'hovethan', 'khoidoc', 'suongmu', 'thamtu', 'matvu', 'langtrung', 'quanytruong', 'daikiemsi', 'phosoai', 'thuthanh',
     'langy', 'nguy', 'thany', 'dukich', 'sontac', 'dahanhgia', 'daxoa', 'hophap', 'thuatsikhoi', 'coida', 'maynemlua', 'cumave', 'tusi', 'satthubongdem', 'luoihai', 'laotuong', 'canvebattu', 'thonglinh', 'hoquan', 'kenlenh', 'quanluong', 'doivanluong', 'muusi', 'quanco', 'mattham', 'tuonggo', 'cuthuan', 'baygai', 'tuongda', 'cuthugai', 'thanhluy', 'thaykhichtuong', 'cainguc', 'nguctruong', 'thietbi', 'kimcuonghophap', 'cungthuphuc', 'xathu', 'mauthu', 'nhidaolang', 'kiemkhach'];
-  const TRICK_POOL = ['phuckich', 'hochong', 'rutquan', 'dieuho', 'hoacong', 'phanke', 'nghibinh', 'tangvien',
+  const TRICK_POOL = ['doibai', 'tiepluong', 'haucan', 'dieubinh', 'hoathieu', 'thientru', 'cungco', 'maidao', 'binhhung', 'captoc', 'daylui', 'tongdongvien', 'phuckich', 'hochong', 'rutquan', 'dieuho', 'hoacong', 'phanke', 'nghibinh', 'tangvien',
     'kimthien', 'lygian', 'vayngui', 'didat', 'dacde', 'rutcui', 'khongthanh', 'khonhuc', 'mynhan', 'duongdong', 'thaluong', 'tieulydao', 'tapkich', 'hoanbinh', 'thapdien', 'thanhtrung', 'amtien', 'catgan', 'phevo', 'xuyengiaptien', 'cunho', 'loidinh', 'diemhuyet', 'daipha', 'habe', 'vayham', 'baolua', 'dongtam', 'khichtuong', 'thantoc', 'troibuoc', 'muaten', 'phagiap', 'hothan', 'phitieu', 'nolienchau', 'xathan', 'samset', 'tramthu'];
   // Tướng lớn (7–8) và Át chủ bài (9–11): mỗi ván rút vài lá vào bộ để luôn có bài tẩy đáng dồn Quân lệnh.
   const BIG_POOL = ['longky', 'thienbinh', 'tranthutuong', 'haclongdao', 'chinhtaytuong', 'daituong', 'voichien', 'thietve', 'kytuong', 'thuysu', 'hoatien'];
-  const ACE_POOL = ['hoquoccong', 'thienbinhvuong', 'tuongvuong', 'kiemthanh', 'thienla', 'nguyensoai', 'thuythan', 'sonthan', 'phudong'];
+  const ACE_POOL = ['dainguyensoai', 'hoquoccong', 'thienbinhvuong', 'tuongvuong', 'kiemthanh', 'thienla', 'nguyensoai', 'thuythan', 'sonthan', 'phudong'];
   // Mỗi ván rút ngẫu nhiên các loại thẻ cho tới khi đủ số lá (tính cả bản sao) ở từng kho.
   const UNIT_PICK = 14, TRICK_PICK = 12, BIG_PICK = 2, ACE_PICK = 2;
   const CORE = BASIC.concat(expand(UNIT_POOL), expand(TRICK_POOL), expand(BIG_POOL), expand(ACE_POOL));
@@ -505,6 +539,20 @@
     }
     const r = tr(u.k, 'rut');
     if (r) { const h0 = s.hand[p].length; draw(s, p, r); s.log.push({ e: 'draw', p, n: s.hand[p].length - h0, uid: u.id }); }
+    {
+      let da = 0, dh = 0;
+      const own = []; for (let m = 0; m < LANES; m++) for (const v of s.lanes[m][p]) if (v !== u && v.k && v.hp > 0) own.push(v);
+      if (tr(u.k, 'tapket') || tr(u.k, 'tapketc')) da += own.length;
+      if (tr(u.k, 'tapket')) dh += own.length;
+      if (tr(u.k, 'daudan')) da += own.filter(v => CARDS[v.k] && CARDS[v.k].cls === 'thu').length;
+      if (tr(u.k, 'doanket') || tr(u.k, 'doanketh')) {
+        const set = {}; set[d.cls] = 1; for (const v of own) if (CARDS[v.k]) set[CARDS[v.k].cls] = 1;
+        const n = Object.keys(set).length;
+        if (tr(u.k, 'doanket')) da += n;
+        dh += n;
+      }
+      if (da || dh) { u.a += da; u.hp += dh; s.log.push({ e: 'grow', uid: u.id, a: da, h: dh, lane: lane, p, etb: 1 }); }
+    }
     const hc = tr(u.k, 'hoithanh');
     if (hc) { const h0 = s.hp[p]; s.hp[p] = Math.min(START_HP, s.hp[p] + hc); s.log.push({ e: 'mend', p, n: s.hp[p] - h0, uid: u.id }); }
   }
@@ -534,12 +582,20 @@
   function nowTargets(s, p, k) {
     const d = CARDS[k], out = [];
     if (!d || !d.now) return out;
-    if (d.now === 'inv') {
-      for (let l = 0; l < LANES; l++) for (const u of s.lanes[l][p]) if (u.k && u.hp > 0) out.push({ u, l });
+    if (d.now === 'draw') return out;
+    if (['inv', 'buff', 'move', 'reinf', 'mass'].indexOf(d.now) >= 0) {
+      for (let l = 0; l < LANES; l++) for (const u of s.lanes[l][p]) {
+        if (!u.k || u.hp <= 0) continue;
+        if (d.now === 'reinf' && !reinfLane(s, p, l)) continue;
+        if (d.now === 'move' && !moveDests(s, u, l).length) continue;
+        out.push({ u, l });
+      }
       return out;
     }
-    for (let l = 0; l < LANES; l++) for (const u of s.lanes[l][other(p)]) {
+    for (let l = 0; l < LANES; l++) { let first = true; for (const u of s.lanes[l][other(p)]) {
       if (u.hid || !u.k) continue;
+      if (d.now === 'wipeLane') { if (!first) continue; first = false; }
+      if (d.now === 'push' && !moveDests(s, u, l).length) continue;
       if (d.now === 'le2' || d.now === 'ge5') {
         const a = atkOf(s, u, l);
         if (d.now === 'le2' ? a > 2 : a < 5) continue;
@@ -547,8 +603,24 @@
       if (d.now === 'hp3' && u.hp > 3) continue;
       if (d.now === 'hp8' && u.hp < 8) continue;
       out.push({ u, l });
-    }
+    } }
     return out;
+  }
+  // Làn nhận Dân binh chi viện: làn của Lính được chọn, nếu đầy thì làn kề bên còn chỗ (không phải Biển). -1 nếu không có.
+  function reinfLane(s, p, l) {
+    for (const m of [l, l - 1, l + 1]) if (m >= 0 && m < LANES && m !== BIEN && used(s.lanes[m][p]) + 1 <= SLOTS) return m;
+    return -1;
+  }
+  // Các làn mà Lính u (đang ở làn from) có thể được chuyển sang: còn chỗ, đặt được (Biển chỉ nhận Thủy).
+  function moveDests(s, u, from) {
+    const r = [];
+    for (let l = 0; l < LANES; l++) {
+      if (l === from) continue;
+      if (!laneOk(u.k, l) && !has(u, 'thuy')) continue;
+      if (used(s.lanes[l][u.owner]) + u.sz > SLOTS) continue;
+      r.push(l);
+    }
+    return r;
   }
   // Lính mình có thể hy sinh cho Xả thân.
   function sacList(s, p) { const out = []; for (let l = 0; l < LANES; l++) for (const u of s.lanes[l][p]) if (u.k && u.hp > 0) out.push(u); return out; }
@@ -571,7 +643,12 @@
       } else if (d.t === 'trick' && d.now) {
         if (s.phase === 1) continue;
         const nt = nowTargets(s, p, c.k);
-        if (d.now === 'rand' || d.now === 'aoe') {
+        if (d.now === 'draw') {
+          const key = c.k + ':d';
+          if (!seen[key]) { seen[key] = 1; out.push({ t: 'trick', id: c.id, k: c.k, lane: -1 }); }
+          continue;
+        }
+        if (d.now === 'rand' || d.now === 'aoe' || d.now === 'mass' || d.now === 'wipeAll') {
           const key = c.k + ':r';
           if (nt.length && !seen[key]) { seen[key] = 1; out.push({ t: 'trick', id: c.id, k: c.k, lane: -1 }); }
           continue;
@@ -582,6 +659,14 @@
               const key = c.k + ':u' + x.u.id + ':' + su.id;
               if (seen[key]) continue; seen[key] = 1;
               out.push({ t: 'trick', id: c.id, k: c.k, lane: x.l, tgt: x.u.id, sac: su.id });
+            }
+            continue;
+          }
+          if (d.now === 'move' || d.now === 'push') {
+            for (const to of moveDests(s, x.u, x.l)) {
+              const key = c.k + ':u' + x.u.id + ':' + to;
+              if (seen[key]) continue; seen[key] = 1;
+              out.push({ t: 'trick', id: c.id, k: c.k, lane: x.l, tgt: x.u.id, to });
             }
             continue;
           }
@@ -619,7 +704,7 @@
     if (a.t === 'end') return s.winner === null;
     const c = s.hand[s.turn].find(x => x.id === a.id);
     if (!c) return false;
-    return legal(s).some(x => x.t === a.t && x.k === c.k && x.lane === a.lane && (x.tgt == null || x.tgt === a.tgt) && (x.sac == null || x.sac === a.sac));
+    return legal(s).some(x => x.t === a.t && x.k === c.k && x.lane === a.lane && (x.tgt == null || x.tgt === a.tgt) && (x.sac == null || x.sac === a.sac) && (x.to == null || x.to === a.to));
   }
 
   // Áp một hành động. Trả về true nếu hợp lệ. Giai đoạn 3 kết thúc thì tự Khai chiến.
@@ -653,10 +738,28 @@
       }
     } else if (a.t === 'trick' && d.now) {
       const nt = nowTargets(s, p, card.k);
-      const f = d.now === 'rand' ? nt[Math.floor(rnd(s) * nt.length)] : d.now === 'aoe' ? nt[0] : nt.find(x => x.u.id === a.tgt);
-      const e = { e: 'now', p, k: card.k, lane: f.l, uid: f.u.id, tk: f.u.k, kind: d.now };
+      const glob = d.now === 'aoe' || d.now === 'mass' || d.now === 'wipeAll';
+      const f = d.now === 'draw' ? null : d.now === 'rand' ? nt[Math.floor(rnd(s) * nt.length)] : glob ? nt[0] : nt.find(x => x.u.id === a.tgt);
+      const e = { e: 'now', p, k: card.k, lane: f ? f.l : -1, uid: f ? f.u.id : 0, tk: f ? f.u.k : null, kind: d.now };
       s.log.push(e);
-      if (d.now === 'inv') { f.u.tmp.inv = 1; }
+      if (d.now === 'draw') {
+        const h0 = s.hand[p].length; draw(s, p, d.dn); e.n = s.hand[p].length - h0;
+        if (d.foe) { const g0 = s.hand[other(p)].length; draw(s, other(p), d.foe); e.fn = s.hand[other(p)].length - g0; }
+      }
+      else if (d.now === 'mass') { e.uids = []; for (let l = 0; l < LANES; l++) for (const u of s.lanes[l][p]) if (u.k && u.hp > 0) { u.a += 1; u.hp += 1; e.uids.push(u.id); } }
+      else if (d.now === 'buff') { f.u.a += d.ba; f.u.hp += d.bh; e.ba = d.ba; e.bh = d.bh; }
+      else if (d.now === 'reinf') {
+        e.uids = [];
+        e.lanes = [];
+        for (let i = 0; i < 2; i++) { const m = reinfLane(s, p, f.l); if (m < 0) break; const u = makeUnit(s, 'danbinh', p, true); s.lanes[m][p].push(u); e.uids.push(u.id); e.lanes.push(m); }
+      }
+      else if (d.now === 'move' || d.now === 'push') {
+        const arr = s.lanes[f.l][f.u.owner]; arr.splice(arr.indexOf(f.u), 1); s.lanes[a.to][f.u.owner].push(f.u);
+        e.from = f.l; e.to = a.to; draw(s, p, 1);
+      }
+      else if (d.now === 'wipeLane') { e.uids = []; for (const u of s.lanes[f.l][other(p)]) if (!u.hid && u.k) { u.hp = 0; e.uids.push(u.id); } }
+      else if (d.now === 'wipeAll') { e.uids = []; for (let l = 0; l < LANES; l++) for (const u of s.lanes[l][other(p)]) if (!u.hid && u.k) { u.hp = 0; e.uids.push(u.id); } }
+      else if (d.now === 'inv') { f.u.tmp.inv = 1; }
       else if (d.now === 'aoe') { e.uids = []; e.dmg = d.dmg; for (const x of nt) { hurt(x.u, Math.max(0, d.dmg - armor(x.u))); e.uids.push(x.u.id); } }
       else if (d.now === 'frz') { f.u.frz = 1; }
       else if (d.now === 'cut') { f.u.a = Math.max(0, f.u.a - 2); }
@@ -1008,6 +1111,11 @@
     // 4. Dọn bàn.
     for (const p of [0, 1]) { for (const t of s.traps[p]) s.disc[p].push({ id: t.id, k: t.k }); s.traps[p] = []; }
     for (let l = 0; l < LANES; l++) for (const side of [0, 1]) for (const u of s.lanes[l][side]) { u.bonus = 0; u.tmp = {}; u.frz = 0; }
+    // Tăng tiến, Sinh sôi: Lính còn sống sau Khai chiến lớn thêm.
+    for (let l = 0; l < LANES; l++) for (const side of [0, 1]) for (const u of s.lanes[l][side]) {
+      const ga = has(u, 'tangtien') ? 1 : 0, gh = has(u, 'sinhsoi') ? 2 : 0;
+      if ((ga || gh) && u.hp > 0) { u.a += ga; u.hp += gh; s.log.push({ e: 'grow', uid: u.id, a: ga, h: gh, lane: l, p: side }); }
+    }
     if (s.winner !== null || checkWin(s)) return;
     s.round++;
     draw(s, 0, DRAW); draw(s, 1, DRAW);
