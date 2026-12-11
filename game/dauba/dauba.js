@@ -231,7 +231,7 @@
         hoathieu: { n: 'Hỏa thiêu', g: 'firewave', el: 'hoa', c: 0, xc: 1, burnAll: 2, r: 1 },
         muaten: { n: 'Mưa tên', g: 'arrows', el: 'moc', c: 0, xc: 1, d: 5, all: 1, r: 2 },
         tulinh: { n: 'Tụ linh', g: 'spiritorb', el: 'thuy', c: 0, xc: 1, draw: 1, heal: 4, r: 2 },
-        lieuchet: { n: 'Liều chết', g: 'scythe', el: 'vo', c: 0, xc: 1, d: 9, self: 2, r: 2 },
+        lieuchet: { n: 'Liều chết', g: 'scythe', el: 'vo', c: 0, xc: 1, d: 9, r: 2 },
         // linh hoạt: chạm lại thẻ = dùng cho địch, chạm Thạch Sanh = dùng cho bản thân (me)
         khiennem: { n: 'Khiên ném', g: 'throwshield', el: 'kim', c: 1, d: 7, me: { blk: 7 }, r: 1 },
         luathieng: { n: 'Lửa thiêng', g: 'holyfire', el: 'moc', c: 1, burn: 4, me: { heal: 7 }, r: 1 },
@@ -299,7 +299,7 @@
         lieunhin: { n: 'Liếc nhìn', g: 'binocs', el: 'vo', c: 0, draw: 1, r: 1 },
         giugiap: { n: 'Giữ thế', g: 'sandbag', el: 'tho', c: 0, blk: 3, r: 1 },
         got: { n: 'Gọt gỗ', g: 'whittle', el: 'moc', c: 0, str: 2, self: 1, exh: 1, r: 1 },
-        nhomlua: { n: 'Nhóm lửa', g: 'campfire', el: 'hoa', c: 0, en: 1, self: 3, r: 1 },
+        nhomlua: { n: 'Nhóm lửa', g: 'campfire', el: 'hoa', c: 0, en: 1, self: 1, r: 1 },
         batchuoc: { n: 'Bắt chước', g: 'mask', el: 'vo', c: 0, gen: 1, r: 1 },
         gaitam: { n: 'Gai tạm', g: 'cactus', el: 'tho', c: 0, thorns: 2, self: 1, exh: 1, r: 1 },
         tichy: { n: 'Tích ý', g: 'hourglass', el: 'vo', c: 0, nextEn: 1, self: 2, r: 1 },
@@ -310,11 +310,11 @@
         vutbo: { n: 'Vứt bỏ', g: 'trashbin', el: 'tho', c: 0, d: 6, discR: 1, r: 1 },
         // BÀI 4 NĂNG LƯỢNG: tốn cả lượt nên rất mạnh, mỗi lá định hướng một lối xây bộ bài (quét diện rộng, giáp cứng, bỏng, đóng băng, sức mạnh, rút bài, may rủi, cất bài).
         longvuong: { n: 'Long vương nổi giận', g: 'trident', el: 'thuy', c: 4, all: 1, d: 14, vulnAll: 2, weakAll: 3, r: 2 },
-        thienhoa: { n: 'Thiên hỏa', g: 'meteor', el: 'hoa', c: 4, all: 1, d: 8, burnAll: 7, r: 2 },
+        thienhoa: { n: 'Thiên hỏa', g: 'meteor', el: 'hoa', c: 4, all: 1, d: 11, burnAll: 9, r: 2 },
         thietbich: { n: 'Thiết bích', g: 'portcullis', el: 'kim', c: 4, blk: 28, armor: 2, r: 2 },
         hoisinh: { n: 'Hồi sinh', g: 'egg', el: 'moc', c: 4, heal: 50, regen: 3, maxhp: 6, gone: 1, r: 2 },
         bangha: { n: 'Băng hà', g: 'iceberg', el: 'thuy', c: 4, all: 1, d: 16, vulnAll: 1, weakAll: 2, freeze: 1, exh: 1, r: 2 },
-        cuongno: { n: 'Cuồng nộ', g: 'brokenchain', el: 'hoa', c: 4, d: 18, str: 6, self: 6, exh: 1, r: 2 },
+        cuongno: { n: 'Cuồng nộ', g: 'brokenchain', el: 'hoa', c: 4, d: 18, str: 6, self: 3, exh: 1, r: 2 },
         vantuong: { n: 'Vạn tượng', g: 'mandala', el: 'vo', c: 4, d: 10, blk: 10, draw: 3, en: 1, r: 2 },
         phanthan: { n: 'Phân thân', g: 'clones', el: 'kim', c: 4, d: 5, hits: 5, pierce: 1, vuln: 2, r: 2 },
         diaoai: { n: 'Địa lao', g: 'cage', el: 'tho', c: 4, all: 1, d: 15, vulnAll: 3, weakAll: 3, freeze: 1, gone: 1, r: 2 },
@@ -369,7 +369,7 @@
         mnuhoa: { n: 'Nụ hoa sắp nở', g: 'bud', el: 'moc', c: 0, free: 1, r: 1 },
         mtrobon: { n: 'Tro bón ruộng', g: 'ashpile', el: 'moc', c: 0, chainEl: 'hoa', r: 1 },
         mphanhoa: { n: 'Phấn hoa dẫn ong', g: 'pollen', el: 'moc', c: 1, d: 3, mark: 2, r: 1 },
-        mlieurui: { n: 'Liễu rủ', g: 'willow', el: 'moc', c: 1, blk: 2, dodge: 1, r: 1 },
+        mlieurui: { n: 'Liễu rủ', g: 'willow', el: 'moc', c: 1, dodge: 1, exh: 1, r: 1 },
         mlotxac: { n: 'Rắn lột xác', g: 'snakeskin', el: 'moc', c: 1, heal: 2, redraw: 1, purge: 1, r: 1 },
         mquachin: { n: 'Quả cuối mùa', g: 'ripefruit', el: 'moc', c: 1, d: 3, fin: 12, keep: 1, r: 1 },
         mnhandoi: { n: 'Mầm sinh đôi', g: 'twinsprout', el: 'moc', c: 1, heal: 2, copy: 1, r: 2 },
@@ -388,7 +388,7 @@
         tsongngam: { n: 'Sóng ngầm', g: 'undertow', el: 'thuy', c: 0, blk: 1, chainEl: 'kim', r: 1 },
         tmucphun: { n: 'Mực phun mù', g: 'inksquid', el: 'thuy', c: 1, d: 2, blind: 2, r: 1 },
         tphaotieu: { n: 'Phao tiêu', g: 'buoy', el: 'thuy', c: 1, d: 3, mark: 2, r: 1 },
-        tluotsong: { n: 'Lướt sóng', g: 'surfboard', el: 'thuy', c: 1, draw: 1, dodge: 1, r: 1 },
+        tluotsong: { n: 'Lướt sóng', g: 'surfboard', el: 'thuy', c: 2, draw: 1, dodge: 1, r: 1 },
         tgoinuoc: { n: 'Gội nước thiêng', g: 'washbasin', el: 'thuy', c: 1, blk: 6, purge: 1, r: 1 },
         tsongcuoi: { n: 'Con sóng cuối', g: 'lastwave', el: 'thuy', c: 1, d: 4, fin: 8, r: 1 },
         tthuyenchai: { n: 'Thuyền chài', g: 'fishboat', el: 'thuy', c: 2, blk: 7, free: 2, r: 1 },
@@ -420,12 +420,12 @@
         hbuanung: { n: 'Búa nung đỏ', g: 'redhammer', el: 'hoa', c: 3, d: 18, execHp: 30, r: 2 },
         hthangthien: { n: 'Pháo thăng thiên', g: 'skyrocket', el: 'hoa', c: 3, d: 15, fin: 14, r: 1 },
         hnungchay: { n: 'Nung chảy', g: 'crucible', el: 'hoa', c: 3, d: 12, eatVuln: 6, r: 2 },
-        hthienphao: { n: 'Thiên pháo đại hội', g: 'cannon', el: 'hoa', c: 4, burnAll: 3, bomb: { t: 3, d: 32, all: 1 }, r: 2 },
+        hthienphao: { n: 'Thiên pháo đại hội', g: 'cannon', el: 'hoa', c: 4, burnAll: 3, bomb: { t: 2, d: 32, all: 1 }, r: 2 },
         hlieumanh: { n: 'Ôm pháo xông trận', g: 'fusefist', el: 'hoa', c: 4, d: 34, self: 6, lowHp: 14, r: 2 },
         // --- bài mới: THỔ ---
         ochotda: { n: 'Hòn đá chốt', g: 'pebble', el: 'tho', c: 0, d: 2, fin: 4, r: 1 },
         ococmoc: { n: 'Cọc mốc', g: 'stake', el: 'tho', c: 1, d: 3, mark: 2, r: 1 },
-        onauhang: { n: 'Náu hang', g: 'cave', el: 'tho', c: 1, blk: 3, dodge: 1, r: 1 },
+        onauhang: { n: 'Náu hang', g: 'cave', el: 'tho', c: 1, blk: 3, dodge: 1, exh: 1, r: 1 },
         odatreo: { n: 'Đá treo vách', g: 'cliff', el: 'tho', c: 1, bomb: { t: 2, d: 11 }, r: 1 },
         odalap: { n: 'Lấp hố', g: 'pile', el: 'tho', c: 1, d: 4, exec: 10, r: 2 },
         ologom: { n: 'Lò nung gạch', g: 'brickoven', el: 'tho', c: 1, blk: 5, chainEl: 'hoa', r: 1 },
@@ -453,7 +453,7 @@
         vnuocbuoi: { n: 'Nước lá bưởi', g: 'pomelo', el: 'vo', c: 2, blk: 8, heal: 4, purge: 1, r: 1 },
         vlienhoan: { n: 'Liên hoàn kế', g: 'chainlinks', el: 'vo', c: 2, d: 7, perPlay: 5, r: 2 },
         vtiengvong: { n: 'Tiếng vọng', g: 'soulwisp', el: 'vo', c: 2, d: 7, perExh: 3, r: 1 },
-        vchaylang: { n: 'Chạy làng', g: 'footprints', el: 'vo', c: 2, draw: 1, dodge: 2, r: 1 },
+        vchaylang: { n: 'Chạy làng', g: 'footprints', el: 'vo', c: 2, draw: 1, dodge: 1, r: 1 },
         vmocau: { n: 'Móc câu', g: 'hook', el: 'vo', c: 2, d: 6, hits: 2, mark: 2, r: 2 },
         vluoivet: { n: 'Lưới vét', g: 'fishnet', el: 'vo', c: 2, d: 7, lowHp: 6, exec: 20, bounty: 30, r: 2 },
         vruongbau: { n: 'Rương châu báu', g: 'chest', el: 'vo', c: 3, d: 16, perGold: 8, bounty: 40, exh: 1, r: 1 },
@@ -502,10 +502,22 @@
         spsam: { n: 'Sấm Thiên Lôi', g: 'sp_sam', el: 'kim', c: 4, d: 40, pierce: 1, weak: 2, sp: 1, r: 2 },
         // ===== BÀI KÍCH HOẠT KHI RÚT (dr): tự phát hiệu ứng ngay khi được rút lên tay, không đánh được (chiếm một chỗ trên tay đến hết lượt) =====
         //  Mỗi lá một lõi riêng. Phổ thông ~ một lá 1 năng lượng yếu, hiếm ~ một lá 2 năng lượng, vì không tốn năng lượng nhưng chiếm chỗ trên tay.
+        // --- bài mới 12/2026: lấp chỗ thiếu của hành Hỏa (bỏng không tự mất máu), thẻ thường giá 4 và thẻ theo truyện Thạch Sanh ---
+        hlorenlua: { n: 'Lò rèn lửa', g: 'c_lorenlua', el: 'hoa', c: 1, d: 6, burn: 3, r: 1 },
+        hthieurung: { n: 'Thiêu rừng', g: 'c_thieurung', el: 'hoa', c: 2, burnAll: 4, blk: 5, r: 1 },
+        htanlua: { n: 'Than hồng', g: 'c_thanhong', el: 'hoa', c: 0, burn: 3, exh: 1, r: 1 },
+        hthanhlua: { n: 'Thành lửa', g: 'c_thanhlua', el: 'hoa', c: 4, blk: 18, burnAll: 6, r: 1 },
+        mrungxanh: { n: 'Rừng thiêng', g: 'c_rungthieng', el: 'moc', c: 4, heal: 8, regen: 4, blk: 12, r: 1 },
+        mgocda: { n: 'Gốc đa che chở', g: 'c_gocda', el: 'moc', c: 1, blk: 4, regen: 1, r: 1 },
+        vbuaxa: { n: 'Búa xả củi', g: 'c_buaxa', el: 'vo', c: 2, d: 16, weak: 1, r: 1 },
+        kcungvang: { n: 'Mũi tên vàng', g: 'c_tenvang', el: 'kim', c: 2, d: 8, hits: 2, pierce: 1, vuln: 2, r: 2 },
+        ttiengdan: { n: 'Khúc đàn hàng binh', g: 'c_khucdan', el: 'thuy', c: 2, weakAll: 1, sapAll: 1, blk: 4, exh: 1, r: 2 },
+        tnieucom: { n: 'Cơm đãi quân', g: 'c_comdai', el: 'tho', c: 1, heal: 5, blk: 5, draw: 1, gone: 1, r: 2 },
+        kchemchan: { n: 'Chém Chằn tinh', g: 'c_chemchan', el: 'kim', c: 3, d: 22, vuln: 2, r: 2 },
         drsuong: { n: 'Sương sớm', g: 'dr_suong', el: 'thuy', c: 0, dr: { heal: 9 }, r: 1 },
         drlasen: { n: 'Lá sen', g: 'dr_lasen', el: 'moc', c: 0, dr: { blk: 9 }, r: 1 },
         drset: { n: 'Sét ngầm', g: 'dr_set', el: 'kim', c: 0, dr: { d: 5 }, r: 1 },
-        drhuong: { n: 'Hương trầm', g: 'dr_huong', el: 'tho', c: 0, dr: { regen: 4 }, r: 1 },
+        drhuong: { n: 'Hương trầm', g: 'dr_huong', el: 'tho', c: 0, dr: { regen: 3 }, r: 1 },
         drgai: { n: 'Gai tre', g: 'dr_gai', el: 'moc', c: 0, dr: { thorns: 3 }, r: 1 },
         drgio: { n: 'Gió độc', g: 'dr_gio', el: 'thuy', c: 0, dr: { sapAll: 1 }, r: 1 },
         drkhoi: { n: 'Khói lam', g: 'dr_khoi', el: 'vo', c: 0, dr: { blindAll: 1 }, r: 1 },
@@ -990,6 +1002,10 @@
         trongcom: { n: 'Trống Cơm', g: 'rl_trongcom', col: '#c98a4a', r: 0, d: 'Lá bài đầu tiên bạn đánh mỗi lượt +3 sát thương.', u: 'Lá bài đầu tiên bạn đánh mỗi lượt +6 sát thương.' },
         hugao: { n: 'Hũ Gạo', g: 'rl_hugao', col: '#e8c898', r: 1, d: 'Cuối lượt còn năng lượng: nhận 3 giáp cho mỗi điểm còn lại.', u: 'Cuối lượt còn năng lượng: nhận 5 giáp cho mỗi điểm còn lại.' },
         xaobai: { n: 'Bộ Bài Cũ', g: 'rl_xaobai', col: '#e8d8b0', r: 1, d: 'Mỗi lần chồng bài được xáo lại: hồi 5 máu.', u: 'Mỗi lần chồng bài được xáo lại: hồi 9 máu.' },
+        // --- báu vật mới 12/2026: theo truyện Thạch Sanh ---
+        danthan: { n: 'Đàn Long Cung', g: 'rl_danthan', col: '#ffd86a', r: 2, d: 'Đầu mỗi trận, mọi kẻ địch bị Yếu đuối 1. Kẻ địch thường còn dưới 20% máu sẽ bỏ chạy (tính như bị hạ).', u: 'Đầu mỗi trận, mọi kẻ địch bị Yếu đuối 2. Kẻ địch thường còn dưới 25% máu sẽ bỏ chạy (tính như bị hạ).' },
+        nieucom: { n: 'Niêu Cơm Thần', g: 'rl_nieucom', col: '#e8c898', r: 1, d: 'Thắng trận: hồi 4 máu. Ở lửa trại hồi thêm 10% máu, kể cả khi chọn nâng cấp.', u: 'Thắng trận: hồi 6 máu. Ở lửa trại hồi thêm 15% máu, kể cả khi chọn nâng cấp.' },
+        cungvang: { n: 'Cung Vàng', g: 'rl_cungvang', col: '#ffd25a', r: 1, d: 'Lá bài tấn công đầu tiên mỗi trận gây gấp đôi sát thương.', u: 'Hai lá bài tấn công đầu tiên mỗi trận gây gấp đôi sát thương.' },
         xuco: { n: 'Đồng Xu Cổ', g: 'oldcoin', col: '#ffe27a', r: 1, d: 'Bài May rủi +10% tỉ lệ may.', u: 'Bài May rủi +20% tỉ lệ may.' },
     };
     const hasR = k => R && R.relics.includes(k);
@@ -1033,7 +1049,7 @@
         malai: { n: 'Ma lai', a: 'lai', el: 'hoa', hp: 34, tr: { breaker: 1 }, mv: [{ k: 'atk', v: 9 }, { k: 'atk', v: 6, hits: 2 }] },
         gau: { n: 'Gấu ngựa', a: 'bear', el: 'moc', hp: 70, mv: [{ k: 'atk', v: 14 }, { k: 'blk', v: 8 }, { k: 'atk', v: 16 }] },
         moctinh: { n: 'Mộc tinh', a: 'sprout', el: 'moc', hp: 32, tr: { mend: 6 }, mv: [{ k: 'atk', v: 5 }, { k: 'blk', v: 8 }] },
-        haba: { n: 'Hà bá', a: 'haba', el: 'thuy', hp: 130, elite: 1, tr: { shell: 8 }, mv: [{ k: 'atk', v: 6 }, { k: 'summon', u: 'ong' }, { k: 'atk', v: 5, hits: 2 }, { k: 'blk', v: 14 }] },
+        haba: { n: 'Hà bá', a: 'haba', el: 'thuy', hp: 110, elite: 1, tr: { shell: 4 }, mv: [{ k: 'atk', v: 9 }, { k: 'summon', u: 'ong' }, { k: 'atk', v: 6, hits: 2 }, { k: 'blk', v: 10 }] },
         ranhoa: { n: 'Rắn lửa', a: 'snake', hue: -100, el: 'hoa', hp: 34, tr: { resist: 'hoa' }, mv: [{ k: 'atk', v: 6 }, { k: 'deb', vuln: 1 }, { k: 'atk', v: 11 }] },
         soibang: { n: 'Sói tuyết', a: 'wolf', hue: 170, el: 'thuy', hp: 36, tr: { evade: 1 }, mv: [{ k: 'atk', v: 6 }, { k: 'atk', v: 4, hits: 2 }, { k: 'atk', v: 9 }] },
         ruavang: { n: 'Rùa vàng', a: 'turtle', hue: 50, el: 'kim', hp: 62, tr: { armor: 2, shell: 4 }, mv: [{ k: 'blk', v: 8 }, { k: 'atk', v: 8 }, { k: 'atk', v: 10 }] },
@@ -1041,20 +1057,27 @@
         quylam: { n: 'Quỷ lam', a: 'demon', hue: 190, el: 'thuy', hp: 41, tr: { resist: 'thuy', thorns: 2 }, mv: [{ k: 'atk', v: 8 }, { k: 'deb', weak: 1, vuln: 1 }, { k: 'atk', v: 11 }] },
         ongchua: { n: 'Ong chúa', a: 'wasp', hue: -20, el: 'moc', hp: 27, tr: { rally: 2 }, mv: [{ k: 'summon', u: 'ong' }, { k: 'atk', v: 4, hits: 3 }] },
         cutinh: { n: 'Cú tinh', a: 'owl', hue: 250, el: 'thuy', hp: 74, elite: 1, tr: { evade: 1, mend: 4 }, mv: [{ k: 'deb', weak: 2, vuln: 2 }, { k: 'atk', v: 12 }, { k: 'atk', v: 6, hits: 2 }] },
-        hovang: { n: 'Hổ vàng tinh', a: 'tiger', hue: 25, el: 'kim', hp: 82, elite: 1, tr: { grow: 2, armor: 1 }, mv: [{ k: 'atk', v: 11 }, { k: 'atk', v: 7, hits: 2 }, { k: 'atk', v: 16 }] },
+        hovang: { n: 'Hổ vàng tinh', a: 'tiger', hue: 25, el: 'kim', hp: 90, elite: 1, tr: { grow: 1, armor: 1 }, mv: [{ k: 'atk', v: 10 }, { k: 'atk', v: 6, hits: 2 }, { k: 'atk', v: 14 }] },
         chan: { n: 'Chằn tinh', a: 'ogre', el: 'tho', hp: 74, elite: 1, tr: { enrage: 1 }, mv: [{ k: 'atk', v: 11 }, { k: 'buff', str: 2 }, { k: 'atk', v: 14 }] },
         thuyq: { n: 'Thủy quái', a: 'octo', el: 'thuy', hp: 68, elite: 1, tr: { regen: 4 }, mv: [{ k: 'atk', v: 10 }, { k: 'blk', v: 12 }, { k: 'atk', v: 17 }] },
         phap: { n: 'Phù thủy', a: 'mage', el: 'hoa', hp: 52, elite: 1, mv: [{ k: 'summon', u: 'madoi' }, { k: 'atk', v: 7, curse: 1 }, { k: 'atk', v: 12 }, { k: 'summon', u: 'bolua' }] },
         nhen: { n: 'Nhện tinh', a: 'spider', el: 'moc', hp: 62, elite: 1, tr: { thorns: 3 }, mv: [{ k: 'deb', weak: 2 }, { k: 'atk', v: 8, hits: 2 }, { k: 'atk', v: 15 }] },
         dieuhau: { n: 'Diều hâu săn', a: 'eagle', hue: -60, el: 'moc', hp: 40, mv: [{ k: 'atk', v: 7 }, { k: 'deb', crit: 1 }, { k: 'atk', v: 5, hits: 2 }] },
         phapbong: { n: 'Pháp sư bóng', a: 'mage', hue: 160, el: 'thuy', hp: 70, elite: 1, mv: [{ k: 'deb', crit: 2, weak: 1 }, { k: 'atk', v: 8, hits: 2 }, { k: 'blk', v: 12 }, { k: 'atk', v: 14 }] },
+        // --- quái mới 12/2026: theo truyện Thạch Sanh ---
+        lythong: { n: 'Lý Thông', a: 'lythong', el: 'kim', hp: 70, elite: 1, tr: { evade: 1 }, mv: [{ k: 'deb', curse: 2 }, { k: 'atk', v: 12 }, { k: 'blk', v: 10 }, { k: 'atk', v: 7, hits: 2 }] },
+        melythong: { n: 'Mẹ Lý Thông', a: 'ghost', hue: 300, el: 'tho', hp: 32, tr: { mend: 6 }, mv: [{ k: 'blk', v: 8 }, { k: 'atk', v: 5 }, { k: 'deb', weak: 1 }] },
+        linhch: { n: 'Lính chư hầu', a: 'linhch', el: 'kim', hp: 26, tr: { rally: 1 }, mv: [{ k: 'atk', v: 8 }, { k: 'blk', v: 6 }, { k: 'atk', v: 5, hits: 2 }] },
+        honchan: { n: 'Hồn Chằn tinh', a: 'ogre', hue: 80, el: 'tho', hp: 36, tr: { evade: 1 }, mv: [{ k: 'atk', v: 10 }, { k: 'deb', weak: 1 }, { k: 'atk', v: 6, hits: 2 }] },
+        hondb: { n: 'Hồn Đại bàng', a: 'eagle', hue: 150, el: 'kim', hp: 30, tr: { evade: 1 }, mv: [{ k: 'atk', v: 5, hits: 2 }, { k: 'atk', v: 9 }] },
         // trùm có cơ chế riêng
-        quythach: { n: 'Quy thạch', a: 'turtle', hue: 30, el: 'tho', hp: 110, boss: 1, tr: { bulwark: 18 }, mv: [{ k: 'atk', v: 0 }] },
+        quythach: { n: 'Quy thạch', a: 'turtle', hue: 30, el: 'tho', hp: 110, boss: 1, tr: { bulwark: 15 }, mv: [{ k: 'atk', v: 0 }] },
         nguuma: { n: 'Ngưu ma vương', a: 'buffalo', hue: -35, el: 'hoa', hp: 140, boss: 1, tr: { phase: 1 }, mv: [{ k: 'atk', v: 10 }, { k: 'blk', v: 14 }, { k: 'atk', v: 7, hits: 2 }],
             mv2: [{ k: 'atk', v: 6, hits: 3 }, { k: 'buff', str: 3 }, { k: 'atk', v: 22 }] },
         bachcot: { n: 'Bạch cốt tinh', a: 'lai', hue: 180, el: 'kim', hp: 100, boss: 1, tr: { revive: 1 }, mv: [{ k: 'deb', crit: 2 }, { k: 'atk', v: 8, hits: 2 }, { k: 'atk', v: 6, weak: 1 }, { k: 'blk', v: 12 }, { k: 'atk', v: 18 }] },
         thuytinh: { n: 'Thủy Tinh', a: 'loong', hue: -50, el: 'thuy', hp: 125, boss: 1, tr: { charge: 26 }, mv: [{ k: 'atk', v: 8, hits: 2 }, { k: 'charge' }, { k: 'atk', v: 30, big: 1 }, { k: 'blk', v: 14 }, { k: 'atk', v: 10 }, { k: 'charge' }, { k: 'atk', v: 30, big: 1 }] },
         chua: { n: 'Chằn tinh chúa', a: 'ogreking', el: 'tho', hp: 115, boss: 1, tr: { armor: 1, enrage: 1 }, mv: [{ k: 'atk', v: 9 }, { k: 'blk', v: 12 }, { k: 'atk', v: 6, hits: 2 }, { k: 'atk', v: 15 }] },
+        daibangtinh: { n: 'Đại bàng tinh', a: 'eagle', hue: 200, el: 'kim', hp: 120, boss: 1, tr: { evade: 1 }, mv: [{ k: 'atk', v: 5, hits: 3 }, { k: 'summon', u: 'qua' }, { k: 'deb', vuln: 1 }, { k: 'atk', v: 18 }] },
         ho: { n: 'Hồ ly chín đuôi', a: 'ninefox', el: 'hoa', hp: 135, boss: 1, tr: { evade: 1 }, mv: [{ k: 'atk', v: 5, hits: 3 }, { k: 'deb', weak: 1, vuln: 1, curse: 1 }, { k: 'blk', v: 14 }, { k: 'atk', v: 21 }] },
     };
     const TRAITS = {
@@ -1084,13 +1107,14 @@
     const FIGHTS_B = [['bangd'], ['rua', 'bolua'], ['trau'], ['cayma', 'madoi'], ['doi', 'nhim'], ['tuongda'], ['matroi', 'matroi', 'madoi'], ['nghe', 'qua'], ['luong'],
         ['cop', 'qua', 'qua'], ['quy', 'matroi'], ['bun', 'coc', 'ran'], ['nghe', 'bolua', 'madoi'], ['cop', 'cayma'],
         ['ret', 'ong'], ['casau'], ['khidot', 'ong'], ['malai', 'matroi'], ['gau'], ['voida', 'moctinh', 'bolua'], ['casau', 'moctinh'], ['malai', 'ret'],
-        ['ranhoa', 'ongchua'], ['soibang', 'soibang'], ['ruavang'], ['hotrang', 'qua'], ['quylam', 'ongchua', 'ong'], ['ranhoa', 'soibang'], ['dieuhau'], ['dieuhau', 'qua']];
-    const ELITES = [['chan'], ['thuyq'], ['phap'], ['nhen'], ['mangxa'], ['dalinh'], ['haba'], ['cutinh'], ['hovang'], ['phapbong']];
+        ['ranhoa', 'ongchua'], ['soibang', 'soibang'], ['ruavang'], ['hotrang', 'qua'], ['quylam', 'ongchua', 'ong'], ['ranhoa', 'soibang'], ['dieuhau'], ['dieuhau', 'qua'],
+        ['linhch', 'linhch', 'linhch'], ['honchan', 'hondb']];
+    const ELITES = [['chan'], ['thuyq'], ['phap'], ['nhen'], ['mangxa'], ['dalinh'], ['haba'], ['cutinh'], ['hovang'], ['phapbong'], ['melythong', 'lythong']];
     // mỗi vòng 8 tầng, gặp gỡ cố định theo vị trí; hành trình không giới hạn
     const RARE = .2; // tỉ lệ gặp sự kiện nâng cấp cổ vật
     const CYC = 8, POS = ['fight', 'fight', 'elite?', 'shop', 'elite?', 'event', 'rest', 'boss'];
     const tierOf = s => Math.floor(s / CYC);
-    const BOSS_A = ['chua', 'quythach', 'nguuma'], BOSS_B = ['ho', 'bachcot', 'thuytinh'];
+    const BOSS_A = ['chua', 'quythach', 'nguuma', 'daibangtinh'], BOSS_B = ['ho', 'bachcot', 'thuytinh'];
     function bossFor(tier) { const b = pick(tier % 2 ? BOSS_B : BOSS_A); if (tier >= 2)
         return tier % 2 ? ['matroi', b] : ['qua', b, 'qua']; return [b]; }
     // ================= VẼ (canvas 2D) =================
@@ -6756,6 +6780,10 @@
         freeze: () => { const v = damp('fz', .05); [2637, 2093, 1760, 1319].forEach((f, i) => tone(f, .35, { type: 'triangle', vol: .03 * v, at: i * .045, wet: .6 })); nz(.4, { vol: .08 * v, f: 6000, type: 'highpass' }); },
         zap: () => { nz(.35, { vol: .3, f: 2400, q: .5 }); tone(60, .5, { type: 'sawtooth', vol: .08, slide: .5, lp: 600 }); for (let i = 0; i < 6; i++)
             nz(.015, { vol: .2, f: rand(3000, 7000), q: 5, at: rand(0, .25) }); },
+        // gảy đàn ngũ cung (Đàn Long Cung đầu trận), tiếng chân chạy xa dần (kẻ địch bỏ chạy)
+        dan: () => { [0, 2, 4, 5, 7].forEach((i, j) => pluck(note(i + 3), j * .09, .05, 1.1)); },
+        flee: () => { for (let i = 0; i < 5; i++)
+            nz(.05, { vol: .14 * (1 - i * .16), f: 700 - i * 60, q: 2, at: i * .11 }); tone(520, .35, { type: 'triangle', vol: .04, slide: 1.6, at: .05 }); },
         die: () => { const v = damp('die', .08); tone(300, .5, { type: 'triangle', vol: .07 * v, slide: .3, wet: .4 }); nz(.45, { vol: .2 * v, f: 1200, f2: 200, type: 'lowpass' }); },
         boom: () => { tone(55, .7, { vol: .35, slide: .5 }); nz(.8, { vol: .4, f: 900, f2: 120, type: 'lowpass' }); nz(.15, { vol: .25, f: 3000 }); buzz(40); },
         revive: () => { [0, 2, 4, 7].forEach((k, i) => tone(note(k + 3), .5, { type: 'triangle', vol: .04, at: i * .08, wet: .6 })); },
@@ -7038,6 +7066,11 @@
         if (hasR('mo'))
             C.foes.forEach(f => { if (!f.tr.ward)
                 f.weak += rv('mo', 1, 2); });
+        if (hasR('danthan')) {
+            C.foes.forEach(f => { if (!f.tr.ward)
+                f.weak += rv('danthan', 1, 2); });
+            setTimeout(() => SFX.dan(), 300);
+        }
         if (hasR('quat'))
             C.foes.forEach(f => { f.burn += rv('quat', 3, 6); });
         if (hasR('khan') && R.hp < R.max / 2)
@@ -7376,6 +7409,8 @@
             v += rv('kim', 2, 4);
         if (c.el === 'tho')
             v += rv('tho', 2, 3);
+        if (hasR('cungvang') && (C.cvN || 0) < rv('cungvang', 1, 2))
+            v *= 2;
         if (C.weak > 0)
             v = Math.floor(v * .75);
         return Math.max(0, Math.floor(v * elMul(c.el, tgt)));
@@ -7490,6 +7525,8 @@
         }
         if (f.hp <= 0 && !f.dead)
             foeDied(f, p);
+        else
+            fleeCheck(f, p);
         return real;
     }
     function foeDied(f, p) {
@@ -7547,6 +7584,35 @@
             fxText(p.x, p.y - 50, 'Phân thân!', '#ffe0a8');
             spawn(f.tr.split, 2);
         }
+    }
+    // Đàn Long Cung: kẻ địch thường gần chết thì bỏ chạy, tính như bị hạ (không hồi sinh, không nổ, không phân thân, đồng đội không hăng máu)
+    function fleeCheck(f, p) {
+        const d0 = FOES[f.k];
+        if (!hasR('danthan') || f.dead || f.hp <= 0 || d0.boss || d0.elite || f.hp > f.max * rv('danthan', .2, .25))
+            return false;
+        f.dead = true;
+        f.fled = true;
+        f.hp = 0;
+        if (hasR('vangtroi')) {
+            R.gold += rv('vangtroi', 4, 8);
+        }
+        if (hasR('lenhco') && C && !C.over) {
+            C.energy += 1;
+            if (upR('lenhco'))
+                drawCards(1);
+        }
+        if (hasR('nhan') && R.hp > 0) {
+            const v = Math.min(rv('nhan', 3, 5), R.max - R.hp);
+            if (v > 0) {
+                R.hp += v;
+                const q = center($('heroCv'));
+                fxText(q.x, q.y - 40, '+' + v, '#7dff9a');
+            }
+        }
+        SFX.flee();
+        fxText(p.x, p.y - 70, 'Bỏ chạy!', '#ffd86a', true);
+        fxRing(p.x, p.y, '#ffd86a', 70);
+        return true;
     }
     function spawn(k, n) {
         C.foes = C.foes.filter(x => !x.dead);
@@ -7984,6 +8050,11 @@
                         dealt += hurtFoe(f, f.hp + 999, true, c.el, true);
                     }
                 }
+            if (hasR('cungvang') && (C.cvN || 0) < rv('cungvang', 1, 2)) {
+                const q = center($('heroCv'));
+                fxText(q.x, q.y - 70, 'Cung Vàng: gấp đôi!', '#ffd25a', true);
+            }
+            C.cvN = (C.cvN || 0) + 1;
             if (c.bounty) {
                 const k = [...aliveB].filter(f => f.dead).length;
                 if (k) {
@@ -8442,6 +8513,11 @@
                         break;
                     continue;
                 }
+                if (fleeCheck(f, q)) {
+                    render();
+                    await wait(400);
+                    continue;
+                }
                 await wait(250);
             }
             if (f.tr.mend) {
@@ -8483,7 +8559,7 @@
                 }
                 if (f.rest === 1) {
                     f.rest = 0;
-                    f.bw = Math.round(f.bw * 1.3);
+                    f.bw = Math.round(f.bw * 1.15);
                     f.blk = f.bw;
                     SFX.blk();
                     fxShieldOn(q.x, q.y, '#c99556');
@@ -8726,7 +8802,7 @@
         R.gold += g;
         if (hasR('bau') && R.hp < R.max / 2)
             R.hp = Math.min(R.max, R.hp + rv('bau', 10, 18));
-        R.hp = Math.min(R.max, R.hp + rv('moc', 5, 9) + Math.round(R.max * rv('amthuoc', .06, .1)));
+        R.hp = Math.min(R.max, R.hp + rv('moc', 5, 9) + rv('nieucom', 4, 6) + Math.round(R.max * rv('amthuoc', .06, .1)));
         if (t === 'boss')
             R.hp = Math.min(R.max, R.hp + Math.round(R.max * .35));
         R.at = { t: 'reward', k: t };
@@ -8831,8 +8907,9 @@
             show('over'); }, 700);
     }
     // ---------- Lửa trại / chợ / kỳ ngộ ----------
-    $('bHeal').onclick = () => { R.hp = Math.min(R.max, R.hp + Math.round(R.max * (.3 + rv('chieu', .15, .25)))); SFX.heal(); toast('Đã hồi máu'); stageDone(); };
-    $('bUpg').onclick = () => openPicker('NÂNG CẤP', 'Chọn một lá bài để nâng cấp.', c => !c.up && !CARDS[c.k].curse, ci => { ci.up = true; SFX.buy(); toast('Đã nâng cấp ' + CARDS[ci.k].n); stageDone(); }, () => show('rest'), true);
+    $('bHeal').onclick = () => { R.hp = Math.min(R.max, R.hp + Math.round(R.max * (.3 + rv('chieu', .15, .25) + rv('nieucom', .1, .15)))); SFX.heal(); toast('Đã hồi máu'); stageDone(); };
+    $('bUpg').onclick = () => openPicker('NÂNG CẤP', 'Chọn một lá bài để nâng cấp.', c => !c.up && !CARDS[c.k].curse, ci => { ci.up = true; SFX.buy(); toast('Đã nâng cấp ' + CARDS[ci.k].n); if (hasR('nieucom'))
+        R.hp = Math.min(R.max, R.hp + Math.round(R.max * rv('nieucom', .1, .15))); stageDone(); }, () => show('rest'), true);
     function openShop() {
         mode = 'busy';
         $('shopH').textContent = 'CHỢ PHIÊN';
@@ -9119,7 +9196,7 @@
         if (f.frozen)
             return `<span class="f">${ic('snow')}</span>`;
         if (f.tr.bulwark)
-            return f.rest === 2 ? `<span class="d">${ic('zz')}</span>` : f.rest === 1 ? `<span class="b">${ic('blk')}</span>${Math.round(f.bw * 1.3)}` : `<span class="a">${ic('atk')}</span>${bwAtk(f)}`;
+            return f.rest === 2 ? `<span class="d">${ic('zz')}</span>` : f.rest === 1 ? `<span class="b">${ic('blk')}</span>${Math.round(f.bw * 1.15)}` : `<span class="a">${ic('atk')}</span>${bwAtk(f)}`;
         const m = moveOf(f);
         if (m.big && f.stag)
             return `<span class="f">${ic('zz')}</span>`;
