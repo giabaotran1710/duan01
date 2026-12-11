@@ -2,7 +2,7 @@
 
 ## Giữ nguyên
 - 5 làn (Núi, 3 Đồng bằng, Biển), mỗi làn 2 ô mỗi bên; 4 giai đoạn mỗi vòng (Xuất quân → Bày trận → Kế hiểm → Khai chiến), đổi vai tấn công/phòng thủ.
-- Quân lệnh cộng dồn theo số vòng; Thành 20 máu; 10 vòng; Mưu đặt úp; AI 4 mức không nhìn trộm bài.
+- Quân lệnh cộng dồn theo số vòng (tối đa 10 mỗi vòng); Thành 20 máu; không giới hạn vòng (bản 4); Mưu đặt úp; AI 4 mức không nhìn trộm bài.
 
 ## Mượn từ PvZ Heroes (viết lại theo chủ đề võ tướng, không dùng tên/hình của PvZ)
 | PvZH | Võ đài thẻ |
@@ -42,3 +42,11 @@ Quân lệnh cộng dồn (vòng n nhận n, không dùng thì giữ lại), nê
 16. Kiếm thánh (Bất khuất) sống lại 1 máu đúng một lần.
 17. Sơn Thần hồi 5 máu Thành; Nguyên soái cho Lính mình mọi làn +1 Công và rút 1 lá.
 18. Hỏa tiễn trận gây 3 sát thương mọi Lính địch ở làn chọn và hai làn kề (Giáp có tác dụng); Thiên la địa võng đóng băng và trừ 2 máu ở ba làn, rút 2 lá.
+
+## Bản 4 (12/2026): bỏ giới hạn 10 vòng
+Người chơi muốn đánh tới khi một bên thua. Đổi:
+- Bỏ luật "hết 10 vòng thì ai nhiều máu hơn thắng".
+- Quân lệnh mỗi vòng nhận bằng số vòng nhưng tối đa 10 (`INCOME_MAX`), để át chủ bài 9–11 không thành mỗi vòng một lá ở ván dài.
+- **Thành hao mòn** từ vòng 15 (`SIEGE_ROUND`): đầu mỗi vòng cả hai Thành mất 1, 2, 3... máu, không qua Khiên. Ván hai bên cùng thủ chặt vẫn có hồi kết. Cùng sụp: bên ít máu hơn thua, bằng thì bên vừa tấn công thua.
+- Đấu máy: máy dùng cùng Chủ tướng với người chơi.
+

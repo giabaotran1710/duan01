@@ -47,7 +47,7 @@ function cardStats(n, lv) {
     const g0 = G[i % 4], g1 = G[Math.floor(i / 4) % 4];
     const rec = [], t = Date.now();
     const s = play(i * 104729 + (+process.env.SEED || 17), lv, lv, [g0, g1], rec);
-    ms += Date.now() - t; rounds += Math.min(s.round, V.MAX_ROUND);
+    ms += Date.now() - t; rounds += s.round;
     if (g0 !== g1) for (const [g, p] of [[g0, 0], [g1, 1]]) { gp[g] = (gp[g] || 0) + 1; if (s.winner === p) gw[g] = (gw[g] || 0) + 1; }
     const ace = [false, false];
     for (const p of [0, 1]) for (const k of new Set(s.list[p])) { (card[k] = card[k] || { inDeck: 0, played: 0, win: 0, games: 0, round: 0 }).inDeck++; }

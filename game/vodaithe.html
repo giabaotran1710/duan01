@@ -355,7 +355,7 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
   <div class="modal" id="mEnd"><div class="sheet result" id="endBody"></div></div>
 </div>
 
-<script src="vodaithe/vodaithe-core.js?v=6"></script>
+<script src="vodaithe/vodaithe-core.js?v=7"></script>
 <script src="vodaithe/vodaithe-ai.js?v=6"></script>
 <script src="vodaithe/vodaithe-art.js?v=4"></script>
 <script>
@@ -542,7 +542,8 @@ function show(id) { for (const x of document.querySelectorAll('.screen')) x.clas
   const row = k => '<div>' + artImg(k, '') + '<span><b>' + C[k].n + '</b> (' + C[k].c + ')' + (C[k].t === 'unit' ? ' · ' + C[k].a + ' Công / ' + C[k].h + ' Máu' : '') + '. ' + cardText(k) + '</span></div>';
   const owner = k => { for (const g of V.GEN_KEYS) if (GEN[g].sig.indexOf(k) >= 0) return GEN[g].n; return ''; };
   $('helpBody').innerHTML = '<button class="close" data-close aria-label="Đóng hướng dẫn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Cách chơi</h2>' +
-    '<p>Phá Thành đối thủ (20 máu) trước. Thành về 0 là ván kết thúc ngay, các đòn còn lại không đánh nữa. Hết 10 vòng chưa ai thua thì ai còn nhiều máu hơn thắng; bằng máu thì ai còn nhiều Lính hơn thắng; vẫn bằng thì bên đi sau thắng.</p>' +
+    '<p>Phá Thành đối thủ (20 máu) trước. Thành về 0 là ván kết thúc ngay, các đòn còn lại không đánh nữa. Không giới hạn vòng: đánh tới khi một bên thua.</p>' +
+    '<p><b>Thành hao mòn</b>: từ vòng ' + V.SIEGE_ROUND + ', đầu mỗi vòng cả hai Thành mất máu, vòng đầu 1, sau đó 2, 3... (Khiên không đỡ). Cùng sụp một lúc thì bên ít máu hơn thua; bằng nhau thì bên vừa tấn công thua.</p>' +
     '<h3>Chủ tướng và Tuyệt kỹ</h3>' +
     '<p>Mỗi bên chọn một Chủ tướng. Tướng có 2 loại thẻ riêng trong bộ bài và 4 Tuyệt kỹ. Vào trận bạn có sẵn 1 Tuyệt kỹ. Tuyệt kỹ giá 1 Quân lệnh, dùng ngay trong bất kỳ giai đoạn nào của mình.</p>' +
     V.GEN_KEYS.map(g => '<div class="gl">' + seal(g) + '<span><b>' + GEN[g].n + '</b>: ' + GEN[g].tag + '. Tuyệt kỹ: ' + GEN[g].sp.map(k => '<b>' + C[k].n + '</b> (' + C[k].txt.replace(/\.$/, '') + ')').join('; ') + '.</span></div>').join('') +
@@ -560,7 +561,7 @@ function show(id) { for (const x of document.querySelectorAll('.screen')) x.clas
     '<li>Mỗi làn có 2 ô mỗi bên. Lính đánh Lính đứng đối diện cùng ô; không có ai đối diện thì đánh thẳng vào Thành. Lính phòng thủ đứng ở ô trống phản công Thành với nửa Công.</li>' +
     '<li>Chạm vào bất kỳ thẻ hay Lính nào (cả của đối thủ) để xem mô tả đầy đủ.</li>' +
     '<li>Hai Lính đối diện luôn đánh qua đánh lại: Lính bị hạ vẫn kịp ra đòn của mình, kể cả khi đối thủ Đánh trước. Riêng phát Bắn trước bắn trước khi giao chiến nên Lính bị nó hạ không đánh trả.</li>' +
-    '<li>Quân lệnh: mỗi vòng nhận đúng bằng số vòng, dùng không hết thì cộng dồn. Sau mỗi Khai chiến mỗi bên rút 1 lá.</li></ul>' +
+    '<li>Quân lệnh: mỗi vòng nhận bằng số vòng (tối đa ' + V.INCOME_MAX + '), dùng không hết thì cộng dồn. Sau mỗi Khai chiến mỗi bên rút 1 lá.</li></ul>' +
     '<h3>Đặc tính</h3>' + Object.keys(TR).map(x => '<div class="trl"><i>' + svg(TR_ICON[x], '') + '</i><span><b>' + TR[x].n + '</b>: ' + TR[x].d + '</span></div>').join('') +
     '<h3>Lính</h3><div class="cl">' + units.map(k => row(k).replace('</b> (', '</b>' + (owner(k) ? ' <i style="color:var(--gold)">(' + owner(k) + ')</i>' : '') + ' (')).join('') + '</div>' +
     '<h3>Mưu</h3><div class="cl">' + tricks.map(k => row(k).replace('</b> (', '</b>' + (owner(k) ? ' <i style="color:var(--gold)">(' + owner(k) + ')</i>' : '') + ' (')).join('') + '</div>' +
@@ -591,7 +592,7 @@ const isHuman = p => mode === 'pvp' || p === 0;
 async function turnLoop(newRound) {
   const my = token;
   if (s.winner !== null) { showEnd(); return; }
-  if (newRound || s.phase === 1) { busy = true; render(); await banner('Vòng ' + s.round + '/' + V.MAX_ROUND, my); if (my !== token) return; busy = false; }
+  if (newRound || s.phase === 1) { busy = true; render(); await banner('Vòng ' + s.round, my); if (my !== token) return; busy = false; }
   if (my !== token) return;
   if (isHuman(s.turn)) {
     if (mode === 'pvp') {
@@ -710,7 +711,7 @@ async function endPhase(my) {
 /* ---------- vẽ ---------- */
 function render() {
   const me = viewer, foe = V.other(me);
-  $('pT').textContent = 'Vòng ' + (warSnap ? warSnap.round : s.round) + '/' + V.MAX_ROUND;
+  $('pT').textContent = 'Vòng ' + (warSnap ? warSnap.round : s.round);
   $('pS').textContent = warSnap ? 'Khai chiến' : s.winner !== null ? 'Ván kết thúc' : (s.turn === me && isHuman(me) ? 'Lượt ' + (mode === 'pvp' ? myName(me) : 'bạn') : 'Lượt ' + myName(s.turn)) + ' · ' + (mode === 'pvp' ? myName(me) : 'bạn') + (s.atk === me ? ' tấn công' : ' phòng thủ');
   $('pills').innerHTML = PHASES.map((n, i) => { const ph = warSnap ? 4 : s.phase; return '<div class="pill ' + (i + 1 === ph ? 'cur' : i + 1 < ph ? 'done' : '') + '">' + (i + 1) + '. ' + n + '</div>'; }).join('');
   $('cFoe').innerHTML = castleHtml(foe);
@@ -1145,6 +1146,10 @@ async function replay(my) {
         await sleep(500);
       }
       await sleep(320);
+    } else if (e.e === 'siege') {
+      for (const q of [0, 1]) { castleDisp[q] -= e.n; const cm = q === me ? $('cMe') : $('cFoe'); cm.innerHTML = castleHtml(q); pulse(cm, 'shake'); floatAt(cm, 'Hao mòn −' + e.n); }
+      if (window.SFX) SFX.play('boom');
+      await sleep(700);
     } else if (e.e === 'grain') {
       const el = unitEl(e.uid); if (el) floatAt(el, '+' + e.n + ' Lệnh', true);
       await sleep(260);
@@ -1169,7 +1174,7 @@ function showEnd() {
   $('endBody').classList.toggle('lose', !won);
   $('endBody').innerHTML = '<div style="display:flex;justify-content:center;margin-bottom:8px">' + seal(s.gen[w]).replace('class="seal"', 'class="seal" style="--gc:' + GEN[s.gen[w]].col + ';width:72px;height:72px"') + '</div>' +
     '<h2>' + (mode === 'ai' ? (won ? 'Bạn thắng!' : 'Máy thắng') : myName(w) + ' thắng!') + '</h2>' +
-    '<p>' + genName(w) + ' · ' + s.why + ' · vòng ' + Math.min(s.round, V.MAX_ROUND) + '<br>Thành ' + myName(0) + ' ' + Math.max(0, s.hp[0]) + ' · Thành ' + myName(1) + ' ' + Math.max(0, s.hp[1]) + '</p>' +
+    '<p>' + genName(w) + ' · ' + s.why + ' · vòng ' + s.round + '<br>Thành ' + myName(0) + ' ' + Math.max(0, s.hp[0]) + ' · Thành ' + myName(1) + ' ' + Math.max(0, s.hp[1]) + '</p>' +
     '<div class="menuBox" style="margin:14px auto 0"><button class="big" id="bAgain" style="justify-content:center;align-items:center">Chơi lại</button><button class="big dark" id="bMenu" style="justify-content:center;align-items:center">Về menu</button></div>';
   $('mEnd').classList.add('on');
   $('bAgain').onclick = () => start(mode);
