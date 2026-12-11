@@ -896,7 +896,7 @@ quansu:
  `<path d="M24 62c-8 0-16-2-20-6 0 6 8 10 20 10zM52 62c8 0 16-2 20-6 0 6-8 10-20 10z" ${f(P.dark)}/>`+
  `<path d="M22 72h32" stroke="${P.gold}" stroke-width="2.6"/><circle cx="38" cy="72" r="2.6" ${f(P.gold)}/>`+
  `<path d="M74 96l-6-34" stroke="${P.ink}" stroke-width="5" stroke-linecap="round"/><path d="M74 96l-6-34" stroke="${BAMBOO}" stroke-width="3" stroke-linecap="round"/>`+
- `<rect x="54" y="20" width="36" height="36" rx="3" ${f('#c9a46a')} stroke="${P.ink}" stroke-width="1.6"/>`+
+ `<rect x="54" y="20" width="36" height="36" rx="3" ${f('#c9a46a')}/>`+
  `<path d="M54 38h36M72 20v36" stroke="${P.ink}" stroke-width="1.2"/>`+
  `<circle cx="63" cy="29" r="4.5" ${f(P.red)}/><circle cx="81" cy="29" r="4.5" ${f(P.ink)}/>`+
  `<circle cx="63" cy="47" r="4.5" ${f(P.ink)}/><circle cx="81" cy="47" r="4.5" ${f(P.red)}/>`+
@@ -1083,7 +1083,6 @@ kytuong:
  L('M8 54L92 6',P.wood,2.6)+`<path d="M92 6l-10 1 4 6z" ${f(P.metal)}/><path d="M80 14c4 2 6 6 4 10-2-2-4-4-8-4z" ${f(P.red)}/>`,
 // Thủy sư: đô đốc đứng mũi thuyền, sau là đoàn thuyền chiến giương buồm
 thuysu:
- `<path d="M60 50h36l-6 8H64z" ${f(P.woodS)}/>`+L('M78 50V24',P.woodS,1.8)+`<path d="M78 26c-8 4-12 12-12 22h12z" ${f(P.clothS)}/>`+
  `<path d="M8 54h30l-5 7H12z" ${f(P.woodS)}/>`+L('M22 54V32',P.woodS,1.8)+`<path d="M22 34c-6 4-10 10-10 18h10z" ${f(P.clothS)}/>`+
  waves(74)+`<path d="M18 66h66l-8 14H26z" ${f(P.wood)}/>`+
  `<path d="M38 66c0-14 6-22 14-22s14 8 14 22z" ${f(P.blueS)}/><path d="M42 54h20" stroke="${P.gold}" stroke-width="2.2"/>`+head(52,36,9,'mu')+
