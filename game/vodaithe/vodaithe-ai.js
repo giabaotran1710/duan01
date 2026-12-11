@@ -100,7 +100,7 @@
       let k = null;
       const j = poolO.findIndex(x => hidKinds.indexOf(x) >= 0);
       if (j >= 0) k = poolO.splice(j, 1)[0]; else k = hidKinds.length ? hidKinds[Math.floor(rnd(r) * hidKinds.length)] : 'danbinh';
-      const d = CARDS[k]; u.k = k; u.a = d.a; u.hp = d.h; u.mh = d.h; u.sz = d.sz;
+      const d = CARDS[k]; u.k = k; u.a = d.a; u.hp = d.h; u.sz = d.sz;
     }
     for (const c of w.hand[o]) if (!c.k) c.k = pull(poolO, listO);
     for (const t of w.traps[o]) {

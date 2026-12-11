@@ -336,6 +336,7 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 @keyframes peekIn{from{opacity:0;transform:translateY(-6px)}}
 /* biểu tượng chỉ số (vẽ riêng trong vodaithe-art.js, nạp vào biến --i-*) */
 .gi{display:inline-block;width:1em;height:1em;flex:none;background:center/contain no-repeat;vertical-align:-.15em}
+.z{visibility:hidden}
 .gi.i-atk{background-image:var(--i-atk)}.gi.i-hp{background-image:var(--i-hp)}.gi.i-ord{background-image:var(--i-ord)}.gi.i-hand{background-image:var(--i-hand)}.gi.i-trap{background-image:var(--i-trap)}
 .slot .unit .a,.slot .unit .h,.card .cs .a,.card .cs .h{background:rgba(24,17,14,.88);gap:2px;padding:0 5px 0 3px;box-shadow:0 1px 3px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.16)}
 .slot .unit .a::before,.slot .unit .h::before,.card .cs .a::before,.card .cs .h::before{width:12px;height:12px}
@@ -425,9 +426,9 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
   <div class="modal" id="mEnd"><div class="sheet result" id="endBody"></div></div>
 </div>
 
-<script src="vodaithe/vodaithe-core.js?v=12"></script>
-<script src="vodaithe/vodaithe-ai.js?v=6"></script>
-<script src="vodaithe/vodaithe-art.js?v=7"></script>
+<script src="vodaithe/vodaithe-core.js?v=13"></script>
+<script src="vodaithe/vodaithe-ai.js?v=7"></script>
+<script src="vodaithe/vodaithe-art.js?v=8"></script>
 <script>
 (function(){
 'use strict';
@@ -510,6 +511,10 @@ const TR_ICON = {
   soai:'<path d="M5 21V4"/><path d="M5 4h13l-3 4 3 4H5"/><path d="M9 8h4"/>',
   tranthu:'<path d="M4 21V9h16v12"/><path d="M4 9l2-4h12l2 4M10 21v-6h4v6"/>',
   bat:'<path d="M12 3v18"/><path d="M8 7h8"/><path d="M6 21h12"/><path d="M9 3h6"/>',
+  khichle:'<path d="M12 3l2.5 6 6.5.5-5 4.2 1.6 6.3L12 16.8 6.4 20l1.6-6.3-5-4.2 6.5-.5z"/>',
+  phanve:'<path d="M4 12a8 8 0 0114 -5.5M20 12a8 8 0 01-14 5.5"/><path d="M18 3v4h-4M6 21v-4h4"/>',
+  giamcam:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 3v18M15 3v18"/>',
+  vodich:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
   homu:'<path d="M4 15c0-3 3-4 5-3 1-3 6-3 7 0 3-1 5 1 4 4H4z"/><path d="M5 19h14"/>'
 };
 const svg = (p, cls) => '<svg class="' + (cls || 'ic') + '" viewBox="0 0 24 24" aria-hidden="true">' + (p || '') + '</svg>';
@@ -546,7 +551,7 @@ function peekHtml(k, o) {
   o = o || {};
   const d = C[k], u = o.u;
   const kind = d.t === 'unit' ? 'Lính · ' + V.CLASS_NAMES[d.cls] : d.t === 'trick' ? (d.now ? 'Mưu · Dùng ngay' : 'Mưu') : 'Tuyệt kỹ';
-  const st = d.t === 'unit' ? '<em class="a" title="Công"><i class="gi i-atk"></i>' + (u ? V.atkOf(s, u, o.l) : d.a) + '</em><em class="h" title="Máu"><i class="gi i-hp"></i>' + (u ? u.hp + '/' + u.mh : d.h) + '</em>' : '';
+  const st = d.t === 'unit' ? (((u ? V.atkOf(s, u, o.l) : d.a) > 0 || d.a > 0) ? '<em class="a" title="Công"><i class="gi i-atk"></i>' + (u ? V.atkOf(s, u, o.l) : d.a) + '</em>' : '') + '<em class="h" title="Máu"><i class="gi i-hp"></i>' + (u ? u.hp : d.h) + '</em>' : '';
   const lines = (u ? traitsOfUnit(u) : traitsOfCard(k)).map(x => '<p><span class="ti">' + svg(TR_ICON[x], '') + '</span><b>' + trName(k, x) + '</b>: ' + trDesc(k, x) + '</p>').join('');
   return artImg(k, '') + '<div><div class="pw">' + (o.who || '') + '</div><div class="ph"><b>' + d.n + '</b><em>' + kind + ' · giá ' + (o.cost != null ? o.cost : d.c) + '</em>' + st + '</div>' + lines +
     (d.txt ? '<p>' + d.txt + '</p>' : '') + (u && u.frz ? '<p>Đang bị đóng băng: vòng này không đánh.</p>' : '') + '</div>';
@@ -576,7 +581,7 @@ function showTemp(html, foe, ms) {
 }
 function clearPeek() { pick = null; tempPeek = null; clearTimeout(peekTimer); $('peek').hidden = true; }
 const foeLb = p => mode === 'ai' ? 'Máy' : myName(p);
-let statDisp = new Map(), statAnim = null, nowCand = [];
+let statDisp = new Map(), statAnim = null, nowCand = [], sacPick = null;
 let mode = 'ai', level = 1, gen = 'houy', s = null, ai = null, sel = null, busy = false, viewer = 0, token = 0, selUnit = null, castleDisp = [20, 20], shieldDisp = [0, 0], blocksDisp = [0, 0];
 try { const r = localStorage.getItem('vdt_level'); const v = +r; if (r !== null && v >= 0 && v <= 3) level = v; } catch (e) {}
 try { const g = localStorage.getItem('vdt_gen'); if (GEN[g]) gen = g; } catch (e) {}
@@ -708,7 +713,7 @@ async function act(a, my) {
     if (op) {
       render();
       const el = unitEl(op.to) || laneEl(op.lane);
-      if (el) { pulse(el, 'hurt'); floatAt(el, op.good ? '+1/+1' : (op.dead ? 'Hạ gục' : '−1/−1'), !!op.good); }
+      if (el) { pulse(el, 'hurt'); floatAt(el, op.good ? '+1/+1' : (op.frz ? 'Giam cầm!' : (op.dead ? 'Hạ gục' : '−1/−1')), !!op.good); }
       if (window.SFX) SFX.play(op.good ? 'level' : 'hit');
       await sleep(650);
     }
@@ -720,9 +725,21 @@ async function act(a, my) {
 async function playNow(log, my) {
   const e = log.find(x => x.e === 'now'); if (!e) return;
   const el = unitEl(e.uid), saved = log.find(x => x.e === 'save' && x.uid === e.uid);
-  if (el) { pulse(el, 'hurt'); floatAt(el, saved ? (saved.bat ? 'Bất khuất!' : 'Thoát chết!') : 'Hạ ' + C[e.tk].n, e.p === viewer && !saved); if (!saved) el.classList.add('dying'); }
-  if (window.SFX) SFX.play('boom');
-  await sleep(650);
+  const died = log.some(x => x.e === 'die' && x.uid === e.uid);
+  if (e.sac) { const se = unitEl(e.sac); if (se) { pulse(se, 'hurt'); floatAt(se, 'Hy sinh ' + C[e.sacTk].n, e.p === viewer); se.classList.add('dying'); await sleep(450); if (my !== token) return; } }
+  if (e.kind === 'inv') {
+    if (el) { pulse(el, 'reveal'); floatAt(el, 'Vô địch!', true); }
+    if (window.SFX) SFX.play('level');
+    await sleep(650);
+  } else if (e.kind === 'dmg' || e.kind === 'sac') {
+    if (el) { pulse(el, 'hurt'); floatAt(el, e.dmg > 0 ? '−' + e.dmg : 'Đỡ!', e.p === viewer && !died); if (died) el.classList.add('dying'); }
+    if (window.SFX) SFX.play('boom');
+    await sleep(650);
+  } else {
+    if (el) { pulse(el, 'hurt'); floatAt(el, saved ? (saved.bat ? 'Bất khuất!' : 'Thoát chết!') : 'Hạ ' + C[e.tk].n, e.p === viewer && !saved); if (!saved) el.classList.add('dying'); }
+    if (window.SFX) SFX.play('boom');
+    await sleep(650);
+  }
   if (my !== token) return;
   render();
 }
@@ -814,7 +831,9 @@ function render() {
   const canLanes = {};
   let selCard = null;
   nowCand = [];
-  if (sel) { selCard = s.hand[me].find(c => c.id === sel) || null; for (const a of legal) if (a.tgt != null && a.id === sel) nowCand.push(a.tgt);
+  if (sel) { selCard = s.hand[me].find(c => c.id === sel) || null; const sk = selCard && C[selCard.k].now === 'sac';
+    if (!sk) sacPick = null;
+    for (const a of legal) if (a.id === sel && (a.tgt != null || a.sac != null)) { if (sk) { if (sacPick == null) { if (nowCand.indexOf(a.sac) < 0) nowCand.push(a.sac); } else if (a.sac === sacPick) nowCand.push(a.tgt); } else nowCand.push(a.tgt); }
     for (const a of legal) if (a.tgt == null && (a.id === sel || (selCard && a.k === selCard.k))) { if (a.lane === -1) for (let l = 0; l < V.LANES; l++) canLanes[l] = 1; else canLanes[a.lane] = 1; } }
   const board = [];
   for (let l = 0; l < V.LANES; l++) {
@@ -895,7 +914,7 @@ function cardHtml(c, me, legal) {
     (d.t === 'unit' ? badges(traitsOfCard(c.k)) : '') +
     '<span class="cn">' + d.n + '</span>' +
     '<span class="ct">' + (d.t === 'unit' ? (d.txt || traitsOfCard(c.k).map(x => trName(c.k, x)).join(', ')) : d.txt) + '</span>' +
-    (d.t === 'unit' ? '<span class="cs"><span class="a">' + d.a + '</span><span class="h">' + d.h + '</span></span>' : '<span class="cs"><span class="tr">' + (d.t === 'sp' ? GEN[g].n : 'Mưu úp') + '</span></span>') + '</button>';
+    (d.t === 'unit' ? '<span class="cs"><span class="a' + (d.a ? '' : ' z') + '">' + d.a + '</span><span class="h">' + d.h + '</span></span>' : '<span class="cs"><span class="tr">' + (d.t === 'sp' ? GEN[g].n : d.now ? 'Dùng ngay' : 'Mưu úp') + '</span></span>') + '</button>';
 }
 // Tay bài luôn vừa một hàng: thừa chỗ thì giãn 6px, thiếu thì xếp chồng mép.
 function marquee() {
@@ -944,7 +963,7 @@ function sideHtml(l, p, cls) {
 }
 const stCls = (v, base) => v > base ? ' up' : v < base ? ' dn' : '';
 function unitInner(k, a, hp, tr, hid) {
-  return artImg(k) + badges(tr) + '<span class="nm">' + C[k].n + (hid ? ' (ẩn)' : '') + '</span><span class="st"><span class="a' + stCls(a, C[k].a) + '" title="Công">' + a + '</span><span class="h' + stCls(hp, C[k].h) + '" title="Máu">' + hp + '</span></span>';
+  return artImg(k) + badges(tr) + '<span class="nm">' + C[k].n + (hid ? ' (ẩn)' : '') + '</span><span class="st"><span class="a' + stCls(a, C[k].a) + (a <= 0 && !C[k].a ? ' z' : '') + '" title="Công">' + a + '</span><span class="h' + stCls(hp, C[k].h) + '" title="Máu">' + hp + '</span></span>';
 }
 function unitHtml(u, cls, wide, l) {
   if (u.hid && u.owner !== viewer) return '<div class="unit ' + cls + ' hidden" data-uid="' + u.id + '"><b>?</b><small>Ẩn</small></div>';
@@ -968,12 +987,12 @@ function infoLine(legal) {
   if (busy) { el.textContent = '…'; return; }
   if (s.winner !== null) { el.textContent = ''; return; }
   if (s.turn !== me) { el.textContent = 'Chờ ' + myName(s.turn) + '…'; return; }
-  if (pick) { el.textContent = (C[pick.k].tr.uyhiep ? 'Chọn Lính địch để Uy hiếp.' : 'Chọn Lính mình ở làn khác để nhận Hiệu lệnh.') + ' Chạm chỗ khác để huỷ.'; return; }
+  if (pick) { el.textContent = (C[pick.k].tr.uyhiep ? 'Chọn Lính địch để Uy hiếp.' : C[pick.k].tr.giamcam ? 'Chọn Lính địch để Giam cầm.' : 'Chọn Lính mình ở làn khác để nhận Hiệu lệnh.') + ' Chạm chỗ khác để huỷ.'; return; }
   if (sel) {
     const c = s.hand[me].find(x => x.id === sel);
     if (c) {
       const d = C[c.k];
-      el.textContent = d.n + ': ' + (d.now ? 'chạm một Lính địch đang sáng để hạ.' : d.t === 'sp' && d.need === 'global' ? 'chạm vào bàn để dùng.' : 'chạm một làn sáng.');
+      el.textContent = d.n + ': ' + (d.now ? (d.now === 'inv' ? 'chạm một Lính mình đang sáng để bảo vệ.' : d.now === 'rand' ? 'chạm vào bàn để dùng.' : d.now === 'sac' ? (sacPick == null ? 'chạm Lính mình đang sáng để hy sinh.' : 'chạm một Lính địch đang sáng.') : d.now === 'dmg' ? 'chạm một Lính địch đang sáng để gây ' + d.dmg + ' sát thương.' : 'chạm một Lính địch đang sáng để hạ.') : d.t === 'sp' && d.need === 'global' ? 'chạm vào bàn để dùng.' : 'chạm một làn sáng.');
       return;
     }
   }
@@ -990,14 +1009,14 @@ $('hand').addEventListener('click', e => {
   if (s.turn !== me || !isHuman(me)) { if (c0) { sel = null; selUnit = null; render(); showTemp(peekHtml(c0.k, { who: 'Bài trên tay', cost: V.costOf(s, me, c0.k) }), false, 4000); } return; }
   const c = c0;
   if (!c || !V.legal(s).some(a => a.k === c.k)) { selUnit = null; sel = null; render(); if (c) showTemp(peekHtml(c.k, { who: 'Bài trên tay · ' + whyNot(c), cost: V.costOf(s, me, c.k) }), false, 4000); flash(c ? C[c.k].n + ': ' + whyNot(c) : ''); if (window.SFX) SFX.play('bump'); return; }
-  sel = sel === id ? null : id; selUnit = null; if (window.SFX && sel) SFX.play('select'); render();
+  sel = sel === id ? null : id; selUnit = null; sacPick = null; if (window.SFX && sel) SFX.play('select'); render();
 });
 function whyNot(c) {
   const d = C[c.k], me = viewer;
   if (V.costOf(s, me, c.k) > s.orders[me]) return 'không đủ Quân lệnh.';
   if (d.t === 'unit' && s.phase === 3) return 'giai đoạn này không ra Lính.';
   if (d.t === 'trick' && s.phase === 1) return 'giai đoạn này chưa đặt Mưu.';
-  if (d.now) return 'không có Lính địch nào đủ điều kiện.';
+  if (d.now) return d.now === 'inv' ? 'bạn chưa có Lính nào trên sân.' : d.now === 'sac' ? 'cần một Lính mình để hy sinh và một Lính địch đang lộ.' : 'không có Lính địch nào đủ điều kiện.';
   if (d.t === 'trick') return 'đã đủ ' + V.trapsMax(s, me) + ' Mưu úp.';
   if (d.t === 'sp') return 'chưa có làn nào dùng được.';
   if (d.t === 'unit' && !V.laneOk(c.k, V.BIEN)) return 'các làn đã đầy (Biển chỉ nhận Lính Thủy).';
@@ -1015,6 +1034,23 @@ $('board').addEventListener('click', async e => {
     render(); flash('Đã huỷ. Chạm một làn sáng để đặt lại.'); return;
   }
   const selC = sel && s.turn === me ? s.hand[me].find(x => x.id === sel) : null;
+  if (selC && C[selC.k].now === 'rand') {
+    if (await doPlay({ t: 'trick', id: sel, lane: -1 }, C[selC.k])) return;
+    flash(C[selC.k].n + ': không có Lính địch nào đang lộ.'); return;
+  }
+  if (selC && C[selC.k].now === 'sac') {
+    const opts = V.legal(s).filter(a => a.id === sel);
+    const uid = u ? +u.dataset.uid : null;
+    if (sacPick == null) {
+      if (uid != null && opts.some(a => a.sac === uid)) { sacPick = uid; if (window.SFX) SFX.play('select'); render(); return; }
+      if (window.SFX) SFX.play('bump'); flash(C[selC.k].n + ': chạm một Lính mình đang sáng để hy sinh.'); return;
+    }
+    const a = uid != null ? opts.find(x => x.sac === sacPick && x.tgt === uid) : null;
+    if (a) { const sp = sacPick; sacPick = null; await doPlay({ t: 'trick', id: sel, lane: a.lane, tgt: a.tgt, sac: sp }, C[selC.k]); return; }
+    if (uid === sacPick) { sacPick = null; render(); return; }
+    if (uid != null && opts.some(x => x.sac === uid)) { sacPick = uid; render(); return; }
+    if (window.SFX) SFX.play('bump'); flash(C[selC.k].n + ': chạm một Lính địch đang sáng.'); return;
+  }
   if (selC && C[selC.k].now) {
     const opts = V.legal(s).filter(a => a.id === sel && a.tgt != null);
     let a = u ? opts.find(x => x.tgt === +u.dataset.uid) : null;
@@ -1029,7 +1065,7 @@ $('board').addEventListener('click', async e => {
       const d = C[c.k];
       const a = { t: d.t, id: sel, lane: d.t === 'sp' && d.need === 'global' ? -1 : l };
       // Lính có hiệu ứng khi xuất hiện: nhiều mục tiêu thì cho người chơi chọn.
-      if (d.t === 'unit' && d.tr && (d.tr.uyhiep || d.tr.hieulenh) && V.legal(s).some(x => x.t === 'unit' && x.k === c.k && x.lane === l)) {
+      if (d.t === 'unit' && d.tr && (d.tr.uyhiep || d.tr.hieulenh || d.tr.giamcam) && V.legal(s).some(x => x.t === 'unit' && x.k === c.k && x.lane === l)) {
         const cand = V.targetsFor(s, me, c.k, l).map(x => x.id);
         if (cand.length > 1) { pick = { a, k: c.k, cand, lane: l }; if (window.SFX) SFX.play('select'); render(); return; }
       }
@@ -1048,7 +1084,7 @@ async function doPlay(a, d) {
   busy = false;
   if (!ok) return false;
   if (window.SFX && d.t !== 'sp') SFX.play(d.t === 'unit' ? 'place' : 'deal');
-  sel = null; s.log = []; render();
+  sel = null; sacPick = null; s.log = []; render();
   if (s.winner !== null) showEnd();
   return true;
 }
@@ -1283,6 +1319,8 @@ async function replay(my) {
       shotFx(unitEl(e.from), unitEl(e.to)); if (window.SFX) SFX.play('shoot');
       await sleep(260);
       setHp(unitEl(e.to), -e.dmg); floatAt(unitEl(e.to), '−' + e.dmg); await sleep(200);
+    } else if (e.e === 'thorn') {
+      const el = unitEl(e.to); if (el) { pulse(el, 'hurt'); setHp(el, -e.dmg); floatAt(el, 'Phản vệ −' + e.dmg); } if (window.SFX) SFX.play('hit'); await sleep(260);
     } else if (e.e === 'frozen') {
       floatAt(unitEl(e.uid), 'Đóng băng', false); await sleep(200);
     } else if (e.e === 'hit') {
