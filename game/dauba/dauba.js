@@ -502,6 +502,18 @@
         spsam: { n: 'Sấm Thiên Lôi', g: 'sp_sam', el: 'kim', c: 4, d: 40, pierce: 1, weak: 2, sp: 1, r: 2 },
         // ===== BÀI KÍCH HOẠT KHI RÚT (dr): tự phát hiệu ứng ngay khi được rút lên tay, không đánh được (chiếm một chỗ trên tay đến hết lượt) =====
         //  Mỗi lá một lõi riêng. Phổ thông ~ một lá 1 năng lượng yếu, hiếm ~ một lá 2 năng lượng, vì không tốn năng lượng nhưng chiếm chỗ trên tay.
+        // --- bài mới 12/2026: lấp chỗ thiếu của hành Hỏa (bỏng không tự mất máu), thẻ thường giá 4 và thẻ theo truyện Thạch Sanh ---
+        hlorenlua: { n: 'Lò rèn lửa', g: 'c_lorenlua', el: 'hoa', c: 1, d: 6, burn: 3, r: 1 },
+        hthieurung: { n: 'Thiêu rừng', g: 'c_thieurung', el: 'hoa', c: 2, burnAll: 4, blk: 5, r: 1 },
+        htanlua: { n: 'Than hồng', g: 'c_thanhong', el: 'hoa', c: 0, burn: 3, exh: 1, r: 1 },
+        hthanhlua: { n: 'Thành lửa', g: 'c_thanhlua', el: 'hoa', c: 4, blk: 18, burnAll: 6, r: 1 },
+        mrungxanh: { n: 'Rừng thiêng', g: 'c_rungthieng', el: 'moc', c: 4, heal: 8, regen: 4, blk: 12, r: 1 },
+        mgocda: { n: 'Gốc đa che chở', g: 'c_gocda', el: 'moc', c: 1, blk: 4, regen: 1, r: 1 },
+        vbuaxa: { n: 'Búa xả củi', g: 'c_buaxa', el: 'vo', c: 2, d: 16, weak: 1, r: 1 },
+        kcungvang: { n: 'Mũi tên vàng', g: 'c_tenvang', el: 'kim', c: 2, d: 8, hits: 2, pierce: 1, vuln: 2, r: 2 },
+        ttiengdan: { n: 'Khúc đàn hàng binh', g: 'c_khucdan', el: 'thuy', c: 2, weakAll: 1, sapAll: 1, blk: 4, exh: 1, r: 2 },
+        tnieucom: { n: 'Cơm đãi quân', g: 'c_comdai', el: 'tho', c: 1, heal: 5, blk: 5, draw: 1, gone: 1, r: 2 },
+        kchemchan: { n: 'Chém Chằn tinh', g: 'c_chemchan', el: 'kim', c: 3, d: 22, vuln: 2, r: 2 },
         drsuong: { n: 'Sương sớm', g: 'dr_suong', el: 'thuy', c: 0, dr: { heal: 9 }, r: 1 },
         drlasen: { n: 'Lá sen', g: 'dr_lasen', el: 'moc', c: 0, dr: { blk: 9 }, r: 1 },
         drset: { n: 'Sét ngầm', g: 'dr_set', el: 'kim', c: 0, dr: { d: 5 }, r: 1 },
