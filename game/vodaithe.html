@@ -334,6 +334,24 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 .peek p{margin:4px 0 0;font-size:12.5px;line-height:1.4;color:#dfe3ec}
 .peek p b{color:var(--gold)}
 @keyframes peekIn{from{opacity:0;transform:translateY(-6px)}}
+/* biểu tượng chỉ số (vẽ riêng trong vodaithe-art.js, nạp vào biến --i-*) */
+.gi{display:inline-block;width:1em;height:1em;flex:none;background:center/contain no-repeat;vertical-align:-.15em}
+.gi.i-atk{background-image:var(--i-atk)}.gi.i-hp{background-image:var(--i-hp)}.gi.i-ord{background-image:var(--i-ord)}.gi.i-hand{background-image:var(--i-hand)}.gi.i-trap{background-image:var(--i-trap)}
+.slot .unit .a,.slot .unit .h,.card .cs .a,.card .cs .h{background:rgba(24,17,14,.88);gap:2px;padding:0 5px 0 3px;box-shadow:0 1px 3px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.16)}
+.slot .unit .a::before,.slot .unit .h::before,.card .cs .a::before,.card .cs .h::before{width:12px;height:12px}
+.slot .unit .a::before,.card .cs .a::before{background-image:var(--i-atk)}.slot .unit .h::before,.card .cs .h::before{background-image:var(--i-hp)}
+.chip2 .gi{font-size:17px}.hpN .gi{font-size:15px;margin-right:3px;vertical-align:-.2em}
+.peek .ph .a,.peek .ph .h{display:inline-flex;align-items:center;gap:3px;background:rgba(24,17,14,.9);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.peek .ph .a .gi,.peek .ph .h .gi{font-size:13px}
+.peek p .gi{font-size:15px;margin-right:4px;vertical-align:-.25em}
+.peek p .ti{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:5px;border-radius:6px;background:rgba(242,193,78,.16);color:var(--gold);vertical-align:-.3em}
+.peek p .ti svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.card .cn.mqw{text-overflow:clip}
+.card .cn .mq{display:inline-flex;animation:mq 3s linear infinite;will-change:transform}
+.card .cn .mq>span{padding-right:1.6em}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.card .cn .mq{animation:none}}
+
 .slot .unit.nerfed .a{box-shadow:0 0 0 1.5px #fff inset,0 0 8px #7a5cff}
 .slot .unit.tgt{box-shadow:0 0 0 3px var(--gold),0 0 16px rgba(242,193,78,.7);animation:tgtP .9s infinite;z-index:3}
 @keyframes tgtP{50%{transform:scale(.94)}}
@@ -402,9 +420,9 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
   <div class="modal" id="mEnd"><div class="sheet result" id="endBody"></div></div>
 </div>
 
-<script src="vodaithe/vodaithe-core.js?v=7"></script>
+<script src="vodaithe/vodaithe-core.js?v=8"></script>
 <script src="vodaithe/vodaithe-ai.js?v=6"></script>
-<script src="vodaithe/vodaithe-art.js?v=5"></script>
+<script src="vodaithe/vodaithe-art.js?v=6"></script>
 <script>
 (function(){
 'use strict';
@@ -492,6 +510,7 @@ const TR_ICON = {
 const svg = (p, cls) => '<svg class="' + (cls || 'ic') + '" viewBox="0 0 24 24" aria-hidden="true">' + (p || '') + '</svg>';
 const ic = k => svg(ICON[k]);
 const ART = window.VDTART;
+if (ART && ART.ICONS) for (const k in ART.ICONS) document.documentElement.style.setProperty('--i-' + k, 'url("' + ART.ICONS[k] + '")');
 const gcOf = k => { for (const g of V.GEN_KEYS) if (GEN[g].sp.indexOf(k) >= 0) return GEN[g].col; return null; };
 const artUrl = k => ART ? ART.card(k, gcOf(k)) : '';
 const artImg = (k, cls) => ART && ART.has(k) ? '<img class="' + (cls || 'art') + '" src="' + artUrl(k) + '" alt="" draggable="false">' : '<span class="em">' + ic(k) + '</span>';
@@ -505,6 +524,7 @@ function traitsOfUnit(u) {
 }
 const NUM_TR = { chan: 'Chấn động ', luong: 'Tích lương +', rut: 'Mưu lược +', hoithanh: 'Trấn an +', tram: 'Trảm tướng +' };
 const trName = (k, x) => NUM_TR[x] && C[k].tr && C[k].tr[x] ? NUM_TR[x] + C[k].tr[x] : x === 'giap' ? 'Giáp ' + ((C[k].tr && C[k].tr.giap) || 1) : x === 'ban' ? 'Bắn trước ' + C[k].tr.ban : x === 'charge' ? 'Xung phong +' + C[k].tr.charge : x === 'lenlut' && C[k].tr && C[k].tr.lenlut ? 'Lén lút +' + C[k].tr.lenlut : TR[x].n;
+const trDesc = (k, x) => x === 'giap' ? 'Giảm ' + ((C[k].tr && C[k].tr.giap) || 1) + ' sát thương khi bị trúng đòn.' : TR[x].d;
 const badges = list => list.length ? '<span class="tb">' + list.slice(0, 4).map(x => '<i title="' + TR[x].n + '">' + svg(TR_ICON[x], '') + '</i>').join('') + '</span>' : '';
 function cardText(k) {
   const d = C[k];
@@ -520,9 +540,9 @@ function findUnit(uid) { for (let l = 0; l < V.LANES; l++) for (const p of [0, 1
 function peekHtml(k, o) {
   o = o || {};
   const d = C[k], u = o.u;
-  const kind = d.t === 'unit' ? 'Lính' : d.t === 'trick' ? 'Mưu' : 'Tuyệt kỹ';
-  const st = d.t === 'unit' ? '<em class="a">' + (u ? V.atkOf(s, u, o.l) : d.a) + ' Công</em><em class="h">' + (u ? u.hp + '/' + u.mh : d.h) + ' Máu</em>' : '';
-  const lines = (u ? traitsOfUnit(u) : traitsOfCard(k)).map(x => '<p><b>' + trName(k, x) + '</b>: ' + TR[x].d + '</p>').join('');
+  const kind = d.t === 'unit' ? 'Lính · ' + V.CLASS_NAMES[d.cls] : d.t === 'trick' ? 'Mưu' : 'Tuyệt kỹ';
+  const st = d.t === 'unit' ? '<em class="a" title="Công"><i class="gi i-atk"></i>' + (u ? V.atkOf(s, u, o.l) : d.a) + '</em><em class="h" title="Máu"><i class="gi i-hp"></i>' + (u ? u.hp + '/' + u.mh : d.h) + '</em>' : '';
+  const lines = (u ? traitsOfUnit(u) : traitsOfCard(k)).map(x => '<p><span class="ti">' + svg(TR_ICON[x], '') + '</span><b>' + trName(k, x) + '</b>: ' + trDesc(k, x) + '</p>').join('');
   return artImg(k, '') + '<div><div class="pw">' + (o.who || '') + '</div><div class="ph"><b>' + d.n + '</b><em>' + kind + ' · giá ' + (o.cost != null ? o.cost : d.c) + '</em>' + st + '</div>' + lines +
     (d.txt ? '<p>' + d.txt + '</p>' : '') + (u && u.frz ? '<p>Đang bị đóng băng: vòng này không đánh.</p>' : '') + '</div>';
 }
@@ -816,8 +836,19 @@ function cardHtml(c, me, legal) {
     (d.t === 'unit' ? '<span class="cs"><span class="a">' + d.a + '</span><span class="h">' + d.h + '</span></span>' : '<span class="cs"><span class="tr">' + (d.t === 'sp' ? GEN[g].n : 'Mưu úp') + '</span></span>') + '</button>';
 }
 // Tay bài luôn vừa một hàng: thừa chỗ thì giãn 6px, thiếu thì xếp chồng mép.
+function marquee() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('#hand .card .cn').forEach(n => {
+    if (n.querySelector('.mq') || n.scrollWidth <= n.clientWidth) return;
+    const tx = n.textContent;
+    n.classList.add('mqw');
+    n.innerHTML = '<span class="mq"><span></span><span></span></span>';
+    n.querySelectorAll('.mq>span').forEach(x => { x.textContent = tx; });
+  });
+}
 function fitHand() {
   const h = $('hand'), cards = h.querySelectorAll('.card'), n = cards.length;
+  marquee();
   if (n < 2) return;
   const cs = getComputedStyle(h), avail = h.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), w = cards[0].offsetWidth;
   const raw = (avail - n * w) / (n - 1), scroll = raw < -16;
@@ -835,9 +866,9 @@ function castleHtml(p) {
     '</div>' +
     '<div class="hpRow"><div class="hpbar" aria-hidden="true"><i style="width:' + Math.max(0, hp / V.START_HP * 100) + '%"></i></div><b class="hpN" aria-label="Máu Thành">' + hp + '<small>/' + V.START_HP + '</small></b>' +
     '<span class="shield" title="Khiên: đòn làm đầy Khiên bị chặn">' + pips + '<em>' + (left > 0 ? 'chặn ' + left : 'hết khiên') + '</em></span></div></div>' +
-    '<div class="chips"><span class="chip2 ord" title="Quân lệnh"><b>' + (warSnap ? warSnap.orders[p] : s.orders[p]) + '</b><em>Lệnh</em></span>' +
-    '<span class="chip2" title="Bài trên tay"><b>' + (warSnap ? warSnap.hand[p] : s.hand[p].length) + '</b><em>Tay</em></span>' +
-    '<span class="chip2" title="Mưu đang úp"><b>' + (warSnap ? warSnap.traps[p] : s.traps[p].length) + '</b><em>Mưu</em></span></div>';
+    '<div class="chips"><span class="chip2 ord" title="Quân lệnh"><b>' + (warSnap ? warSnap.orders[p] : s.orders[p]) + '</b><i class="gi i-ord" role="img" aria-label="Quân lệnh"></i></span>' +
+    '<span class="chip2" title="Bài trên tay"><b>' + (warSnap ? warSnap.hand[p] : s.hand[p].length) + '</b><i class="gi i-hand" role="img" aria-label="Bài trên tay"></i></span>' +
+    '<span class="chip2" title="Mưu đang úp"><b>' + (warSnap ? warSnap.traps[p] : s.traps[p].length) + '</b><i class="gi i-trap" role="img" aria-label="Mưu đang úp"></i></span></div>';
 }
 function sideHtml(l, p, cls) {
   const units = s.lanes[l][p];
@@ -892,9 +923,10 @@ $('hand').addEventListener('click', e => {
   const b = e.target.closest('.card'); if (!b || busy) return;
   pick = null;
   const id = +b.dataset.card, me = viewer;
-  if (s.turn !== me || !isHuman(me)) return;
-  const c = s.hand[me].find(x => x.id === id);
-  if (!c || !V.legal(s).some(a => a.k === c.k)) { selUnit = null; sel = null; render(); flash(c ? C[c.k].n + ': ' + whyNot(c) : ''); if (window.SFX) SFX.play('bump'); return; }
+  const c0 = s.hand[me].find(x => x.id === id);
+  if (s.turn !== me || !isHuman(me)) { if (c0) { sel = null; selUnit = null; render(); showTemp(peekHtml(c0.k, { who: 'Bài trên tay', cost: V.costOf(s, me, c0.k) }), false, 4000); } return; }
+  const c = c0;
+  if (!c || !V.legal(s).some(a => a.k === c.k)) { selUnit = null; sel = null; render(); if (c) showTemp(peekHtml(c.k, { who: 'Bài trên tay · ' + whyNot(c), cost: V.costOf(s, me, c.k) }), false, 4000); flash(c ? C[c.k].n + ': ' + whyNot(c) : ''); if (window.SFX) SFX.play('bump'); return; }
   sel = sel === id ? null : id; selUnit = null; if (window.SFX && sel) SFX.play('select'); render();
 });
 function whyNot(c) {

@@ -167,6 +167,22 @@
     tuongkhien:{ t: 'sp', n: 'Tường khiên', c: 1, need: 'global', txt: 'Khiên Thành đầy ngay: đòn kế tiếp vào Thành bị chặn.' }
   };
 
+  // Phân loại Lính. Mọi thẻ Lính đều thuộc "Lính" (quân số); mỗi thẻ có thêm một binh chủng để sau này ra thẻ buff theo từng loại.
+  const CLASS_NAMES = { bo: 'Bộ binh', cung: 'Cung thủ', ky: 'Kỵ binh', thuy: 'Thủy binh', khi: 'Khí giới', thu: 'Thú chiến', tuong: 'Tướng', muu: 'Mưu sĩ' };
+  const CLASS_OF = {
+    danbinh: 'bo', khienthu: 'bo', thambao: 'bo', songdao: 'bo', daotac: 'bo', quydien: 'bo', giapsi: 'bo', camtu: 'bo', thichkhach: 'bo', phuluong: 'bo', vosinh: 'bo', cauliem: 'bo', thietve: 'bo', kiemthanh: 'bo',
+    cungthu: 'cung', thantien: 'cung',
+    kybinh: 'ky', cungky: 'ky', thietky: 'ky', kytuong: 'ky', phudong: 'ky',
+    thuybinh: 'thuy', thuyenchien: 'thuy', linhlan: 'thuy', ngudan: 'thuy', hoathuyen: 'thuy', chienham: 'thuy', thuysu: 'thuy', thuythan: 'thuy',
+    nothan: 'khi', dailua: 'khi', hoamu: 'khi', phaoda: 'khi', truongthuong: 'khi', trongtran: 'khi', xechan: 'khi',
+    tuongbinh: 'thu', hobao: 'thu', voichien: 'thu', tuongvuong: 'thu',
+    douy: 'tuong', photuong: 'tuong', hotuong: 'tuong', daituong: 'tuong', nguyensoai: 'tuong', sonthan: 'tuong',
+    sugia: 'muu', quansu: 'muu', giandiep: 'muu', quany: 'muu', thammuu: 'muu'
+  };
+  for (const k in CARDS) if (CARDS[k].t === 'unit') CARDS[k].cls = CLASS_OF[k] || 'bo';
+  const isLinh = k => !!(CARDS[k] && CARDS[k].t === 'unit');
+  const classOf = k => (CARDS[k] && CARDS[k].cls) || '';
+
   // Bộ bài mỗi ván: phần nền cố định + rút ngẫu nhiên từ kho Lính và kho Mưu (mỗi lá một bản) + 4 lá riêng của tướng.
   // Mỗi ván một bộ khác nhau nên phải ứng biến; tỉ lệ Mưu cao để có nhiều cửa lật kèo.
   const BASIC = ['danbinh', 'danbinh', 'danbinh', 'cungthu', 'cungthu', 'khienthu', 'khienthu', 'kybinh', 'kybinh', 'thuybinh', 'thuybinh'];
@@ -823,7 +839,7 @@
   }
 
   const api = {
-    LANES, SLOTS, MAX_HAND, INCOME_MAX, SIEGE_ROUND, START_HP, SHIELD_FULL, BLOCKS_MAX, NUI, BIEN, LANE_NAMES, CARDS, TRAITS, GENERALS, GEN_KEYS, CORE, DECK_LIST,
+    LANES, SLOTS, MAX_HAND, INCOME_MAX, SIEGE_ROUND, START_HP, SHIELD_FULL, BLOCKS_MAX, NUI, BIEN, LANE_NAMES, CARDS, TRAITS, CLASS_NAMES, isLinh, classOf, GENERALS, GEN_KEYS, CORE, DECK_LIST,
     newGame, legal, apply, clone, viewFor, rnd, shuffle, used, atkOf, resolve, other, laneOk, has, armor, deckOf, spValid, laneOf, targetsFor, costOf, trapsMax, BASIC, UNIT_POOL, TRICK_POOL,
     BIG_POOL, ACE_POOL, BIG, ACE, isAce
   };
