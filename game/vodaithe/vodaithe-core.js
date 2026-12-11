@@ -72,7 +72,6 @@
     cungthu:   { t: 'unit', n: 'Cung thủ',   c: 2, a: 2, h: 1, sz: 1, tr: { fs: 1, xa: 1 }, txt: '' },
     khienthu:  { t: 'unit', n: 'Khiên thủ',  c: 2, a: 1, h: 4, sz: 1, tr: { giap: 1 }, txt: '' },
     kybinh:    { t: 'unit', n: 'Kỵ binh',    c: 3, a: 3, h: 3, sz: 1, tr: { charge: 2 }, txt: '' },
-    thambao:   { t: 'unit', n: 'Thám báo',   c: 2, a: 1, h: 2, sz: 1, tr: {}, scout: 1, txt: 'Khi xuất hiện: xem 1 lá trên tay đối thủ.' },
     tuongbinh: { t: 'unit', n: 'Tượng binh', c: 6, a: 4, h: 6, sz: 2, tr: {}, txt: 'Chiếm cả 2 ô của làn.' },
     thuybinh:  { t: 'unit', n: 'Thủy binh',  c: 2, a: 2, h: 2, sz: 1, tr: { thuy: 1 }, txt: '' },
     songdao:   { t: 'unit', n: 'Song đao',   c: 3, a: 2, h: 3, sz: 1, tr: { song: 1 }, txt: '' },
@@ -258,7 +257,6 @@
     thuytrieu: { t: 'sp', n: 'Thủy triều', c: 1, need: 'own', txt: 'Lính đầu tiên của bạn ở làn được +2 Công, +2 Máu vĩnh viễn và có Thủy.' },
     nhanchim:  { t: 'sp', n: 'Nhấn chìm', c: 1, need: 'foe', txt: 'Lính địch đầu tiên ở làn mất 2 Máu. Ở làn Biển thì bị tiêu diệt ngay.' },
     baybinh:   { t: 'sp', n: 'Bày binh',  c: 1, need: 'global', txt: 'Rút 2 lá.' },
-    dola:      { t: 'sp', n: 'Dò la',     c: 1, need: 'global', txt: 'Xem toàn bộ tay bài của đối thủ và rút 2 lá.' },
     phake:     { t: 'sp', n: 'Phá kế',    c: 1, need: 'any', txt: 'Hủy mọi Mưu úp của đối thủ ở làn và rút 1 lá.' },
     amtoan:    { t: 'sp', n: 'Ám toán',   c: 1, need: 'own', txt: 'Lính đầu tiên của bạn ở làn được +1 Công và có Tất sát vĩnh viễn.' },
     trithuong: { t: 'sp', n: 'Trị thương', c: 1, need: 'global', txt: 'Thành của bạn hồi 5 Máu (không quá 20) và rút 1 lá.' },
@@ -270,7 +268,7 @@
   // Phân loại Lính. Mọi thẻ Lính đều thuộc "Lính" (quân số); mỗi thẻ có thêm một binh chủng để sau này ra thẻ buff theo từng loại.
   const CLASS_NAMES = { bo: 'Bộ binh', cung: 'Cung thủ', ky: 'Kỵ binh', thuy: 'Thủy binh', khi: 'Khí giới', thu: 'Thú chiến', tuong: 'Tướng', muu: 'Mưu sĩ' };
   const CLASS_OF = {
-    danbinh: 'bo', khienthu: 'bo', thambao: 'bo', songdao: 'bo', daotac: 'bo', quydien: 'bo', giapsi: 'bo', camtu: 'bo', thichkhach: 'bo', phuluong: 'bo', vosinh: 'bo', cauliem: 'bo', thietve: 'bo', kiemthanh: 'bo',
+    danbinh: 'bo', khienthu: 'bo', songdao: 'bo', daotac: 'bo', quydien: 'bo', giapsi: 'bo', camtu: 'bo', thichkhach: 'bo', phuluong: 'bo', vosinh: 'bo', cauliem: 'bo', thietve: 'bo', kiemthanh: 'bo',
     cungthu: 'cung', thantien: 'cung',
     kybinh: 'ky', cungky: 'ky', thietky: 'ky', kytuong: 'ky', phudong: 'ky',
     thuybinh: 'thuy', thuyenchien: 'thuy', linhlan: 'thuy', ngudan: 'thuy', hoathuyen: 'thuy', chienham: 'thuy', thuysu: 'thuy', thuythan: 'thuy',
@@ -304,7 +302,7 @@
   const copiesOf = k => { const d = CARDS[k]; if (!d) return 1; if (d.t === 'unit') return d.c <= 3 ? 3 : d.c <= 6 ? 2 : 1; return DUP_TRICKS.indexOf(k) >= 0 ? 2 : 1; };
   const expand = (list, f) => { const out = []; for (const k of list) for (let i = f ? f(k) : copiesOf(k); i > 0; i--) out.push(k); return out; };
   const BASIC = expand(['danbinh', 'cungthu', 'khienthu', 'kybinh', 'thuybinh']);
-  const UNIT_POOL = ['thambao', 'tuongbinh', 'songdao', 'nothan', 'daotac', 'quydien', 'sugia', 'dailua', 'hoamu',
+  const UNIT_POOL = ['tuongbinh', 'songdao', 'nothan', 'daotac', 'quydien', 'sugia', 'dailua', 'hoamu',
     'quansu', 'giapsi', 'camtu', 'phaoda', 'giandiep', 'truongthuong',
     'phuluong', 'ngudan', 'vosinh', 'cauliem', 'cungky', 'douy', 'hoathuyen', 'photuong', 'thietky', 'thantien', 'hotuong', 'chienham', 'thammuu',
     'cungthulua', 'xathusongtien', 'thanxa', 'kybinhnhe', 'khinhky', 'soichien', 'gaunau', 'hovan', 'tegiac', 'cokhichtuong', 'trongkhichle', 'ruagai', 'giapgai', 'linhcanhnguc', 'hovethan', 'khoidoc', 'suongmu', 'thamtu', 'matvu', 'langtrung', 'quanytruong', 'daikiemsi', 'phosoai', 'thuthanh',
@@ -322,7 +320,7 @@
   const GENERALS = {
     houy:     { n: 'Hổ Uy',     tag: 'Đánh nhanh, đánh mạnh', col: '#d2492f', sig: ['hobao', 'hobao', 'trongtran', 'trongtran'], sp: ['gamthet', 'phavay', 'hieutrieu', 'cuonghoa'] },
     thuylong: { n: 'Thủy Long', tag: 'Làm chủ mặt nước',     col: '#2f86c9', sig: ['thuyenchien', 'thuyenchien', 'linhlan', 'linhlan'], sp: ['songdu', 'suonggia', 'thuytrieu', 'nhanchim'] },
-    muusi:    { n: 'Mưu Sĩ',    tag: 'Bày mưu, đánh úp',     col: '#8a5cc9', sig: ['thichkhach', 'thichkhach', 'lienhoan', 'lienhoan'], sp: ['baybinh', 'dola', 'phake', 'amtoan'] },
+    muusi:    { n: 'Mưu Sĩ',    tag: 'Bày mưu, đánh úp',     col: '#8a5cc9', sig: ['thichkhach', 'thichkhach', 'lienhoan', 'lienhoan'], sp: ['baybinh', 'phake', 'amtoan'] },
     tranquoc: { n: 'Trấn Quốc', tag: 'Thủ chắc, bền bỉ',     col: '#3a9a63', sig: ['quany', 'quany', 'xechan', 'xechan'], sp: ['trithuong', 'luyda', 'tiepvien', 'tuongkhien'] }
   };
   const GEN_KEYS = Object.keys(GENERALS);
@@ -652,10 +650,6 @@
           const c = s.deck[p].splice(j, 1)[0]; s.hand[p].push(c); s.log.push({ e: 'tutor', p, id: c.id }); break;
         }
       }
-      if (d.scout && s.hand[other(p)].length) {
-        const cand = s.hand[other(p)].filter(c => s.known[p].indexOf(c.id) < 0);
-        if (cand.length) { const c = cand[Math.floor(rnd(s) * cand.length)]; s.known[p].push(c.id); s.log.push({ e: 'scout', p, id: c.id, k: c.k }); }
-      }
     } else if (a.t === 'trick' && d.now) {
       const nt = nowTargets(s, p, card.k);
       const f = d.now === 'rand' ? nt[Math.floor(rnd(s) * nt.length)] : d.now === 'aoe' ? nt[0] : nt.find(x => x.u.id === a.tgt);
@@ -716,7 +710,6 @@
       case 'thuytrieu': if (mine) { mine.a += 2; mine.hp += 2; mine.x.thuy = 1; e.uid = mine.id; } break;
       case 'nhanchim': if (foe) { e.dmg = l === BIEN ? foe.hp : Math.min(foe.hp, 2); hurt(foe, l === BIEN ? foe.hp : 2); e.uid = foe.id; e.sink = l === BIEN ? 1 : 0; } break;
       case 'baybinh': draw(s, p, 2); break;
-      case 'dola': for (const c of s.hand[o]) if (s.known[p].indexOf(c.id) < 0) s.known[p].push(c.id); draw(s, p, 2); break;
       case 'phake': {
         const gone = s.traps[o].filter(t => t.lane === l);
         s.traps[o] = s.traps[o].filter(t => t.lane !== l);
