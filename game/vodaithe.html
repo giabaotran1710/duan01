@@ -212,6 +212,7 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 .flip.cancel{color:#999;text-decoration:line-through}
 @keyframes flip{0%{opacity:0;transform:translate(-50%,-50%) rotateY(90deg)}25%{opacity:1;transform:translate(-50%,-50%) rotateY(0)}85%{opacity:1}100%{opacity:0}}
 .banner{position:absolute;left:0;right:0;top:34%;z-index:50;text-align:center;font:400 42px/1.2 var(--head);color:var(--gold);text-shadow:0 3px 0 var(--son2),0 0 24px #000;animation:ban 1.3s forwards;pointer-events:none}
+.banner.long{font-size:clamp(24px,8.5vw,42px);letter-spacing:.02em;white-space:nowrap}
 @keyframes ban{0%{opacity:0;transform:scale(.7)}20%{opacity:1;transform:scale(1.05)}80%{opacity:1}100%{opacity:0}}
 .slot .unit .tb{position:absolute;top:2px;right:2px;z-index:1;display:flex;gap:1px}
 .slot .unit .tb i,.card .tb i{width:13px;height:13px;display:grid;place-items:center;background:rgba(20,15,12,.85);color:var(--gold);border-radius:4px}
@@ -640,7 +641,7 @@ const isHuman = p => mode === 'pvp' || p === 0;
 async function turnLoop(newRound) {
   const my = token;
   if (s.winner !== null) { showEnd(); return; }
-  if (newRound || s.phase === 1) { busy = true; render(); await banner('Vòng ' + s.round, my); if (my !== token) return; busy = false; }
+  if (newRound || s.phase === 1) { busy = true; render(); await banner(s.round === 1 ? 'TRẬN ĐẤU BẮT ĐẦU' : 'Vòng ' + s.round, my); if (my !== token) return; busy = false; }
   if (my !== token) return;
   if (isHuman(s.turn)) {
     if (mode === 'pvp') {
@@ -1026,7 +1027,7 @@ async function flyCard(fly, a, p, fresh, my) {
   fade.finished.catch(() => {}).then(() => el.remove());
   setTimeout(() => el.remove(), 400);
 }
-function bannerEl(text) { const b = document.createElement('div'); b.className = 'banner'; b.textContent = text; $('game').appendChild(b); setTimeout(() => b.remove(), 1400); }
+function bannerEl(text) { const b = document.createElement('div'); b.className = text.length > 12 ? 'banner long' : 'banner'; b.textContent = text; $('game').appendChild(b); setTimeout(() => b.remove(), 1400); }
 async function banner(text, my) { bannerEl(text); await sleep(900); }
 function laneEl(l) { return $('board').children[l]; }
 function unitEl(uid) { return $('board').querySelector('[data-uid="' + uid + '"]'); }
