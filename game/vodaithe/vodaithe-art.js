@@ -1180,3 +1180,19 @@ thienla:
     '<circle cx="17" cy="18" r="2.8" fill="'+P.red+'" '+o+'/><path d="M16 18h2" stroke="'+P.white+'" stroke-width="1.2" stroke-linecap="round"/>');
   A.ICONS=I;
 })();
+/* Hình hai Mưu hạ Lính theo Công. */
+(function(){const A=window.VDTART,P=A.P,S=A.S;const f=c=>'fill="'+c+'" '+S;
+  A.FG.thanhtrung =
+   '<ellipse cx="50" cy="86" rx="28" ry="5" fill="#000" opacity=".35"/>'+
+   '<path d="M22 68L50 36l28 32z" '+f('#d9b76a')+'/><path d="M34 56h32M28 62h44" stroke="#a9873c" stroke-width="1.6"/><path d="M22 68c8 6 48 6 56 0" fill="none" '+S+'/>'+
+   '<path d="M17 38l14 10M83 38L69 48" stroke="'+P.red+'" stroke-width="3.4" stroke-linecap="round"/>'+
+   '<path d="M45 14h10l-5 42z" '+f(P.metal)+'/><rect x="38" y="9" width="24" height="6" rx="2.5" '+f(P.gold)+'/><rect x="45" y="0" width="10" height="10" rx="2.5" '+f(P.wood)+'/>';
+  A.FG.amtien =
+   '<circle cx="62" cy="62" r="32" fill="none" stroke="'+P.red+'" stroke-width="1.6" stroke-dasharray="4 4" opacity=".8"/>'+
+   '<path d="M62 22c-6-8-4-16 6-20 0 8 4 12 4 20z" '+f(P.red)+'/>'+
+   '<path d="M40 72c0-20 10-34 22-34s22 14 22 34z" '+f(P.metal)+'/><path d="M62 38v34" stroke="'+P.metalS+'" stroke-width="2"/>'+
+   '<rect x="35" y="70" width="54" height="7" rx="3" '+f(P.metalS)+'/>'+
+   '<path d="M44 77h36v8c0 8-8 12-18 12s-18-4-18-12z" '+f(P.skin)+'/><path d="M52 83h5M67 83h5" stroke="'+P.ink+'" stroke-width="2.4" stroke-linecap="round"/>'+
+   '<path d="M6 60L54 56" stroke="'+P.ink+'" stroke-width="5" stroke-linecap="round"/><path d="M6 60L54 56" stroke="'+P.wood+'" stroke-width="2.8" stroke-linecap="round"/>'+
+   '<path d="M54 50l14 5-14 8z" '+f(P.metal)+'/><path d="M6 60l-4-7 10 2zM6 60l-4 8 10-3z" '+f(P.red)+'/>';
+})();

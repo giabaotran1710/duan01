@@ -144,6 +144,8 @@
     tieulydao: { t: 'trick', n: 'Tiếu lý tàng đao', c: 1, txt: 'Lính đầu tiên của mình ở làn này có Tất sát vòng này.' },
     tapkich:   { t: 'trick', n: 'Đánh úp doanh trại', c: 2, txt: 'Nếu đối thủ không có Lính ở làn này: Thành đối thủ mất 3 máu, Khiên không chặn được.' },
     hoanbinh:  { t: 'trick', n: 'Hoãn binh',  c: 1, txt: 'Lính địch đầu tiên ở làn này không đánh vòng này.' },
+    thanhtrung:{ t: 'trick', n: 'Thanh trừng', c: 2, txt: 'Hạ ngay Lính địch đầu tiên ở làn này nếu Công gốc của nó không quá 2. Không đúng điều kiện thì Mưu không có tác dụng.' },
+    amtien:    { t: 'trick', n: 'Ám tiễn đoạt soái', c: 4, txt: 'Hạ ngay Lính địch đầu tiên ở làn này nếu Công gốc của nó từ 5 trở lên. Không đúng điều kiện thì Mưu không có tác dụng.' },
     // Mưu đắt: tác động nhiều làn.
     thapdien:  { t: 'trick', n: 'Thập diện mai phục', c: 6, txt: 'Mọi Lính mình ở làn này và hai làn kề +2 Công vòng này.' },
     hoatien:   { t: 'trick', n: 'Hỏa tiễn trận', c: 7, txt: '3 sát thương cho mọi Lính địch ở làn này và hai làn kề.' },
@@ -195,7 +197,7 @@
     'quansu', 'giapsi', 'camtu', 'phaoda', 'giandiep', 'truongthuong',
     'phuluong', 'ngudan', 'vosinh', 'cauliem', 'cungky', 'douy', 'hoathuyen', 'photuong', 'thietky', 'thantien', 'hotuong', 'chienham', 'thammuu'];
   const TRICK_POOL = ['phuckich', 'hochong', 'rutquan', 'dieuho', 'hoacong', 'phanke', 'nghibinh', 'tangvien',
-    'kimthien', 'lygian', 'vayngui', 'didat', 'dacde', 'rutcui', 'khongthanh', 'khonhuc', 'mynhan', 'duongdong', 'thaluong', 'tieulydao', 'tapkich', 'hoanbinh', 'thapdien'];
+    'kimthien', 'lygian', 'vayngui', 'didat', 'dacde', 'rutcui', 'khongthanh', 'khonhuc', 'mynhan', 'duongdong', 'thaluong', 'tieulydao', 'tapkich', 'hoanbinh', 'thapdien', 'thanhtrung', 'amtien'];
   // Tướng lớn (7–8) và Át chủ bài (9–11): mỗi ván rút vài lá vào bộ để luôn có bài tẩy đáng dồn Quân lệnh.
   const BIG_POOL = ['daituong', 'voichien', 'thietve', 'kytuong', 'thuysu', 'hoatien'];
   const ACE_POOL = ['tuongvuong', 'kiemthanh', 'thienla', 'nguyensoai', 'thuythan', 'sonthan', 'phudong'];
@@ -558,6 +560,8 @@
     switch (t.k) {
       case 'phuckich': if (mine[0]) { mine[0].bonus += 3; e.uid = mine[0].id; } break;
       case 'hochong': if (theirs[0]) { theirs[0].hp -= 2; e.uid = theirs[0].id; } break;
+      case 'thanhtrung': if (theirs[0] && CARDS[theirs[0].k].a <= 2) { theirs[0].hp = 0; e.uid = theirs[0].id; } else e.fail = 1; break;
+      case 'amtien': if (theirs[0] && CARDS[theirs[0].k].a >= 5) { theirs[0].hp = 0; e.uid = theirs[0].id; } else e.fail = 1; break;
       case 'rutquan':
         if (mine[0]) {
           const u = mine.shift(); e.uid = u.id;
