@@ -236,6 +236,14 @@ nhanchim:
 const f=(c)=>'fill="'+c+'" '+S;
 const POI='#8fe04a',POIS='#3f8f2a',STONE='#a49d90',STONEM='#857e72',STONES='#5f594f';
 Object.assign(A.FG,{
+// Ly gián: bức thư bị xé đôi giữa hai lá cờ, tờ rơi ra một nửa
+ligian:
+ `<path d="M10 24h40l6 10-8 10 8 12-6 10H10z" ${f(P.cloth)}/>`+
+ `<path d="M18 36h24M18 46h20M18 56h22" stroke="${P.ink}" stroke-width="2" opacity=".6"/>`+
+ `<path d="M60 30l26 8-6 14 10 10-22 14-8-12 8-10z" ${f(P.cloth)} transform="rotate(8 70 50)"/>`+
+ `<path d="M68 46l14 3M66 56l16 4" stroke="${P.ink}" stroke-width="2" opacity=".6"/>`+
+ `<path d="M54 8l-6 14 8 6-6 12" fill="none" stroke="${P.red}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+
+ `<circle cx="30" cy="76" r="6" ${f(P.red)}/><path d="M30 70V84" stroke="${P.woodS}" stroke-width="2"/>`,
 // Bày binh: bản đồ trận trải ra, có sông, núi và quân cờ hai màu
 baybinh:
  `<path d="M10 42 88 34 94 84 6 90z" ${f(P.cloth)}/>`+

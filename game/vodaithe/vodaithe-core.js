@@ -258,6 +258,7 @@
     nhanchim:  { t: 'sp', n: 'Nhấn chìm', c: 1, need: 'foe', txt: 'Lính địch đầu tiên ở làn mất 2 Máu. Ở làn Biển thì bị tiêu diệt ngay.' },
     baybinh:   { t: 'sp', n: 'Bày binh',  c: 1, need: 'global', txt: 'Rút 2 lá.' },
     phake:     { t: 'sp', n: 'Phá kế',    c: 1, need: 'any', txt: 'Hủy mọi Mưu úp của đối thủ ở làn và rút 1 lá.' },
+    ligian:    { t: 'sp', n: 'Ly gián',    c: 1, need: 'foe', txt: 'Lính địch đầu tiên ở làn mất 2 Công vĩnh viễn.' },
     amtoan:    { t: 'sp', n: 'Ám toán',   c: 1, need: 'own', txt: 'Lính đầu tiên của bạn ở làn được +1 Công và có Tất sát vĩnh viễn.' },
     trithuong: { t: 'sp', n: 'Trị thương', c: 1, need: 'global', txt: 'Thành của bạn hồi 5 Máu (không quá 20) và rút 1 lá.' },
     luyda:     { t: 'sp', n: 'Lũy đá',    c: 1, need: 'own', txt: 'Lính đầu tiên của bạn ở làn được +3 Máu và +1 Giáp vĩnh viễn.' },
@@ -320,7 +321,7 @@
   const GENERALS = {
     houy:     { n: 'Hổ Uy',     tag: 'Đánh nhanh, đánh mạnh', col: '#d2492f', sig: ['hobao', 'hobao', 'trongtran', 'trongtran'], sp: ['gamthet', 'phavay', 'hieutrieu', 'cuonghoa'] },
     thuylong: { n: 'Thủy Long', tag: 'Làm chủ mặt nước',     col: '#2f86c9', sig: ['thuyenchien', 'thuyenchien', 'linhlan', 'linhlan'], sp: ['songdu', 'suonggia', 'thuytrieu', 'nhanchim'] },
-    muusi:    { n: 'Mưu Sĩ',    tag: 'Bày mưu, đánh úp',     col: '#8a5cc9', sig: ['thichkhach', 'thichkhach', 'lienhoan', 'lienhoan'], sp: ['baybinh', 'phake', 'amtoan'] },
+    muusi:    { n: 'Mưu Sĩ',    tag: 'Bày mưu, đánh úp',     col: '#8a5cc9', sig: ['thichkhach', 'thichkhach', 'lienhoan', 'lienhoan'], sp: ['baybinh', 'phake', 'ligian', 'amtoan'] },
     tranquoc: { n: 'Trấn Quốc', tag: 'Thủ chắc, bền bỉ',     col: '#3a9a63', sig: ['quany', 'quany', 'xechan', 'xechan'], sp: ['trithuong', 'luyda', 'tiepvien', 'tuongkhien'] }
   };
   const GEN_KEYS = Object.keys(GENERALS);
@@ -716,6 +717,7 @@
         for (const t of gone) s.disc[o].push({ id: t.id, k: t.k });
         e.n = gone.length; draw(s, p, 1); break;
       }
+      case 'ligian': if (foe) { foe.a = Math.max(0, foe.a - 2); e.uid = foe.id; } break;
       case 'amtoan': if (mine) { mine.a += 1; mine.x.tatsat = 1; e.uid = mine.id; } break;
       case 'trithuong': s.hp[p] = Math.min(START_HP, s.hp[p] + 5); draw(s, p, 1); break;
       case 'luyda': if (mine) { mine.hp += 3; mine.x.giap = (mine.x.giap || 0) + 1; e.uid = mine.id; } break;
