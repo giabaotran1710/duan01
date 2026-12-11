@@ -426,9 +426,9 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
   <div class="modal" id="mEnd"><div class="sheet result" id="endBody"></div></div>
 </div>
 
-<script src="vodaithe/vodaithe-core.js?v=14"></script>
+<script src="vodaithe/vodaithe-core.js?v=16"></script>
 <script src="vodaithe/vodaithe-ai.js?v=7"></script>
-<script src="vodaithe/vodaithe-art.js?v=8"></script>
+<script src="vodaithe/vodaithe-art.js?v=9"></script>
 <script>
 (function(){
 'use strict';
@@ -736,12 +736,21 @@ async function playNow(log, my) {
     if (el) { pulse(el, 'reveal'); floatAt(el, 'Vô địch!', true); }
     if (window.SFX) SFX.play('level');
     await sleep(650);
-  } else if (e.kind === 'dmg' || e.kind === 'sac') {
+  } else if (e.kind === 'aoe') {
+    for (const id of e.uids || []) { const x = unitEl(id); if (x) { pulse(x, 'hurt'); floatAt(x, e.dmg > 0 ? '−' + e.dmg : 'Đỡ!', false); } }
+    if (window.SFX) SFX.play('boom');
+    await sleep(650);
+  } else if (['frz', 'strip', 'cut', 'zero', 'debuff', 'siege'].indexOf(e.kind) >= 0) {
+    const tx = { frz: 'Bị trói!', strip: 'Mất Giáp!', cut: '−2 Công', zero: 'Mất Công!', debuff: '−3/−3', siege: 'Bị vây!' }[e.kind];
+    if (el) { pulse(el, 'hurt'); floatAt(el, tx, e.p === viewer); if (died) el.classList.add('dying'); }
+    if (window.SFX) SFX.play('hit');
+    await sleep(650);
+  } else if (e.kind === 'dmg' || e.kind === 'sac' || e.kind === 'pierce') {
     if (el) { pulse(el, 'hurt'); floatAt(el, e.dmg > 0 ? '−' + e.dmg : 'Đỡ!', e.p === viewer && !died); if (died) el.classList.add('dying'); }
     if (window.SFX) SFX.play('boom');
     await sleep(650);
   } else {
-    if (el) { pulse(el, 'hurt'); floatAt(el, saved ? (saved.bat ? 'Bất khuất!' : 'Thóat chết!') : 'Hạ ' + C[e.tk].n, e.p === viewer && !saved); if (!saved) el.classList.add('dying'); }
+    if (el) { pulse(el, 'hurt'); floatAt(el, saved ? (saved.bat ? 'Bất khuất!' : 'Thoát chết!') : 'Hạ ' + C[e.tk].n, e.p === viewer && !saved); if (!saved) el.classList.add('dying'); }
     if (window.SFX) SFX.play('boom');
     await sleep(650);
   }
@@ -997,7 +1006,7 @@ function infoLine(legal) {
     const c = s.hand[me].find(x => x.id === sel);
     if (c) {
       const d = C[c.k];
-      el.textContent = d.n + ': ' + (d.now ? (d.now === 'inv' ? 'chạm một Lính mình đang sáng để bảo vệ.' : d.now === 'rand' ? 'chạm vào bàn để dùng.' : d.now === 'sac' ? (sacPick == null ? 'chạm Lính mình đang sáng để hy sinh.' : 'chạm một Lính địch đang sáng.') : d.now === 'dmg' ? 'chạm một Lính địch đang sáng để gây ' + d.dmg + ' sát thương.' : 'chạm một Lính địch đang sáng để hạ.') : d.t === 'sp' && d.need === 'global' ? 'chạm vào bàn để dùng.' : 'chạm một làn sáng.');
+      el.textContent = d.n + ': ' + (d.now ? (d.now === 'inv' ? 'chạm một Lính mình đang sáng để bảo vệ.' : d.now === 'rand' || d.now === 'aoe' ? 'chạm vào bàn để dùng.' : d.now === 'sac' ? (sacPick == null ? 'chạm Lính mình đang sáng để hy sinh.' : 'chạm một Lính địch đang sáng.') : d.now === 'dmg' ? 'chạm một Lính địch đang sáng để gây ' + d.dmg + ' sát thương.' : d.now === 'frz' || d.now === 'siege' ? 'chạm một Lính địch đang sáng để vô hiệu.' : d.now === 'cut' || d.now === 'zero' || d.now === 'debuff' ? 'chạm một Lính địch đang sáng để làm yếu.' : d.now === 'pierce' ? 'chạm một Lính địch đang sáng để gây ' + d.dmg + ' sát thương xuyên Giáp.' : d.now === 'strip' ? 'chạm một Lính địch đang sáng để phá Giáp.' : 'chạm một Lính địch đang sáng để hạ.') : d.t === 'sp' && d.need === 'global' ? 'chạm vào bàn để dùng.' : 'chạm một làn sáng.');
       return;
     }
   }
@@ -1039,7 +1048,7 @@ $('board').addEventListener('click', async e => {
     render(); flash('Đã hủy. Chạm một làn sáng để đặt lại.'); return;
   }
   const selC = sel && s.turn === me ? s.hand[me].find(x => x.id === sel) : null;
-  if (selC && C[selC.k].now === 'rand') {
+  if (selC && (C[selC.k].now === 'rand' || C[selC.k].now === 'aoe')) {
     if (await doPlay({ t: 'trick', id: sel, lane: -1 }, C[selC.k])) return;
     flash(C[selC.k].n + ': không có Lính địch nào đang lộ.'); return;
   }
@@ -1317,7 +1326,7 @@ async function replay(my) {
       await sleep(e.by ? 700 : 450);
     } else if (e.e === 'save') {
       const el = unitEl(e.uid); if (el) { const h = el.querySelector('.h'); if (h) h.textContent = '1'; }
-      floatAt(el, e.bat ? 'Bất khuất!' : 'Thóat xác!', true); await sleep(300);
+      floatAt(el, e.bat ? 'Bất khuất!' : 'Thoát xác!', true); await sleep(300);
     } else if (e.e === 'lane') {
       curLane = e.lane; lit(curLane); await sleep(120);
     } else if (e.e === 'shot') {
