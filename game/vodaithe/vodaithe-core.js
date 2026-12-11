@@ -56,10 +56,9 @@
     quet:   { n: 'Quét ngang', d: 'Đánh cùng lúc mọi Lính địch ở làn này; làn trống thì đánh Thành.' },
     soai:   { n: 'Thống soái', d: 'Mọi Lính mình khác ở mọi làn +1 Công.' },
     tranthu:{ n: 'Trấn thủ', d: 'Còn đứng trên sân thì mỗi đòn vào Thành mình bớt 1 sát thương.' },
-    bat:    { n: 'Bất khuất', d: 'Lần đầu bị hạ trong ván thì còn lại 1 máu.' },
-    tram:   { n: 'Trảm tướng', d: 'Thêm Công khi đánh Lính giá từ 7 Quân lệnh trở lên.' }
+    bat:    { n: 'Bất khuất', d: 'Lần đầu bị hạ trong ván thì còn lại 1 máu.' }
   };
-  // Từ mức Quân lệnh này thẻ là "tướng lớn" (Trảm tướng nhắm vào); từ ACE là át chủ bài.
+  // Từ mức Quân lệnh này thẻ là "tướng lớn" ; từ ACE là át chủ bài.
   const BIG = 7, ACE = 9;
 
   // a = Công, h = Máu, c = giá (Quân lệnh), sz = số ô chiếm, tr = đặc tính
@@ -97,7 +96,7 @@
     phuluong:  { t: 'unit', n: 'Phu lương',  c: 1, a: 0, h: 2, sz: 1, tr: { luong: 1 }, txt: 'Đầu mỗi vòng +1 Quân lệnh: dồn lệnh tung át chủ bài.' },
     ngudan:    { t: 'unit', n: 'Ngư dân',    c: 1, a: 1, h: 2, sz: 1, tr: { thuy: 1 }, txt: '' },
     vosinh:    { t: 'unit', n: 'Võ sinh',    c: 2, a: 2, h: 3, sz: 1, tr: {}, txt: '' },
-    cauliem:   { t: 'unit', n: 'Câu liêm',   c: 2, a: 1, h: 3, sz: 1, tr: { tram: 4 }, txt: '+4 Công khi đánh Lính giá từ 7 trở lên.' },
+    cauliem:   { t: 'unit', n: 'Câu liêm',   c: 2, a: 1, h: 3, sz: 1, tr: { chongky: 1 }, txt: 'Móc chân ngựa.' },
     cungky:    { t: 'unit', n: 'Cung kỵ',    c: 3, a: 2, h: 2, sz: 1, tr: { fs: 1, xa: 1, charge: 1 }, txt: '' },
     douy:      { t: 'unit', n: 'Đô úy',      c: 4, a: 3, h: 4, sz: 1, tr: { aura: 1 }, txt: '' },
     hoathuyen: { t: 'unit', n: 'Hỏa thuyền', c: 4, a: 3, h: 3, sz: 1, tr: { thuy: 1, chan: 1 }, txt: 'Khi xuất hiện: 1 sát thương cho mọi Lính địch đang lộ ở làn này.' },
@@ -746,8 +745,7 @@
         const dmg = atkOf(s, u, l);
         if (dmg <= 0) continue;
         if (u.tmp && u.tmp.turn) { events.push({ u, foe: null, side, dmg, turned: 1 }); continue; }
-        // Trảm tướng: thêm Công khi đánh tướng lớn.
-        const vs = f => dmg + (f && CARDS[f.k] && CARDS[f.k].c >= BIG ? tr(u.k, 'tram') : 0);
+        const vs = () => dmg;
         const all = s.lanes[l][other(side)];
         if (has(u, 'quet') && all.length) { for (const f of all) events.push({ u, foe: f, side, dmg: vs(f), sweep: 1 }); continue; }
         const foe = foeAt(all, slotOf(s.lanes[l][side], u), u.sz);
