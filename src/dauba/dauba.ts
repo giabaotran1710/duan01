@@ -863,6 +863,12 @@
     nhen:   { n: 'Nhện tinh',      a: 'spider',   el: 'moc',  hp: 62, elite: 1, tr: { thorns: 3 }, mv: [{ k: 'deb', weak: 2 }, { k: 'atk', v: 8, hits: 2 }, { k: 'atk', v: 15 }] },
     dieuhau:{ n: 'Diều hâu săn',   a: 'eagle',    hue: -60,  el: 'moc',  hp: 40, mv: [{ k: 'atk', v: 7 }, { k: 'deb', crit: 1 }, { k: 'atk', v: 5, hits: 2 }] },
     phapbong:{ n: 'Pháp sư bóng',  a: 'mage',     hue: 160,  el: 'thuy', hp: 70, elite: 1, mv: [{ k: 'deb', crit: 2, weak: 1 }, { k: 'atk', v: 8, hits: 2 }, { k: 'blk', v: 12 }, { k: 'atk', v: 14 }] },
+    // --- quái mới 12/2026: theo truyện Thạch Sanh ---
+    lythong:{ n: 'Lý Thông',       a: 'lythong',  el: 'kim',  hp: 70, elite: 1, tr: { evade: 1 }, mv: [{ k: 'deb', curse: 2 }, { k: 'atk', v: 12 }, { k: 'blk', v: 10 }, { k: 'atk', v: 7, hits: 2 }] },
+    melythong:{ n: 'Mẹ Lý Thông',  a: 'ghost',    hue: 300,  el: 'tho',  hp: 32, tr: { mend: 6 }, mv: [{ k: 'blk', v: 8 }, { k: 'atk', v: 5 }, { k: 'deb', weak: 1 }] },
+    linhch: { n: 'Lính chư hầu',   a: 'linhch',   el: 'kim',  hp: 26, tr: { rally: 1 }, mv: [{ k: 'atk', v: 8 }, { k: 'blk', v: 6 }, { k: 'atk', v: 5, hits: 2 }] },
+    honchan:{ n: 'Hồn Chằn tinh',  a: 'ogre',     hue: 80,   el: 'tho',  hp: 36, tr: { evade: 1 }, mv: [{ k: 'atk', v: 10 }, { k: 'deb', weak: 1 }, { k: 'atk', v: 6, hits: 2 }] },
+    hondb:  { n: 'Hồn Đại bàng',   a: 'eagle',    hue: 150,  el: 'kim',  hp: 30, tr: { evade: 1 }, mv: [{ k: 'atk', v: 5, hits: 2 }, { k: 'atk', v: 9 }] },
     // trùm có cơ chế riêng
     quythach:{ n: 'Quy thạch',     a: 'turtle',   hue: 30,   el: 'tho',  hp: 110, boss: 1, tr: { bulwark: 18 }, mv: [{ k: 'atk', v: 0 }] },
     nguuma: { n: 'Ngưu ma vương',  a: 'buffalo',  hue: -35,  el: 'hoa',  hp: 140, boss: 1, tr: { phase: 1 }, mv: [{ k: 'atk', v: 10 }, { k: 'blk', v: 14 }, { k: 'atk', v: 7, hits: 2 }],
@@ -870,6 +876,7 @@
     bachcot:{ n: 'Bạch cốt tinh',  a: 'lai',      hue: 180,  el: 'kim',  hp: 100, boss: 1, tr: { revive: 1 }, mv: [{ k: 'deb', crit: 2 }, { k: 'atk', v: 8, hits: 2 }, { k: 'atk', v: 6, weak: 1 }, { k: 'blk', v: 12 }, { k: 'atk', v: 18 }] },
     thuytinh:{ n: 'Thủy Tinh',     a: 'loong',    hue: -50,  el: 'thuy', hp: 125, boss: 1, tr: { charge: 26 }, mv: [{ k: 'atk', v: 8, hits: 2 }, { k: 'charge' }, { k: 'atk', v: 30, big: 1 }, { k: 'blk', v: 14 }, { k: 'atk', v: 10 }, { k: 'charge' }, { k: 'atk', v: 30, big: 1 }] },
     chua:   { n: 'Chằn tinh chúa', a: 'ogreking', el: 'tho',  hp: 115, boss: 1, tr: { armor: 1, enrage: 1 }, mv: [{ k: 'atk', v: 9 }, { k: 'blk', v: 12 }, { k: 'atk', v: 6, hits: 2 }, { k: 'atk', v: 15 }] },
+    daibangtinh:{ n: 'Đại bàng tinh', a: 'eagle', hue: 200, el: 'kim', hp: 120, boss: 1, tr: { evade: 1 }, mv: [{ k: 'atk', v: 5, hits: 3 }, { k: 'summon', u: 'qua' }, { k: 'deb', vuln: 1 }, { k: 'atk', v: 18 }] },
     ho:     { n: 'Hồ ly chín đuôi',a: 'ninefox',  el: 'hoa',  hp: 135, boss: 1, tr: { evade: 1 }, mv: [{ k: 'atk', v: 5, hits: 3 }, { k: 'deb', weak: 1, vuln: 1, curse: 1 }, { k: 'blk', v: 14 }, { k: 'atk', v: 21 }] },
   };
   const TRAITS = {
@@ -899,13 +906,14 @@
   const FIGHTS_B = [['bangd'], ['rua', 'bolua'], ['trau'], ['cayma', 'madoi'], ['doi', 'nhim'], ['tuongda'], ['matroi', 'matroi', 'madoi'], ['nghe', 'qua'], ['luong'],
     ['cop', 'qua', 'qua'], ['quy', 'matroi'], ['bun', 'coc', 'ran'], ['nghe', 'bolua', 'madoi'], ['cop', 'cayma'],
     ['ret', 'ong'], ['casau'], ['khidot', 'ong'], ['malai', 'matroi'], ['gau'], ['voida', 'moctinh', 'bolua'], ['casau', 'moctinh'], ['malai', 'ret'],
-    ['ranhoa', 'ongchua'], ['soibang', 'soibang'], ['ruavang'], ['hotrang', 'qua'], ['quylam', 'ongchua', 'ong'], ['ranhoa', 'soibang'], ['dieuhau'], ['dieuhau', 'qua']];
-  const ELITES = [['chan'], ['thuyq'], ['phap'], ['nhen'], ['mangxa'], ['dalinh'], ['haba'], ['cutinh'], ['hovang'], ['phapbong']];
+    ['ranhoa', 'ongchua'], ['soibang', 'soibang'], ['ruavang'], ['hotrang', 'qua'], ['quylam', 'ongchua', 'ong'], ['ranhoa', 'soibang'], ['dieuhau'], ['dieuhau', 'qua'],
+    ['linhch', 'linhch', 'linhch'], ['honchan', 'hondb']];
+  const ELITES = [['chan'], ['thuyq'], ['phap'], ['nhen'], ['mangxa'], ['dalinh'], ['haba'], ['cutinh'], ['hovang'], ['phapbong'], ['melythong', 'lythong']];
   // mỗi vòng 8 tầng, gặp gỡ cố định theo vị trí; hành trình không giới hạn
   const RARE = .2;   // tỉ lệ gặp sự kiện nâng cấp cổ vật
   const CYC = 8, POS = ['fight', 'fight', 'elite?', 'shop', 'elite?', 'event', 'rest', 'boss'];
   const tierOf = s => Math.floor(s / CYC);
-  const BOSS_A = ['chua', 'quythach', 'nguuma'], BOSS_B = ['ho', 'bachcot', 'thuytinh'];
+  const BOSS_A = ['chua', 'quythach', 'nguuma', 'daibangtinh'], BOSS_B = ['ho', 'bachcot', 'thuytinh'];
   function bossFor(tier) { const b = pick(tier % 2 ? BOSS_B : BOSS_A); if (tier >= 2) return tier % 2 ? ['matroi', b] : ['qua', b, 'qua']; return [b]; }
 
   // ================= VẼ (canvas 2D) =================
