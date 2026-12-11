@@ -133,7 +133,7 @@
     tangvien:  { t: 'trick', n: 'Tăng viện',  c: 2, txt: 'Thêm 1 Dân binh vào làn này nếu còn chỗ.' },
     lienhoan:  { t: 'trick', n: 'Liên hoàn kế', c: 1, txt: 'Khi Khai chiến: rút 2 lá.' },
     // Mưu mới theo Tam thập lục kế: nhiều lá lật kèo, đánh sang làn khác.
-    kimthien:  { t: 'trick', n: 'Kim thiền thóat xác', c: 1, txt: 'Lính đầu tiên của bạn ở làn này không thể bị hạ trong vòng này (còn lại ít nhất 1 Máu).' },
+    kimthien:  { t: 'trick', n: 'Kim thiền thoát xác', c: 1, txt: 'Lính đầu tiên của bạn ở làn này không thể bị hạ trong vòng này (còn lại ít nhất 1 Máu).' },
     lygian:    { t: 'trick', n: 'Ly gián',    c: 3, txt: 'Lính địch đầu tiên ở làn này quay giáo: trong vòng này nó đánh Thành của chính mình thay vì giao chiến.' },
     vayngui:   { t: 'trick', n: 'Vây Ngụy cứu Triệu', c: 2, txt: 'Mọi Lính của bạn ở hai làn kề bên được +2 Công trong vòng này.' },
     didat:     { t: 'trick', n: 'Dĩ dật đãi lao', c: 2, txt: 'Lính của bạn ở làn này được +2 Máu vĩnh viễn. Lính địch ở làn này mất 1 Công trong vòng này.' },
@@ -143,7 +143,7 @@
     khonhuc:   { t: 'trick', n: 'Khổ nhục kế', c: 0, txt: 'Thành của bạn mất 2 Máu (không xuống dưới 1). Rút 2 lá và được +2 Quân lệnh.' },
     mynhan:    { t: 'trick', n: 'Mỹ nhân kế', c: 5, txt: 'Lính địch gần nhất ở làn này có Công gốc không quá 2 chuyển sang phe bạn (nếu làn bên bạn còn chỗ). Trong vòng này nó chưa đánh.' },
     duongdong: { t: 'trick', n: 'Dương đông kích tây', c: 1, txt: 'Chuyển Lính đầu tiên của bạn ở làn này sang làn còn chỗ có ít Lính địch nhất. Nó được +1 Công trong vòng này.' },
-    thaluong:  { t: 'trick', n: 'Thâu lương hóan trụ', c: 2, txt: 'Tráo Công và Máu của Lính địch đầu tiên ở làn này (Lính có Công 0 sẽ bị hạ).' },
+    thaluong:  { t: 'trick', n: 'Thâu lương hoán trụ', c: 2, txt: 'Tráo Công và Máu của Lính địch đầu tiên ở làn này (Lính có Công 0 sẽ bị hạ).' },
     tieulydao: { t: 'trick', n: 'Tiếu lý tàng đao', c: 1, txt: 'Lính đầu tiên của bạn ở làn này có Tất sát trong vòng này.' },
     tapkich:   { t: 'trick', n: 'Đánh úp doanh trại', c: 2, txt: 'Nếu đối thủ không có Lính ở làn này: Thành đối thủ mất 3 Máu, Khiên không chặn được.' },
     hoanbinh:  { t: 'trick', n: 'Hoãn binh',  c: 1, txt: 'Lính địch đầu tiên ở làn này không đánh trong vòng này.' },
@@ -767,7 +767,7 @@
       s.lanes[l][side] = keep;
     }
   }
-  // Kim thiền thóat xác: Lính được bảo vệ còn 1 máu thay vì gục.
+  // Kim thiền thoát xác: Lính được bảo vệ còn 1 máu thay vì gục.
   // Bất khuất: lần đầu bị hạ trong ván thì còn 1 máu.
   function saved(s, u, l) {
     if (u.sacd) return false;
