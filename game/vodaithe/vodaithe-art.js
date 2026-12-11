@@ -236,6 +236,14 @@ nhanchim:
 const f=(c)=>'fill="'+c+'" '+S;
 const POI='#8fe04a',POIS='#3f8f2a',STONE='#a49d90',STONEM='#857e72',STONES='#5f594f';
 Object.assign(A.FG,{
+// Ly gián: bức thư bị xé đôi giữa hai lá cờ, tờ rơi ra một nửa
+ligian:
+ `<path d="M10 24h40l6 10-8 10 8 12-6 10H10z" ${f(P.cloth)}/>`+
+ `<path d="M18 36h24M18 46h20M18 56h22" stroke="${P.ink}" stroke-width="2" opacity=".6"/>`+
+ `<path d="M60 30l26 8-6 14 10 10-22 14-8-12 8-10z" ${f(P.cloth)} transform="rotate(8 70 50)"/>`+
+ `<path d="M68 46l14 3M66 56l16 4" stroke="${P.ink}" stroke-width="2" opacity=".6"/>`+
+ `<path d="M54 8l-6 14 8 6-6 12" fill="none" stroke="${P.red}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+
+ `<circle cx="30" cy="76" r="6" ${f(P.red)}/><path d="M30 70V84" stroke="${P.woodS}" stroke-width="2"/>`,
 // Bày binh: bản đồ trận trải ra, có sông, núi và quân cờ hai màu
 baybinh:
  `<path d="M10 42 88 34 94 84 6 90z" ${f(P.cloth)}/>`+
@@ -248,16 +256,6 @@ baybinh:
  `<circle cx="74" cy="66" r="6" ${f(P.blue)}/><circle cx="74" cy="66" r="3" fill="${P.blueS}"/>`+
  `<circle cx="56" cy="46" r="6" ${f(P.blue)}/><circle cx="56" cy="46" r="3" fill="${P.blueS}"/>`+
  `<path d="M80 10l4 22" stroke="${P.woodS}" stroke-width="2.2"/><path d="M84 10h12l-4 5 4 5H85z" ${f(P.red)}/>`,
-// Dò la: một cái tai lớn bên vách tre, sóng âm đi xuyên vách
-dola:
- `<rect x="4" y="10" width="10" height="84" rx="3" ${f(P.wood)}/><rect x="15" y="10" width="10" height="84" rx="3" ${f(P.woodS)}/>`+
- `<path d="M4 34h21M4 64h21" stroke="${P.ink}" stroke-width="1.4"/>`+
- `<path d="M34 34Q26 50 34 66M42 28Q30 50 42 72" fill="none" stroke="${P.white}" stroke-width="3" opacity=".9"/>`+
- `<path d="M60 18C80 12 94 28 90 48 88 62 78 64 76 76 74 90 60 94 52 84 47 78 50 70 56 68 62 66 64 62 62 56" ${f(P.skin)}/>`+
- `<path d="M60 18C52 22 48 30 50 40" fill="none" stroke="${P.ink}" stroke-width="1.6"/>`+
- `<path d="M60 32C72 28 80 38 76 48 74 54 66 54 66 60" fill="none" stroke="${P.skinS}" stroke-width="4" stroke-linecap="round"/>`+
- `<path d="M60 32C72 28 80 38 76 48" fill="none" stroke="${P.ink}" stroke-width="1.4"/>`+
- `<path d="M62 44c4 0 6 4 4 8" fill="none" stroke="${P.ink}" stroke-width="1.6"/>`,
 // Phá kế: thanh kiếm chém đứt đôi cuộn thư
 phake:
  `<path d="M10 52h28l3 4-3 4 3 4-3 4H10z" ${f(P.cloth)}/><rect x="5" y="49" width="8" height="22" rx="3" ${f(P.wood)}/>`+
@@ -421,16 +419,6 @@ kybinh:
  `<path d="M42 26c0-7 4-10 8-10s8 3 8 10z" fill="${P.metal}" ${S}/><path d="M50 16c1-6 5-8 8-8-2 3-4 6-6 8z" fill="${P.red}" ${S}/>`+
  L('M30 64L92 8',P.woodS,2.4)+`<path d="M92 8l-8 2 4 4z" fill="${P.metal}" ${S}/><path d="M84 14l-9 1 4 6z" fill="${P.red}" ${S}/>`+
  L('M54 40l6 6',P.skin,4),
-// Thám báo: khuôn mặt ló sau bụi lau sậy, mắt áp ống nhòm đồng
-thambao:
- `<circle cx="34" cy="46" r="14" fill="${P.skin}" ${S}/>`+
- `<path d="M20 42c4-10 22-12 28-2" fill="${P.dark}" ${S}/><path d="M20 42l-8 4 8 1" fill="${P.dark}" ${S}/>`+
- `<path d="M28 54c3 2 7 2 9 0" fill="none" stroke="${P.skinS}" stroke-width="1.8"/>`+
- `<path d="M40 40l46-12 3 12-47 10z" fill="${P.gold}" ${S}/><path d="M56 36l1 11M70 32l2 11" stroke="${P.goldS}" stroke-width="2"/>`+
- `<path d="M84 26l8-2 3 16-8 2z" fill="${P.goldS}" ${S}/><ellipse cx="93" cy="32" rx="1.6" ry="6" fill="${P.foam}" transform="rotate(-14 93 32)"/>`+
- `<circle cx="41" cy="46" r="5" fill="${P.goldS}" ${S}/>`+
- [8,18,28,40,52,64,76,88].map((x,i)=>`<path d="M${x} 100c${i%2?2:-2}-14 ${i%2?-3:4}-26 ${i%2?6:-4}-${38+(i%3)*8}c${i%2?-1:2} 12 ${i%2?1:-1} 26 ${i%2?3:-1} 38z" fill="${i%2?P.leaf:P.leafS}" ${S}/>`).join('')+
- L('M48 100V52',P.leafS,1.8)+`<ellipse cx="48" cy="48" rx="2.8" ry="7" fill="${P.woodS}" ${S}/>`+L('M84 100V48',P.leafS,1.8)+`<ellipse cx="84" cy="44" rx="2.8" ry="7" fill="${P.woodS}" ${S}/>`,
 // Tượng binh: voi chiến xám quay trái, vòi cong, ngà trắng, lưng mang bành có mái
 tuongbinh:
  `<path d="M34 60c0-14 14-24 32-24s26 10 26 24v26h-9V72h-8v14h-9V72H52v14h-9V72h-6c-2-4-3-8-3-12z" fill="${GRAY}" ${S}/>`+
