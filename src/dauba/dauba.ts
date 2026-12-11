@@ -860,7 +860,7 @@
     quylam: { n: 'Quỷ lam',        a: 'demon',    hue: 190,  el: 'thuy', hp: 41, tr: { resist: 'thuy', thorns: 2 }, mv: [{ k: 'atk', v: 8 }, { k: 'deb', weak: 1, vuln: 1 }, { k: 'atk', v: 11 }] },
     ongchua:{ n: 'Ong chúa',      a: 'wasp',     hue: -20,  el: 'moc',  hp: 27, tr: { rally: 2 }, mv: [{ k: 'summon', u: 'ong' }, { k: 'atk', v: 4, hits: 3 }] },
     cutinh: { n: 'Cú tinh',        a: 'owl',      hue: 250,  el: 'thuy', hp: 74, elite: 1, tr: { evade: 1, mend: 4 }, mv: [{ k: 'deb', weak: 2, vuln: 2 }, { k: 'atk', v: 12 }, { k: 'atk', v: 6, hits: 2 }] },
-    hovang: { n: 'Hổ vàng tinh',   a: 'tiger',    hue: 25,   el: 'kim',  hp: 96, elite: 1, tr: { grow: 1, armor: 2 }, mv: [{ k: 'atk', v: 11 }, { k: 'atk', v: 7, hits: 2 }, { k: 'atk', v: 16 }] },
+    hovang: { n: 'Hổ vàng tinh',   a: 'tiger',    hue: 25,   el: 'kim',  hp: 90, elite: 1, tr: { grow: 1, armor: 1 }, mv: [{ k: 'atk', v: 10 }, { k: 'atk', v: 6, hits: 2 }, { k: 'atk', v: 14 }] },
     chan:   { n: 'Chằn tinh',      a: 'ogre',     el: 'tho',  hp: 74, elite: 1, tr: { enrage: 1 }, mv: [{ k: 'atk', v: 11 }, { k: 'buff', str: 2 }, { k: 'atk', v: 14 }] },
     thuyq:  { n: 'Thủy quái',      a: 'octo',     el: 'thuy', hp: 68, elite: 1, tr: { regen: 4 }, mv: [{ k: 'atk', v: 10 }, { k: 'blk', v: 12 }, { k: 'atk', v: 17 }] },
     phap:   { n: 'Phù thủy',       a: 'mage',     el: 'hoa',  hp: 52, elite: 1, mv: [{ k: 'summon', u: 'madoi' }, { k: 'atk', v: 7, curse: 1 }, { k: 'atk', v: 12 }, { k: 'summon', u: 'bolua' }] },
