@@ -426,7 +426,7 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
   <div class="modal" id="mEnd"><div class="sheet result" id="endBody"></div></div>
 </div>
 
-<script src="vodaithe/vodaithe-core.js?v=13"></script>
+<script src="vodaithe/vodaithe-core.js?v=14"></script>
 <script src="vodaithe/vodaithe-ai.js?v=7"></script>
 <script src="vodaithe/vodaithe-art.js?v=8"></script>
 <script>
@@ -438,7 +438,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const LV_NAMES = ['Dễ', 'Vừa', 'Khó', 'Rất khó'];
 const LV_NOTE = ['Hay bỏ phí Quân lệnh, đánh bừa.', 'Biết tính trước một vòng.', 'Đoán Mưu úp của bạn, khó bắt bài.', 'Như Khó, thêm nhớ thói quen úp Mưu của bạn.'];
 const PHASES = ['Xuất quân', 'Bày trận', 'Kế hiểm', 'Khai chiến'];
-const PHASE_HINT = ['Bên tấn công ra Lính (và Tuyệt kỹ).', 'Bên phòng thủ ra Lính, Mưu úp, Tuyệt kỹ.', 'Bên tấn công đặt Mưu úp, dùng Tuyệt kỹ.', ''];
+const PHASE_HINT = ['Bên tấn công ra Lính hoặc dùng Tuyệt kỹ.', 'Bên phòng thủ ra Lính, úp Mưu hoặc dùng Tuyệt kỹ.', 'Bên tấn công úp Mưu hoặc dùng Tuyệt kỹ.', ''];
 const ICON = {
   danbinh:'<path d="M4 20L17 7"/><path d="M17 7l-.5-4.5L21 7z"/><path d="M6 16l2 2"/>',
   cungthu:'<path d="M7 3c8 3 8 15 0 18"/><path d="M7 3v18"/><path d="M7 12h14M17 9l4 3-4 3"/>',
@@ -534,7 +534,8 @@ function traitsOfUnit(u) {
 }
 const NUM_TR = { chan: 'Chấn động ', luong: 'Tích lương +', rut: 'Mưu lược +', hoithanh: 'Trấn an +' };
 const trName = (k, x) => NUM_TR[x] && C[k].tr && C[k].tr[x] ? NUM_TR[x] + C[k].tr[x] : x === 'giap' ? 'Giáp ' + ((C[k].tr && C[k].tr.giap) || 1) : x === 'ban' ? 'Bắn trước ' + C[k].tr.ban : x === 'charge' ? 'Xung phong +' + C[k].tr.charge : x === 'lenlut' && C[k].tr && C[k].tr.lenlut ? 'Lén lút +' + C[k].tr.lenlut : TR[x].n;
-const trDesc = (k, x) => x === 'giap' ? 'Giảm ' + ((C[k].tr && C[k].tr.giap) || 1) + ' sát thương khi bị trúng đòn.' : TR[x].d;
+const trText = (x, n) => TR[x].d.replace(/\{n\}/g, n == null ? 'N' : n);
+const trDesc = (k, x) => trText(x, (C[k].tr && C[k].tr[x]) || 1);
 const badges = list => list.length ? '<span class="tb">' + list.slice(0, 4).map(x => '<i title="' + TR[x].n + '">' + svg(TR_ICON[x], '') + '</i>').join('') + '</span>' : '';
 function cardText(k) {
   const d = C[k];
@@ -622,30 +623,34 @@ function show(id) { for (const x of document.querySelectorAll('.screen')) x.clas
 (function buildHelp() {
   const byCost = (a, b) => C[a].c - C[b].c;
   const units = Object.keys(C).filter(k => C[k].t === 'unit').sort(byCost), tricks = Object.keys(C).filter(k => C[k].t === 'trick').sort(byCost);
-  const row = k => '<div>' + artImg(k, '') + '<span><b>' + C[k].n + '</b> (' + C[k].c + ')' + (C[k].t === 'unit' ? ' · ' + C[k].a + ' Công / ' + C[k].h + ' Máu' : '') + '. ' + cardText(k) + '</span></div>';
+  const row = k => '<div>' + artImg(k, '') + '<span><b>' + C[k].n + '</b> (' + C[k].c + ')' + (C[k].t === 'unit' ? ' · ' + (C[k].a ? C[k].a + ' Công / ' : '') + C[k].h + ' Máu' : '') + '. ' + cardText(k) + '</span></div>';
   const owner = k => { for (const g of V.GEN_KEYS) if (GEN[g].sig.indexOf(k) >= 0) return GEN[g].n; return ''; };
   $('helpBody').innerHTML = '<button class="close" data-close aria-label="Đóng hướng dẫn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Cách chơi</h2>' +
-    '<p>Phá Thành đối thủ (20 máu) trước. Thành về 0 là ván kết thúc ngay, các đòn còn lại không đánh nữa. Không giới hạn vòng: đánh tới khi một bên thua.</p>' +
-    '<p><b>Thành hao mòn</b>: từ vòng ' + V.SIEGE_ROUND + ', đầu mỗi vòng cả hai Thành mất máu, vòng đầu 1, sau đó 2, 3... (Khiên không đỡ). Cùng sụp một lúc thì bên ít máu hơn thua; bằng nhau thì bên vừa tấn công thua.</p>' +
+    '<p>Hãy phá Thành của đối thủ (20 Máu) trước khi Thành của bạn sụp. Thành về 0 Máu là ván kết thúc ngay, các đòn còn lại không đánh nữa. Ván không giới hạn vòng.</p>' +
+    '<p><b>Thành hao mòn</b>: từ vòng ' + V.SIEGE_ROUND + ', đầu mỗi vòng cả hai Thành mất Máu, vòng đầu 1, rồi 2, 3... (Khiên không đỡ). Nếu cùng sụp một lúc, bên ít Máu hơn thua. Nếu bằng nhau, bên vừa tấn công thua.</p>' +
     '<h3>Chủ tướng và Tuyệt kỹ</h3>' +
-    '<p>Mỗi bên chọn một Chủ tướng. Tướng có 2 loại thẻ riêng trong bộ bài và 4 Tuyệt kỹ. Vào trận bạn có sẵn 1 Tuyệt kỹ. Tuyệt kỹ giá 1 Quân lệnh, dùng ngay trong bất kỳ giai đoạn nào của mình.</p>' +
-    V.GEN_KEYS.map(g => '<div class="gl">' + seal(g) + '<span><b>' + GEN[g].n + '</b>: ' + GEN[g].tag + '. Tuyệt kỹ: ' + GEN[g].sp.map(k => '<b>' + C[k].n + '</b> (' + C[k].txt.replace(/\.$/, '') + ')').join('; ') + '.</span></div>').join('') +
-    '<h3>Bộ bài và Thế yếu</h3><p>Mỗi ván, bộ bài gồm phần Lính nền cố định, cộng một phần rút ngẫu nhiên từ ' + V.UNIT_POOL.length + ' loại Lính, ' + V.TRICK_POOL.length + ' loại Mưu, ' + V.BIG_POOL.length + ' tướng lớn và ' + V.ACE_POOL.length + ' Át chủ bài, cùng 2 loại thẻ riêng của tướng. Lính giá 1–3 có 3 bản, giá 4–6 có 2 bản, từ 7 trở lên 1 bản; Mưu thường có 1 bản, vài Mưu thông dụng có 2 bản. Mỗi ván một bộ khác nhau.</p>' +
-    '<p><b>Tướng lớn và Át chủ bài</b>: thẻ giá ' + V.BIG + '–8 là tướng lớn, giá ' + V.ACE + '–11 là Át chủ bài. Mỗi bộ bài có ' + 2 + ' lá tướng lớn và 2 lá Át chủ bài rút ngẫu nhiên. Quân lệnh không dùng hết được cộng dồn, nên nhịn vài vòng (hoặc nuôi <b>Phu lương</b>) là tung được át sớm. Át mạnh nhưng có cách giải: Tất sát, Ly gián, Hoãn binh, Ám tiễn đoạt soái.</p>' +
-    '<p><b>Thế yếu</b>: bên đang ít máu Thành hơn được đặt Mưu rẻ hơn 1 Quân lệnh và úp tối đa 3 Mưu mỗi vòng. Mưu là cửa để lật kèo.</p>' +
-    '<h3>Khiên Thành</h3><p>Mỗi đòn đánh vào Thành nạp 1 nấc Khiên. Đòn làm Khiên đủ ' + V.SHIELD_FULL + ' nấc thì bị chặn hẳn, Khiên về 0 và bạn nhận thêm 1 Tuyệt kỹ. Mỗi ván chặn được tối đa ' + V.BLOCKS_MAX + ' lần. Lính Bắn tỉa đánh Thành không làm nạp Khiên.</p>' +
+    '<p>Mỗi bên chọn một Chủ tướng. Mỗi tướng có 2 loại thẻ riêng trong bộ bài và 4 Tuyệt kỹ. Vào trận, bạn có sẵn 1 Tuyệt kỹ. Tuyệt kỹ giá 1 Quân lệnh và dùng ngay được ở mọi giai đoạn của lượt bạn.</p>' +
+    V.GEN_KEYS.map(g => '<div class="gl">' + seal(g) + '<span><b>' + GEN[g].n + '</b>: ' + GEN[g].tag + '.<br>' + GEN[g].sp.map(k => '<b>' + C[k].n + '</b>: ' + C[k].txt).join('<br>') + '</span></div>').join('') +
+    '<h3>Bộ bài</h3><p>Mỗi ván có một bộ bài khác nhau, gồm phần Lính nền cố định và phần rút ngẫu nhiên từ ' + V.UNIT_POOL.length + ' loại Lính, ' + V.TRICK_POOL.length + ' loại Mưu, ' + V.BIG_POOL.length + ' tướng lớn và ' + V.ACE_POOL.length + ' Át chủ bài, cùng 2 loại thẻ riêng của Chủ tướng.</p>' +
+    '<p>Số bản của mỗi thẻ: Lính giá 1 đến 3 có 3 bản, giá 4 đến 6 có 2 bản, từ giá 7 có 1 bản. Mưu thường có 1 bản, một số Mưu thông dụng có 2 bản.</p>' +
+    '<p><b>Tướng lớn và Át chủ bài</b>: thẻ giá ' + V.BIG + ' đến 8 là tướng lớn, giá ' + V.ACE + ' đến 11 là Át chủ bài. Mỗi bộ bài có 2 tướng lớn và 2 Át chủ bài rút ngẫu nhiên. Quân lệnh dùng không hết được cộng dồn, nên nhịn vài vòng (hoặc nuôi <b>Phu lương</b>) là có thể tung Át chủ bài sớm. Át chủ bài rất mạnh nhưng có cách giải, ví dụ Tất sát, Ly gián, Hoãn binh, Ám tiễn đoạt soái, Trảm thủ.</p>' +
+    '<h3>Thế yếu</h3><p>Bên có Thành ít Máu hơn đang ở Thế yếu: đặt Mưu rẻ hơn 1 Quân lệnh và được úp tối đa 3 Mưu mỗi vòng (bình thường là 2). Mưu là cơ hội để lật kèo.</p>' +
+    '<h3>Khiên Thành</h3><p>Mỗi đòn đánh vào Thành nạp 1 nấc Khiên. Khi đủ ' + V.SHIELD_FULL + ' nấc, đòn đó bị chặn hẳn, Khiên về 0 và bạn nhận thêm 1 Tuyệt kỹ. Mỗi ván bạn chặn được tối đa ' + V.BLOCKS_MAX + ' lần. Đòn của Lính Bắn tỉa không làm nạp Khiên.</p>' +
     '<h3>Một vòng có 4 giai đoạn</h3><ol>' +
     '<li><b>Xuất quân.</b> Bên tấn công ra Lính.</li>' +
-    '<li><b>Bày trận.</b> Bên phòng thủ ra Lính (chặn hoặc phản công) và tối đa 2 Mưu úp (3 nếu đang Thế yếu).</li>' +
-    '<li><b>Kế hiểm.</b> Bên tấn công đặt tối đa 2 Mưu úp (3 nếu đang Thế yếu).</li>' +
-    '<li><b>Khai chiến.</b> Lính Ẩn lộ diện, lật Mưu (Phản kế trước, rồi bên phòng thủ, rồi bên tấn công), sau đó Lính giao chiến từng làn từ trái sang phải.</li></ol>' +
+    '<li><b>Bày trận.</b> Bên phòng thủ ra Lính (để chặn hoặc phản công) và úp Mưu.</li>' +
+    '<li><b>Kế hiểm.</b> Bên tấn công úp Mưu.</li>' +
+    '<li><b>Khai chiến.</b> Lính Ẩn lộ diện và Mưu được lật: Phản kế trước, rồi Mưu của bên phòng thủ, rồi Mưu của bên tấn công. Sau đó Lính giao chiến từng làn, từ trái sang phải.</li></ol>' +
+    '<p>Mưu có chữ "Dùng ngay" không úp: bạn chọn mục tiêu và nó có tác dụng tức thì, từ giai đoạn Bày trận trở đi.</p>' +
     '<h3>Chiến trường</h3><ul>' +
-    '<li>5 làn: <b>Núi</b> (Lính Tầm xa +1 Công), ba làn <b>Đồng bằng</b>, <b>Biển</b> (chỉ Lính có Thủy mới đặt được).</li>' +
-    '<li>Mỗi làn có 2 ô mỗi bên. Lính đánh Lính đứng đối diện cùng ô; không có ai đối diện thì đánh thẳng vào Thành. Lính phòng thủ đứng ở ô trống phản công Thành với nửa Công.</li>' +
-    '<li>Chạm vào bất kỳ thẻ hay Lính nào (cả của đối thủ) để xem mô tả đầy đủ.</li>' +
-    '<li>Hai Lính đối diện luôn đánh qua đánh lại: Lính bị hạ vẫn kịp ra đòn của mình, kể cả khi đối thủ Đánh trước. Riêng phát Bắn trước bắn trước khi giao chiến nên Lính bị nó hạ không đánh trả.</li>' +
-    '<li>Quân lệnh: mỗi vòng nhận bằng số vòng (tối đa ' + V.INCOME_MAX + '), dùng không hết thì cộng dồn. Sau mỗi Khai chiến mỗi bên rút 1 lá.</li></ul>' +
-    '<h3>Đặc tính</h3>' + Object.keys(TR).map(x => '<div class="trl"><i>' + svg(TR_ICON[x], '') + '</i><span><b>' + TR[x].n + '</b>: ' + TR[x].d + '</span></div>').join('') +
+    '<li>5 làn: <b>Núi</b> (Lính Tầm xa được +1 Công), ba làn <b>Đồng bằng</b> và <b>Biển</b> (chỉ Lính có Thủy mới đặt được).</li>' +
+    '<li>Mỗi làn có 2 ô cho mỗi bên. Lính đánh Lính đứng đối diện. Nếu không có Lính đối diện, Lính đánh thẳng vào Thành. Lính phòng thủ đánh Thành chỉ bằng nửa Công.</li>' +
+    '<li>Hai Lính đối diện đánh qua đánh lại: Lính bị hạ vẫn kịp ra đòn, kể cả khi đối thủ Đánh trước. Riêng Bắn trước diễn ra trước khi giao chiến, nên Lính bị Bắn trước hạ sẽ không đánh trả.</li>' +
+    '<li>Lính có Công gốc 0 không tấn công, nhưng nhận buff Công và đánh bình thường nếu Công lớn hơn 0.</li>' +
+    '<li>Chỉ số trên sân: chữ trắng là chỉ số gốc, xanh là được tăng, đỏ là bị giảm.</li>' +
+    '<li>Quân lệnh: mỗi vòng bạn nhận số Quân lệnh bằng số vòng (tối đa ' + V.INCOME_MAX + '), dùng không hết thì cộng dồn. Sau mỗi Khai chiến, mỗi bên rút 1 lá.</li>' +
+    '<li>Chạm vào bất kỳ thẻ hay Lính nào (kể cả của đối thủ) để xem mô tả đầy đủ.</li></ul>' +
+    '<h3>Đặc tính</h3>' + Object.keys(TR).map(x => '<div class="trl"><i>' + svg(TR_ICON[x], '') + '</i><span><b>' + TR[x].n + '</b>: ' + trText(x) + '</span></div>').join('') +
     '<h3>Lính</h3><div class="cl">' + units.map(k => row(k).replace('</b> (', '</b>' + (owner(k) ? ' <i style="color:var(--gold)">(' + owner(k) + ')</i>' : '') + ' (')).join('') + '</div>' +
     '<h3>Mưu</h3><div class="cl">' + tricks.map(k => row(k).replace('</b> (', '</b>' + (owner(k) ? ' <i style="color:var(--gold)">(' + owner(k) + ')</i>' : '') + ' (')).join('') + '</div>' +
     '<p style="margin-top:14px"><button class="big" data-close style="justify-content:center;align-items:center">Đã hiểu</button></p>';
@@ -736,7 +741,7 @@ async function playNow(log, my) {
     if (window.SFX) SFX.play('boom');
     await sleep(650);
   } else {
-    if (el) { pulse(el, 'hurt'); floatAt(el, saved ? (saved.bat ? 'Bất khuất!' : 'Thoát chết!') : 'Hạ ' + C[e.tk].n, e.p === viewer && !saved); if (!saved) el.classList.add('dying'); }
+    if (el) { pulse(el, 'hurt'); floatAt(el, saved ? (saved.bat ? 'Bất khuất!' : 'Thóat chết!') : 'Hạ ' + C[e.tk].n, e.p === viewer && !saved); if (!saved) el.classList.add('dying'); }
     if (window.SFX) SFX.play('boom');
     await sleep(650);
   }
@@ -987,7 +992,7 @@ function infoLine(legal) {
   if (busy) { el.textContent = '…'; return; }
   if (s.winner !== null) { el.textContent = ''; return; }
   if (s.turn !== me) { el.textContent = 'Chờ ' + myName(s.turn) + '…'; return; }
-  if (pick) { el.textContent = (C[pick.k].tr.uyhiep ? 'Chọn Lính địch để Uy hiếp.' : C[pick.k].tr.giamcam ? 'Chọn Lính địch để Giam cầm.' : 'Chọn Lính mình ở làn khác để nhận Hiệu lệnh.') + ' Chạm chỗ khác để huỷ.'; return; }
+  if (pick) { el.textContent = (C[pick.k].tr.uyhiep ? 'Chọn Lính địch để Uy hiếp.' : C[pick.k].tr.giamcam ? 'Chọn Lính địch để Giam cầm.' : 'Chọn Lính mình ở làn khác để nhận Hiệu lệnh.') + ' Chạm chỗ khác để hủy.'; return; }
   if (sel) {
     const c = s.hand[me].find(x => x.id === sel);
     if (c) {
@@ -1031,7 +1036,7 @@ $('board').addEventListener('click', async e => {
   if (pick) {
     const P = pick; pick = null;
     if (u && P.cand.indexOf(+u.dataset.uid) >= 0) { await doPlay(Object.assign({}, P.a, { tgt: +u.dataset.uid }), C[P.k]); return; }
-    render(); flash('Đã huỷ. Chạm một làn sáng để đặt lại.'); return;
+    render(); flash('Đã hủy. Chạm một làn sáng để đặt lại.'); return;
   }
   const selC = sel && s.turn === me ? s.hand[me].find(x => x.id === sel) : null;
   if (selC && C[selC.k].now === 'rand') {
@@ -1211,7 +1216,7 @@ async function playSp(log, my) {
   else if (e.k === 'songdu' && el) { if (e.dmg) setHp(el, -e.dmg); floatAt(el, (e.dmg ? '−' + e.dmg + ' · ' : '') + (e.to >= 0 ? 'Bị đẩy' : 'Đứng vững'), !e.dmg && e.to < 0); if (window.SFX) SFX.play('hit'); }
   else if (e.dmg) { setHp(el, -e.dmg); floatAt(el, '−' + e.dmg); if (window.SFX) SFX.play('hit'); }
   else if (e.k === 'trithuong') floatAt(e.p === viewer ? $('cMe') : $('cFoe'), '+5', true);
-  else if (e.k === 'phake') floatAt(el, e.n ? 'Huỷ ' + e.n + ' Mưu' : 'Không có Mưu', !!e.n);
+  else if (e.k === 'phake') floatAt(el, e.n ? 'Hủy ' + e.n + ' Mưu' : 'Không có Mưu', !!e.n);
   else if (el && e.k !== 'baybinh' && e.k !== 'dola') floatAt(el, C[e.k].n, true);
   for (const d of log) if (d.e === 'die') { const u = unitEl(d.uid); if (u) u.classList.add('dying'); }
   castleDisp = [s.hp[0], s.hp[1]]; shieldDisp = s.shield.slice(); blocksDisp = s.blocks.slice();
@@ -1288,7 +1293,7 @@ async function replay(my) {
       const lane = laneEl(e.lane);
       if (lane) {
         const [cx0, cy] = center(lane), g = $('game').getBoundingClientRect();
-        const f = document.createElement('div'); f.className = 'flip'; f.innerHTML = artImg(e.k, '') + C[e.k].n + (e.cancels ? '<br>huỷ 1 Mưu!' : '');
+        const f = document.createElement('div'); f.className = 'flip'; f.innerHTML = artImg(e.k, '') + C[e.k].n + (e.cancels ? '<br>hủy 1 Mưu!' : '');
         f.style.left = Math.max(64, Math.min(g.width - 64, cx0)) + 'px'; f.style.top = cy + 'px';
         $('game').appendChild(f); setTimeout(() => f.remove(), 950);
       }
@@ -1307,12 +1312,12 @@ async function replay(my) {
       await sleep(e.p !== me ? 350 : 250);
     } else if (e.e === 'cancel') {
       if (e.by) { const el = unitEl(e.by); pulse(el, 'reveal'); floatAt(el, 'Phá: ' + C[e.k].n, e.p !== me); }
-      else floatAt(laneEl(e.lane), 'Huỷ: ' + C[e.k].n, e.p !== me);
+      else floatAt(laneEl(e.lane), 'Hủy: ' + C[e.k].n, e.p !== me);
       if (window.SFX) SFX.play('bump');
       await sleep(e.by ? 700 : 450);
     } else if (e.e === 'save') {
       const el = unitEl(e.uid); if (el) { const h = el.querySelector('.h'); if (h) h.textContent = '1'; }
-      floatAt(el, e.bat ? 'Bất khuất!' : 'Thoát xác!', true); await sleep(300);
+      floatAt(el, e.bat ? 'Bất khuất!' : 'Thóat xác!', true); await sleep(300);
     } else if (e.e === 'lane') {
       curLane = e.lane; lit(curLane); await sleep(120);
     } else if (e.e === 'shot') {
