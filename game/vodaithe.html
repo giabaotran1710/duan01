@@ -236,6 +236,12 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 .card.sp::before{content:'';position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,255,255,.55) 78%,transparent 86%);animation:foil 3.2s linear infinite;pointer-events:none;mix-blend-mode:soft-light;z-index:1}
 @keyframes foil{to{transform:rotate(360deg)}}
 .handEmpty{color:var(--muted);align-self:center;margin-bottom:40px}
+/* Thẻ bay từ tay ra sân */
+.flycard{position:absolute;z-index:44;margin:0;pointer-events:none;transition:none;will-change:transform,opacity}
+.card.back{display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#3b2a33,#140d11);color:var(--gold);box-shadow:0 0 0 2px var(--gold2),inset 0 0 0 5px rgba(242,193,78,.15),0 6px 14px rgba(0,0,0,.45)}
+.card.back b{font:400 44px/1 var(--head)}
+.landfx{position:absolute;z-index:43;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 10px rgba(242,193,78,.7);pointer-events:none;animation:landfx .42s ease-out forwards}
+@keyframes landfx{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(7)}}
 
 /* ===== lớp phủ ===== */
 .veil{position:absolute;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
@@ -522,7 +528,7 @@ $('bPvp').onclick = () => start('pvp');
 $('bHelp').onclick = $('bHelp2').onclick = () => { $('mHelp').classList.add('on'); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('mHelp').classList.contains('on')) $('mHelp').classList.remove('on'); });
 $('mHelp').addEventListener('click', e => { if (e.target.id === 'mHelp' || !e.target.closest('.sheet') || e.target.closest('[data-close]')) $('mHelp').classList.remove('on'); });
-$('bBack').onclick = () => { token++; busy = false; warSnap = null; clearPeek(); document.querySelectorAll('.banner,.float,.spfx,.flip,.blockfx,.shotfx').forEach(x => x.remove()); $('hand').style.visibility = ''; show('menu'); };
+$('bBack').onclick = () => { token++; busy = false; warSnap = null; clearPeek(); document.querySelectorAll('.banner,.float,.spfx,.flip,.blockfx,.shotfx,.flycard,.landfx').forEach(x => x.remove()); $('hand').style.visibility = ''; show('menu'); };
 function show(id) { for (const x of document.querySelectorAll('.screen')) x.classList.toggle('on', x.id === id); $('mEnd').classList.remove('on'); document.querySelector('.tbFooter').hidden = id === 'game'; }
 
 /* ---------- hướng dẫn ---------- */
@@ -560,7 +566,7 @@ function show(id) { for (const x of document.querySelectorAll('.screen')) x.clas
 /* ---------- bắt đầu ván ---------- */
 function start(m) {
   mode = m; token++;
-  document.querySelectorAll('.banner,.float,.spfx,.flip,.blockfx,.shotfx').forEach(x => x.remove());
+  document.querySelectorAll('.banner,.float,.spfx,.flip,.blockfx,.shotfx,.flycard,.landfx').forEach(x => x.remove());
   $('hand').style.visibility = '';
   const others = V.GEN_KEYS.filter(g => g !== gen);
   const foe = others[Math.floor(Math.random() * others.length)];
@@ -605,8 +611,11 @@ function veil(my) {
 // Áp một hành động và diễn hiệu ứng tức thì (Tuyệt kỹ, Lính chết vì Tuyệt kỹ).
 async function act(a, my) {
   const n0 = s.log.length, p = s.turn;
+  const fly = flyPrep(a, p);   // chụp chỗ lá bài trên tay trước khi luật đổi bàn
   if (!V.apply(s, a)) return false;
   const fresh = s.log.splice(n0);
+  await flyCard(fly, a, p, fresh, my);
+  if (my !== token) return fresh;
   if (a.t === 'sp') await playSp(fresh, my);
   else if (a.t === 'unit') {
     const sc = fresh.find(e => e.e === 'scout'); if (sc && sc.p === viewer) { render(); floatAt($('kFoe'), 'Lộ: ' + C[sc.k].n, true); }
@@ -882,6 +891,88 @@ async function doPlay(a, d) {
 $('bGo').onclick = () => { if (busy || s.turn !== viewer) return; busy = true; sel = null; pick = null; endPhase(token); };
 
 /* ---------- hiệu ứng ---------- */
+// Thẻ bay từ tay ra sân: bay trên bàn cũ (chưa vẽ lại) để không lộ trước kết quả, chạm đích mới vẽ lại.
+const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+const CW = 86, CH = 124;   // cỡ lá trên tay
+function relRect(el) { const g = $('game').getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - g.left, y: r.top - g.top, w: r.width, h: r.height }; }
+function flyPrep(a, p) {
+  if (RM.matches || !a || a.t === 'end') return null;
+  const card = s.hand[p].find(c => c.id === a.id); if (!card) return null;
+  const human = isHuman(p) && p === viewer;
+  const srcEl = human ? $('hand').querySelector('.card[data-card="' + a.id + '"]') : null;
+  return { k: card.k, human, srcEl, src: srcEl ? relRect(srcEl) : null };
+}
+function flyTarget(a, p, fresh) {
+  const mine = p === viewer;
+  if (a.t === 'unit') {
+    const ue = fresh.find(e => e.e === 'unit'), lane = ue && laneEl(ue.lane); if (!lane) return null;
+    const side = lane.querySelectorAll('.side')[mine ? 1 : 0]; if (!side) return relRect(lane);
+    const empty = [...side.children].filter(x => !x.firstElementChild);
+    const f = findUnit(ue.uid), wide = f && f.u.sz === 2;
+    if (!empty.length) return relRect(side);
+    const r = relRect(empty[0]);
+    if (wide && empty[1]) { const r2 = relRect(empty[1]); r.h = r2.y + r2.h - r.y; }
+    return r;
+  }
+  if (a.t === 'trick') {
+    // Mưu của đối thủ không lộ làn: bay vào ô đếm Mưu trên Thành.
+    if (!mine) { const ch = $('cFoe').querySelectorAll('.chip2')[2]; return ch ? relRect(ch) : relRect($('cFoe')); }
+    const lane = laneEl(a.lane); if (!lane) return null;
+    const tr = lane.querySelector('.traps'), r = relRect(lane);
+    if (tr && tr.offsetHeight >= 8) return relRect(tr);
+    return { x: r.x, y: r.y + r.h - 30, w: r.w, h: 30 };
+  }
+  const e = fresh.find(x => x.e === 'sp') || {};
+  const el = (e.uid && unitEl(e.uid)) || (a.lane >= 0 && laneEl(a.lane)) || $('board');
+  return relRect(el);
+}
+function landRing(x, y) {
+  const f = document.createElement('div'); f.className = 'landfx';
+  f.style.left = x + 'px'; f.style.top = y + 'px';
+  $('game').appendChild(f); setTimeout(() => f.remove(), 450);
+}
+async function flyCard(fly, a, p, fresh, my) {
+  if (!fly || !$('game').animate) return;
+  const tgt = flyTarget(a, p, fresh); if (!tgt) return;
+  const hidUnit = a.t === 'unit' && fresh.some(e => e.e === 'unit' && e.hid);
+  let el;
+  if (fly.srcEl) el = fly.srcEl.cloneNode(true);
+  else if (a.t === 'trick' || hidUnit) { el = document.createElement('div'); el.className = 'card back'; el.innerHTML = '<b>?</b>'; }
+  else { const w = document.createElement('div'); w.innerHTML = cardHtml({ id: -1, k: fly.k }, p, []); el = w.firstElementChild; }
+  el.classList.remove('sel', 'no', 'known'); el.classList.add('flycard');
+  el.removeAttribute('data-card'); el.setAttribute('aria-hidden', 'true'); el.tabIndex = -1;
+  // Điểm xuất phát: lá trên tay mình, hoặc mép Thành đối thủ (bài của máy không hiện trên tay).
+  let sx, sy, s0;
+  if (fly.src) { sx = fly.src.x + fly.src.w / 2; sy = fly.src.y + fly.src.h / 2; s0 = 1; }
+  else { const c = relRect(p === viewer ? $('cMe') : $('cFoe')); sx = c.x + c.w / 2; sy = c.y + (p === viewer ? c.h : 0); s0 = .5; }
+  const tx = tgt.x + tgt.w / 2, ty = tgt.y + tgt.h / 2;
+  const s1 = Math.min(tgt.w / CW, tgt.h / CH, 1.2), dx = tx - sx, dy = ty - sy;
+  el.style.left = (sx - CW / 2) + 'px'; el.style.top = (sy - CH / 2) + 'px';
+  el.style.width = CW + 'px'; el.style.height = CH + 'px';
+  $('game').appendChild(el);
+  if (fly.srcEl) fly.srcEl.style.visibility = 'hidden';
+  const rot = dx >= 0 ? 7 : -7, D = fly.human ? 380 : 480;
+  const T = (x, y, k, r) => 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + k.toFixed(3) + ') rotate(' + r + 'deg)';
+  const end = T(dx, dy, s1, 0);
+  const anim = el.animate([
+    { transform: T(0, 0, s0, 0), opacity: fly.src ? 1 : 0 },
+    { transform: T(dx * .55, dy * .55 - 22, Math.max(s0, s1) * 1.08, rot), opacity: 1, offset: .55 },
+    { transform: end, opacity: 1 }
+  ], { duration: D, easing: 'cubic-bezier(.3,.7,.25,1)', fill: 'forwards' });
+  await Promise.race([anim.finished.catch(() => {}), sleep(D + 150)]);
+  if (my !== token) { el.remove(); return; }
+  landRing(tx, ty);
+  if (a.t !== 'sp') render();   // Tuyệt kỹ để màn hiệu ứng riêng vẽ lại sau
+  // Chạm sân: nảy nhẹ rồi tan vào ô (ô đã vẽ sẵn bên dưới).
+  const sp = a.t === 'sp';
+  const fade = el.animate([
+    { transform: end, opacity: 1 },
+    { transform: T(dx, dy, s1 * (sp ? 1.25 : 1.06), 0), opacity: .9, offset: .4 },
+    { transform: T(dx, dy, s1 * (sp ? 1.4 : .98), 0), opacity: 0 }
+  ], { duration: sp ? 260 : 200, easing: 'ease-out', fill: 'forwards' });
+  fade.finished.catch(() => {}).then(() => el.remove());
+  setTimeout(() => el.remove(), 400);
+}
 function bannerEl(text) { const b = document.createElement('div'); b.className = 'banner'; b.textContent = text; $('game').appendChild(b); setTimeout(() => b.remove(), 1400); }
 async function banner(text, my) { bannerEl(text); await sleep(900); }
 function laneEl(l) { return $('board').children[l]; }
