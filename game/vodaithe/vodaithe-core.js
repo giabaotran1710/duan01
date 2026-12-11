@@ -25,42 +25,42 @@
 
   // Đặc tính (tr): tên và mô tả ngắn cho giao diện.
   const TRAITS = {
-    fs:     { n: 'Đánh trước', d: 'Ra đòn trước Lính thường; Lính bị hạ vẫn kịp đánh trả.' },
-    giap:   { n: 'Giáp', d: 'Mỗi đòn trúng nó giảm bớt sát thương.' },
+    fs:     { n: 'Đánh trước', d: 'Ra đòn trước Lính thường. Nếu bị hạ, vẫn kịp đánh trả.' },
+    giap:   { n: 'Giáp', d: 'Mỗi đòn trúng giảm {n} sát thương.' },
     xa:     { n: 'Tầm xa', d: 'Đứng ở Núi được +1 Công.' },
     thuy:   { n: 'Thủy', d: 'Đặt được ở làn Biển.' },
-    an:     { n: 'Ẩn', d: 'Đặt úp, đối thủ không biết là ai cho tới Khai chiến.' },
-    xuyen:  { n: 'Xuyên phá', d: 'Đánh Lính đối diện và cả Thành phía sau.' },
-    tatsat: { n: 'Tất sát', d: 'Gây sát thương là hạ ngay Lính trúng đòn.' },
+    an:     { n: 'Ẩn', d: 'Đặt úp. Đối thủ không biết đây là Lính nào cho tới Khai chiến.' },
+    xuyen:  { n: 'Xuyên phá', d: 'Đánh cả Lính đối diện và Thành phía sau.' },
+    tatsat: { n: 'Tất sát', d: 'Gây sát thương là tiêu diệt ngay Lính trúng đòn.' },
     cuong:  { n: 'Cuồng nộ', d: 'Hạ được Lính đối diện thì đánh tiếp vào Thành.' },
-    song:   { n: 'Song kích', d: 'Đánh hai lần mỗi trận.' },
+    song:   { n: 'Song kích', d: 'Đánh hai lần mỗi lần giao chiến.' },
     tia:    { n: 'Bắn tỉa', d: 'Đánh vào Thành không làm nạp Khiên.' },
-    ban:    { n: 'Bắn trước', d: 'Đầu giao chiến bắn vào Lính đối diện.' },
-    charge: { n: 'Xung phong', d: 'Thêm Công khi ở bên tấn công.' },
-    aura:   { n: 'Cổ vũ', d: 'Lính mình khác cùng làn +1 Công.' },
-    heal:   { n: 'Cứu thương', d: 'Đầu Khai chiến Lính mình cùng làn được +1 Máu.' },
-    lenlut: { n: 'Lén lút', d: 'Thêm Công khi làn của nó không có Lính địch.' },
-    uyhiep: { n: 'Uy hiếp', d: 'Khi xuất hiện: chọn một Lính địch ở bất kỳ làn nào, nó mất 1 Công và 1 Máu.' },
-    hieulenh: { n: 'Hiệu lệnh', d: 'Khi xuất hiện: chọn một Lính mình ở làn khác, nó được +1 Công và +1 Máu.' },
-    tiepung: { n: 'Tiếp ứng', d: 'Lính mình ở hai làn kề bên +1 Công.' },
-    homu:   { n: 'Hoả mù', d: 'Lính địch ở làn này và hai làn kề bên −1 Công.' },
-    kemuu:  { n: 'Bày mưu', d: 'Khi xuất hiện: rút 1 lá Mưu trong bộ bài lên tay.' },
-    phao:   { n: 'Ném đá', d: 'Đầu giao chiến: 1 sát thương cho mọi Lính địch ở hai làn kề bên.' },
-    phamuu: { n: 'Phá mưu', d: 'Khi lộ diện: huỷ 1 Mưu úp của đối thủ ở làn này.' },
+    ban:    { n: 'Bắn trước', d: 'Đầu giao chiến: gây {n} sát thương cho Lính đối diện.' },
+    charge: { n: 'Xung phong', d: 'Được +{n} Công khi ở bên tấn công.' },
+    aura:   { n: 'Cổ vũ', d: 'Lính khác của bạn cùng làn được +1 Công.' },
+    heal:   { n: 'Cứu thương', d: 'Khi Khai chiến: Lính của bạn cùng làn được +1 Máu.' },
+    lenlut: { n: 'Lén lút', d: 'Được +{n} Công khi làn đối diện không có Lính địch.' },
+    uyhiep: { n: 'Uy hiếp', d: 'Khi xuất hiện: chọn một Lính địch đang lộ ở bất kỳ làn nào, nó mất 1 Công và 1 Máu.' },
+    hieulenh: { n: 'Hiệu lệnh', d: 'Khi xuất hiện: chọn một Lính của bạn ở làn khác, nó được +1 Công và +1 Máu.' },
+    tiepung: { n: 'Tiếp ứng', d: 'Lính của bạn ở hai làn kề bên được +1 Công.' },
+    homu:   { n: 'Hỏa mù', d: 'Lính địch ở làn này và hai làn kề bên mất 1 Công.' },
+    kemuu:  { n: 'Bày mưu', d: 'Khi xuất hiện: rút 1 lá Mưu từ bộ bài.' },
+    phao:   { n: 'Ném đá', d: 'Đầu giao chiến: gây 1 sát thương cho mọi Lính địch ở hai làn kề bên.' },
+    phamuu: { n: 'Phá mưu', d: 'Khi lộ diện: hủy 1 Mưu úp của đối thủ ở làn này.' },
     chongky:{ n: 'Chặn ngựa', d: 'Lính địch ở làn này không được cộng Xung phong.' },
     // Đặc tính của dải thẻ đắt (5–11 Quân lệnh) và thẻ khắc chế chúng.
-    luong:  { n: 'Tích lương', d: 'Đầu mỗi vòng, còn sống thì mình được thêm Quân lệnh.' },
-    chan:   { n: 'Chấn động', d: 'Khi xuất hiện: gây sát thương cho mọi Lính địch đang lộ ở làn này.' },
-    rut:    { n: 'Mưu lược', d: 'Khi xuất hiện: rút thêm lá.' },
-    hoithanh: { n: 'Trấn an', d: 'Khi xuất hiện: Thành mình hồi máu (không quá 20).' },
-    quet:   { n: 'Quét ngang', d: 'Đánh cùng lúc mọi Lính địch ở làn này; làn trống thì đánh Thành.' },
-    soai:   { n: 'Thống soái', d: 'Mọi Lính mình khác ở mọi làn +1 Công.' },
-    tranthu:{ n: 'Trấn thủ', d: 'Còn đứng trên sân thì mỗi đòn vào Thành mình bớt 1 sát thương.' },
-    bat:    { n: 'Bất khuất', d: 'Lần đầu bị hạ trong ván thì còn lại 1 máu.' },
-    khichle:{ n: 'Khích lệ', d: 'Lính mình cùng làn có Công gốc 0 được +2 Công (kể cả chính nó).' },
-    phanve: { n: 'Phản vệ', d: 'Khi bị tấn công, gây 1 sát thương cho kẻ tấn công.' },
+    luong:  { n: 'Tích lương', d: 'Đầu mỗi vòng, nếu còn sống: bạn được +{n} Quân lệnh.' },
+    chan:   { n: 'Chấn động', d: 'Khi xuất hiện: gây {n} sát thương cho mọi Lính địch đang lộ ở làn này.' },
+    rut:    { n: 'Mưu lược', d: 'Khi xuất hiện: rút thêm {n} lá.' },
+    hoithanh: { n: 'Trấn an', d: 'Khi xuất hiện: Thành của bạn hồi {n} Máu (không quá 20).' },
+    quet:   { n: 'Quét ngang', d: 'Đánh cùng lúc mọi Lính địch ở làn này. Làn trống thì đánh Thành.' },
+    soai:   { n: 'Thống soái', d: 'Mọi Lính khác của bạn, ở mọi làn, được +1 Công.' },
+    tranthu:{ n: 'Trấn thủ', d: 'Khi còn trên sân: mỗi đòn đánh vào Thành của bạn giảm 1 sát thương.' },
+    bat:    { n: 'Bất khuất', d: 'Lần đầu bị hạ trong ván, còn lại 1 Máu.' },
+    khichle:{ n: 'Khích lệ', d: 'Lính của bạn cùng làn có Công gốc 0 được +2 Công, kể cả chính nó.' },
+    phanve: { n: 'Phản vệ', d: 'Khi bị tấn công: gây 1 sát thương cho kẻ tấn công.' },
     giamcam:{ n: 'Giam cầm', d: 'Khi xuất hiện: chọn một Lính địch đang lộ, nó không đánh trong vòng này.' },
-    vodich: { n: 'Vô địch', d: 'Vòng xuất hiện không nhận sát thương (vẫn chết nếu bị Tiêu diệt).' }
+    vodich: { n: 'Vô địch', d: 'Trong vòng xuất hiện, không nhận sát thương (vẫn chết nếu bị tiêu diệt).' }
   };
   // Từ mức Quân lệnh này thẻ là "tướng lớn" ; từ ACE là át chủ bài.
   const BIG = 7, ACE = 9;
@@ -68,11 +68,11 @@
   // a = Công, h = Máu, c = giá (Quân lệnh), sz = số ô chiếm, tr = đặc tính
   const CARDS = {
     // --- Lính dùng chung ---
-    danbinh:   { t: 'unit', n: 'Dân binh',   c: 1, a: 1, h: 2, sz: 1, tr: {}, txt: 'Rẻ, đông.' },
+    danbinh:   { t: 'unit', n: 'Dân binh',   c: 1, a: 1, h: 2, sz: 1, tr: {}, txt: '' },
     cungthu:   { t: 'unit', n: 'Cung thủ',   c: 2, a: 2, h: 1, sz: 1, tr: { fs: 1, xa: 1 }, txt: '' },
     khienthu:  { t: 'unit', n: 'Khiên thủ',  c: 2, a: 1, h: 4, sz: 1, tr: { giap: 1 }, txt: '' },
     kybinh:    { t: 'unit', n: 'Kỵ binh',    c: 3, a: 3, h: 3, sz: 1, tr: { charge: 2 }, txt: '' },
-    thambao:   { t: 'unit', n: 'Thám báo',   c: 2, a: 1, h: 2, sz: 1, tr: {}, scout: 1, txt: 'Khi đặt ra: xem 1 lá trên tay đối thủ.' },
+    thambao:   { t: 'unit', n: 'Thám báo',   c: 2, a: 1, h: 2, sz: 1, tr: {}, scout: 1, txt: 'Khi xuất hiện: xem 1 lá trên tay đối thủ.' },
     tuongbinh: { t: 'unit', n: 'Tượng binh', c: 6, a: 4, h: 6, sz: 2, tr: {}, txt: 'Chiếm cả 2 ô của làn.' },
     thuybinh:  { t: 'unit', n: 'Thủy binh',  c: 2, a: 2, h: 2, sz: 1, tr: { thuy: 1 }, txt: '' },
     songdao:   { t: 'unit', n: 'Song đao',   c: 3, a: 2, h: 3, sz: 1, tr: { song: 1 }, txt: '' },
@@ -81,7 +81,7 @@
     quydien:   { t: 'unit', n: 'Quỷ diện',   c: 3, a: 2, h: 2, sz: 1, tr: { uyhiep: 1 }, txt: '' },
     sugia:     { t: 'unit', n: 'Sứ giả',     c: 2, a: 1, h: 2, sz: 1, tr: { hieulenh: 1 }, txt: '' },
     dailua:    { t: 'unit', n: 'Đài lửa',    c: 3, a: 0, h: 4, sz: 1, tr: { tiepung: 1 }, txt: '' },
-    hoamu:     { t: 'unit', n: 'Lính hoả mù', c: 3, a: 1, h: 3, sz: 1, tr: { homu: 1 }, txt: '' },
+    hoamu:     { t: 'unit', n: 'Lính hỏa mù', c: 3, a: 1, h: 3, sz: 1, tr: { homu: 1 }, txt: '' },
     quansu:    { t: 'unit', n: 'Quân sư',    c: 3, a: 1, h: 3, sz: 1, tr: { kemuu: 1 }, txt: '' },
     giapsi:    { t: 'unit', n: 'Thiết giáp', c: 4, a: 2, h: 4, sz: 1, tr: { giap: 1 }, txt: '' },
     camtu:     { t: 'unit', n: 'Cảm tử',     c: 1, a: 2, h: 1, sz: 1, tr: { cuong: 1 }, txt: '' },
@@ -97,59 +97,59 @@
     quany:     { t: 'unit', n: 'Quân y',     c: 3, a: 1, h: 3, sz: 1, tr: { heal: 1 }, txt: '' },
     xechan:    { t: 'unit', n: 'Xe chắn',    c: 3, a: 1, h: 7, sz: 1, tr: { giap: 1 }, txt: '' },
     // --- Dải thẻ mới theo Quân lệnh: rẻ để lấp chỗ, đắt dần thành tướng lớn (7–8) và át chủ bài (9–11) ---
-    phuluong:  { t: 'unit', n: 'Phu lương',  c: 1, a: 0, h: 2, sz: 1, tr: { luong: 1 }, txt: 'Đầu mỗi vòng +1 Quân lệnh: dồn lệnh tung át chủ bài.' },
+    phuluong:  { t: 'unit', n: 'Phu lương',  c: 1, a: 0, h: 2, sz: 1, tr: { luong: 1 }, txt: '' },
     ngudan:    { t: 'unit', n: 'Ngư dân',    c: 1, a: 1, h: 2, sz: 1, tr: { thuy: 1 }, txt: '' },
     vosinh:    { t: 'unit', n: 'Võ sinh',    c: 2, a: 2, h: 3, sz: 1, tr: {}, txt: '' },
-    cauliem:   { t: 'unit', n: 'Câu liêm',   c: 2, a: 1, h: 3, sz: 1, tr: { chongky: 1 }, txt: 'Móc chân ngựa.' },
+    cauliem:   { t: 'unit', n: 'Câu liêm',   c: 2, a: 1, h: 3, sz: 1, tr: { chongky: 1 }, txt: '' },
     cungky:    { t: 'unit', n: 'Cung kỵ',    c: 3, a: 2, h: 2, sz: 1, tr: { fs: 1, xa: 1, charge: 1 }, txt: '' },
     douy:      { t: 'unit', n: 'Đô úy',      c: 4, a: 3, h: 4, sz: 1, tr: { aura: 1 }, txt: '' },
-    hoathuyen: { t: 'unit', n: 'Hỏa thuyền', c: 4, a: 3, h: 3, sz: 1, tr: { thuy: 1, chan: 1 }, txt: 'Khi xuất hiện: 1 sát thương cho mọi Lính địch đang lộ ở làn này.' },
+    hoathuyen: { t: 'unit', n: 'Hỏa thuyền', c: 4, a: 3, h: 3, sz: 1, tr: { thuy: 1, chan: 1 }, txt: '' },
     photuong:  { t: 'unit', n: 'Phó tướng',  c: 5, a: 4, h: 5, sz: 1, tr: { hieulenh: 1 }, txt: '' },
     thietky:   { t: 'unit', n: 'Thiết kỵ',   c: 5, a: 4, h: 4, sz: 1, tr: { charge: 2, giap: 1 }, txt: '' },
     thantien:  { t: 'unit', n: 'Thần tiễn',  c: 5, a: 3, h: 3, sz: 1, tr: { xa: 1, xuyen: 1, tia: 1 }, txt: '' },
     hotuong:   { t: 'unit', n: 'Hổ tướng',   c: 6, a: 5, h: 5, sz: 1, tr: { fs: 1, cuong: 1 }, txt: '' },
     chienham:  { t: 'unit', n: 'Chiến hạm',  c: 6, a: 4, h: 6, sz: 1, tr: { thuy: 1, ban: 3 }, txt: '' },
-    thammuu:   { t: 'unit', n: 'Tham mưu',   c: 6, a: 2, h: 5, sz: 1, tr: { rut: 2, kemuu: 1 }, txt: 'Khi xuất hiện: rút 2 lá và 1 lá Mưu.' },
+    thammuu:   { t: 'unit', n: 'Tham mưu',   c: 6, a: 2, h: 5, sz: 1, tr: { rut: 2, kemuu: 1 }, txt: '' },
     daituong:  { t: 'unit', n: 'Đại tướng',  c: 7, a: 5, h: 7, sz: 1, tr: { aura: 1, tiepung: 1 }, txt: '' },
     voichien:  { t: 'unit', n: 'Voi chiến',  c: 7, a: 6, h: 8, sz: 2, tr: { xuyen: 1 }, txt: 'Chiếm cả 2 ô của làn.' },
     thietve:   { t: 'unit', n: 'Thiết vệ',   c: 8, a: 3, h: 9, sz: 1, tr: { giap: 1, tranthu: 1 }, txt: '' },
     kytuong:   { t: 'unit', n: 'Kỵ tướng',   c: 8, a: 5, h: 6, sz: 1, tr: { charge: 2, cuong: 1 }, txt: '' },
     thuysu:    { t: 'unit', n: 'Thủy sư',    c: 8, a: 4, h: 8, sz: 1, tr: { thuy: 1, ban: 2, aura: 1 }, txt: '' },
     // Át chủ bài: mỗi lá đổi được cục diện nhưng vẫn có cách giải (Tất sát, Ly gián, Hoãn binh, Câu liêm...).
-    tuongvuong:{ t: 'unit', n: 'Tượng vương', c: 9, a: 7, h: 13, sz: 2, tr: { quet: 1 }, txt: 'Chiếm cả 2 ô. Đánh cùng lúc mọi Lính địch ở làn.' },
+    tuongvuong:{ t: 'unit', n: 'Tượng vương', c: 9, a: 7, h: 13, sz: 2, tr: { quet: 1 }, txt: 'Chiếm cả 2 ô của làn.' },
     kiemthanh: { t: 'unit', n: 'Kiếm thánh', c: 9, a: 5, h: 7, sz: 1, tr: { fs: 1, song: 1, bat: 1 }, txt: '' },
-    nguyensoai:{ t: 'unit', n: 'Nguyên soái', c: 10, a: 6, h: 9, sz: 1, tr: { soai: 1, rut: 1 }, txt: 'Mọi Lính mình khác +1 Công. Khi xuất hiện: rút 1 lá.' },
-    thuythan:  { t: 'unit', n: 'Thủy Thần',  c: 10, a: 7, h: 11, sz: 1, tr: { thuy: 1, giap: 1, chan: 3 }, txt: 'Khi xuất hiện: 3 sát thương cho mọi Lính địch đang lộ ở làn này.' },
-    sonthan:   { t: 'unit', n: 'Sơn Thần',   c: 11, a: 6, h: 14, sz: 2, tr: { giap: 1, tranthu: 1, hoithanh: 5 }, txt: 'Chiếm cả 2 ô. Khi xuất hiện: Thành hồi 5 máu.' },
-    phudong:   { t: 'unit', n: 'Phù Đổng',   c: 11, a: 7, h: 10, sz: 1, tr: { cuong: 1, xuyen: 1, chan: 1 }, area: 1, txt: 'Khi xuất hiện: 1 sát thương cho mọi Lính địch đang lộ ở làn này và hai làn kề.' },
+    nguyensoai:{ t: 'unit', n: 'Nguyên soái', c: 10, a: 6, h: 9, sz: 1, tr: { soai: 1, rut: 1 }, txt: '' },
+    thuythan:  { t: 'unit', n: 'Thủy Thần',  c: 10, a: 7, h: 11, sz: 1, tr: { thuy: 1, giap: 1, chan: 3 }, txt: '' },
+    sonthan:   { t: 'unit', n: 'Sơn Thần',   c: 11, a: 6, h: 14, sz: 2, tr: { giap: 1, tranthu: 1, hoithanh: 5 }, txt: 'Chiếm cả 2 ô của làn.' },
+    phudong:   { t: 'unit', n: 'Phù Đổng',   c: 11, a: 7, h: 10, sz: 1, tr: { cuong: 1, xuyen: 1, chan: 1 }, area: 1, txt: 'Chấn động tính cả hai làn kề bên.' },
     // --- Mưu (đặt úp, lật khi Khai chiến) ---
-    phuckich:  { t: 'trick', n: 'Phục kích',  c: 2, txt: 'Lính đầu tiên của mình ở làn này được +3 Công vòng này.' },
-    hochong:   { t: 'trick', n: 'Hố chông',   c: 1, txt: 'Lính địch đầu tiên ở làn này mất 2 máu trước giao chiến.' },
-    rutquan:   { t: 'trick', n: 'Rút quân',   c: 1, txt: 'Rút Lính đầu tiên của mình ở làn này về tay, nó không giao chiến.' },
-    dieuho:    { t: 'trick', n: 'Điệu hổ ly sơn', c: 2, txt: 'Chuyển Lính địch đầu tiên ở làn này sang làn khác còn chỗ.' },
-    hoacong:   { t: 'trick', n: 'Hoả công',   c: 3, txt: '2 sát thương cho mọi Lính ở làn này, cả hai bên.' },
-    phanke:    { t: 'trick', n: 'Phản kế',    c: 2, txt: 'Khi Khai chiến, huỷ 1 Mưu của đối thủ (lá đặt sớm nhất) trước khi lật.' },
-    nghibinh:  { t: 'trick', n: 'Nghi binh',  c: 0, txt: 'Không làm gì, chỉ để đánh lừa.' },
+    phuckich:  { t: 'trick', n: 'Phục kích',  c: 2, txt: 'Lính đầu tiên của bạn ở làn này được +3 Công trong vòng này.' },
+    hochong:   { t: 'trick', n: 'Hố chông',   c: 1, txt: 'Lính địch đầu tiên ở làn này mất 2 Máu trước khi giao chiến.' },
+    rutquan:   { t: 'trick', n: 'Rút quân',   c: 1, txt: 'Rút Lính đầu tiên của bạn ở làn này về tay. Nó không giao chiến.' },
+    dieuho:    { t: 'trick', n: 'Điệu hổ ly sơn', c: 2, txt: 'Chuyển Lính địch đầu tiên ở làn này sang một làn khác còn chỗ.' },
+    hoacong:   { t: 'trick', n: 'Hỏa công',   c: 3, txt: 'Gây 2 sát thương cho mọi Lính ở làn này, cả hai bên.' },
+    phanke:    { t: 'trick', n: 'Phản kế',    c: 2, txt: 'Khi Khai chiến: hủy 1 Mưu của đối thủ (lá đặt sớm nhất) trước khi lật.' },
+    nghibinh:  { t: 'trick', n: 'Nghi binh',  c: 0, txt: 'Không có tác dụng, chỉ để đánh lừa.' },
     tangvien:  { t: 'trick', n: 'Tăng viện',  c: 2, txt: 'Thêm 1 Dân binh vào làn này nếu còn chỗ.' },
     lienhoan:  { t: 'trick', n: 'Liên hoàn kế', c: 1, txt: 'Khi Khai chiến: rút 2 lá.' },
     // Mưu mới theo Tam thập lục kế: nhiều lá lật kèo, đánh sang làn khác.
-    kimthien:  { t: 'trick', n: 'Kim thiền thoát xác', c: 1, txt: 'Lính đầu tiên của mình ở làn này không thể bị hạ trong vòng này (còn ít nhất 1 máu).' },
-    lygian:    { t: 'trick', n: 'Ly gián',    c: 3, txt: 'Lính địch đầu tiên ở làn này quay giáo: vòng này nó đánh vào chính Thành của mình thay vì giao chiến.' },
-    vayngui:   { t: 'trick', n: 'Vây Ngụy cứu Triệu', c: 2, txt: 'Mọi Lính mình ở hai làn kề bên +2 Công vòng này.' },
-    didat:     { t: 'trick', n: 'Dĩ dật đãi lao', c: 2, txt: 'Lính mình ở làn này +2 Máu mãi mãi; Lính địch ở làn này −1 Công vòng này.' },
-    dacde:     { t: 'trick', n: 'Thuận tay dắt dê', c: 0, txt: 'Lấy 2 Quân lệnh của đối thủ về cho mình.' },
-    rutcui:    { t: 'trick', n: 'Rút củi đáy nồi', c: 2, txt: 'Mọi Lính địch ở làn này −2 Công vòng này.' },
-    khongthanh:{ t: 'trick', n: 'Không thành kế', c: 1, txt: 'Nếu mình không có Lính ở làn này: Lính địch ở làn này đứng im, vòng này không đánh.' },
-    khonhuc:   { t: 'trick', n: 'Khổ nhục kế', c: 0, txt: 'Thành mình mất 2 máu (không dưới 1); rút 2 lá và được thêm 2 Quân lệnh.' },
-    mynhan:    { t: 'trick', n: 'Mỹ nhân kế', c: 5, txt: 'Lính địch gần nhất ở làn này có Công gốc không quá 2 bỏ sang phe mình (nếu bên mình làn này còn chỗ); vòng này nó còn ngỡ ngàng, chưa đánh.' },
-    duongdong: { t: 'trick', n: 'Dương đông kích tây', c: 1, txt: 'Chuyển Lính đầu tiên của mình ở làn này sang làn còn chỗ có ít Lính địch nhất; nó được +1 Công vòng này.' },
-    thaluong:  { t: 'trick', n: 'Thâu lương hoán trụ', c: 2, txt: 'Tráo Công và Máu của Lính địch đầu tiên ở làn này (Lính 0 Công sẽ gục).' },
-    tieulydao: { t: 'trick', n: 'Tiếu lý tàng đao', c: 1, txt: 'Lính đầu tiên của mình ở làn này có Tất sát vòng này.' },
-    tapkich:   { t: 'trick', n: 'Đánh úp doanh trại', c: 2, txt: 'Nếu đối thủ không có Lính ở làn này: Thành đối thủ mất 3 máu, Khiên không chặn được.' },
-    hoanbinh:  { t: 'trick', n: 'Hoãn binh',  c: 1, txt: 'Lính địch đầu tiên ở làn này không đánh vòng này.' },
+    kimthien:  { t: 'trick', n: 'Kim thiền thóat xác', c: 1, txt: 'Lính đầu tiên của bạn ở làn này không thể bị hạ trong vòng này (còn lại ít nhất 1 Máu).' },
+    lygian:    { t: 'trick', n: 'Ly gián',    c: 3, txt: 'Lính địch đầu tiên ở làn này quay giáo: trong vòng này nó đánh Thành của chính mình thay vì giao chiến.' },
+    vayngui:   { t: 'trick', n: 'Vây Ngụy cứu Triệu', c: 2, txt: 'Mọi Lính của bạn ở hai làn kề bên được +2 Công trong vòng này.' },
+    didat:     { t: 'trick', n: 'Dĩ dật đãi lao', c: 2, txt: 'Lính của bạn ở làn này được +2 Máu vĩnh viễn. Lính địch ở làn này mất 1 Công trong vòng này.' },
+    dacde:     { t: 'trick', n: 'Thuận tay dắt dê', c: 0, txt: 'Lấy 2 Quân lệnh của đối thủ về cho bạn.' },
+    rutcui:    { t: 'trick', n: 'Rút củi đáy nồi', c: 2, txt: 'Mọi Lính địch ở làn này mất 2 Công trong vòng này.' },
+    khongthanh:{ t: 'trick', n: 'Không thành kế', c: 1, txt: 'Nếu bạn không có Lính ở làn này: Lính địch ở làn này đứng im, không đánh trong vòng này.' },
+    khonhuc:   { t: 'trick', n: 'Khổ nhục kế', c: 0, txt: 'Thành của bạn mất 2 Máu (không xuống dưới 1). Rút 2 lá và được +2 Quân lệnh.' },
+    mynhan:    { t: 'trick', n: 'Mỹ nhân kế', c: 5, txt: 'Lính địch gần nhất ở làn này có Công gốc không quá 2 chuyển sang phe bạn (nếu làn bên bạn còn chỗ). Trong vòng này nó chưa đánh.' },
+    duongdong: { t: 'trick', n: 'Dương đông kích tây', c: 1, txt: 'Chuyển Lính đầu tiên của bạn ở làn này sang làn còn chỗ có ít Lính địch nhất. Nó được +1 Công trong vòng này.' },
+    thaluong:  { t: 'trick', n: 'Thâu lương hóan trụ', c: 2, txt: 'Tráo Công và Máu của Lính địch đầu tiên ở làn này (Lính có Công 0 sẽ bị hạ).' },
+    tieulydao: { t: 'trick', n: 'Tiếu lý tàng đao', c: 1, txt: 'Lính đầu tiên của bạn ở làn này có Tất sát trong vòng này.' },
+    tapkich:   { t: 'trick', n: 'Đánh úp doanh trại', c: 2, txt: 'Nếu đối thủ không có Lính ở làn này: Thành đối thủ mất 3 Máu, Khiên không chặn được.' },
+    hoanbinh:  { t: 'trick', n: 'Hoãn binh',  c: 1, txt: 'Lính địch đầu tiên ở làn này không đánh trong vòng này.' },
     // Mưu dùng ngay (now): không úp, chọn thẳng một Lính địch đang lộ ở bất kỳ làn nào, xét Công hiện tại.
-    thanhtrung:{ t: 'trick', n: 'Thanh trừng', c: 2, now: 'le2', txt: 'Dùng ngay: hạ một Lính địch đang lộ ở bất kỳ làn nào có Công hiện tại không quá 2.' },
-    amtien:    { t: 'trick', n: 'Ám tiễn đoạt soái', c: 4, now: 'ge5', txt: 'Dùng ngay: hạ một Lính địch đang lộ ở bất kỳ làn nào có Công hiện tại từ 5 trở lên.' },
+    thanhtrung:{ t: 'trick', n: 'Thanh trừng', c: 2, now: 'le2', txt: 'Dùng ngay: tiêu diệt một Lính địch đang lộ ở bất kỳ làn nào có Công hiện tại không quá 2.' },
+    amtien:    { t: 'trick', n: 'Ám tiễn đoạt soái', c: 4, now: 'ge5', txt: 'Dùng ngay: tiêu diệt một Lính địch đang lộ ở bất kỳ làn nào có Công hiện tại từ 5 trở lên.' },
     langy: { t: 'unit', n: 'Lang y', c: 2, a: 1, h: 2, sz: 1, tr: { heal: 1 }, txt: '' },
     nguy: { t: 'unit', n: 'Ngự y', c: 5, a: 2, h: 5, sz: 1, tr: { heal: 1, giap: 1 }, txt: '' },
     thany: { t: 'unit', n: 'Thần y', c: 5, a: 2, h: 4, sz: 1, tr: { hoithanh: 3 }, txt: '' },
@@ -177,15 +177,15 @@
     muusi: { t: 'unit', n: 'Mưu sĩ', c: 2, a: 1, h: 2, sz: 1, tr: { kemuu: 1 }, txt: '' },
     quanco: { t: 'unit', n: 'Quân cơ', c: 4, a: 1, h: 4, sz: 1, tr: { rut: 1, giap: 1 }, txt: '' },
     mattham: { t: 'unit', n: 'Mật thám', c: 3, a: 1, h: 3, sz: 1, tr: { an: 1, phamuu: 1 }, txt: '' },
-    tuonggo: { t: 'unit', n: 'Tường gỗ', c: 1, a: 0, h: 4, sz: 1, tr: {}, txt: 'Không có Công, chỉ để đỡ đòn.' },
-    cuthuan: { t: 'unit', n: 'Cự thuẫn', c: 2, a: 0, h: 6, sz: 1, tr: { giap: 1 }, txt: 'Không có Công, chỉ để đỡ đòn.' },
-    baygai: { t: 'unit', n: 'Bẫy gai', c: 2, a: 0, h: 4, sz: 1, tr: { phanve: 1 }, txt: 'Không có Công, chỉ để đỡ đòn.' },
-    tuongda: { t: 'unit', n: 'Tượng đá', c: 4, a: 0, h: 10, sz: 1, tr: { giap: 1 }, txt: 'Không có Công, chỉ để đỡ đòn.' },
-    cuthugai: { t: 'unit', n: 'Cự thú gai', c: 5, a: 0, h: 9, sz: 1, tr: { phanve: 1, giap: 1 }, txt: 'Không có Công, chỉ để đỡ đòn.' },
-    thanhluy: { t: 'unit', n: 'Thành lũy', c: 6, a: 0, h: 12, sz: 1, tr: { giap: 2 }, txt: 'Không có Công, chỉ để đỡ đòn.' },
-    thaykhichtuong: { t: 'unit', n: 'Thầy khích tướng', c: 3, a: 0, h: 4, sz: 1, tr: { khichle: 1 }, txt: 'Không có Công, chỉ để đỡ đòn.' },
+    tuonggo: { t: 'unit', n: 'Tường gỗ', c: 1, a: 0, h: 4, sz: 1, tr: {}, txt: 'Công gốc 0: không tấn công, chỉ đỡ đòn.' },
+    cuthuan: { t: 'unit', n: 'Cự thuẫn', c: 2, a: 0, h: 6, sz: 1, tr: { giap: 1 }, txt: 'Công gốc 0: không tấn công, chỉ đỡ đòn.' },
+    baygai: { t: 'unit', n: 'Bẫy gai', c: 2, a: 0, h: 4, sz: 1, tr: { phanve: 1 }, txt: 'Công gốc 0: không tấn công, chỉ đỡ đòn.' },
+    tuongda: { t: 'unit', n: 'Tượng đá', c: 4, a: 0, h: 10, sz: 1, tr: { giap: 1 }, txt: 'Công gốc 0: không tấn công, chỉ đỡ đòn.' },
+    cuthugai: { t: 'unit', n: 'Cự thú gai', c: 5, a: 0, h: 9, sz: 1, tr: { phanve: 1, giap: 1 }, txt: 'Công gốc 0: không tấn công, chỉ đỡ đòn.' },
+    thanhluy: { t: 'unit', n: 'Thành lũy', c: 6, a: 0, h: 12, sz: 1, tr: { giap: 2 }, txt: 'Công gốc 0: không tấn công, chỉ đỡ đòn.' },
+    thaykhichtuong: { t: 'unit', n: 'Thầy khích tướng', c: 3, a: 0, h: 4, sz: 1, tr: { khichle: 1 }, txt: 'Công gốc 0: không tấn công, chỉ đỡ đòn.' },
     cainguc: { t: 'unit', n: 'Cai ngục', c: 4, a: 1, h: 5, sz: 1, tr: { giamcam: 1 }, txt: '' },
-    nguctruong: { t: 'unit', n: 'Ngục trưởng', c: 6, a: 0, h: 8, sz: 1, tr: { giamcam: 1, giap: 1 }, txt: 'Không có Công, chỉ để đỡ đòn.' },
+    nguctruong: { t: 'unit', n: 'Ngục trưởng', c: 6, a: 0, h: 8, sz: 1, tr: { giamcam: 1, giap: 1 }, txt: 'Công gốc 0: không tấn công, chỉ đỡ đòn.' },
     thietbi: { t: 'unit', n: 'Thiết bì', c: 3, a: 1, h: 5, sz: 1, tr: { vodich: 1 }, txt: '' },
     kimcuonghophap: { t: 'unit', n: 'Kim cương hộ pháp', c: 5, a: 2, h: 6, sz: 1, tr: { vodich: 1, giap: 1 }, txt: '' },
     cungthuphuc: { t: 'unit', n: 'Cung thủ phục', c: 3, a: 2, h: 2, sz: 1, tr: { an: 1, xa: 1, fs: 1 }, txt: '' },
@@ -193,31 +193,31 @@
     mauthu: { t: 'unit', n: 'Mâu thủ', c: 3, a: 2, h: 3, sz: 1, tr: { xuyen: 1 }, txt: '' },
     nhidaolang: { t: 'unit', n: 'Nhị đao lang', c: 2, a: 1, h: 3, sz: 1, tr: { song: 1 }, txt: '' },
     kiemkhach: { t: 'unit', n: 'Kiếm khách', c: 3, a: 3, h: 2, sz: 1, tr: { fs: 1 }, txt: '' },
-    hothan: { t: 'trick', n: 'Hộ thân', c: 2, now: 'inv', txt: 'Dùng ngay: một Lính mình trên sân không nhận sát thương trong vòng này.' },
-    phitieu: { t: 'trick', n: 'Phi tiêu', c: 2, now: 'dmg', dmg: 2, txt: 'Dùng ngay: chọn một Lính địch đang lộ, gây 2 sát thương.' },
-    nolienchau: { t: 'trick', n: 'Nỏ liên châu', c: 3, now: 'dmg', dmg: 3, txt: 'Dùng ngay: chọn một Lính địch đang lộ, gây 3 sát thương.' },
-    xathan: { t: 'trick', n: 'Xả thân', c: 3, now: 'sac', dmg: 5, txt: 'Dùng ngay: hy sinh một Lính mình để gây 5 sát thương cho một Lính địch đang lộ.' },
-    samset: { t: 'trick', n: 'Sấm sét', c: 4, now: 'rand', txt: 'Dùng ngay: tiêu diệt một Lính địch đang lộ ngẫu nhiên.' },
+    hothan: { t: 'trick', n: 'Hộ thân', c: 2, now: 'inv', txt: 'Dùng ngay: chọn một Lính của bạn, nó không nhận sát thương trong vòng này.' },
+    phitieu: { t: 'trick', n: 'Phi tiêu', c: 2, now: 'dmg', dmg: 2, txt: 'Dùng ngay: chọn một Lính địch đang lộ, gây 2 sát thương cho nó.' },
+    nolienchau: { t: 'trick', n: 'Nỏ liên châu', c: 3, now: 'dmg', dmg: 3, txt: 'Dùng ngay: chọn một Lính địch đang lộ, gây 3 sát thương cho nó.' },
+    xathan: { t: 'trick', n: 'Xả thân', c: 3, now: 'sac', dmg: 5, txt: 'Dùng ngay: hy sinh một Lính của bạn, gây 5 sát thương cho một Lính địch đang lộ do bạn chọn.' },
+    samset: { t: 'trick', n: 'Sấm sét', c: 4, now: 'rand', txt: 'Dùng ngay: tiêu diệt một Lính địch đang lộ, chọn ngẫu nhiên.' },
     tramthu: { t: 'trick', n: 'Trảm thủ', c: 6, now: 'kill', txt: 'Dùng ngay: tiêu diệt một Lính địch đang lộ do bạn chọn.' },
     // Mưu đắt: tác động nhiều làn.
-    thapdien:  { t: 'trick', n: 'Thập diện mai phục', c: 6, txt: 'Mọi Lính mình ở làn này và hai làn kề +2 Công vòng này.' },
-    hoatien:   { t: 'trick', n: 'Hỏa tiễn trận', c: 7, txt: '3 sát thương cho mọi Lính địch ở làn này và hai làn kề.' },
-    thienla:   { t: 'trick', n: 'Thiên la địa võng', c: 9, txt: 'Mọi Lính địch ở làn này và hai làn kề mất 2 máu và không đánh vòng này. Rút 2 lá.' },
+    thapdien:  { t: 'trick', n: 'Thập diện mai phục', c: 6, txt: 'Mọi Lính của bạn ở làn này và hai làn kề bên được +2 Công trong vòng này.' },
+    hoatien:   { t: 'trick', n: 'Hỏa tiễn trận', c: 7, txt: 'Gây 3 sát thương cho mọi Lính địch ở làn này và hai làn kề bên.' },
+    thienla:   { t: 'trick', n: 'Thiên la địa võng', c: 9, txt: 'Mọi Lính địch ở làn này và hai làn kề bên mất 2 Máu và không đánh trong vòng này. Rút 2 lá.' },
     // --- Tuyệt kỹ (dùng ngay, giá 1). need: own | foe | room | foeBien | any | global ---
-    gamthet:   { t: 'sp', n: 'Gầm thét',  c: 1, need: 'own', txt: 'Lính đầu tiên của mình ở làn được +3 Công và Đánh trước vòng này.' },
-    phavay:    { t: 'sp', n: 'Phá vây',   c: 1, need: 'foe', txt: '3 sát thương cho Lính địch đầu tiên ở làn.' },
+    gamthet:   { t: 'sp', n: 'Gầm thét',  c: 1, need: 'own', txt: 'Lính đầu tiên của bạn ở làn được +3 Công và Đánh trước trong vòng này.' },
+    phavay:    { t: 'sp', n: 'Phá vây',   c: 1, need: 'foe', txt: 'Gây 3 sát thương cho Lính địch đầu tiên ở làn.' },
     hieutrieu: { t: 'sp', n: 'Hiệu triệu', c: 1, need: 'room', txt: 'Thêm 1 Dân binh vào làn (không phải Biển) và rút 1 lá.' },
-    cuonghoa:  { t: 'sp', n: 'Cuồng hoá', c: 1, need: 'own', txt: 'Lính đầu tiên của mình ở làn +2 Công và có Cuồng nộ mãi mãi.' },
-    songdu:    { t: 'sp', n: 'Sóng dữ',   c: 1, need: 'foe', txt: 'Lính địch đầu tiên ở làn mất 1 máu rồi bị đẩy sang làn khác còn chỗ.' },
-    suonggia:  { t: 'sp', n: 'Sương giá', c: 1, need: 'foe', txt: 'Đóng băng Lính địch đầu tiên ở làn: vòng này nó không đánh. Rút 1 lá.' },
-    thuytrieu: { t: 'sp', n: 'Thủy triều', c: 1, need: 'own', txt: 'Lính đầu tiên của mình ở làn +2 Công +2 Máu mãi mãi và có Thủy.' },
-    nhanchim:  { t: 'sp', n: 'Nhấn chìm', c: 1, need: 'foe', txt: 'Lính địch đầu tiên ở làn mất 2 máu; ở làn Biển thì bị hạ ngay.' },
+    cuonghoa:  { t: 'sp', n: 'Cuồng hóa', c: 1, need: 'own', txt: 'Lính đầu tiên của bạn ở làn được +2 Công và có Cuồng nộ vĩnh viễn.' },
+    songdu:    { t: 'sp', n: 'Sóng dữ',   c: 1, need: 'foe', txt: 'Lính địch đầu tiên ở làn mất 1 Máu, rồi bị đẩy sang một làn khác còn chỗ.' },
+    suonggia:  { t: 'sp', n: 'Sương giá', c: 1, need: 'foe', txt: 'Đóng băng Lính địch đầu tiên ở làn: nó không đánh trong vòng này. Rút 1 lá.' },
+    thuytrieu: { t: 'sp', n: 'Thủy triều', c: 1, need: 'own', txt: 'Lính đầu tiên của bạn ở làn được +2 Công, +2 Máu vĩnh viễn và có Thủy.' },
+    nhanchim:  { t: 'sp', n: 'Nhấn chìm', c: 1, need: 'foe', txt: 'Lính địch đầu tiên ở làn mất 2 Máu. Ở làn Biển thì bị tiêu diệt ngay.' },
     baybinh:   { t: 'sp', n: 'Bày binh',  c: 1, need: 'global', txt: 'Rút 2 lá.' },
-    dola:      { t: 'sp', n: 'Dò la',     c: 1, need: 'global', txt: 'Lộ toàn bộ tay bài đối thủ và rút 2 lá.' },
-    phake:     { t: 'sp', n: 'Phá kế',    c: 1, need: 'any', txt: 'Huỷ mọi Mưu úp của đối thủ ở làn và rút 1 lá.' },
-    amtoan:    { t: 'sp', n: 'Ám toán',   c: 1, need: 'own', txt: 'Lính đầu tiên của mình ở làn +1 Công và có Tất sát mãi mãi.' },
-    trithuong: { t: 'sp', n: 'Trị thương', c: 1, need: 'global', txt: 'Thành hồi 5 máu (không quá 20) và rút 1 lá.' },
-    luyda:     { t: 'sp', n: 'Lũy đá',    c: 1, need: 'own', txt: 'Lính đầu tiên của mình ở làn +3 Máu và +1 Giáp mãi mãi.' },
+    dola:      { t: 'sp', n: 'Dò la',     c: 1, need: 'global', txt: 'Xem toàn bộ tay bài của đối thủ và rút 2 lá.' },
+    phake:     { t: 'sp', n: 'Phá kế',    c: 1, need: 'any', txt: 'Hủy mọi Mưu úp của đối thủ ở làn và rút 1 lá.' },
+    amtoan:    { t: 'sp', n: 'Ám toán',   c: 1, need: 'own', txt: 'Lính đầu tiên của bạn ở làn được +1 Công và có Tất sát vĩnh viễn.' },
+    trithuong: { t: 'sp', n: 'Trị thương', c: 1, need: 'global', txt: 'Thành của bạn hồi 5 Máu (không quá 20) và rút 1 lá.' },
+    luyda:     { t: 'sp', n: 'Lũy đá',    c: 1, need: 'own', txt: 'Lính đầu tiên của bạn ở làn được +3 Máu và +1 Giáp vĩnh viễn.' },
     tiepvien:  { t: 'sp', n: 'Tiếp viện', c: 1, need: 'room', txt: 'Thêm 1 Khiên thủ vào làn (không phải Biển).' },
     tuongkhien:{ t: 'sp', n: 'Tường khiên', c: 1, need: 'global', txt: 'Khiên Thành đầy ngay: đòn kế tiếp vào Thành bị chặn.' }
   };
@@ -391,7 +391,7 @@
       if (has(u, 'lenlut') && !s.lanes[l][o].length) a += tr(u.k, 'lenlut') || 2;
       // Thống soái: cổ vũ Lính mình ở mọi làn.
       for (let m = 0; m < LANES; m++) for (const x of s.lanes[m][u.owner]) if (x !== u && x.id !== u.id && has(x, 'soai')) a += 1;
-      // Tiếp ứng (làn kề, phe mình) và Hoả mù (làn này và làn kề, phe địch).
+      // Tiếp ứng (làn kề, phe mình) và Hỏa mù (làn này và làn kề, phe địch).
       for (let m = l - 1; m <= l + 1; m++) {
         if (m < 0 || m >= LANES) continue;
         if (m !== l) for (const x of s.lanes[m][u.owner]) if (has(x, 'tiepung')) a += 1;
@@ -767,7 +767,7 @@
       s.lanes[l][side] = keep;
     }
   }
-  // Kim thiền thoát xác: Lính được bảo vệ còn 1 máu thay vì gục.
+  // Kim thiền thóat xác: Lính được bảo vệ còn 1 máu thay vì gục.
   // Bất khuất: lần đầu bị hạ trong ván thì còn 1 máu.
   function saved(s, u, l) {
     if (u.sacd) return false;
@@ -909,14 +909,14 @@
     }
     const order = [d, a];
     const cancelled = {};
-    // Gián điệp vừa lộ diện: huỷ 1 Mưu úp của đối thủ ở cùng làn.
+    // Gián điệp vừa lộ diện: hủy 1 Mưu úp của đối thủ ở cùng làn.
     for (let l = 0; l < LANES; l++) for (const side of [d, a]) for (const u of s.lanes[l][side]) {
       if (!u.spy) continue;
       delete u.spy;
       const t = s.traps[other(side)].find(x => x.lane === l && !cancelled[x.id]);
       if (t) { cancelled[t.id] = 1; s.log.push({ e: 'cancel', p: other(side), k: t.k, lane: l, by: u.id }); }
     }
-    // 1. Phản kế: mỗi lá huỷ Mưu sớm nhất còn lại của đối thủ (không tính Phản kế).
+    // 1. Phản kế: mỗi lá hủy Mưu sớm nhất còn lại của đối thủ (không tính Phản kế).
     for (const p of order) {
       for (const t of s.traps[p]) {
         if (t.k !== 'phanke' || cancelled[t.id]) continue;
