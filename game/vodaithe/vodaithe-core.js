@@ -9,7 +9,8 @@
  *   4. Khai chiến: Lính Ẩn lộ diện, lật Mưu (Phản kế trước, rồi bên phòng thủ, rồi bên tấn công), các làn giao chiến từ trái sang phải.
  * Tuyệt kỹ của Chủ tướng (giá 1) dùng ngay trong bất kỳ giai đoạn nào của mình.
  * Khiên Thành: mỗi đòn đánh vào Thành nạp 1 nấc; đòn làm Khiên đủ nấc thì bị chặn hẳn, Khiên về 0 và chủ Thành nhận 1 Tuyệt kỹ (tối đa 3 lần mỗi ván).
- * Quân lệnh cộng dồn: mỗi vòng nhận đúng bằng số vòng. Thành 20 máu, trừ ngay khi trúng đòn; Thành về 0 là ván kết thúc lập tức, 10 vòng chưa phân thắng bại thì ai còn nhiều máu hơn thắng.
+ * Quân lệnh cộng dồn: mỗi vòng nhận bằng số vòng, tối đa 10. Thành 20 máu, trừ ngay khi trúng đòn; Thành về 0 là ván kết thúc lập tức.
+ * Không giới hạn vòng: từ vòng 15 Thành hao mòn, đầu mỗi vòng cả hai Thành mất 1, 2, 3... máu, nên ván nào cũng có hồi kết.
  *
  * Trạng thái là object thuần (JSON được):
  *   lanes[làn][bên] = mảng Lính theo thứ tự đặt (mỗi làn mỗi bên 2 ô, Tượng binh chiếm cả 2)
@@ -18,7 +19,7 @@
 (function (root) {
   'use strict';
 
-  const LANES = 5, SLOTS = 2, MAX_HAND = 8, MAX_ROUND = 10, START_HP = 20, START_HAND = 5, DRAW = 1, TRAPS_MAX = 2;
+  const LANES = 5, SLOTS = 2, MAX_HAND = 8, INCOME_MAX = 10, SIEGE_ROUND = 15, START_HP = 20, START_HAND = 5, DRAW = 1, TRAPS_MAX = 2;
   const SHIELD_FULL = 4, BLOCKS_MAX = 3, NUI = 0, BIEN = 4;
   const LANE_NAMES = ['Núi', 'Đồng bằng', 'Đồng bằng', 'Đồng bằng', 'Biển'];
 
@@ -259,7 +260,15 @@
   }
 
   function startRound(s) {
-    s.orders = [s.orders[0] + s.round, s.orders[1] + s.round];
+    const inc = Math.min(s.round, INCOME_MAX);
+    s.orders = [s.orders[0] + inc, s.orders[1] + inc];
+    // Thành hao mòn: từ vòng SIEGE_ROUND, đầu vòng cả hai Thành mất máu tăng dần (không qua Khiên).
+    if (s.round >= SIEGE_ROUND) {
+      const n = s.round - SIEGE_ROUND + 1;
+      s.hp[0] -= n; s.hp[1] -= n;
+      s.log.push({ e: 'siege', n });
+      if (checkWin(s)) { s.why = 'Thành hao mòn'; return; }
+    }
     // Tích lương: Lính còn sống mang thêm Quân lệnh về cho chủ.
     for (let l = 0; l < LANES; l++) for (const side of [0, 1]) for (const u of s.lanes[l][side]) {
       const n = tr(u.k, 'luong');
@@ -790,13 +799,6 @@
     for (const p of [0, 1]) { for (const t of s.traps[p]) s.disc[p].push({ id: t.id, k: t.k }); s.traps[p] = []; }
     for (let l = 0; l < LANES; l++) for (const side of [0, 1]) for (const u of s.lanes[l][side]) { u.bonus = 0; u.tmp = {}; u.frz = 0; }
     if (s.winner !== null || checkWin(s)) return;
-    if (s.round >= MAX_ROUND) {
-      const h0 = s.hp[0], h1 = s.hp[1];
-      const cnt = p => s.lanes.reduce((n, ln) => n + ln[p].length, 0);
-      s.winner = h0 > h1 ? 0 : h1 > h0 ? 1 : cnt(0) > cnt(1) ? 0 : cnt(1) > cnt(0) ? 1 : 1;
-      s.why = 'Hết ' + MAX_ROUND + ' vòng';
-      return;
-    }
     s.round++;
     draw(s, 0, DRAW); draw(s, 1, DRAW);
     startRound(s);
@@ -821,7 +823,7 @@
   }
 
   const api = {
-    LANES, SLOTS, MAX_HAND, MAX_ROUND, START_HP, SHIELD_FULL, BLOCKS_MAX, NUI, BIEN, LANE_NAMES, CARDS, TRAITS, GENERALS, GEN_KEYS, CORE, DECK_LIST,
+    LANES, SLOTS, MAX_HAND, INCOME_MAX, SIEGE_ROUND, START_HP, SHIELD_FULL, BLOCKS_MAX, NUI, BIEN, LANE_NAMES, CARDS, TRAITS, GENERALS, GEN_KEYS, CORE, DECK_LIST,
     newGame, legal, apply, clone, viewFor, rnd, shuffle, used, atkOf, resolve, other, laneOk, has, armor, deckOf, spValid, laneOf, targetsFor, costOf, trapsMax, BASIC, UNIT_POOL, TRICK_POOL,
     BIG_POOL, ACE_POOL, BIG, ACE, isAce
   };
