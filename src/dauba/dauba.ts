@@ -804,6 +804,10 @@
     trongcom:{ n: 'Trống Cơm', g: 'rl_trongcom', col: '#c98a4a', r: 0, d: 'Lá bài đầu tiên bạn đánh mỗi lượt +3 sát thương.', u: 'Lá bài đầu tiên bạn đánh mỗi lượt +6 sát thương.' },
     hugao:   { n: 'Hũ Gạo', g: 'rl_hugao', col: '#e8c898', r: 1, d: 'Cuối lượt còn năng lượng: nhận 3 giáp cho mỗi điểm còn lại.', u: 'Cuối lượt còn năng lượng: nhận 5 giáp cho mỗi điểm còn lại.' },
     xaobai:  { n: 'Bộ Bài Cũ', g: 'rl_xaobai', col: '#e8d8b0', r: 1, d: 'Mỗi lần chồng bài được xáo lại: hồi 5 máu.', u: 'Mỗi lần chồng bài được xáo lại: hồi 9 máu.' },
+    // --- báu vật mới 12/2026: theo truyện Thạch Sanh ---
+    danthan: { n: 'Đàn Long Cung', g: 'rl_danthan', col: '#ffd86a', r: 2, d: 'Đầu mỗi trận, mọi kẻ địch bị Yếu đuối 1. Kẻ địch thường còn dưới 20% máu sẽ bỏ chạy (tính như bị hạ).', u: 'Đầu mỗi trận, mọi kẻ địch bị Yếu đuối 2. Kẻ địch thường còn dưới 25% máu sẽ bỏ chạy (tính như bị hạ).' },
+    nieucom: { n: 'Niêu Cơm Thần', g: 'rl_nieucom', col: '#e8c898', r: 1, d: 'Thắng trận: hồi 4 máu. Ở lửa trại hồi thêm 10% máu, kể cả khi chọn nâng cấp.', u: 'Thắng trận: hồi 6 máu. Ở lửa trại hồi thêm 15% máu, kể cả khi chọn nâng cấp.' },
+    cungvang:{ n: 'Cung Vàng', g: 'rl_cungvang', col: '#ffd25a', r: 1, d: 'Lá bài tấn công đầu tiên mỗi trận gây gấp đôi sát thương.', u: 'Hai lá bài tấn công đầu tiên mỗi trận gây gấp đôi sát thương.' },
     xuco:    { n: 'Đồng Xu Cổ', g: 'oldcoin', col: '#ffe27a', r: 1, d: 'Bài May rủi +10% tỉ lệ may.', u: 'Bài May rủi +20% tỉ lệ may.' },
   };
   const hasR = k => R && R.relics.includes(k);
@@ -870,7 +874,7 @@
     honchan:{ n: 'Hồn Chằn tinh',  a: 'ogre',     hue: 80,   el: 'tho',  hp: 36, tr: { evade: 1 }, mv: [{ k: 'atk', v: 10 }, { k: 'deb', weak: 1 }, { k: 'atk', v: 6, hits: 2 }] },
     hondb:  { n: 'Hồn Đại bàng',   a: 'eagle',    hue: 150,  el: 'kim',  hp: 30, tr: { evade: 1 }, mv: [{ k: 'atk', v: 5, hits: 2 }, { k: 'atk', v: 9 }] },
     // trùm có cơ chế riêng
-    quythach:{ n: 'Quy thạch',     a: 'turtle',   hue: 30,   el: 'tho',  hp: 110, boss: 1, tr: { bulwark: 18 }, mv: [{ k: 'atk', v: 0 }] },
+    quythach:{ n: 'Quy thạch',     a: 'turtle',   hue: 30,   el: 'tho',  hp: 110, boss: 1, tr: { bulwark: 15 }, mv: [{ k: 'atk', v: 0 }] },
     nguuma: { n: 'Ngưu ma vương',  a: 'buffalo',  hue: -35,  el: 'hoa',  hp: 140, boss: 1, tr: { phase: 1 }, mv: [{ k: 'atk', v: 10 }, { k: 'blk', v: 14 }, { k: 'atk', v: 7, hits: 2 }],
       mv2: [{ k: 'atk', v: 6, hits: 3 }, { k: 'buff', str: 3 }, { k: 'atk', v: 22 }] },
     bachcot:{ n: 'Bạch cốt tinh',  a: 'lai',      hue: 180,  el: 'kim',  hp: 100, boss: 1, tr: { revive: 1 }, mv: [{ k: 'deb', crit: 2 }, { k: 'atk', v: 8, hits: 2 }, { k: 'atk', v: 6, weak: 1 }, { k: 'blk', v: 12 }, { k: 'atk', v: 18 }] },
@@ -1982,6 +1986,9 @@
     fire: () => { nz(.5, { vol: .22 * damp('fi', .06), f: 300, f2: 1400, type: 'lowpass', atk: .05 }); for (let i = 0; i < 4; i++) nz(.02, { vol: .12, f: rand(2500, 5000), q: 4, at: rand(.05, .4) }); },
     freeze: () => { const v = damp('fz', .05); [2637, 2093, 1760, 1319].forEach((f, i) => tone(f, .35, { type: 'triangle', vol: .03 * v, at: i * .045, wet: .6 })); nz(.4, { vol: .08 * v, f: 6000, type: 'highpass' }); },
     zap: () => { nz(.35, { vol: .3, f: 2400, q: .5 }); tone(60, .5, { type: 'sawtooth', vol: .08, slide: .5, lp: 600 }); for (let i = 0; i < 6; i++) nz(.015, { vol: .2, f: rand(3000, 7000), q: 5, at: rand(0, .25) }); },
+    // gảy đàn ngũ cung (Đàn Long Cung đầu trận), tiếng chân chạy xa dần (kẻ địch bỏ chạy)
+    dan: () => { [0, 2, 4, 5, 7].forEach((i, j) => pluck(note(i + 3), j * .09, .05, 1.1)); },
+    flee: () => { for (let i = 0; i < 5; i++) nz(.05, { vol: .14 * (1 - i * .16), f: 700 - i * 60, q: 2, at: i * .11 }); tone(520, .35, { type: 'triangle', vol: .04, slide: 1.6, at: .05 }); },
     die: () => { const v = damp('die', .08); tone(300, .5, { type: 'triangle', vol: .07 * v, slide: .3, wet: .4 }); nz(.45, { vol: .2 * v, f: 1200, f2: 200, type: 'lowpass' }); },
     boom: () => { tone(55, .7, { vol: .35, slide: .5 }); nz(.8, { vol: .4, f: 900, f2: 120, type: 'lowpass' }); nz(.15, { vol: .25, f: 3000 }); buzz(40); },
     revive: () => { [0, 2, 4, 7].forEach((k, i) => tone(note(k + 3), .5, { type: 'triangle', vol: .04, at: i * .08, wet: .6 })); },
@@ -2146,6 +2153,7 @@
     if (hasR('goiluaa')) C.regen = (C.regen || 0) + rv('goiluaa', 2, 3);
     if (hasR('lenh') && node.t !== 'fight') C.foes.forEach(f => { if (!f.tr.ward) f.vuln += rv('lenh', 3, 5); });
     if (hasR('mo')) C.foes.forEach(f => { if (!f.tr.ward) f.weak += rv('mo', 1, 2); });
+    if (hasR('danthan')) { C.foes.forEach(f => { if (!f.tr.ward) f.weak += rv('danthan', 1, 2); }); setTimeout(() => SFX.dan(), 300); }
     if (hasR('quat')) C.foes.forEach(f => { f.burn += rv('quat', 3, 6); });
     if (hasR('khan') && R.hp < R.max / 2) C.str += rv('khan', 3, 5);
     if (hasR('latre')) C.blk += rv('latre', 4, 7) * C.foes.length;
@@ -2258,6 +2266,7 @@
   const critMul = f => (f.vuln > 0 ? 1.5 : 1) * (f.crit > 0 ? 2 : 1);
   function atkVal(c, base, tgt, bonus) {
     let v = base + C.str + bonus; if (hasR('daychuyen') && c.c >= 3) v += rv('daychuyen', 4, 7); if (hasR('maimu') && c.c === 2) v += rv('maimu', 2, 4); if (hasR('trongcom') && C.played === 0) v += rv('trongcom', 3, 6); if (c.el === 'kim') v += rv('kim', 2, 4); if (c.el === 'tho') v += rv('tho', 2, 3);
+    if (hasR('cungvang') && (C.cvN || 0) < rv('cungvang', 1, 2)) v *= 2;
     if (C.weak > 0) v = Math.floor(v * .75);
     return Math.max(0, Math.floor(v * elMul(c.el, tgt)));
   }
@@ -2298,7 +2307,7 @@
     if (fe) flashCls(fe, 'recoil');
     if (real > 0 && f.tr.enrage && f.hp > 0 && !f.raged) { f.raged = true; f.str += f.tr.enrage; fxText(p.x + 30, p.y - 54, '+' + f.tr.enrage + ' sức', '#ff8a3c'); }
     if (f.tr.thorns && !noThorn) { hurtMe(f.tr.thorns, true); }
-    if (f.hp <= 0 && !f.dead) foeDied(f, p);
+    if (f.hp <= 0 && !f.dead) foeDied(f, p); else fleeCheck(f, p);
     return real;
   }
   function foeDied(f, p?) {
@@ -2312,6 +2321,17 @@
     if (f.tr.explode) { fxBurst(p.x, p.y, '#ff6a2a', 30, 360, 7); SFX.boom(); hurtMe(f.tr.explode); }
     for (const o of alive()) if (o.tr.rally) { o.str += o.tr.rally; const fe = foeEl(o); if (fe) { const q = center(fe); fxText(q.x, q.y - 50, '+' + o.tr.rally + ' sức', '#ff8a3c'); } }
     if (f.tr.split) { fxText(p.x, p.y - 50, 'Phân thân!', '#ffe0a8'); spawn(f.tr.split, 2); }
+  }
+  // Đàn Long Cung: kẻ địch thường gần chết thì bỏ chạy, tính như bị hạ (không hồi sinh, không nổ, không phân thân, đồng đội không hăng máu)
+  function fleeCheck(f, p) {
+    const d0 = FOES[f.k];
+    if (!hasR('danthan') || f.dead || f.hp <= 0 || d0.boss || d0.elite || f.hp > f.max * rv('danthan', .2, .25)) return false;
+    f.dead = true; f.fled = true; f.hp = 0;
+    if (hasR('vangtroi')) { R.gold += rv('vangtroi', 4, 8); }
+    if (hasR('lenhco') && C && !C.over) { C.energy += 1; if (upR('lenhco')) drawCards(1); }
+    if (hasR('nhan') && R.hp > 0) { const v = Math.min(rv('nhan', 3, 5), R.max - R.hp); if (v > 0) { R.hp += v; const q = center($('heroCv')); fxText(q.x, q.y - 40, '+' + v, '#7dff9a'); } }
+    SFX.flee(); fxText(p.x, p.y - 70, 'Bỏ chạy!', '#ffd86a', true); fxRing(p.x, p.y, '#ffd86a', 70);
+    return true;
   }
   function spawn(k, n) {
     C.foes = C.foes.filter(x => !x.dead);
@@ -2479,6 +2499,8 @@
       }
       if (c.eatVuln) for (const f of list) f.vuln = 0;
       if (c.exec || c.execHp) for (const f of list) { const d0 = FOES[f.k]; if (!f.dead && !d0.boss && !d0.elite && f.hp > 0 && (c.execHp ? f.hp < c.execHp : f.hp <= f.max * c.exec / 100)) { const q = foeSprite(f) ? center(foeSprite(f)) : null; if (q) { fxText(q.x, q.y - 84, 'XỬ TRẢM!', '#ff4a3a', true); fxBurst(q.x, q.y, '#ff4a3a', 22, 300, 6); } dealt += hurtFoe(f, f.hp + 999, true, c.el, true); } }
+      if (hasR('cungvang') && (C.cvN || 0) < rv('cungvang', 1, 2)) { const q = center($('heroCv')); fxText(q.x, q.y - 70, 'Cung Vàng: gấp đôi!', '#ffd25a', true); }
+      C.cvN = (C.cvN || 0) + 1;
       if (c.bounty) { const k = [...aliveB].filter(f => f.dead).length; if (k) { R.gold += c.bounty * k; SFX.buy(); const q = center($('heroCv')); fxText(q.x, q.y - 70, '+' + c.bounty * k + ' vàng', '#ffe27a'); updateTop(); } }
       didDmg = true;
     }
@@ -2593,7 +2615,8 @@
       if (!f.tr.bulwark) f.blk = f.tr.shell || 0;
       if (f.tr.regen && f.hp < f.max) { const v = Math.min(f.tr.regen, f.max - f.hp); f.hp += v; fxRise(q.x, q.y, '#7dff9a', 8); fxText(q.x, q.y - 40, '+' + v, '#7dff9a'); }
       if (f.burn > 0) { f.hp -= f.burn; fxFlames(q.x, q.y); fxText(q.x, q.y - 30, '-' + f.burn, '#ff9a3c'); f.burn = Math.max(0, f.burn - 1); f.hit = 1; render();
-        if (f.hp <= 0) { foeDied(f, q); render(); await wait(400); if (R.hp <= 0) break; continue; } await wait(250); }
+        if (f.hp <= 0) { foeDied(f, q); render(); await wait(400); if (R.hp <= 0) break; continue; }
+        if (fleeCheck(f, q)) { render(); await wait(400); continue; } await wait(250); }
       if (f.tr.mend) { const ws = alive().filter(o => o.hp < o.max).sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; if (ws) { const v = Math.min(f.tr.mend, ws.max - ws.hp); ws.hp += v; const we = foeEl(ws); if (we) { const r2 = center(we.querySelector('.sprite')); fxRise(r2.x, r2.y, '#7dff9a', 10); fxText(r2.x, r2.y - 40, '+' + v, '#7dff9a'); } } }
       if (f.tr.grow) { f.str += f.tr.grow; fxText(q.x, q.y - 50, '+' + f.tr.grow + ' sức', '#ff8a3c'); }
       if (f.frozen) { f.frozen = false; SFX.freeze(); fxText(q.x, q.y - 40, 'Đóng băng!', '#9fe8ff'); fxBurst(q.x, q.y, '#bff4ff', 12, 140, 3); await wait(350); f.i++; render(); continue; }
@@ -2601,7 +2624,7 @@
       if (f.tr.bulwark) {
         await wait(260);
         if (f.rest === 2) { f.rest = 1; fxText(q.x, q.y - 40, 'Nghỉ ngơi...', '#c9c9c9'); render(); await wait(320); continue; }
-        if (f.rest === 1) { f.rest = 0; f.bw = Math.round(f.bw * 1.3); f.blk = f.bw; SFX.blk(); fxShieldOn(q.x, q.y, '#c99556'); fxText(q.x, q.y - 40, 'Dựng khiên ' + f.bw, '#e8c27a', true); render(); await wait(320); continue; }
+        if (f.rest === 1) { f.rest = 0; f.bw = Math.round(f.bw * 1.15); f.blk = f.bw; SFX.blk(); fxShieldOn(q.x, q.y, '#c99556'); fxText(q.x, q.y - 40, 'Dựng khiên ' + f.bw, '#e8c27a', true); render(); await wait(320); continue; }
         if (fe) flashCls(fe, 'lunge'); await wait(180);
         let v = Math.max(0, f.blk + f.str); if (f.weak > 0) v = Math.floor(v * .75); if (C.vuln > 0) v = Math.floor(v * 1.5); if (C.crit > 0 && v > 0) { v *= 2; C.crit--; }
         if (f.blind > 0 && Math.random() < .5) { SFX.whiff(); fxText(q.x, q.y - 50, 'Đánh hụt!', '#f0e8a8', true); render(); await wait(320); continue; }
@@ -2673,7 +2696,7 @@
     if (R.hp <= 0) return finish(false);   // chết cùng lúc với địch cuối (nổ...) vẫn tính thua
     C.over = true; SFX.win(); banner('CHIẾN THẮNG');
     const t = C.node.t, g0 = t === 'boss' ? 70 : t === 'elite' ? 35 : 14 + rint(8), g = Math.round(g0 * (1 + rv('tuiv', .5, 1)));
-    R.gold += g; if (hasR('bau') && R.hp < R.max / 2) R.hp = Math.min(R.max, R.hp + rv('bau', 10, 18)); R.hp = Math.min(R.max, R.hp + rv('moc', 5, 9) + Math.round(R.max * rv('amthuoc', .06, .1)));
+    R.gold += g; if (hasR('bau') && R.hp < R.max / 2) R.hp = Math.min(R.max, R.hp + rv('bau', 10, 18)); R.hp = Math.min(R.max, R.hp + rv('moc', 5, 9) + rv('nieucom', 4, 6) + Math.round(R.max * rv('amthuoc', .06, .1)));
     if (t === 'boss') R.hp = Math.min(R.max, R.hp + Math.round(R.max * .35));
     R.at = { t: 'reward', k: t }; mode = 'busy'; saveRun(); updateTop();
     setTimeout(() => { SFX.coin(); toast('+' + g + ' vàng'); rewards(t); }, 650);
@@ -2726,8 +2749,8 @@
   }
 
   // ---------- Lửa trại / chợ / kỳ ngộ ----------
-  $('bHeal').onclick = () => { R.hp = Math.min(R.max, R.hp + Math.round(R.max * (.3 + rv('chieu', .15, .25)))); SFX.heal(); toast('Đã hồi máu'); stageDone(); };
-  $('bUpg').onclick = () => openPicker('NÂNG CẤP', 'Chọn một lá bài để nâng cấp.', c => !c.up && !CARDS[c.k].curse, ci => { ci.up = true; SFX.buy(); toast('Đã nâng cấp ' + CARDS[ci.k].n); stageDone(); }, () => show('rest'), true);
+  $('bHeal').onclick = () => { R.hp = Math.min(R.max, R.hp + Math.round(R.max * (.3 + rv('chieu', .15, .25) + rv('nieucom', .1, .15)))); SFX.heal(); toast('Đã hồi máu'); stageDone(); };
+  $('bUpg').onclick = () => openPicker('NÂNG CẤP', 'Chọn một lá bài để nâng cấp.', c => !c.up && !CARDS[c.k].curse, ci => { ci.up = true; SFX.buy(); toast('Đã nâng cấp ' + CARDS[ci.k].n); if (hasR('nieucom')) R.hp = Math.min(R.max, R.hp + Math.round(R.max * rv('nieucom', .1, .15))); stageDone(); }, () => show('rest'), true);
   function openShop() {
     mode = 'busy';
     $('shopH').textContent = 'CHỢ PHIÊN'; $('shopRelic').style.display = ''; $('shopCards').className = 'cardRow shop';
@@ -2884,7 +2907,7 @@
   function bwAtk(f) { let v = Math.max(0, f.blk + f.str); if (f.weak > 0) v = Math.floor(v * .75); if (C.vuln > 0) v = Math.floor(v * 1.5); if (C.crit > 0) v *= 2; return v; }
   function intentOf(f) {
     if (f.frozen) return `<span class="f">${ic('snow')}</span>`;
-    if (f.tr.bulwark) return f.rest === 2 ? `<span class="d">${ic('zz')}</span>` : f.rest === 1 ? `<span class="b">${ic('blk')}</span>${Math.round(f.bw * 1.3)}` : `<span class="a">${ic('atk')}</span>${bwAtk(f)}`;
+    if (f.tr.bulwark) return f.rest === 2 ? `<span class="d">${ic('zz')}</span>` : f.rest === 1 ? `<span class="b">${ic('blk')}</span>${Math.round(f.bw * 1.15)}` : `<span class="a">${ic('atk')}</span>${bwAtk(f)}`;
     const m = moveOf(f);
     if (m.big && f.stag) return `<span class="f">${ic('zz')}</span>`;
     if (m.k === 'atk') { let v = Math.max(0, fv(f, m.v) + f.str); if (f.weak > 0) v = Math.floor(v * .75); if (C.vuln > 0) v = Math.floor(v * 1.5); if (C.crit > 0) v *= 2; return `<span class="a">${ic('atk')}</span>${v}${m.hits ? '×' + m.hits : ''}${m.big && f.chg > 0 ? `<span class="d">${ic('bomb')}${Math.max(0, f.chg - (f.chgT || 0))}</span>` : ''}${m.weak ? `<span class="d">${ic('weak')}</span>` : ''}${m.curse ? `<span class="d">${ic('curse')}</span>` : ''}`; }

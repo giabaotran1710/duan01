@@ -1002,6 +1002,10 @@
         trongcom: { n: 'Trống Cơm', g: 'rl_trongcom', col: '#c98a4a', r: 0, d: 'Lá bài đầu tiên bạn đánh mỗi lượt +3 sát thương.', u: 'Lá bài đầu tiên bạn đánh mỗi lượt +6 sát thương.' },
         hugao: { n: 'Hũ Gạo', g: 'rl_hugao', col: '#e8c898', r: 1, d: 'Cuối lượt còn năng lượng: nhận 3 giáp cho mỗi điểm còn lại.', u: 'Cuối lượt còn năng lượng: nhận 5 giáp cho mỗi điểm còn lại.' },
         xaobai: { n: 'Bộ Bài Cũ', g: 'rl_xaobai', col: '#e8d8b0', r: 1, d: 'Mỗi lần chồng bài được xáo lại: hồi 5 máu.', u: 'Mỗi lần chồng bài được xáo lại: hồi 9 máu.' },
+        // --- báu vật mới 12/2026: theo truyện Thạch Sanh ---
+        danthan: { n: 'Đàn Long Cung', g: 'rl_danthan', col: '#ffd86a', r: 2, d: 'Đầu mỗi trận, mọi kẻ địch bị Yếu đuối 1. Kẻ địch thường còn dưới 20% máu sẽ bỏ chạy (tính như bị hạ).', u: 'Đầu mỗi trận, mọi kẻ địch bị Yếu đuối 2. Kẻ địch thường còn dưới 25% máu sẽ bỏ chạy (tính như bị hạ).' },
+        nieucom: { n: 'Niêu Cơm Thần', g: 'rl_nieucom', col: '#e8c898', r: 1, d: 'Thắng trận: hồi 4 máu. Ở lửa trại hồi thêm 10% máu, kể cả khi chọn nâng cấp.', u: 'Thắng trận: hồi 6 máu. Ở lửa trại hồi thêm 15% máu, kể cả khi chọn nâng cấp.' },
+        cungvang: { n: 'Cung Vàng', g: 'rl_cungvang', col: '#ffd25a', r: 1, d: 'Lá bài tấn công đầu tiên mỗi trận gây gấp đôi sát thương.', u: 'Hai lá bài tấn công đầu tiên mỗi trận gây gấp đôi sát thương.' },
         xuco: { n: 'Đồng Xu Cổ', g: 'oldcoin', col: '#ffe27a', r: 1, d: 'Bài May rủi +10% tỉ lệ may.', u: 'Bài May rủi +20% tỉ lệ may.' },
     };
     const hasR = k => R && R.relics.includes(k);
@@ -1067,7 +1071,7 @@
         honchan: { n: 'Hồn Chằn tinh', a: 'ogre', hue: 80, el: 'tho', hp: 36, tr: { evade: 1 }, mv: [{ k: 'atk', v: 10 }, { k: 'deb', weak: 1 }, { k: 'atk', v: 6, hits: 2 }] },
         hondb: { n: 'Hồn Đại bàng', a: 'eagle', hue: 150, el: 'kim', hp: 30, tr: { evade: 1 }, mv: [{ k: 'atk', v: 5, hits: 2 }, { k: 'atk', v: 9 }] },
         // trùm có cơ chế riêng
-        quythach: { n: 'Quy thạch', a: 'turtle', hue: 30, el: 'tho', hp: 110, boss: 1, tr: { bulwark: 18 }, mv: [{ k: 'atk', v: 0 }] },
+        quythach: { n: 'Quy thạch', a: 'turtle', hue: 30, el: 'tho', hp: 110, boss: 1, tr: { bulwark: 15 }, mv: [{ k: 'atk', v: 0 }] },
         nguuma: { n: 'Ngưu ma vương', a: 'buffalo', hue: -35, el: 'hoa', hp: 140, boss: 1, tr: { phase: 1 }, mv: [{ k: 'atk', v: 10 }, { k: 'blk', v: 14 }, { k: 'atk', v: 7, hits: 2 }],
             mv2: [{ k: 'atk', v: 6, hits: 3 }, { k: 'buff', str: 3 }, { k: 'atk', v: 22 }] },
         bachcot: { n: 'Bạch cốt tinh', a: 'lai', hue: 180, el: 'kim', hp: 100, boss: 1, tr: { revive: 1 }, mv: [{ k: 'deb', crit: 2 }, { k: 'atk', v: 8, hits: 2 }, { k: 'atk', v: 6, weak: 1 }, { k: 'blk', v: 12 }, { k: 'atk', v: 18 }] },
@@ -6776,6 +6780,10 @@
         freeze: () => { const v = damp('fz', .05); [2637, 2093, 1760, 1319].forEach((f, i) => tone(f, .35, { type: 'triangle', vol: .03 * v, at: i * .045, wet: .6 })); nz(.4, { vol: .08 * v, f: 6000, type: 'highpass' }); },
         zap: () => { nz(.35, { vol: .3, f: 2400, q: .5 }); tone(60, .5, { type: 'sawtooth', vol: .08, slide: .5, lp: 600 }); for (let i = 0; i < 6; i++)
             nz(.015, { vol: .2, f: rand(3000, 7000), q: 5, at: rand(0, .25) }); },
+        // gảy đàn ngũ cung (Đàn Long Cung đầu trận), tiếng chân chạy xa dần (kẻ địch bỏ chạy)
+        dan: () => { [0, 2, 4, 5, 7].forEach((i, j) => pluck(note(i + 3), j * .09, .05, 1.1)); },
+        flee: () => { for (let i = 0; i < 5; i++)
+            nz(.05, { vol: .14 * (1 - i * .16), f: 700 - i * 60, q: 2, at: i * .11 }); tone(520, .35, { type: 'triangle', vol: .04, slide: 1.6, at: .05 }); },
         die: () => { const v = damp('die', .08); tone(300, .5, { type: 'triangle', vol: .07 * v, slide: .3, wet: .4 }); nz(.45, { vol: .2 * v, f: 1200, f2: 200, type: 'lowpass' }); },
         boom: () => { tone(55, .7, { vol: .35, slide: .5 }); nz(.8, { vol: .4, f: 900, f2: 120, type: 'lowpass' }); nz(.15, { vol: .25, f: 3000 }); buzz(40); },
         revive: () => { [0, 2, 4, 7].forEach((k, i) => tone(note(k + 3), .5, { type: 'triangle', vol: .04, at: i * .08, wet: .6 })); },
@@ -7058,6 +7066,11 @@
         if (hasR('mo'))
             C.foes.forEach(f => { if (!f.tr.ward)
                 f.weak += rv('mo', 1, 2); });
+        if (hasR('danthan')) {
+            C.foes.forEach(f => { if (!f.tr.ward)
+                f.weak += rv('danthan', 1, 2); });
+            setTimeout(() => SFX.dan(), 300);
+        }
         if (hasR('quat'))
             C.foes.forEach(f => { f.burn += rv('quat', 3, 6); });
         if (hasR('khan') && R.hp < R.max / 2)
@@ -7396,6 +7409,8 @@
             v += rv('kim', 2, 4);
         if (c.el === 'tho')
             v += rv('tho', 2, 3);
+        if (hasR('cungvang') && (C.cvN || 0) < rv('cungvang', 1, 2))
+            v *= 2;
         if (C.weak > 0)
             v = Math.floor(v * .75);
         return Math.max(0, Math.floor(v * elMul(c.el, tgt)));
@@ -7510,6 +7525,8 @@
         }
         if (f.hp <= 0 && !f.dead)
             foeDied(f, p);
+        else
+            fleeCheck(f, p);
         return real;
     }
     function foeDied(f, p) {
@@ -7567,6 +7584,35 @@
             fxText(p.x, p.y - 50, 'Phân thân!', '#ffe0a8');
             spawn(f.tr.split, 2);
         }
+    }
+    // Đàn Long Cung: kẻ địch thường gần chết thì bỏ chạy, tính như bị hạ (không hồi sinh, không nổ, không phân thân, đồng đội không hăng máu)
+    function fleeCheck(f, p) {
+        const d0 = FOES[f.k];
+        if (!hasR('danthan') || f.dead || f.hp <= 0 || d0.boss || d0.elite || f.hp > f.max * rv('danthan', .2, .25))
+            return false;
+        f.dead = true;
+        f.fled = true;
+        f.hp = 0;
+        if (hasR('vangtroi')) {
+            R.gold += rv('vangtroi', 4, 8);
+        }
+        if (hasR('lenhco') && C && !C.over) {
+            C.energy += 1;
+            if (upR('lenhco'))
+                drawCards(1);
+        }
+        if (hasR('nhan') && R.hp > 0) {
+            const v = Math.min(rv('nhan', 3, 5), R.max - R.hp);
+            if (v > 0) {
+                R.hp += v;
+                const q = center($('heroCv'));
+                fxText(q.x, q.y - 40, '+' + v, '#7dff9a');
+            }
+        }
+        SFX.flee();
+        fxText(p.x, p.y - 70, 'Bỏ chạy!', '#ffd86a', true);
+        fxRing(p.x, p.y, '#ffd86a', 70);
+        return true;
     }
     function spawn(k, n) {
         C.foes = C.foes.filter(x => !x.dead);
@@ -8004,6 +8050,11 @@
                         dealt += hurtFoe(f, f.hp + 999, true, c.el, true);
                     }
                 }
+            if (hasR('cungvang') && (C.cvN || 0) < rv('cungvang', 1, 2)) {
+                const q = center($('heroCv'));
+                fxText(q.x, q.y - 70, 'Cung Vàng: gấp đôi!', '#ffd25a', true);
+            }
+            C.cvN = (C.cvN || 0) + 1;
             if (c.bounty) {
                 const k = [...aliveB].filter(f => f.dead).length;
                 if (k) {
@@ -8462,6 +8513,11 @@
                         break;
                     continue;
                 }
+                if (fleeCheck(f, q)) {
+                    render();
+                    await wait(400);
+                    continue;
+                }
                 await wait(250);
             }
             if (f.tr.mend) {
@@ -8503,7 +8559,7 @@
                 }
                 if (f.rest === 1) {
                     f.rest = 0;
-                    f.bw = Math.round(f.bw * 1.3);
+                    f.bw = Math.round(f.bw * 1.15);
                     f.blk = f.bw;
                     SFX.blk();
                     fxShieldOn(q.x, q.y, '#c99556');
@@ -8746,7 +8802,7 @@
         R.gold += g;
         if (hasR('bau') && R.hp < R.max / 2)
             R.hp = Math.min(R.max, R.hp + rv('bau', 10, 18));
-        R.hp = Math.min(R.max, R.hp + rv('moc', 5, 9) + Math.round(R.max * rv('amthuoc', .06, .1)));
+        R.hp = Math.min(R.max, R.hp + rv('moc', 5, 9) + rv('nieucom', 4, 6) + Math.round(R.max * rv('amthuoc', .06, .1)));
         if (t === 'boss')
             R.hp = Math.min(R.max, R.hp + Math.round(R.max * .35));
         R.at = { t: 'reward', k: t };
@@ -8851,8 +8907,9 @@
             show('over'); }, 700);
     }
     // ---------- Lửa trại / chợ / kỳ ngộ ----------
-    $('bHeal').onclick = () => { R.hp = Math.min(R.max, R.hp + Math.round(R.max * (.3 + rv('chieu', .15, .25)))); SFX.heal(); toast('Đã hồi máu'); stageDone(); };
-    $('bUpg').onclick = () => openPicker('NÂNG CẤP', 'Chọn một lá bài để nâng cấp.', c => !c.up && !CARDS[c.k].curse, ci => { ci.up = true; SFX.buy(); toast('Đã nâng cấp ' + CARDS[ci.k].n); stageDone(); }, () => show('rest'), true);
+    $('bHeal').onclick = () => { R.hp = Math.min(R.max, R.hp + Math.round(R.max * (.3 + rv('chieu', .15, .25) + rv('nieucom', .1, .15)))); SFX.heal(); toast('Đã hồi máu'); stageDone(); };
+    $('bUpg').onclick = () => openPicker('NÂNG CẤP', 'Chọn một lá bài để nâng cấp.', c => !c.up && !CARDS[c.k].curse, ci => { ci.up = true; SFX.buy(); toast('Đã nâng cấp ' + CARDS[ci.k].n); if (hasR('nieucom'))
+        R.hp = Math.min(R.max, R.hp + Math.round(R.max * rv('nieucom', .1, .15))); stageDone(); }, () => show('rest'), true);
     function openShop() {
         mode = 'busy';
         $('shopH').textContent = 'CHỢ PHIÊN';
@@ -9139,7 +9196,7 @@
         if (f.frozen)
             return `<span class="f">${ic('snow')}</span>`;
         if (f.tr.bulwark)
-            return f.rest === 2 ? `<span class="d">${ic('zz')}</span>` : f.rest === 1 ? `<span class="b">${ic('blk')}</span>${Math.round(f.bw * 1.3)}` : `<span class="a">${ic('atk')}</span>${bwAtk(f)}`;
+            return f.rest === 2 ? `<span class="d">${ic('zz')}</span>` : f.rest === 1 ? `<span class="b">${ic('blk')}</span>${Math.round(f.bw * 1.15)}` : `<span class="a">${ic('atk')}</span>${bwAtk(f)}`;
         const m = moveOf(f);
         if (m.big && f.stag)
             return `<span class="f">${ic('zz')}</span>`;
