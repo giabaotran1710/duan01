@@ -247,6 +247,10 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 .hand{display:flex;padding:14px 12px calc(10px + env(safe-area-inset-bottom));min-height:150px;align-items:flex-end;justify-content:center;overflow:visible}
 .card{flex:0 0 86px;height:124px;position:relative;display:flex;flex-direction:column;text-align:left;border-radius:10px;overflow:hidden;transition:transform .18s;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.45)}
 .card + .card{margin-left:var(--ov,6px)}
+.hand.scroll{justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.hand.scroll::-webkit-scrollbar{display:none}
+.hand.scroll .card{scroll-snap-align:start}
+.hand.scroll::after{content:'';flex:0 0 6px}
 .card.unit{background:#f3e6c6;color:var(--ink)}
 .card.trick{background:#1d1517;color:var(--text);box-shadow:0 0 0 1.5px var(--gold2),0 6px 14px rgba(0,0,0,.45)}
 .card.sp{background:linear-gradient(180deg,#fff1c4,#e8c066);color:var(--ink);box-shadow:0 0 0 2px var(--gc),0 6px 14px rgba(0,0,0,.45)}
@@ -254,16 +258,16 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 .card .artw img{width:100%;height:100%;object-fit:cover}
 .card .cost{position:absolute;top:3px;left:3px;z-index:2;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a3,var(--gold) 60%,var(--gold2));color:var(--goldInk);font:800 13px/22px var(--body);text-align:center;box-shadow:0 0 0 1.5px var(--ink),0 2px 4px rgba(0,0,0,.5)}
 .card .kind{position:absolute;top:4px;right:4px;z-index:2;font:800 8.5px/1 var(--body);padding:3px 4px;border-radius:5px;background:var(--gc);color:#fff;text-transform:uppercase;letter-spacing:.04em}
-.card .cn{font:800 11.5px/1.15 var(--body);margin:4px 5px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .cn{font:800 11.5px/1.3 var(--body);margin:3px 5px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .tb{position:absolute;top:40px;right:3px;z-index:2;display:flex;gap:1px}
 .card .ct{font-size:9.5px;line-height:1.2;margin:2px 5px 0;flex:1;min-height:0;overflow:hidden;opacity:.82;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;align-self:stretch;max-height:3.6em}
 .card .cs{display:flex;justify-content:space-between;align-items:center;margin:0 4px 4px}
 .card .cs .tr{font:700 9px/1.1 var(--body);opacity:.7}
 .card.trick .cn{color:var(--gold)}
-.card.big{box-shadow:0 0 0 1.5px #c9a6ff,0 6px 14px rgba(0,0,0,.45)}
+.card.bigc{box-shadow:0 0 0 1.5px #c9a6ff,0 6px 14px rgba(0,0,0,.45)}
 .card.ace{background:linear-gradient(180deg,#fff4cf,#f0cf7a);box-shadow:0 0 0 2px var(--gold),0 0 12px rgba(242,193,78,.55),0 6px 14px rgba(0,0,0,.45)}
 .card.ace .kind{background:linear-gradient(90deg,#b8261b,#e25b2a)}
-.card.ace .cost,.card.big .cost{background:radial-gradient(circle at 35% 30%,#ffd0a3,#e2552a 60%,#8f2414);color:#fff}
+.card.ace .cost,.card.bigc .cost{background:radial-gradient(circle at 35% 30%,#ffd0a3,#e2552a 60%,#8f2414);color:#fff}
 .slot .unit.own.ace{box-shadow:0 0 0 2px var(--me),0 0 0 4px var(--gold),0 0 12px rgba(242,193,78,.7),var(--sh2)}
 .slot .unit.foe.ace{box-shadow:0 0 0 2px var(--foe),0 0 0 4px var(--gold),0 0 12px rgba(242,193,78,.7),var(--sh2)}
 .acefx .aceart img{width:96px;height:96px;border-radius:14px;object-fit:cover;box-shadow:0 0 0 3px var(--gold),0 0 30px rgba(242,193,78,.8)}
@@ -802,7 +806,7 @@ function cardHtml(c, me, legal) {
   const d = C[c.k], playable = legal.some(a => a.id === c.id || a.k === c.k);
   const g = d.t === 'sp' ? s.gen[me] : null;
   const known = s.known[V.other(me)].indexOf(c.id) >= 0;
-  const tier = d.t !== 'sp' && d.c >= V.ACE ? ' ace' : d.t !== 'sp' && d.c >= V.BIG ? ' big' : '';
+  const tier = d.t !== 'sp' && d.c >= V.ACE ? ' ace' : d.t !== 'sp' && d.c >= V.BIG ? ' bigc' : '';
   return '<button class="card ' + d.t + tier + ' ' + (playable ? '' : 'no') + ' ' + (sel === c.id ? 'sel' : '') + (known ? ' known' : '') + '" data-card="' + c.id + '"' + (g ? ' style="--gc:' + GEN[g].col + '"' : '') + ' aria-label="' + d.n + ', giá ' + V.costOf(s, me, c.k) + '">' +
     '<span class="cost' + (V.costOf(s, me, c.k) < d.c ? ' cheap' : '') + '"' + (V.costOf(s, me, c.k) < d.c ? ' title="Thế yếu: rẻ hơn 1"' : '') + '>' + V.costOf(s, me, c.k) + '</span><span class="artw">' + artImg(c.k, '') + '</span>' +
     (d.t === 'sp' ? '<span class="kind">Tuyệt kỹ</span>' : tier === ' ace' ? '<span class="kind">Át chủ bài</span>' : '') +
@@ -816,8 +820,9 @@ function fitHand() {
   const h = $('hand'), cards = h.querySelectorAll('.card'), n = cards.length;
   if (n < 2) return;
   const cs = getComputedStyle(h), avail = h.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), w = cards[0].offsetWidth;
-  const ov = Math.min(6, (avail - n * w) / (n - 1));
-  h.style.setProperty('--ov', ov.toFixed(1) + 'px');
+  const raw = (avail - n * w) / (n - 1), scroll = raw < -16;
+  h.classList.toggle('scroll', scroll);
+  h.style.setProperty('--ov', (scroll ? 6 : Math.min(6, raw)).toFixed(1) + 'px');
 }
 window.addEventListener('resize', () => { if (s) fitHand(); });
 function castleHtml(p) {
