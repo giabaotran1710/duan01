@@ -1874,22 +1874,107 @@
   }
 
   // ================= ÂM THANH =================
-  let ac = null;
-  function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); return ac; }
-  function beep(f, d, type, vol, slide?) {
-    if (!store.snd) return; const a = audio(); if (!a) return;
-    try { const o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t + d);
-      g.gain.setValueAtTime(vol || .08, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .02); } catch (e) {}
+  // Tiếng tổng hợp bằng Web Audio, đi chung một bus có nén (nhiều đòn cùng lúc không bị vỡ tiếng) và một chút vang.
+  // Mỗi hành có tiếng va chạm riêng; tiếng nhạc dùng thang ngũ cung, nhấn nhá trượt nốt như đàn bầu.
+  let ac = null, bus = null, rvb = null, nbuf = null;
+  function audio() {
+    if (!ac) {
+      try {
+        const a = new (window.AudioContext || window.webkitAudioContext)();
+        const comp = a.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .18;
+        const b = a.createGain(); b.gain.value = .9; b.connect(comp); comp.connect(a.destination);
+        try {   // vang ngắn: xung nhiễu tắt dần
+          const len = Math.floor(a.sampleRate * 1.1), ir = a.createBuffer(2, len, a.sampleRate);
+          for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+          const cv = a.createConvolver(); cv.buffer = ir; rvb = a.createGain(); rvb.gain.value = .22; rvb.connect(cv); cv.connect(comp);
+        } catch (e) { rvb = null; }
+        ac = a; bus = b;
+      } catch (e) {}
+    }
+    if (ac && ac.state === 'suspended') ac.resume();
+    return ac;
   }
-  function noise(d, vol, f) { if (!store.snd) return; const a = audio(); if (!a) return; try { const n = a.sampleRate * d, b = a.createBuffer(1, n, a.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
-    const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(); fl.type = 'bandpass'; fl.frequency.value = f || 1200; g.gain.value = vol || .2; s.buffer = b; s.connect(fl); fl.connect(g); g.connect(a.destination); s.start(); } catch (e) {} }
+  // nối vào bus, kèm phần gửi sang vang (0..1)
+  function sink(a, node, wet?) { node.connect(bus); if (wet && rvb) { const s = a.createGain(); s.gain.value = wet; node.connect(s); s.connect(rvb); } }
+  // o: at (trễ, giây), vol, type, atk, slide (tỉ lệ tần số cuối), bend (trượt vào nốt), vib (độ rung), lp (lọc trầm), wet (vang)
+  function tone(f, d, o?) {
+    if (!store.snd) return; const a = audio(); if (!a || !bus) return; o = o || {};
+    try {
+      const t = a.currentTime + (o.at || 0), osc = a.createOscillator(), g = a.createGain(), v = Math.max(.0002, o.vol == null ? .08 : o.vol);
+      osc.type = o.type || 'sine';
+      if (o.bend) { osc.frequency.setValueAtTime(f * o.bend, t); osc.frequency.exponentialRampToValueAtTime(f, t + Math.min(d * .5, .12)); } else osc.frequency.setValueAtTime(f, t);
+      if (o.slide) osc.frequency.exponentialRampToValueAtTime(Math.max(30, f * o.slide), t + d);
+      if (o.vib) { const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = 5.5; lg.gain.value = f * o.vib; l.connect(lg); lg.connect(osc.frequency); l.start(t); l.stop(t + d + .05); }
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (o.atk || .004)); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      let n = osc; if (o.lp) { const fl = a.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.lp; osc.connect(fl); n = fl; }
+      n.connect(g); sink(a, g, o.wet); osc.start(t); osc.stop(t + d + .05);
+    } catch (e) {}
+  }
+  // tiếng nhiễu lọc: o gồm at, vol, f, f2 (lọc trượt tới), type (bandpass/lowpass/highpass), q, atk, wet
+  function nz(d, o?) {
+    if (!store.snd) return; const a = audio(); if (!a || !bus) return; o = o || {};
+    try {
+      if (!nbuf) { const n = a.sampleRate * 2, b = a.createBuffer(1, n, a.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1; nbuf = b; }
+      const t = a.currentTime + (o.at || 0), s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(), v = Math.max(.0002, o.vol == null ? .2 : o.vol), dd = Math.min(d, 1.9);
+      s.buffer = nbuf; fl.type = o.type || 'bandpass'; fl.Q.value = o.q || 1; fl.frequency.setValueAtTime(o.f || 1200, t); if (o.f2) fl.frequency.exponentialRampToValueAtTime(o.f2, t + dd);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (o.atk || .003)); g.gain.exponentialRampToValueAtTime(.0001, t + dd);
+      s.connect(fl); fl.connect(g); sink(a, g, o.wet); s.start(t, Math.random() * (2 - dd - .05), dd + .05);
+    } catch (e) {}
+  }
+  function beep(f, d, type?, vol?, slide?) { tone(f, d, { type, vol, slide }); }
+  function noise(d, vol?, f?) { nz(d, { vol, f }); }
+  // rung nhẹ trên điện thoại, đi theo nút âm thanh
+  function buzz(ms) { if (!store.snd) return; try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+  // tiếng cùng loại dồn dập (đánh cả nhóm, nhiều đòn) thì nhỏ bớt thay vì chồng lên nhau
+  const sndAt = {};
+  function damp(k, gap) { if (!ac) return 1; const t = ac.currentTime, last = sndAt[k] == null ? -9 : sndAt[k]; sndAt[k] = t; return t - last < gap ? .45 : 1; }
+  // ngũ cung: Hò Xự Xang Xê Cống, gốc Sol
+  const PENTA = [0, 2, 5, 7, 9];
+  const note = i => 392 * Math.pow(2, (PENTA[((i % 5) + 5) % 5] + 12 * Math.floor(i / 5)) / 12);
+  function pluck(f, at?, vol?, d?) { d = d || .9; vol = vol || .07; tone(f, d, { at, vol, bend: .94, vib: .012, wet: .35, atk: .006 }); tone(f * 2, d * .45, { at, vol: vol * .3, type: 'triangle', wet: .2 }); }
+  function gong(f, at?, vol?) { vol = vol || .12; [[1, 1], [1.48, .5], [2.02, .35], [2.74, .22], [3.76, .12]].forEach(([m, k]) => tone(f * m, 2.4 / Math.sqrt(m), { at, vol: vol * k, wet: .6, atk: .01, vib: .003 })); nz(.25, { at, vol: vol * .6, f: 300, type: 'lowpass' }); }
+  function drum(at, vol) { tone(110, .35, { at, vol, slide: .5 }); nz(.12, { at, vol: vol * .6, f: 180, type: 'lowpass' }); }
+  function mo(at, vol) { tone(820, .09, { at, vol, type: 'triangle' }); tone(1640, .05, { at, vol: vol * .3 }); nz(.04, { at, vol: vol * .5, f: 2500, q: 3 }); }
+  // tiếng trúng đòn theo hành của lá bài
+  const HIT = {
+    kim: v => { [[620, 1], [1310, .55], [2150, .35], [3120, .2]].forEach(([f, k]) => tone(f * rand(.97, 1.03), .45, { vol: .06 * v * k, wet: .4 })); nz(.05, { vol: .25 * v, f: 5000, type: 'highpass' }); },
+    moc: v => { tone(rand(240, 290), .16, { type: 'triangle', vol: .12 * v, slide: .6 }); nz(.08, { vol: .3 * v, f: 1700, q: 2 }); nz(.22, { vol: .1 * v, f: 6000, type: 'highpass', at: .03 }); },
+    thuy: v => { nz(.32, { vol: .3 * v, f: 500, f2: 2600, q: .8 }); tone(rand(380, 460), .12, { vol: .06 * v, slide: 2.2, at: .04 }); tone(rand(520, 640), .1, { vol: .05 * v, slide: 2, at: .11 }); },
+    hoa: v => { nz(.38, { vol: .26 * v, f: 900, f2: 300, type: 'lowpass', atk: .02 }); for (let i = 0; i < 4; i++) nz(.02, { vol: .16 * v, f: rand(2500, 5000), q: 4, at: rand(.02, .3) }); tone(90, .25, { vol: .1 * v, slide: .6 }); },
+    tho: v => { tone(95, .32, { vol: .22 * v, slide: .45 }); nz(.28, { vol: .32 * v, f: 380, type: 'lowpass' }); nz(.12, { vol: .12 * v, f: 1200, at: .05 }); },
+    vo: v => { tone(150, .18, { vol: .14 * v, slide: .5 }); nz(.12, { vol: .28 * v, f: 1400 }); },
+  };
   const SFX = {
-    slash: () => { noise(.14, .25, 2400); beep(180, .1, 'square', .04, .5); }, hit: () => { noise(.1, .3, 600); }, blk: () => beep(520, .1, 'triangle', .07, 1.3),
-    card: () => beep(760, .05, 'sine', .05), hurt: () => { noise(.2, .35, 400); beep(120, .2, 'sawtooth', .06, .5); },
-    win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .18, 'triangle', .08), i * 90)); },
-    lose: () => { beep(300, .3, 'sawtooth', .08, .6); setTimeout(() => beep(180, .5, 'sawtooth', .08, .5), 240); }, heal: () => beep(660, .25, 'sine', .07, 1.5),
-    sinh: n => beep(520 + n * 130, .14, 'triangle', .09), khac: () => beep(980, .08, 'square', .05), buy: () => { beep(700, .06, 'square', .05); setTimeout(() => beep(1050, .1, 'square', .05), 70); },
-    fire: () => noise(.3, .2, 900), freeze: () => beep(1400, .25, 'sine', .05, .5), draw: () => beep(900, .04, 'triangle', .04, 1.2),
+    slash: () => nz(.16, { vol: .16 * damp('sl', .05), f: 900, f2: 3800, q: 1.4 }),
+    hit: (el?, n?, crit?) => { const v = damp('hit', .04) * clamp(.7 + (+n || 0) / 30, .55, 1.25); (HIT[el] || HIT.vo)(v); if (crit) SFX.crit(); },
+    crit: () => { tone(70, .35, { vol: .25 * damp('cr', .06), slide: .5 }); nz(.1, { vol: .3, f: 3000, q: .7 }); tone(1760, .3, { vol: .05, type: 'triangle', wet: .5, at: .03 }); buzz(30); },
+    blk: () => { const v = damp('blk', .05); tone(880, .22, { type: 'triangle', vol: .06 * v, wet: .4 }); tone(1320, .15, { vol: .03 * v, wet: .3 }); nz(.05, { vol: .12 * v, f: 3500, q: 2 }); },
+    shatter: () => { nz(.5, { vol: .3, f: 4000, f2: 1200, type: 'highpass' }); [1900, 1500, 1150, 900].forEach((f, i) => tone(f, .18, { vol: .05, type: 'triangle', at: i * .05, wet: .4 })); tone(110, .3, { vol: .15, slide: .5 }); },
+    card: () => { nz(.07, { vol: .12, f: 4200, type: 'highpass' }); tone(660, .05, { vol: .025 }); },
+    draw: () => nz(.09, { vol: .1 * damp('dr', .06), f: 2600, f2: 5200, q: 1.2 }),
+    hurt: (n?) => { n = +n || 0; const v = clamp(.75 + n / 25, .7, 1.3); tone(140, .28, { type: 'sawtooth', vol: .06 * v, slide: .45, lp: 900 }); tone(65, .3, { vol: .22 * v, slide: .6 }); nz(.2, { vol: .3 * v, f: 500 }); buzz(18 + Math.min(30, n * 2)); },
+    whiff: () => nz(.22, { vol: .12, f: 700, f2: 2800, q: 2 }),
+    heal: () => { if (damp('he', .12) < 1) return; const b = rint(3); [0, 1, 2].forEach(i => pluck(note(b + i * 2 + 5), i * .07, .045, .7)); nz(.4, { vol: .04, f: 7000, type: 'highpass', at: .05, wet: .5 }); },
+    sinh: n => { const k = clamp(Math.round(+n || 1), 1, 8); pluck(note(4 + k), 0, .075); tone(note(4 + k) * 2, .4, { type: 'triangle', vol: .025, at: .05, wet: .5 }); },
+    khac: () => { tone(1568, .22, { type: 'triangle', vol: .06 * damp('kh', .05), wet: .4 }); tone(2349, .18, { vol: .03, at: .02, wet: .4 }); tone(120, .16, { vol: .14, slide: .6 }); },
+    buy: () => { tone(1568, .08, { type: 'square', vol: .025, lp: 4000 }); tone(2093, .22, { type: 'square', vol: .025, lp: 4000, at: .07, wet: .3 }); },
+    coin: () => { [1568, 2093, 1760, 2349].forEach((f, i) => tone(f, .12, { type: 'square', vol: .02, lp: 5000, at: i * .06 })); },
+    fire: () => { nz(.5, { vol: .22 * damp('fi', .06), f: 300, f2: 1400, type: 'lowpass', atk: .05 }); for (let i = 0; i < 4; i++) nz(.02, { vol: .12, f: rand(2500, 5000), q: 4, at: rand(.05, .4) }); },
+    freeze: () => { const v = damp('fz', .05); [2637, 2093, 1760, 1319].forEach((f, i) => tone(f, .35, { type: 'triangle', vol: .03 * v, at: i * .045, wet: .6 })); nz(.4, { vol: .08 * v, f: 6000, type: 'highpass' }); },
+    zap: () => { nz(.35, { vol: .3, f: 2400, q: .5 }); tone(60, .5, { type: 'sawtooth', vol: .08, slide: .5, lp: 600 }); for (let i = 0; i < 6; i++) nz(.015, { vol: .2, f: rand(3000, 7000), q: 5, at: rand(0, .25) }); },
+    die: () => { const v = damp('die', .08); tone(300, .5, { type: 'triangle', vol: .07 * v, slide: .3, wet: .4 }); nz(.45, { vol: .2 * v, f: 1200, f2: 200, type: 'lowpass' }); },
+    boom: () => { tone(55, .7, { vol: .35, slide: .5 }); nz(.8, { vol: .4, f: 900, f2: 120, type: 'lowpass' }); nz(.15, { vol: .25, f: 3000 }); buzz(40); },
+    revive: () => { [0, 2, 4, 7].forEach((k, i) => tone(note(k + 3), .5, { type: 'triangle', vol: .04, at: i * .08, wet: .6 })); },
+    roar: () => { tone(90, .7, { type: 'sawtooth', vol: .09, slide: .7, lp: 700, vib: .03 }); nz(.6, { vol: .18, f: 400, type: 'lowpass' }); },
+    power: () => { tone(160, .45, { type: 'sawtooth', vol: .05 * damp('pw', .1), slide: 2.2, lp: 1200 }); nz(.3, { vol: .08, f: 600, f2: 1800, at: .05 }); },
+    curse: () => { tone(233, .6, { type: 'triangle', vol: .05, vib: .02, wet: .6 }); tone(247, .6, { type: 'triangle', vol: .05, vib: .02, wet: .6 }); nz(.5, { vol: .06, f: 300, type: 'lowpass' }); },
+    summon: () => { tone(110, .9, { type: 'sawtooth', vol: .06, slide: 2, lp: 900, wet: .5 }); nz(.6, { vol: .1, f: 400, f2: 2000, atk: .2 }); },
+    turn: () => { mo(0, .1); mo(.13, .075); },
+    foeTurn: () => { drum(0, .16); drum(.16, .12); },
+    elite: () => { drum(0, .2); drum(.14, .16); drum(.28, .22); },
+    boss: () => { gong(98, 0, .14); drum(0, .22); },
+    win: () => { [0, 2, 4, 5, 7].forEach((k, i) => pluck(note(k + 2), i * .1, .06, i === 4 ? 1.4 : .7)); gong(196, .5, .05); },
+    lose: () => { [5, 3, 1, -1].forEach((k, i) => pluck(note(k), i * .22, .06, 1.2)); tone(98, 1.6, { vol: .08, at: .7, wet: .6 }); },
   };
 
   // ================= TRẠNG THÁI =================
@@ -2106,6 +2191,7 @@
     if (hasR('dendau') && alive().length) { const f = pick(alive()); f.burn += rv('dendau', 2, 4); const q = foeSprite(f) ? center(foeSprite(f)) : null; if (q) fxFlames(q.x, q.y); }
     if ((hasR('no') && !first) || (hasR('cong') && first)) { const v = (first ? 0 : rv('no', 3, 5)) + (first ? rv('cong', 6, 10) : 0); for (const f of alive()) hurtFoe(f, v, true, 'kim', true); if (!alive().length) { busy = true; render(); setTimeout(victory, 600); return; } }
     saveRun();
+    if (first && C.node.t === 'boss') SFX.boss(); else if (first && C.node.t === 'elite') SFX.elite(); else SFX.turn();
     banner(first ? (C.node.t === 'boss' ? 'TRÙM XUẤT HIỆN' : C.node.t === 'elite' ? 'TINH ANH' : 'TẦNG ' + (R.stage + 1)) : 'LƯỢT CỦA BẠN');
     render(true);
   }
@@ -2171,23 +2257,23 @@
   function hurtFoe(f, raw, pierce, el, noThorn?) {
     const fe = foeEl(f), p = fe ? center(fe.querySelector('.sprite')) : { x: innerWidth / 2, y: 200 };
     // Hư ảo: đòn đầu tiên mỗi lượt chỉ gây một nửa sát thương (trước đây né hoàn toàn)
-    if (f.tr.evade && !f.evaded) { f.evaded = true; raw = Math.floor(raw / 2); fxText(p.x, p.y - 20, 'Né một nửa!', '#c9e8ff'); fxRing(p.x, p.y, '#c9e8ff', 50); }
+    if (f.tr.evade && !f.evaded) { f.evaded = true; raw = Math.floor(raw / 2); SFX.whiff(); fxText(p.x, p.y - 20, 'Né một nửa!', '#c9e8ff'); fxRing(p.x, p.y, '#c9e8ff', 50); }
     let dmg = raw;
     if (!pierce && f.tr.armor) dmg = Math.max(0, dmg - f.tr.armor);
-    let real = dmg, ab = 0;
+    let real = dmg, ab = 0, critHit = false;
     const hadBlk = f.blk;
     if (!pierce) { ab = Math.min(f.blk, dmg); f.blk -= ab; real = dmg - ab; }
     // sau cùng: lộ sơ hở / điểm yếu làm phần sát thương còn lại nặng hơn
     if (real > 0 && (f.vuln > 0 || f.crit > 0)) {
       const wasCrit = f.crit > 0; real = Math.floor(real * critMul(f));
-      if (wasCrit) { f.crit--; fxText(p.x, p.y - 84, 'CHÍ MẠNG!', '#ff4a3a', true); fxBurst(p.x, p.y, '#ff4a3a', 16, 280, 5); }
+      if (wasCrit) { f.crit--; critHit = true; fxText(p.x, p.y - 84, 'CHÍ MẠNG!', '#ff4a3a', true); fxBurst(p.x, p.y, '#ff4a3a', 16, 280, 5); }
     }
     dmg = real + ab;
     f.hp -= real; f.hit = 1;
-    if (f.tr.bulwark && hadBlk > 0 && f.blk <= 0 && !f.rest) { f.rest = 2; fxText(p.x, p.y - 70, 'VỠ KHIÊN!', '#ffe27a', true); fxBurst(p.x, p.y, '#c99556', 24, 300, 6); }
-    if (f.chg > 0) { f.chgT = (f.chgT || 0) + dmg; if (f.chgT >= f.chg) { f.chg = 0; f.stag = true; fxText(p.x, p.y - 70, 'PHÁ THẾ!', '#7dff9a', true); fxRing(p.x, p.y, '#7dff9a', 90); } }
-    if (f.tr.phase && f.ph !== 2 && f.hp > 0 && f.hp <= f.max / 2) { f.ph = 2; f.i = 0; f.str += 3; f.weak = 0; f.vuln = 0; f.crit = 0; f.burn = 0; fxText(p.x, p.y - 70, 'NỔI ĐIÊN!', '#ff6a4d', true); fxBurst(p.x, p.y, '#ff6a4d', 26, 300, 6); }
-    fxSlash(p.x, p.y, el ? EC[el] : '#fff', 1); fxBurst(p.x, p.y, el ? EC[el] : '#fff', 10, 220, 4); SFX.hit();
+    if (f.tr.bulwark && hadBlk > 0 && f.blk <= 0 && !f.rest) { f.rest = 2; SFX.shatter(); fxText(p.x, p.y - 70, 'VỠ KHIÊN!', '#ffe27a', true); fxBurst(p.x, p.y, '#c99556', 24, 300, 6); }
+    if (f.chg > 0) { f.chgT = (f.chgT || 0) + dmg; if (f.chgT >= f.chg) { f.chg = 0; f.stag = true; SFX.khac(); fxText(p.x, p.y - 70, 'PHÁ THẾ!', '#7dff9a', true); fxRing(p.x, p.y, '#7dff9a', 90); } }
+    if (f.tr.phase && f.ph !== 2 && f.hp > 0 && f.hp <= f.max / 2) { f.ph = 2; f.i = 0; f.str += 3; f.weak = 0; f.vuln = 0; f.crit = 0; f.burn = 0; SFX.roar(); fxText(p.x, p.y - 70, 'NỔI ĐIÊN!', '#ff6a4d', true); fxBurst(p.x, p.y, '#ff6a4d', 26, 300, 6); }
+    fxSlash(p.x, p.y, el ? EC[el] : '#fff', 1); fxBurst(p.x, p.y, el ? EC[el] : '#fff', 10, 220, 4); if (real > 0) SFX.hit(el, real, critHit); else SFX.blk();
     fxText(p.x, p.y - 30, dmg > 0 ? '-' + real + (real < dmg ? '' : '') : '0', real > 0 ? '#ffd25a' : '#9fd2ff', real >= 15);
     if (fe) flashCls(fe, 'recoil');
     if (real > 0 && f.tr.enrage && f.hp > 0 && !f.raged) { f.raged = true; f.str += f.tr.enrage; fxText(p.x + 30, p.y - 54, '+' + f.tr.enrage + ' sức', '#ff8a3c'); }
@@ -2197,13 +2283,13 @@
   }
   function foeDied(f, p?) {
     if (!p) { const fe = foeEl(f); p = fe ? center(fe.querySelector('.sprite')) : { x: innerWidth / 2, y: 200 }; }
-    if (f.tr.revive && !f.revived) { f.revived = true; f.hp = Math.round(f.max / 2); f.str += 2; f.burn = 0; fxText(p.x, p.y - 70, 'HỒI SINH!', '#e0e0ff', true); fxRise(p.x, p.y, '#e0e0ff', 20); fxRing(p.x, p.y, '#e0e0ff', 90); return; }
+    if (f.tr.revive && !f.revived) { f.revived = true; f.hp = Math.round(f.max / 2); f.str += 2; f.burn = 0; SFX.revive(); fxText(p.x, p.y - 70, 'HỒI SINH!', '#e0e0ff', true); fxRise(p.x, p.y, '#e0e0ff', 20); fxRing(p.x, p.y, '#e0e0ff', 90); return; }
     f.hp = 0; f.dead = true;
     if (hasR('vangtroi')) { R.gold += rv('vangtroi', 4, 8); }
     if (hasR('lenhco') && C && !C.over) { C.energy += 1; if (upR('lenhco')) drawCards(1); }
     if (hasR('nhan') && R.hp > 0) { const v = Math.min(rv('nhan', 3, 5), R.max - R.hp); if (v > 0) { R.hp += v; const q = center($('heroCv')); fxText(q.x, q.y - 40, '+' + v, '#7dff9a'); } }
-    fxBurst(p.x, p.y, EC[FOES[f.k].el], 26, 300, 6); fxRing(p.x, p.y, '#fff', 80);
-    if (f.tr.explode) { fxBurst(p.x, p.y, '#ff6a2a', 30, 360, 7); SFX.fire(); hurtMe(f.tr.explode); }
+    fxBurst(p.x, p.y, EC[FOES[f.k].el], 26, 300, 6); fxRing(p.x, p.y, '#fff', 80); SFX.die();
+    if (f.tr.explode) { fxBurst(p.x, p.y, '#ff6a2a', 30, 360, 7); SFX.boom(); hurtMe(f.tr.explode); }
     for (const o of alive()) if (o.tr.rally) { o.str += o.tr.rally; const fe = foeEl(o); if (fe) { const q = center(fe); fxText(q.x, q.y - 50, '+' + o.tr.rally + ' sức', '#ff8a3c'); } }
     if (f.tr.split) { fxText(p.x, p.y - 50, 'Phân thân!', '#ffe0a8'); spawn(f.tr.split, 2); }
   }
@@ -2215,10 +2301,10 @@
   function hurtMe(dmg, quiet?, attacker?) {
     const p = center($('heroCv'));
     if (C.armor && !quiet) dmg = Math.max(0, dmg - C.armor);
-    if (C.mirror > 0 && !quiet && dmg > 0) { C.mirror--; fxText(p.x, p.y - 30, 'Gương đồng!', '#ffe27a'); fxShieldOn(p.x, p.y, '#ffe27a'); return 0; }
+    if (C.mirror > 0 && !quiet && dmg > 0) { C.mirror--; SFX.blk(); fxText(p.x, p.y - 30, 'Gương đồng!', '#ffe27a'); fxShieldOn(p.x, p.y, '#ffe27a'); return 0; }
     const ab = attacker && attacker.tr.breaker ? 0 : Math.min(C.blk, dmg); C.blk -= ab; const real = dmg - ab; R.hp -= real;
     if (attacker && attacker.tr.breaker && C.blk > 0 && real > 0) fxText(p.x, p.y - 60, 'Phá giáp!', '#ff9a4a');
-    if (real > 0) { SFX.hurt(); flashCls($('hero'), 'hit'); flashCls($('field'), 'shake'); fxText(p.x, p.y - 30, '-' + real, '#ff6b5e', real >= 12); fxBurst(p.x, p.y, '#ff4a3a', 12, 220, 4);
+    if (real > 0) { SFX.hurt(real); flashCls($('hero'), 'hit'); flashCls($('field'), 'shake'); fxText(p.x, p.y - 30, '-' + real, '#ff6b5e', real >= 12); fxBurst(p.x, p.y, '#ff4a3a', 12, 220, 4);
       if (attacker && attacker.tr.leech && !attacker.dead) { const lh = Math.max(1, Math.round(real * .25)); attacker.hp = Math.min(attacker.max, attacker.hp + lh); const fe = foeEl(attacker); if (fe) { const q = center(fe); fxText(q.x, q.y - 40, '+' + lh, '#7dff9a'); } } }
     else { SFX.blk(); fxText(p.x, p.y - 30, quiet ? 'Gai!' : 'Đỡ hết', '#9fd2ff'); fxShieldOn(p.x, p.y, '#7cc4ff'); }
     if (C.thorns && attacker && !attacker.dead && !quiet) { const fe = foeEl(attacker); attacker.hp -= C.thorns; if (fe) { const q = center(fe.querySelector('.sprite')); fxText(q.x, q.y - 10, '-' + C.thorns, '#8acb6a'); } if (attacker.hp <= 0 && !attacker.dead) foeDied(attacker); }
@@ -2285,7 +2371,7 @@
       gdone(g.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${cx * 190 * d}px,${cy * 150 * d + rnd(90, 170)}px) rotate(${rnd(-160, 160)}deg) scale(${rnd(.3, .7)})`, opacity: 0 }],
         { duration: rnd(560, 820), easing: 'cubic-bezier(.2,.6,.5,1)', fill: 'forwards', delay: rnd(0, 60) }), g);
     }
-    fxBurst(r.left + r.width / 2, r.top + r.height / 2, '#ffd25a', 22, 260, 4); fxRing(r.left + r.width / 2, r.top + r.height / 2, '#ffd25a', 70); noise(.25, .4, 1600);
+    fxBurst(r.left + r.width / 2, r.top + r.height / 2, '#ffd25a', 22, 260, 4); fxRing(r.left + r.width / 2, r.top + r.height / 2, '#ffd25a', 70); SFX.shatter();
   }
   // Bỏ bài: úp lá bài lại rồi quăng đi
   function fxFlipToss(el, delay?) {
@@ -2352,7 +2438,7 @@
     const list = c.all ? alive() : (tgt ? [tgt] : []);
     let didDmg = false;
     if (isAtk) {
-      SFX.slash(); if (c.el === 'hoa') SFX.fire();
+      if (isThunder(c)) SFX.zap(); else SFX.slash(); if (c.el === 'hoa') SFX.fire();
       flashCls($('hero'), 'atk');
       const hp = center($('heroCv'));
       let castMs = 90; for (const f of list) { const s = foeSprite(f); if (s) { const q = center(s); castMs = Math.max(castMs, fxCast(c, q, hp)); } }
@@ -2364,7 +2450,7 @@
           if (f.dead) continue; const mul = elMul(c.el, f), s = foeSprite(f), q = s ? center(s) : null;
           if (h === 0 && q) { if (mul === 0) fxText(q.x, q.y - 62, 'Kháng!', '#c9c9c9', true); else if (mul > 1) { fxText(q.x, q.y - 62, 'KHẮC!', '#7dff9a', true); SFX.khac(); } else if (mul < 1) fxText(q.x, q.y - 62, 'Bị khắc', '#ff9a8f'); }
           let base = atkVal(c, rawDmg(c, f, hn) + tearAdd, f, h === 0 && !c.dmgBlock && !c.dmgBurn ? bonus : 0);
-          if (c.cc && Math.random() < c.cc) { base = Math.floor(base * 1.5); if (q) { fxText(q.x, q.y - 84, 'BẠO KÍCH!', '#ffb02e', true); fxBurst(q.x, q.y, '#ffb02e', 14, 260, 5); } }
+          if (c.cc && Math.random() < c.cc) { base = Math.floor(base * 1.5); SFX.crit(); if (q) { fxText(q.x, q.y - 84, 'BẠO KÍCH!', '#ffb02e', true); fxBurst(q.x, q.y, '#ffb02e', 14, 260, 5); } }
           if (c.dmgBurn) { if (f.burn > 0 && q) fxFlames(q.x, q.y); f.burn = 0; }
           dealt += hurtFoe(f, base, c.pierce, c.el);
           if (R.hp <= 0) break;
@@ -2480,7 +2566,7 @@
     C.hand.forEach(ci => { if (kept.includes(ci)) return; const st = stats(ci); if ((CARDS[ci.k].curse && !CARDS[ci.k].perm) || st.eth) C.exh.push(ci); else C.disc.push(ci); }); C.hand = kept; lastHandKey = ''; render();
     if (C.energy > 0 && R.hp < R.max) { const v = Math.min(R.max - R.hp, C.energy * 2), hp = center($('heroCv')); R.hp += v; SFX.heal(); fxRise(hp.x, hp.y, '#7dff9a', 10); fxText(hp.x, hp.y - 50, '+' + v, '#7dff9a'); render(); await wait(450); }
     if (hasR('hugao') && C.energy > 0) { const v = C.energy * rv('hugao', 3, 5), hp = center($('heroCv')); C.blk += v; fxShieldOn(hp.x, hp.y, '#e8c898'); fxText(hp.x, hp.y - 56, '+' + v + ' giáp', '#9fd2ff'); render(); }
-    banner('LƯỢT KẺ ĐỊCH'); await wait(450);
+    SFX.foeTurn(); banner('LƯỢT KẺ ĐỊCH'); await wait(450);
     for (const f of C.foes.slice()) {
       if (f.dead) continue;
       const fe = foeEl(f), q = fe ? center(fe.querySelector('.sprite')) : { x: 200, y: 200 };
@@ -2490,7 +2576,7 @@
         if (f.hp <= 0) { foeDied(f, q); render(); await wait(400); if (R.hp <= 0) break; continue; } await wait(250); }
       if (f.tr.mend) { const ws = alive().filter(o => o.hp < o.max).sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; if (ws) { const v = Math.min(f.tr.mend, ws.max - ws.hp); ws.hp += v; const we = foeEl(ws); if (we) { const r2 = center(we.querySelector('.sprite')); fxRise(r2.x, r2.y, '#7dff9a', 10); fxText(r2.x, r2.y - 40, '+' + v, '#7dff9a'); } } }
       if (f.tr.grow) { f.str += f.tr.grow; fxText(q.x, q.y - 50, '+' + f.tr.grow + ' sức', '#ff8a3c'); }
-      if (f.frozen) { f.frozen = false; fxText(q.x, q.y - 40, 'Đóng băng!', '#9fe8ff'); fxBurst(q.x, q.y, '#bff4ff', 12, 140, 3); await wait(350); f.i++; render(); continue; }
+      if (f.frozen) { f.frozen = false; SFX.freeze(); fxText(q.x, q.y - 40, 'Đóng băng!', '#9fe8ff'); fxBurst(q.x, q.y, '#bff4ff', 12, 140, 3); await wait(350); f.i++; render(); continue; }
       // trùm khiên đá: nghỉ khi vỡ khiên, rồi dựng lại khiên dày hơn
       if (f.tr.bulwark) {
         await wait(260);
@@ -2498,7 +2584,7 @@
         if (f.rest === 1) { f.rest = 0; f.bw = Math.round(f.bw * 1.3); f.blk = f.bw; SFX.blk(); fxShieldOn(q.x, q.y, '#c99556'); fxText(q.x, q.y - 40, 'Dựng khiên ' + f.bw, '#e8c27a', true); render(); await wait(320); continue; }
         if (fe) flashCls(fe, 'lunge'); await wait(180);
         let v = Math.max(0, f.blk + f.str); if (f.weak > 0) v = Math.floor(v * .75); if (C.vuln > 0) v = Math.floor(v * 1.5); if (C.crit > 0 && v > 0) { v *= 2; C.crit--; }
-        if (f.blind > 0 && Math.random() < .5) { fxText(q.x, q.y - 50, 'Đánh hụt!', '#f0e8a8', true); render(); await wait(320); continue; }
+        if (f.blind > 0 && Math.random() < .5) { SFX.whiff(); fxText(q.x, q.y - 50, 'Đánh hụt!', '#f0e8a8', true); render(); await wait(320); continue; }
         const hp = center($('heroCv')); fxSlash(hp.x, hp.y, '#ff4a3a', 1); hurtMe(v, false, f); render(); await wait(320);
         if (R.hp <= 0) break; continue;
       }
@@ -2510,7 +2596,7 @@
       if (m.k === 'atk') {
         if (fe) flashCls(fe, 'lunge'); await wait(180);
         for (let h = 0; h < (m.hits || 1); h++) {
-          if (f.blind > 0 && Math.random() < .5) { const hq = center($('heroCv')); fxText(q.x, q.y - 50, 'Đánh hụt!', '#f0e8a8', true); fxText(hq.x, hq.y - 30, 'Né được', '#9fd2ff'); render(); if (m.hits) await wait(170); continue; }
+          if (f.blind > 0 && Math.random() < .5) { const hq = center($('heroCv')); SFX.whiff(); fxText(q.x, q.y - 50, 'Đánh hụt!', '#f0e8a8', true); fxText(hq.x, hq.y - 30, 'Né được', '#9fd2ff'); render(); if (m.hits) await wait(170); continue; }
           let v = Math.max(0, fv(f, m.v) + f.str); if (f.weak > 0) v = Math.floor(v * .75); if (C.vuln > 0) v = Math.floor(v * 1.5);
           const hp = center($('heroCv')); fxSlash(hp.x, hp.y, '#ff4a3a', 1);
           if (C.crit > 0 && v > 0) { v *= 2; C.crit--; fxText(hp.x, hp.y - 70, 'CHÍ MẠNG!', '#ff4a3a', true); }
@@ -2519,10 +2605,10 @@
         }
         if (m.curse) debuffMe({ curse: m.curse });
       } else if (m.k === 'blk') { const v = fv(f, m.v); f.blk += v; SFX.blk(); fxShieldOn(q.x, q.y, '#7cc4ff'); fxText(q.x, q.y - 40, '+' + v + ' giáp', '#9fd2ff'); }
-      else if (m.k === 'buff') { f.str += m.str || 0; if (m.blk) f.blk += fv(f, m.blk); fxRise(q.x, q.y, '#ff8a3c', 12); fxText(q.x, q.y - 40, '+' + (m.str || 0) + ' sức mạnh', '#ffb066'); }
+      else if (m.k === 'buff') { SFX.power(); f.str += m.str || 0; if (m.blk) f.blk += fv(f, m.blk); fxRise(q.x, q.y, '#ff8a3c', 12); fxText(q.x, q.y - 40, '+' + (m.str || 0) + ' sức mạnh', '#ffb066'); }
       else if (m.k === 'deb') debuffMe(m);
-      else if (m.k === 'charge') { f.chg = fv(f, f.tr.charge || 25); f.chgT = 0; f.stag = false; fxRise(q.x, q.y, '#7cc4ff', 18); fxText(q.x, q.y - 40, 'Tụ lực!', '#9fd2ff', true); }
-      else if (m.k === 'summon') { if (alive().length < 3) { spawn(m.u, 1); fxRing(q.x, q.y, '#c99bff', 80); fxText(q.x, q.y - 40, 'Triệu hồi!', '#c9a0ff'); } }
+      else if (m.k === 'charge') { SFX.power(); f.chg = fv(f, f.tr.charge || 25); f.chgT = 0; f.stag = false; fxRise(q.x, q.y, '#7cc4ff', 18); fxText(q.x, q.y - 40, 'Tụ lực!', '#9fd2ff', true); }
+      else if (m.k === 'summon') { if (alive().length < 3) { spawn(m.u, 1); SFX.summon(); fxRing(q.x, q.y, '#c99bff', 80); fxText(q.x, q.y - 40, 'Triệu hồi!', '#c9a0ff'); } }
       render(); await wait(320);
       if (R.hp <= 0) break;
     }
@@ -2534,7 +2620,7 @@
       const bs = C.bombs; C.bombs = [];
       for (const b of bs) {
         if (--b.t > 0) { C.bombs.push(b); continue; }
-        banner('BOM NỔ!'); SFX.fire();
+        banner('BOM NỔ!'); SFX.boom();
         const tl = b.all ? alive() : (alive().find(x => x.id === b.tid) ? [alive().find(x => x.id === b.tid)] : (alive().length ? [pick(alive())] : []));
         for (const f of tl) { const sp = foeSprite(f); if (sp) { const q = center(sp); fxBurst(q.x, q.y, '#ff9a3a', 30, 340, 7); fxFlames(q.x, q.y); fxRing(q.x, q.y, '#ffb04a', 90); fxRing(q.x, q.y, '#fff2b0', 50); flashCls($('field'), 'shake'); } hurtFoe(f, b.d, false, b.el, true); render(); await wait(300); }
       }
@@ -2547,6 +2633,7 @@
   function debuffMe(m, quiet?) {
     if (!(m.weak || m.vuln || m.crit || m.curse)) return;
     const hp = center($('heroCv'));
+    if (!quiet) SFX.curse();
     if (C.immune > 0) { fxText(hp.x, hp.y - 56, 'Miễn nhiễm', '#fff2b0'); fxShieldOn(hp.x, hp.y, '#fff2b0'); return; }
     if (m.weak) C.weak += m.weak; if (m.vuln) C.vuln += m.vuln; if (m.crit) C.crit += m.crit;
     if (!quiet || m.crit) { fxRing(hp.x, hp.y, m.crit ? '#ff4a3a' : '#c99bff', 70); fxText(hp.x, hp.y - 40, m.crit ? 'Lộ điểm yếu!' : 'Yếu đuối đi', m.crit ? '#ff8a7a' : '#c9a0ff'); }
@@ -2569,7 +2656,7 @@
     R.gold += g; if (hasR('bau') && R.hp < R.max / 2) R.hp = Math.min(R.max, R.hp + rv('bau', 10, 18)); R.hp = Math.min(R.max, R.hp + rv('moc', 5, 9) + Math.round(R.max * rv('amthuoc', .06, .1)));
     if (t === 'boss') R.hp = Math.min(R.max, R.hp + Math.round(R.max * .35));
     R.at = { t: 'reward', k: t }; mode = 'busy'; saveRun(); updateTop();
-    setTimeout(() => { toast('+' + g + ' vàng'); rewards(t); }, 650);
+    setTimeout(() => { SFX.coin(); toast('+' + g + ' vàng'); rewards(t); }, 650);
   }
   function rewards(t) {
     const steps = [];
