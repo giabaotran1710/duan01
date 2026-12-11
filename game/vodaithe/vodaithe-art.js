@@ -1153,3 +1153,30 @@ thienla:
  `<path d="M18 10l-6 16h8l-6 16 16-22h-8l6-10z" ${f(P.fire)}/><path d="M86 52l-6 14h7l-5 14 14-20h-7l5-8z" ${f(P.fire)}/>`+
  [[50,8],[92,50],[50,92],[8,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" ${f(P.gold)}/>`).join('')+`<circle cx="50" cy="50" r="5" ${f(P.red)}/>`
 });})();
+
+/* Biểu tượng chỉ số: Công, Máu, Quân lệnh, Bài trên tay, Mưu úp. Khối màu phẳng + viền mực như hình thẻ, lưới 24x24. */
+(function(){const A=window.VDTART,P=A.P;
+  const ink=P.ink, o='stroke="'+ink+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"';
+  const g=(id,a,b)=>'<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>';
+  const wrap=(defs,body)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs>'+defs+'</defs>'+body+'</svg>');
+  const I={};
+  I.atk=wrap(g('m','#f4f7fa','#8a96a0'),
+    '<path d="M21 3v5L11 18l-5-5L16 3z" fill="url(#m)" '+o+'/><path d="M17 5l-8 8" stroke="#fff" stroke-width="1" opacity=".7" fill="none"/>'+
+    '<path d="M4.5 11.5l8 8" stroke="'+ink+'" stroke-width="4.4" stroke-linecap="round"/><path d="M4.5 11.5l8 8" stroke="'+P.gold+'" stroke-width="2.6" stroke-linecap="round"/>'+
+    '<path d="M7.5 16.5L3.5 20.5" stroke="'+ink+'" stroke-width="4" stroke-linecap="round"/><path d="M7.5 16.5L3.5 20.5" stroke="'+P.wood+'" stroke-width="2.2" stroke-linecap="round"/>');
+  I.hp=wrap(g('h','#ff8b7a','#c0392b'),
+    '<path d="M12 21.5S3 16 3 9.5A5 5 0 0112 7a5 5 0 019 2.5c0 6.5-9 12-9 12z" fill="url(#h)" '+o+'/><path d="M6.5 9.5c0-1.6 1.2-2.7 2.6-2.7" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>');
+  I.ord=wrap(g('o','#ffe08a','#d99a1f'),
+    '<path d="M12 3v2.4" stroke="'+ink+'" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="3.4" r="1.8" fill="'+P.red+'" '+o+'/>'+
+    '<rect x="5" y="5.5" width="14" height="16" rx="3.2" fill="url(#o)" '+o+'/>'+
+    '<circle cx="12" cy="13.5" r="4.4" fill="'+P.red+'" '+o+'/><path d="M12 10.8l2.5 2.7-2.5 2.7-2.5-2.7z" fill="'+P.gold+'" stroke="'+ink+'" stroke-width="1" stroke-linejoin="round"/>');
+  I.hand=wrap(g('c','#fff8e8','#e5d2a6')+g('k','#4f8ac2','#264e7a'),
+    '<g transform="rotate(-14 9 13)"><rect x="3" y="5" width="11" height="15" rx="2" fill="url(#k)" '+o+'/><path d="M8.5 10l2 2.5-2 2.5-2-2.5z" fill="'+P.gold+'" stroke="'+ink+'" stroke-width="1"/></g>'+
+    '<g transform="rotate(10 15 12)"><rect x="9.5" y="3.5" width="11" height="15" rx="2" fill="url(#c)" '+o+'/><path d="M12.5 8h5M12.5 11h5M12.5 14h3" stroke="'+P.woodS+'" stroke-width="1.3" stroke-linecap="round"/></g>');
+  I.trap=wrap(g('s','#f6ead0','#d6c196'),
+    '<path d="M6 4h12a2.5 2.5 0 012.5 2.5V8H8.5V6.5A2.5 2.5 0 006 4z" fill="#e7d3a6" '+o+'/>'+
+    '<path d="M6 4a2.5 2.5 0 00-2.5 2.5V8" fill="none" '+o+'/>'+
+    '<path d="M8.5 8h12v11a2 2 0 01-2 2H6a2.5 2.5 0 002.5-2.5z" fill="url(#s)" '+o+'/><path d="M11 12h6M11 15h4" stroke="'+P.woodS+'" stroke-width="1.3" stroke-linecap="round"/>'+
+    '<circle cx="17" cy="18" r="2.8" fill="'+P.red+'" '+o+'/><path d="M16 18h2" stroke="'+P.white+'" stroke-width="1.2" stroke-linecap="round"/>');
+  A.ICONS=I;
+})();
