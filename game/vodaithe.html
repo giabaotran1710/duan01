@@ -789,7 +789,7 @@ async function endPhase(my) {
     const post = s; s = pre; s.log = []; render(); s = post;
     if (mode === 'pvp') $('hand').style.visibility = 'hidden';
     await replay(my);
-    warSnap = null;
+    warSnap = null; if (my === token) syncStatDisp();
     $('hand').style.visibility = '';
     if (my !== token) return;
   }
@@ -857,23 +857,31 @@ function animStats() {
   if (!jobs.length) return;
   const tag = statAnim = {};
   statAnim.done = (async () => {
-    const base = j => j.f === 'a' ? C[j.k].a : C[j.k].h;
-    const paint = (j, v) => { if (!j.el) return; j.el.textContent = v; j.el.className = j.f + stCls(v, base(j)); };
-    for (const j of jobs) paint(j, j.from);
-    await sleep(320);
-    const steps = Math.max(...jobs.map(j => Math.min(6, Math.abs(j.to - j.from))));
-    for (let i = 1; i <= steps; i++) {
-      for (const j of jobs) {
-        const n = Math.min(6, Math.abs(j.to - j.from)); if (i > n) continue;
-        const v = i === n ? j.to : j.from + Math.round((j.to - j.from) * i / n);
-        paint(j, v); if (j.el) { j.el.classList.remove('tick', 'pop'); void j.el.offsetWidth; j.el.classList.add(i === n ? 'pop' : 'tick'); }
-      }
-      await sleep(i === steps ? 380 : 90);
-    }
+    await runTween(jobs.map(j => Object.assign(j, { base: j.f === 'a' ? C[j.k].a : C[j.k].h })), 320);
     for (const j of jobs) { const d = statDisp.get(j.uid) || { a: C[j.k].a, h: C[j.k].h }; d[j.f] = j.to; statDisp.set(j.uid, d); }
     if (statAnim === tag) statAnim = null;
   })();
   if (window.SFX) SFX.play(jobs.some(j => j.to > j.from) ? 'level' : 'hit');
+}
+// Chạy số: giữ số cũ một nhịp (hold ms) rồi nhảy dần sang số mới, xanh nếu cao hơn gốc, đỏ nếu thấp hơn.
+async function runTween(jobs, hold) {
+  const paint = (j, v) => { if (!j.el) return; j.el.textContent = v; j.el.className = j.f + stCls(v, j.base); };
+  for (const j of jobs) paint(j, j.from);
+  await sleep(hold);
+  const steps = Math.max(...jobs.map(j => Math.min(6, Math.abs(j.to - j.from))));
+  for (let i = 1; i <= steps; i++) {
+    for (const j of jobs) {
+      const n = Math.min(6, Math.abs(j.to - j.from)); if (i > n) continue;
+      const v = i === n ? j.to : j.from + Math.round((j.to - j.from) * i / n);
+      paint(j, v); if (j.el) { j.el.classList.remove('tick', 'pop'); void j.el.offsetWidth; j.el.classList.add(i === n ? 'pop' : 'tick'); }
+    }
+    await sleep(i === steps ? 380 : 90);
+  }
+}
+// Đồng bộ số đang hiển thị với trạng thái hiện tại mà không chạy hiệu ứng (sau Khai chiến, vì thế trận đã diễn xong).
+function syncStatDisp() {
+  statDisp = new Map();
+  for (let l = 0; l < V.LANES; l++) for (const p of [0, 1]) for (const u of s.lanes[l][p]) if (u.k) statDisp.set(u.id, { a: V.atkOf(s, u, l), h: u.hp });
 }
 async function statWait(my) { while (statAnim && my === token) await statAnim.done; }
 function cardHtml(c, me, legal) {
@@ -1195,7 +1203,7 @@ function blockFx(target, sp) {
 async function applySnap(snap, my) {
   if (!preWar) return;
   const view = Object.assign({}, preWar, { lanes: snap });
-  const ids = new Set();
+  const ids = new Set(), tj = [];
   for (let l = 0; l < V.LANES; l++) for (const p of [0, 1]) for (const u of snap[l][p]) {
     ids.add(u.id);
     const el = unitEl(u.id); if (!el || el.classList.contains('hidden')) continue;
@@ -1204,9 +1212,12 @@ async function applySnap(snap, my) {
     if (!isNaN(oa) && na !== oa) parts.push((na > oa ? '+' : '−') + Math.abs(na - oa) + ' Công');
     if (!isNaN(oh) && u.hp !== oh) parts.push((u.hp > oh ? '+' : '−') + Math.abs(u.hp - oh) + ' Máu');
     if (parts.length) floatAt(el, parts.join(' '), na + u.hp > oa + oh);
+    const u0 = C[u.k];
+    if (!isNaN(oa) && na !== oa) tj.push({ el: el.querySelector('.st .a'), f: 'a', from: oa, to: na, base: u0.a });
+    if (!isNaN(oh) && u.hp !== oh) tj.push({ el: el.querySelector('.st .h'), f: 'h', from: oh, to: u.hp, base: u0.h });
   }
   for (const el of $('board').querySelectorAll('.unit[data-uid]')) if (!ids.has(+el.dataset.uid)) el.classList.add('dying');
-  await sleep(420);
+  if (tj.length) { if (window.SFX) SFX.play(tj.some(j => j.to > j.from) ? 'level' : 'hit'); await runTween(tj, 0); } else await sleep(420);
   if (my !== token) return;
   const post = s; s = view; render(); s = post;
 }
@@ -1222,10 +1233,17 @@ async function replay(my) {
     if (e.e === 'reveal') {
       const el = unitEl(e.uid);
       if (el && el.classList.contains('hidden')) {
-        el.classList.remove('hidden'); el.innerHTML = unitInner(e.k, e.a != null ? e.a : C[e.k].a, e.hp != null ? e.hp : C[e.k].h, traitsOfCard(e.k));
+        // Lật thẻ trước (hiện chỉ số gốc), xong mới chạy số cộng/trừ nếu có.
+        el.classList.remove('hidden'); el.innerHTML = unitInner(e.k, C[e.k].a, C[e.k].h, traitsOfCard(e.k));
         pulse(el, 'reveal'); if (window.SFX) SFX.play('flip');
         showTemp(peekHtml(e.k, { who: 'Lính Ẩn của ' + (e.p === me ? 'bạn' : foeLb(e.p)) + ' lộ diện · ' + laneLb(e.lane) }), e.p !== me, 1500);
-        await sleep(e.p !== me ? 1100 : 450);
+        await sleep(e.p !== me ? 800 : 600);
+        const ra = e.a != null ? e.a : C[e.k].a, rh = e.hp != null ? e.hp : C[e.k].h, tj = [];
+        if (ra !== C[e.k].a) tj.push({ el: el.querySelector('.st .a'), f: 'a', from: C[e.k].a, to: ra, base: C[e.k].a });
+        if (rh !== C[e.k].h) tj.push({ el: el.querySelector('.st .h'), f: 'h', from: C[e.k].h, to: rh, base: C[e.k].h });
+        if (tj.length) { if (window.SFX) SFX.play(ra + rh > C[e.k].a + C[e.k].h ? 'level' : 'hit'); await runTween(tj, 150); }
+        if (my !== token) return;
+        await sleep(e.p !== me ? 300 : 150);
       }
     } else if (e.e === 'heal') {
       const el = unitEl(e.uid); setHp(el, e.n); floatAt(el, '+' + e.n, true); await sleep(250);
