@@ -185,7 +185,12 @@
 
   // Bộ bài mỗi ván: phần nền cố định + rút ngẫu nhiên từ kho Lính và kho Mưu (mỗi lá một bản) + 4 lá riêng của tướng.
   // Mỗi ván một bộ khác nhau nên phải ứng biến; tỉ lệ Mưu cao để có nhiều cửa lật kèo.
-  const BASIC = ['danbinh', 'danbinh', 'danbinh', 'cungthu', 'cungthu', 'khienthu', 'khienthu', 'kybinh', 'kybinh', 'thuybinh', 'thuybinh'];
+  // Số bản mỗi thẻ trong bộ bài: Lính 1–3 Quân lệnh có 3 bản, 4–6 có 2 bản, từ 7 trở lên 1 bản.
+  // Mưu mặc định 1 bản; vài Mưu thông dụng và không mạnh có 2 bản.
+  const DUP_TRICKS = ['phuckich', 'hochong', 'rutquan', 'nghibinh', 'tangvien'];
+  const copiesOf = k => { const d = CARDS[k]; if (!d) return 1; if (d.t === 'unit') return d.c <= 3 ? 3 : d.c <= 6 ? 2 : 1; return DUP_TRICKS.indexOf(k) >= 0 ? 2 : 1; };
+  const expand = (list, f) => { const out = []; for (const k of list) for (let i = f ? f(k) : copiesOf(k); i > 0; i--) out.push(k); return out; };
+  const BASIC = expand(['danbinh', 'cungthu', 'khienthu', 'kybinh', 'thuybinh']);
   const UNIT_POOL = ['thambao', 'tuongbinh', 'songdao', 'nothan', 'daotac', 'quydien', 'sugia', 'dailua', 'hoamu',
     'quansu', 'giapsi', 'camtu', 'phaoda', 'giandiep', 'truongthuong',
     'phuluong', 'ngudan', 'vosinh', 'cauliem', 'cungky', 'douy', 'hoathuyen', 'photuong', 'thietky', 'thantien', 'hotuong', 'chienham', 'thammuu'];
@@ -194,8 +199,9 @@
   // Tướng lớn (7–8) và Át chủ bài (9–11): mỗi ván rút vài lá vào bộ để luôn có bài tẩy đáng dồn Quân lệnh.
   const BIG_POOL = ['daituong', 'voichien', 'thietve', 'kytuong', 'thuysu', 'hoatien'];
   const ACE_POOL = ['tuongvuong', 'kiemthanh', 'thienla', 'nguyensoai', 'thuythan', 'sonthan', 'phudong'];
-  const UNIT_PICK = 11, TRICK_PICK = 13, BIG_PICK = 2, ACE_PICK = 2;
-  const CORE = BASIC.concat(UNIT_POOL, TRICK_POOL, BIG_POOL, ACE_POOL);
+  // Mỗi ván rút ngẫu nhiên các loại thẻ cho tới khi đủ số lá (tính cả bản sao) ở từng kho.
+  const UNIT_PICK = 14, TRICK_PICK = 12, BIG_PICK = 2, ACE_PICK = 2;
+  const CORE = BASIC.concat(expand(UNIT_POOL), expand(TRICK_POOL), expand(BIG_POOL), expand(ACE_POOL));
 
   // Bốn Chủ tướng: mỗi người 2 loại thẻ đặc trưng (×2) và 4 Tuyệt kỹ.
   const GENERALS = {
@@ -221,9 +227,10 @@
   const clone = s => JSON.parse(JSON.stringify(s));
   const other = p => 1 - p;
   // Không có s thì trả về toàn bộ kho (dùng cho hướng dẫn, công cụ).
-  const deckOf = (g, s) => s ? BASIC.concat(shuffle(s, UNIT_POOL.slice()).slice(0, UNIT_PICK), shuffle(s, TRICK_POOL.slice()).slice(0, TRICK_PICK),
-    shuffle(s, BIG_POOL.slice()).slice(0, BIG_PICK), shuffle(s, ACE_POOL.slice()).slice(0, ACE_PICK), GENERALS[g].sig)
-    : CORE.concat(GENERALS[g].sig);
+  const take = (s, pool, cards) => { const out = []; for (const k of shuffle(s, pool.slice())) { if (out.length >= cards) break; for (let i = copiesOf(k); i > 0; i--) out.push(k); } return out; };
+  const sigOf = g => expand(Array.from(new Set(GENERALS[g].sig)), k => Math.max(2, copiesOf(k)));
+  const deckOf = (g, s) => s ? BASIC.concat(take(s, UNIT_POOL, UNIT_PICK), take(s, TRICK_POOL, TRICK_PICK), take(s, BIG_POOL, BIG_PICK), take(s, ACE_POOL, ACE_PICK), sigOf(g))
+    : CORE.concat(sigOf(g));
   const isAce = k => !!CARDS[k] && CARDS[k].c >= ACE;
   // Thế yếu: bên đang ít máu Thành hơn đặt Mưu rẻ hơn 1 Quân lệnh (và úp được thêm 1 Mưu, xem trapsMax).
   const behind = (s, p) => s.hp[p] < s.hp[other(p)];
