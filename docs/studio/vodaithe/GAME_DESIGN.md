@@ -24,3 +24,21 @@
 8. Thuyền chiến bắn trước 2 vào Lính đối diện trước khi giao chiến.
 9. Sương giá: Lính bị đóng băng không đánh vòng đó.
 10. AI tự chơi 300 ván không lỗi; tỉ lệ thắng giữa các tướng không lệch quá 60/40.
+
+## Bản 3: thẻ theo Quân lệnh 1–11, tướng lớn và át chủ bài
+Quân lệnh cộng dồn (vòng n nhận n, không dùng thì giữ lại), nên thẻ đắt là phần thưởng cho việc tích lệnh: thẻ càng đắt thì chỉ số và kỹ năng càng mạnh.
+- **Bộ bài**: 4 Lính cơ bản + 11 Lính và 13 Mưu bốc ngẫu nhiên từ kho thường + **2 tướng lớn** (giá 7–8) + **2 át chủ bài** (giá 9–11) + thẻ riêng của Chủ tướng.
+- **Tướng lớn (7–8)**: Đại tướng, Voi chiến, Thiết vệ, Kỵ tướng, Thủy sư, Hỏa tiễn trận.
+- **Át chủ bài (9–11)**: Tượng vương, Kiếm thánh, Thiên la địa võng (9); Nguyên soái, Thủy Thần (10); Sơn Thần, Phù Đổng (11). Khi tung ra có màn giới thiệu riêng. Mỗi lá đều có cách khắc chế: Trảm tướng (+4 Công khi đánh thẻ giá từ 7), Tất sát, Đóng băng, Hỏa tiễn trận.
+- **Đặc tính mới**: Tích lương (+n Quân lệnh đầu mỗi vòng), Chấn động (khi xuất hiện gây n sát thương cho mọi Lính địch đang lộ trong làn; Phù Đổng gây cả hai làn kề), Mưu lược (khi xuất hiện rút n lá), Trấn an (khi xuất hiện hồi n máu Thành), Quét ngang (đánh mọi Lính đối diện trong làn), Thống soái (+1 Công cho Lính mình ở mọi làn), Trấn thủ (mỗi đòn vào Thành mình bớt 1 sát thương), Bất khuất (một lần mỗi ván sống lại với 1 máu), Trảm tướng.
+- **Mục tiêu cân bằng** (`node tool/vodaithe-sim.js 400 the 2`): tỉ lệ thắng mỗi tướng 45–55%; át chủ bài được tung ra trong khoảng 60% số ván, ra quanh vòng 8; ván chỉ một bên tung át thì bên đó thắng khoảng 60–70% (đủ quyết định nhưng vẫn lật được).
+
+### Tình huống kiểm chứng bản 3
+11. Phu lương: đầu vòng sau chủ nhận thêm 1 Quân lệnh.
+12. Chấn động chỉ trúng Lính địch đang lộ (Lính Ẩn không trúng); Phù Đổng trúng cả làn kề.
+13. Tượng vương (Quét ngang) đánh cả hai Lính đối diện.
+14. Câu liêm đánh Voi chiến được 1 + 4 Công.
+15. Thiết vệ (Trấn thủ) làm mỗi đòn vào Thành bớt 1.
+16. Kiếm thánh (Bất khuất) sống lại 1 máu đúng một lần.
+17. Sơn Thần hồi 5 máu Thành; Nguyên soái cho Lính mình mọi làn +1 Công và rút 1 lá.
+18. Hỏa tiễn trận gây 3 sát thương mọi Lính địch ở làn chọn và hai làn kề (Giáp có tác dụng); Thiên la địa võng đóng băng và trừ 2 máu ở ba làn, rút 2 lá.

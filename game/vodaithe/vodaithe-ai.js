@@ -52,11 +52,19 @@
     for (let l = 0; l < LANES; l++) for (const u of st.lanes[l][p]) v += (V.atkOf(st, u, l) * 1.5 + u.hp + V.armor(u) * 1.5) * (u.sz === 2 ? 0.9 : 1);
     return v;
   }
+  // Dồn Quân lệnh cho bài tẩy: trên tay có tướng lớn hay át chủ bài chưa đủ lệnh thì mỗi Quân lệnh giữ lại (tới giá lá đó) đáng giá hơn.
+  const tune = { save: 2 };
+  function saveValue(st, me) {
+    let need = 0;
+    for (const c of st.hand[me]) { const d = c.k && CARDS[c.k]; if (d && d.t !== 'sp' && d.c >= V.BIG) need = Math.max(need, d.c); }
+    return need ? Math.min(st.orders[me], need) * tune.save : 0;
+  }
   function score(st, me) {
     const o = 1 - me;
     if (st.winner === me) return 1e4;
     if (st.winner === o) return -1e4;
-    return (st.hp[me] - st.hp[o]) * 10 + fieldValue(st, me) - fieldValue(st, o) + (st.hand[me].length - st.hand[o].length) * 0.5 + (st.orders[me] - st.orders[o]) * 0.8 + (st.shield[me] - st.shield[o]) * 1.5;
+    return (st.hp[me] - st.hp[o]) * 10 + fieldValue(st, me) - fieldValue(st, o) + (st.hand[me].length - st.hand[o].length) * 0.5 + (st.orders[me] - st.orders[o]) * 0.8 + (st.shield[me] - st.shield[o]) * 1.5 +
+      saveValue(st, me);
   }
 
   function finishRound(st, r, lazy) {
@@ -167,6 +175,6 @@
     };
   }
 
-  const api = { create, LEVELS };
+  const api = { create, LEVELS, tune };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VDTAI = api;
 })(typeof window !== 'undefined' ? window : globalThis);

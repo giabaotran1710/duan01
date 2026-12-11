@@ -46,8 +46,20 @@
     kemuu:  { n: 'Bày mưu', d: 'Khi xuất hiện: rút 1 lá Mưu trong bộ bài lên tay.' },
     phao:   { n: 'Ném đá', d: 'Đầu giao chiến: 1 sát thương cho mọi Lính địch ở hai làn kề bên.' },
     phamuu: { n: 'Phá mưu', d: 'Khi lộ diện: huỷ 1 Mưu úp của đối thủ ở làn này.' },
-    chongky:{ n: 'Chặn ngựa', d: 'Lính địch ở làn này không được cộng Xung phong.' }
+    chongky:{ n: 'Chặn ngựa', d: 'Lính địch ở làn này không được cộng Xung phong.' },
+    // Đặc tính của dải thẻ đắt (5–11 Quân lệnh) và thẻ khắc chế chúng.
+    luong:  { n: 'Tích lương', d: 'Đầu mỗi vòng, còn sống thì mình được thêm Quân lệnh.' },
+    chan:   { n: 'Chấn động', d: 'Khi xuất hiện: gây sát thương cho mọi Lính địch đang lộ ở làn này.' },
+    rut:    { n: 'Mưu lược', d: 'Khi xuất hiện: rút thêm lá.' },
+    hoithanh: { n: 'Trấn an', d: 'Khi xuất hiện: Thành mình hồi máu (không quá 20).' },
+    quet:   { n: 'Quét ngang', d: 'Đánh cùng lúc mọi Lính địch ở làn này; làn trống thì đánh Thành.' },
+    soai:   { n: 'Thống soái', d: 'Mọi Lính mình khác ở mọi làn +1 Công.' },
+    tranthu:{ n: 'Trấn thủ', d: 'Còn đứng trên sân thì mỗi đòn vào Thành mình bớt 1 sát thương.' },
+    bat:    { n: 'Bất khuất', d: 'Lần đầu bị hạ trong ván thì còn lại 1 máu.' },
+    tram:   { n: 'Trảm tướng', d: 'Thêm Công khi đánh Lính giá từ 7 Quân lệnh trở lên.' }
   };
+  // Từ mức Quân lệnh này thẻ là "tướng lớn" (Trảm tướng nhắm vào); từ ACE là át chủ bài.
+  const BIG = 7, ACE = 9;
 
   // a = Công, h = Máu, c = giá (Quân lệnh), sz = số ô chiếm, tr = đặc tính
   const CARDS = {
@@ -80,6 +92,32 @@
     thichkhach:{ t: 'unit', n: 'Thích khách', c: 3, a: 1, h: 2, sz: 1, tr: { an: 1, tatsat: 1, tia: 1 }, txt: '' },
     quany:     { t: 'unit', n: 'Quân y',     c: 3, a: 1, h: 3, sz: 1, tr: { heal: 1 }, txt: '' },
     xechan:    { t: 'unit', n: 'Xe chắn',    c: 3, a: 1, h: 7, sz: 1, tr: { giap: 1 }, txt: '' },
+    // --- Dải thẻ mới theo Quân lệnh: rẻ để lấp chỗ, đắt dần thành tướng lớn (7–8) và át chủ bài (9–11) ---
+    phuluong:  { t: 'unit', n: 'Phu lương',  c: 1, a: 0, h: 2, sz: 1, tr: { luong: 1 }, txt: 'Đầu mỗi vòng +1 Quân lệnh: dồn lệnh tung át chủ bài.' },
+    ngudan:    { t: 'unit', n: 'Ngư dân',    c: 1, a: 1, h: 2, sz: 1, tr: { thuy: 1 }, txt: '' },
+    vosinh:    { t: 'unit', n: 'Võ sinh',    c: 2, a: 2, h: 3, sz: 1, tr: {}, txt: '' },
+    cauliem:   { t: 'unit', n: 'Câu liêm',   c: 2, a: 1, h: 3, sz: 1, tr: { tram: 4 }, txt: '+4 Công khi đánh Lính giá từ 7 trở lên.' },
+    cungky:    { t: 'unit', n: 'Cung kỵ',    c: 3, a: 2, h: 2, sz: 1, tr: { fs: 1, xa: 1, charge: 1 }, txt: '' },
+    douy:      { t: 'unit', n: 'Đô úy',      c: 4, a: 3, h: 4, sz: 1, tr: { aura: 1 }, txt: '' },
+    hoathuyen: { t: 'unit', n: 'Hỏa thuyền', c: 4, a: 3, h: 3, sz: 1, tr: { thuy: 1, chan: 1 }, txt: 'Khi xuất hiện: 1 sát thương cho mọi Lính địch đang lộ ở làn này.' },
+    photuong:  { t: 'unit', n: 'Phó tướng',  c: 5, a: 4, h: 5, sz: 1, tr: { hieulenh: 1 }, txt: '' },
+    thietky:   { t: 'unit', n: 'Thiết kỵ',   c: 5, a: 4, h: 4, sz: 1, tr: { charge: 2, giap: 1 }, txt: '' },
+    thantien:  { t: 'unit', n: 'Thần tiễn',  c: 5, a: 3, h: 3, sz: 1, tr: { xa: 1, xuyen: 1, tia: 1 }, txt: '' },
+    hotuong:   { t: 'unit', n: 'Hổ tướng',   c: 6, a: 5, h: 5, sz: 1, tr: { fs: 1, cuong: 1 }, txt: '' },
+    chienham:  { t: 'unit', n: 'Chiến hạm',  c: 6, a: 4, h: 6, sz: 1, tr: { thuy: 1, ban: 3 }, txt: '' },
+    thammuu:   { t: 'unit', n: 'Tham mưu',   c: 6, a: 2, h: 5, sz: 1, tr: { rut: 2, kemuu: 1 }, txt: 'Khi xuất hiện: rút 2 lá và 1 lá Mưu.' },
+    daituong:  { t: 'unit', n: 'Đại tướng',  c: 7, a: 5, h: 7, sz: 1, tr: { aura: 1, tiepung: 1 }, txt: '' },
+    voichien:  { t: 'unit', n: 'Voi chiến',  c: 7, a: 6, h: 8, sz: 2, tr: { xuyen: 1 }, txt: 'Chiếm cả 2 ô của làn.' },
+    thietve:   { t: 'unit', n: 'Thiết vệ',   c: 8, a: 3, h: 9, sz: 1, tr: { giap: 1, tranthu: 1 }, txt: '' },
+    kytuong:   { t: 'unit', n: 'Kỵ tướng',   c: 8, a: 5, h: 6, sz: 1, tr: { charge: 2, cuong: 1 }, txt: '' },
+    thuysu:    { t: 'unit', n: 'Thủy sư',    c: 8, a: 4, h: 8, sz: 1, tr: { thuy: 1, ban: 2, aura: 1 }, txt: '' },
+    // Át chủ bài: mỗi lá đổi được cục diện nhưng vẫn có cách giải (Tất sát, Ly gián, Hoãn binh, Câu liêm...).
+    tuongvuong:{ t: 'unit', n: 'Tượng vương', c: 9, a: 7, h: 13, sz: 2, tr: { quet: 1 }, txt: 'Chiếm cả 2 ô. Đánh cùng lúc mọi Lính địch ở làn.' },
+    kiemthanh: { t: 'unit', n: 'Kiếm thánh', c: 9, a: 5, h: 7, sz: 1, tr: { fs: 1, song: 1, bat: 1 }, txt: '' },
+    nguyensoai:{ t: 'unit', n: 'Nguyên soái', c: 10, a: 6, h: 9, sz: 1, tr: { soai: 1, rut: 1 }, txt: 'Mọi Lính mình khác +1 Công. Khi xuất hiện: rút 1 lá.' },
+    thuythan:  { t: 'unit', n: 'Thủy Thần',  c: 10, a: 7, h: 11, sz: 1, tr: { thuy: 1, giap: 1, chan: 3 }, txt: 'Khi xuất hiện: 3 sát thương cho mọi Lính địch đang lộ ở làn này.' },
+    sonthan:   { t: 'unit', n: 'Sơn Thần',   c: 11, a: 6, h: 14, sz: 2, tr: { giap: 1, tranthu: 1, hoithanh: 5 }, txt: 'Chiếm cả 2 ô. Khi xuất hiện: Thành hồi 5 máu.' },
+    phudong:   { t: 'unit', n: 'Phù Đổng',   c: 11, a: 7, h: 10, sz: 1, tr: { cuong: 1, xuyen: 1, chan: 1 }, area: 1, txt: 'Khi xuất hiện: 1 sát thương cho mọi Lính địch đang lộ ở làn này và hai làn kề.' },
     // --- Mưu (đặt úp, lật khi Khai chiến) ---
     phuckich:  { t: 'trick', n: 'Phục kích',  c: 2, txt: 'Lính đầu tiên của mình ở làn này được +3 Công vòng này.' },
     hochong:   { t: 'trick', n: 'Hố chông',   c: 1, txt: 'Lính địch đầu tiên ở làn này mất 2 máu trước giao chiến.' },
@@ -105,6 +143,10 @@
     tieulydao: { t: 'trick', n: 'Tiếu lý tàng đao', c: 1, txt: 'Lính đầu tiên của mình ở làn này có Tất sát vòng này.' },
     tapkich:   { t: 'trick', n: 'Đánh úp doanh trại', c: 2, txt: 'Nếu đối thủ không có Lính ở làn này: Thành đối thủ mất 3 máu, Khiên không chặn được.' },
     hoanbinh:  { t: 'trick', n: 'Hoãn binh',  c: 1, txt: 'Lính địch đầu tiên ở làn này không đánh vòng này.' },
+    // Mưu đắt: tác động nhiều làn.
+    thapdien:  { t: 'trick', n: 'Thập diện mai phục', c: 6, txt: 'Mọi Lính mình ở làn này và hai làn kề +2 Công vòng này.' },
+    hoatien:   { t: 'trick', n: 'Hỏa tiễn trận', c: 7, txt: '3 sát thương cho mọi Lính địch ở làn này và hai làn kề.' },
+    thienla:   { t: 'trick', n: 'Thiên la địa võng', c: 9, txt: 'Mọi Lính địch ở làn này và hai làn kề mất 2 máu và không đánh vòng này. Rút 2 lá.' },
     // --- Tuyệt kỹ (dùng ngay, giá 1). need: own | foe | room | foeBien | any | global ---
     gamthet:   { t: 'sp', n: 'Gầm thét',  c: 1, need: 'own', txt: 'Lính đầu tiên của mình ở làn được +3 Công và Đánh trước vòng này.' },
     phavay:    { t: 'sp', n: 'Phá vây',   c: 1, need: 'foe', txt: '3 sát thương cho Lính địch đầu tiên ở làn.' },
@@ -128,11 +170,15 @@
   // Mỗi ván một bộ khác nhau nên phải ứng biến; tỉ lệ Mưu cao để có nhiều cửa lật kèo.
   const BASIC = ['danbinh', 'danbinh', 'danbinh', 'cungthu', 'cungthu', 'khienthu', 'khienthu', 'kybinh', 'kybinh', 'thuybinh', 'thuybinh'];
   const UNIT_POOL = ['thambao', 'tuongbinh', 'songdao', 'nothan', 'daotac', 'quydien', 'sugia', 'dailua', 'hoamu',
-    'quansu', 'giapsi', 'camtu', 'phaoda', 'giandiep', 'truongthuong'];
+    'quansu', 'giapsi', 'camtu', 'phaoda', 'giandiep', 'truongthuong',
+    'phuluong', 'ngudan', 'vosinh', 'cauliem', 'cungky', 'douy', 'hoathuyen', 'photuong', 'thietky', 'thantien', 'hotuong', 'chienham', 'thammuu'];
   const TRICK_POOL = ['phuckich', 'hochong', 'rutquan', 'dieuho', 'hoacong', 'phanke', 'nghibinh', 'tangvien',
-    'kimthien', 'lygian', 'vayngui', 'didat', 'dacde', 'rutcui', 'khongthanh', 'khonhuc', 'mynhan', 'duongdong', 'thaluong', 'tieulydao', 'tapkich', 'hoanbinh'];
-  const UNIT_PICK = 9, TRICK_PICK = 13;
-  const CORE = BASIC.concat(UNIT_POOL, TRICK_POOL);
+    'kimthien', 'lygian', 'vayngui', 'didat', 'dacde', 'rutcui', 'khongthanh', 'khonhuc', 'mynhan', 'duongdong', 'thaluong', 'tieulydao', 'tapkich', 'hoanbinh', 'thapdien'];
+  // Tướng lớn (7–8) và Át chủ bài (9–11): mỗi ván rút vài lá vào bộ để luôn có bài tẩy đáng dồn Quân lệnh.
+  const BIG_POOL = ['daituong', 'voichien', 'thietve', 'kytuong', 'thuysu', 'hoatien'];
+  const ACE_POOL = ['tuongvuong', 'kiemthanh', 'thienla', 'nguyensoai', 'thuythan', 'sonthan', 'phudong'];
+  const UNIT_PICK = 11, TRICK_PICK = 13, BIG_PICK = 2, ACE_PICK = 2;
+  const CORE = BASIC.concat(UNIT_POOL, TRICK_POOL, BIG_POOL, ACE_POOL);
 
   // Bốn Chủ tướng: mỗi người 2 loại thẻ đặc trưng (×2) và 4 Tuyệt kỹ.
   const GENERALS = {
@@ -158,8 +204,10 @@
   const clone = s => JSON.parse(JSON.stringify(s));
   const other = p => 1 - p;
   // Không có s thì trả về toàn bộ kho (dùng cho hướng dẫn, công cụ).
-  const deckOf = (g, s) => s ? BASIC.concat(shuffle(s, UNIT_POOL.slice()).slice(0, UNIT_PICK), shuffle(s, TRICK_POOL.slice()).slice(0, TRICK_PICK), GENERALS[g].sig)
+  const deckOf = (g, s) => s ? BASIC.concat(shuffle(s, UNIT_POOL.slice()).slice(0, UNIT_PICK), shuffle(s, TRICK_POOL.slice()).slice(0, TRICK_PICK),
+    shuffle(s, BIG_POOL.slice()).slice(0, BIG_PICK), shuffle(s, ACE_POOL.slice()).slice(0, ACE_PICK), GENERALS[g].sig)
     : CORE.concat(GENERALS[g].sig);
+  const isAce = k => !!CARDS[k] && CARDS[k].c >= ACE;
   // Thế yếu: bên đang ít máu Thành hơn đặt Mưu rẻ hơn 1 Quân lệnh (và úp được thêm 1 Mưu, xem trapsMax).
   const behind = (s, p) => s.hp[p] < s.hp[other(p)];
   // Thế yếu còn cho úp thêm 1 Mưu mỗi vòng.
@@ -212,6 +260,11 @@
 
   function startRound(s) {
     s.orders = [s.orders[0] + s.round, s.orders[1] + s.round];
+    // Tích lương: Lính còn sống mang thêm Quân lệnh về cho chủ.
+    for (let l = 0; l < LANES; l++) for (const side of [0, 1]) for (const u of s.lanes[l][side]) {
+      const n = tr(u.k, 'luong');
+      if (n) { s.orders[side] += n; s.log.push({ e: 'grain', p: side, n, uid: u.id, lane: l }); }
+    }
     s.atk = s.round % 2 === 1 ? 0 : 1;
     s.phase = 1; s.turn = s.atk;
   }
@@ -239,6 +292,8 @@
       const o = other(u.owner);
       for (const x of s.lanes[l][u.owner]) if (x !== u && x.id !== u.id && has(x, 'aura')) a += 1;
       if (has(u, 'lenlut') && !s.lanes[l][o].length) a += tr(u.k, 'lenlut') || 2;
+      // Thống soái: cổ vũ Lính mình ở mọi làn.
+      for (let m = 0; m < LANES; m++) for (const x of s.lanes[m][u.owner]) if (x !== u && x.id !== u.id && has(x, 'soai')) a += 1;
       // Tiếp ứng (làn kề, phe mình) và Hoả mù (làn này và làn kề, phe địch).
       for (let m = l - 1; m <= l + 1; m++) {
         if (m < 0 || m >= LANES) continue;
@@ -278,6 +333,27 @@
     e.dead = t.hp <= 0 ? 1 : 0;
     s.log.push(e);
     sweep(s);
+  }
+
+  // Hiệu ứng khi xuất hiện không cần chọn mục tiêu (dải thẻ đắt).
+  function onEnter(s, p, u, lane) {
+    const d = CARDS[u.k], n = tr(u.k, 'chan');
+    if (n) {
+      for (let m = lane - (d.area ? 1 : 0); m <= lane + (d.area ? 1 : 0); m++) {
+        if (m < 0 || m >= LANES) continue;
+        for (const v of s.lanes[m][other(p)]) {
+          if (v.hid) continue;
+          const dmg = Math.max(0, n - armor(v));
+          if (!dmg) continue;
+          v.hp -= dmg; s.log.push({ e: 'shot', lane: m, from: u.id, to: v.id, dmg, p, quake: 1 });
+        }
+      }
+      sweep(s);
+    }
+    const r = tr(u.k, 'rut');
+    if (r) { const h0 = s.hand[p].length; draw(s, p, r); s.log.push({ e: 'draw', p, n: s.hand[p].length - h0, uid: u.id }); }
+    const hc = tr(u.k, 'hoithanh');
+    if (hc) { const h0 = s.hp[p]; s.hp[p] = Math.min(START_HP, s.hp[p] + hc); s.log.push({ e: 'mend', p, n: s.hp[p] - h0, uid: u.id }); }
   }
 
   function spValid(s, p, k, l) {
@@ -371,6 +447,7 @@
       s.lanes[a.lane][p].push(u);
       s.log.push({ e: 'unit', p, k: u.hid ? null : card.k, lane: a.lane, uid: u.id, hid: u.hid });
       onPlay(s, p, u, a.lane, a.tgt);
+      onEnter(s, p, u, a.lane);
       if (tr(card.k, 'kemuu') && s.hand[p].length < MAX_HAND) {
         // Lá rút kế tiếp nằm cuối chồng: lấy lá Mưu gần đỉnh nhất.
         for (let j = s.deck[p].length - 1; j >= 0; j--) if (CARDS[s.deck[p][j].k] && CARDS[s.deck[p][j].k].t === 'trick') {
@@ -510,6 +587,13 @@
         } else e.fail = 1;
         break;
       case 'hoanbinh': if (theirs[0]) { theirs[0].frz = 1; e.uid = theirs[0].id; } break;
+      case 'thapdien': for (let m = l - 1; m <= l + 1; m++) if (m >= 0 && m < LANES) for (const u of s.lanes[m][p]) u.bonus += 2; break;
+      case 'hoatien':
+        for (let m = l - 1; m <= l + 1; m++) if (m >= 0 && m < LANES) for (const u of s.lanes[m][o]) u.hp -= Math.max(0, 3 - armor(u));
+        break;
+      case 'thienla':
+        for (let m = l - 1; m <= l + 1; m++) if (m >= 0 && m < LANES) for (const u of s.lanes[m][o]) { u.frz = 1; u.hp -= Math.max(0, 2 - armor(u)); }
+        draw(s, p, 2); break;
       default: break;
     }
     if (!e.logged) s.log.push(e);
@@ -528,9 +612,12 @@
     }
   }
   // Kim thiền thoát xác: Lính được bảo vệ còn 1 máu thay vì gục.
+  // Bất khuất: lần đầu bị hạ trong ván thì còn 1 máu.
   function saved(s, u, l) {
-    if (!(u.tmp && u.tmp.kim)) return false;
-    u.hp = 1; s.log.push({ e: 'save', uid: u.id, lane: l, p: u.owner });
+    const kim = !!(u.tmp && u.tmp.kim), bat = !kim && has(u, 'bat') && !u.batd;
+    if (!kim && !bat) return false;
+    if (bat) u.batd = 1;
+    u.hp = 1; s.log.push({ e: 'save', uid: u.id, lane: l, p: u.owner, bat: bat ? 1 : 0 });
     return true;
   }
 
@@ -542,6 +629,7 @@
 
   // Một đòn vào Thành: nạp Khiên; đòn làm Khiên đủ nấc thì bị chặn và chủ Thành nhận 1 Tuyệt kỹ.
   function castleHit(s, target, dmg, u, l) {
+    if (guarded(s, target)) dmg -= 1;
     if (dmg <= 0 || s.winner !== null) return;
     if (!has(u, 'tia') && s.blocks[target] < BLOCKS_MAX) {
       s.shield[target]++;
@@ -558,12 +646,18 @@
     checkWin(s);
   }
 
+  // Trấn thủ: chủ Thành có Lính Trấn thủ đang đứng trên sân.
+  function guarded(s, p) {
+    for (let l = 0; l < LANES; l++) for (const x of s.lanes[l][p]) if (x.hp > 0 && has(x, 'tranthu')) return true;
+    return false;
+  }
+
   function hitUnit(s, u, foe, dmg, l) {
     const d = Math.max(0, dmg - armor(foe));
     const was = foe.hp;
     if (d > 0 && has(u, 'tatsat')) foe.hp = 0; else foe.hp -= d;
     if (was > 0) s.log.push({ e: 'hit', lane: l, from: u.id, to: foe.id, dmg: was - Math.max(0, foe.hp), p: u.owner, deadly: d > 0 && has(u, 'tatsat') ? 1 : 0 });
-    if (foe.hp <= 0 && foe.tmp && foe.tmp.kim) { foe.hp = 1; s.log.push({ e: 'save', uid: foe.id, lane: l, p: foe.owner }); }
+    if (foe.hp <= 0) saved(s, foe, l);
     // Đòn phụ vào Thành theo cùng luật với đòn thẳng: bên phòng thủ chỉ gây nửa Công.
     const cdmg = u.owner === s.atk ? dmg : Math.floor(dmg / 2);
     if (has(u, 'xuyen')) castleHit(s, other(u.owner), cdmg, u, l);
@@ -592,8 +686,12 @@
         const dmg = atkOf(s, u, l);
         if (dmg <= 0) continue;
         if (u.tmp && u.tmp.turn) { events.push({ u, foe: null, side, dmg, turned: 1 }); continue; }
-        const foe = foeAt(s.lanes[l][other(side)], slotOf(s.lanes[l][side], u), u.sz);
-        events.push({ u, foe, side, dmg });
+        // Trảm tướng: thêm Công khi đánh tướng lớn.
+        const vs = f => dmg + (f && CARDS[f.k] && CARDS[f.k].c >= BIG ? tr(u.k, 'tram') : 0);
+        const all = s.lanes[l][other(side)];
+        if (has(u, 'quet') && all.length) { for (const f of all) events.push({ u, foe: f, side, dmg: vs(f), sweep: 1 }); continue; }
+        const foe = foeAt(all, slotOf(s.lanes[l][side], u), u.sz);
+        events.push({ u, foe, side, dmg: vs(foe) });
       }
     }
     // Mỗi đợt ra đòn đồng thời: ai còn sống lúc đầu đợt thì được đánh; Lính đối diện đã gục trước đợt thì đòn đi thẳng vào Thành.
@@ -609,6 +707,7 @@
           checkWin(s);
         }
         else if (foeUp.get(ev)) hitUnit(s, ev.u, ev.foe, ev.dmg, l);
+        else if (ev.sweep) continue;   // Quét ngang: đòn nhắm Lính đã gục thì bỏ, không dồn vào Thành
         else castleHit(s, other(ev.side), ev.side === s.atk ? ev.dmg : Math.floor(ev.dmg / 2), ev.u, l);
       }
     };
@@ -723,7 +822,8 @@
 
   const api = {
     LANES, SLOTS, MAX_HAND, MAX_ROUND, START_HP, SHIELD_FULL, BLOCKS_MAX, NUI, BIEN, LANE_NAMES, CARDS, TRAITS, GENERALS, GEN_KEYS, CORE, DECK_LIST,
-    newGame, legal, apply, clone, viewFor, rnd, shuffle, used, atkOf, resolve, other, laneOk, has, armor, deckOf, spValid, laneOf, targetsFor, costOf, trapsMax, BASIC, UNIT_POOL, TRICK_POOL
+    newGame, legal, apply, clone, viewFor, rnd, shuffle, used, atkOf, resolve, other, laneOk, has, armor, deckOf, spValid, laneOf, targetsFor, costOf, trapsMax, BASIC, UNIT_POOL, TRICK_POOL,
+    BIG_POOL, ACE_POOL, BIG, ACE, isAce
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VDT = api;
 })(typeof window !== 'undefined' ? window : globalThis);
