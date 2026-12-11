@@ -350,6 +350,11 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 .card .cn .mq{display:inline-flex;animation:mq 3s linear infinite;will-change:transform}
 .card .cn .mq>span{padding-right:1.6em}
 @keyframes mq{to{transform:translateX(-50%)}}
+.slot .unit .st .up{color:#7dffa8}.slot .unit .st .dn{color:#ff7d6b}
+.slot .unit .st .tick{animation:stTick .16s ease-out}
+.slot .unit .st .pop{animation:stPop .42s ease-out}
+@keyframes stTick{50%{transform:scale(1.3)}}
+@keyframes stPop{40%{transform:scale(1.55);box-shadow:0 0 14px currentColor,inset 0 0 0 1px rgba(255,255,255,.3)}}
 @media (prefers-reduced-motion:reduce){.card .cn .mq{animation:none}}
 
 .slot .unit.nerfed .a{box-shadow:0 0 0 1.5px #fff inset,0 0 8px #7a5cff}
@@ -420,7 +425,7 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
   <div class="modal" id="mEnd"><div class="sheet result" id="endBody"></div></div>
 </div>
 
-<script src="vodaithe/vodaithe-core.js?v=10"></script>
+<script src="vodaithe/vodaithe-core.js?v=11"></script>
 <script src="vodaithe/vodaithe-ai.js?v=6"></script>
 <script src="vodaithe/vodaithe-art.js?v=7"></script>
 <script>
@@ -540,7 +545,7 @@ function findUnit(uid) { for (let l = 0; l < V.LANES; l++) for (const p of [0, 1
 function peekHtml(k, o) {
   o = o || {};
   const d = C[k], u = o.u;
-  const kind = d.t === 'unit' ? 'Lính · ' + V.CLASS_NAMES[d.cls] : d.t === 'trick' ? 'Mưu' : 'Tuyệt kỹ';
+  const kind = d.t === 'unit' ? 'Lính · ' + V.CLASS_NAMES[d.cls] : d.t === 'trick' ? (d.now ? 'Mưu · Dùng ngay' : 'Mưu') : 'Tuyệt kỹ';
   const st = d.t === 'unit' ? '<em class="a" title="Công"><i class="gi i-atk"></i>' + (u ? V.atkOf(s, u, o.l) : d.a) + '</em><em class="h" title="Máu"><i class="gi i-hp"></i>' + (u ? u.hp + '/' + u.mh : d.h) + '</em>' : '';
   const lines = (u ? traitsOfUnit(u) : traitsOfCard(k)).map(x => '<p><span class="ti">' + svg(TR_ICON[x], '') + '</span><b>' + trName(k, x) + '</b>: ' + trDesc(k, x) + '</p>').join('');
   return artImg(k, '') + '<div><div class="pw">' + (o.who || '') + '</div><div class="ph"><b>' + d.n + '</b><em>' + kind + ' · giá ' + (o.cost != null ? o.cost : d.c) + '</em>' + st + '</div>' + lines +
@@ -571,6 +576,7 @@ function showTemp(html, foe, ms) {
 }
 function clearPeek() { pick = null; tempPeek = null; clearTimeout(peekTimer); $('peek').hidden = true; }
 const foeLb = p => mode === 'ai' ? 'Máy' : myName(p);
+let statDisp = new Map(), statAnim = null, nowCand = [];
 let mode = 'ai', level = 1, gen = 'houy', s = null, ai = null, sel = null, busy = false, viewer = 0, token = 0, selUnit = null, castleDisp = [20, 20], shieldDisp = [0, 0], blocksDisp = [0, 0];
 try { const r = localStorage.getItem('vdt_level'); const v = +r; if (r !== null && v >= 0 && v <= 3) level = v; } catch (e) {}
 try { const g = localStorage.getItem('vdt_gen'); if (GEN[g]) gen = g; } catch (e) {}
@@ -642,7 +648,7 @@ function show(id) { for (const x of document.querySelectorAll('.screen')) x.clas
 
 /* ---------- bắt đầu ván ---------- */
 function start(m) {
-  mode = m; token++;
+  mode = m; token++; statDisp = new Map(); statAnim = null;
   document.querySelectorAll('.banner,.float,.spfx,.flip,.blockfx,.shotfx,.flycard,.landfx').forEach(x => x.remove());
   $('hand').style.visibility = '';
   // Đấu máy: máy dùng cùng Chủ tướng với bạn. Hai người: Người 2 nhận một tướng khác ngẫu nhiên.
@@ -695,6 +701,7 @@ async function act(a, my) {
   await flyCard(fly, a, p, fresh, my);
   if (my !== token) return fresh;
   if (a.t === 'sp') await playSp(fresh, my);
+  else if (a.t === 'trick' && fresh.some(e => e.e === 'now')) await playNow(fresh, my);
   else if (a.t === 'unit') {
     const sc = fresh.find(e => e.e === 'scout'); if (sc && sc.p === viewer) { render(); floatAt($('kFoe'), 'Lộ: ' + C[sc.k].n, true); }
     const op = fresh.find(e => e.e === 'onplay');
@@ -707,7 +714,17 @@ async function act(a, my) {
     }
     await playEnter(a.k, p, fresh, my);
   }
+  await statWait(my);
   return fresh;
+}
+async function playNow(log, my) {
+  const e = log.find(x => x.e === 'now'); if (!e) return;
+  const el = unitEl(e.uid), saved = log.find(x => x.e === 'save' && x.uid === e.uid);
+  if (el) { pulse(el, 'hurt'); floatAt(el, saved ? (saved.bat ? 'Bất khuất!' : 'Thoát chết!') : 'Hạ ' + C[e.tk].n, e.p === viewer && !saved); if (!saved) el.classList.add('dying'); }
+  if (window.SFX) SFX.play('boom');
+  await sleep(650);
+  if (my !== token) return;
+  render();
 }
 // Át chủ bài ra sân có màn ra mắt riêng; sau đó diễn Chấn động, rút bài, hồi Thành.
 async function playEnter(k, p, fresh, my) {
@@ -796,7 +813,9 @@ function render() {
   const legal = myTurn ? V.legal(s) : [];
   const canLanes = {};
   let selCard = null;
-  if (sel) { selCard = s.hand[me].find(c => c.id === sel) || null; for (const a of legal) if (a.id === sel || (selCard && a.k === selCard.k)) { if (a.lane === -1) for (let l = 0; l < V.LANES; l++) canLanes[l] = 1; else canLanes[a.lane] = 1; } }
+  nowCand = [];
+  if (sel) { selCard = s.hand[me].find(c => c.id === sel) || null; for (const a of legal) if (a.tgt != null && a.id === sel) nowCand.push(a.tgt);
+    for (const a of legal) if (a.tgt == null && (a.id === sel || (selCard && a.k === selCard.k))) { if (a.lane === -1) for (let l = 0; l < V.LANES; l++) canLanes[l] = 1; else canLanes[a.lane] = 1; } }
   const board = [];
   for (let l = 0; l < V.LANES; l++) {
     const threat = threatOf(l, me);
@@ -821,7 +840,42 @@ function render() {
   fitHand();
   infoLine(legal);
   syncPeek();
+  animStats();
 }
+// Chỉ số Lính đổi (được tăng/giảm): giữ số cũ một nhịp rồi nhảy dần sang số mới, để người chơi thấy vừa đổi gì.
+function animStats() {
+  const seen = new Set(), jobs = [];
+  for (let l = 0; l < V.LANES; l++) for (const p of [0, 1]) for (const u of s.lanes[l][p]) {
+    if (!u.k || (u.hid && u.owner !== viewer)) continue;
+    seen.add(u.id);
+    const cur = { a: V.atkOf(s, u, l), h: u.hp }, prev = statDisp.get(u.id) || { a: C[u.k].a, h: C[u.k].h };
+    if (warSnap || RM.matches) { statDisp.set(u.id, cur); continue; }
+    const el = unitEl(u.id); if (!el) continue;
+    for (const f of ['a', 'h']) if (prev[f] !== cur[f]) jobs.push({ uid: u.id, k: u.k, f, from: prev[f], to: cur[f], el: el.querySelector('.st .' + f) });
+  }
+  for (const id of [...statDisp.keys()]) if (!seen.has(id)) statDisp.delete(id);
+  if (!jobs.length) return;
+  const tag = statAnim = {};
+  statAnim.done = (async () => {
+    const base = j => j.f === 'a' ? C[j.k].a : C[j.k].h;
+    const paint = (j, v) => { if (!j.el) return; j.el.textContent = v; j.el.className = j.f + stCls(v, base(j)); };
+    for (const j of jobs) paint(j, j.from);
+    await sleep(320);
+    const steps = Math.max(...jobs.map(j => Math.min(6, Math.abs(j.to - j.from))));
+    for (let i = 1; i <= steps; i++) {
+      for (const j of jobs) {
+        const n = Math.min(6, Math.abs(j.to - j.from)); if (i > n) continue;
+        const v = i === n ? j.to : j.from + Math.round((j.to - j.from) * i / n);
+        paint(j, v); if (j.el) { j.el.classList.remove('tick', 'pop'); void j.el.offsetWidth; j.el.classList.add(i === n ? 'pop' : 'tick'); }
+      }
+      await sleep(i === steps ? 380 : 90);
+    }
+    for (const j of jobs) { const d = statDisp.get(j.uid) || { a: C[j.k].a, h: C[j.k].h }; d[j.f] = j.to; statDisp.set(j.uid, d); }
+    if (statAnim === tag) statAnim = null;
+  })();
+  if (window.SFX) SFX.play(jobs.some(j => j.to > j.from) ? 'level' : 'hit');
+}
+async function statWait(my) { while (statAnim && my === token) await statAnim.done; }
 function cardHtml(c, me, legal) {
   const d = C[c.k], playable = legal.some(a => a.id === c.id || a.k === c.k);
   const g = d.t === 'sp' ? s.gen[me] : null;
@@ -880,14 +934,15 @@ function sideHtml(l, p, cls) {
   for (; slots < V.SLOTS; slots++) out += '<div class="slot"></div>';
   return out;
 }
+const stCls = (v, base) => v > base ? ' up' : v < base ? ' dn' : '';
 function unitInner(k, a, hp, tr, hid) {
-  return artImg(k) + badges(tr) + '<span class="nm">' + C[k].n + (hid ? ' (ẩn)' : '') + '</span><span class="st"><span class="a" title="Công">' + a + '</span><span class="h" title="Máu">' + hp + '</span></span>';
+  return artImg(k) + badges(tr) + '<span class="nm">' + C[k].n + (hid ? ' (ẩn)' : '') + '</span><span class="st"><span class="a' + stCls(a, C[k].a) + '" title="Công">' + a + '</span><span class="h' + stCls(hp, C[k].h) + '" title="Máu">' + hp + '</span></span>';
 }
 function unitHtml(u, cls, wide, l) {
   if (u.hid && u.owner !== viewer) return '<div class="unit ' + cls + ' hidden" data-uid="' + u.id + '"><b>?</b><small>Ẩn</small></div>';
   const d = C[u.k], a = V.atkOf(s, u, l);
   const buffed = a > d.a, nerfed = a < d.a;
-  return '<div class="unit ' + cls + ' ' + (wide ? 'wide' : '') + (selUnit === u.id ? ' sel' : '') + (pick && pick.cand.indexOf(u.id) >= 0 ? ' tgt' : '') + (u.frz ? ' frozen' : '') + (buffed ? ' buffed' : '') + (nerfed ? ' nerfed' : '') + (u.tok ? ' tok' : '') + (d.c >= V.ACE ? ' ace' : '') + '" data-uid="' + u.id + '" data-k="' + u.k + '">' + unitInner(u.k, a, u.hp, traitsOfUnit(u), u.hid) + '</div>';
+  return '<div class="unit ' + cls + ' ' + (wide ? 'wide' : '') + (selUnit === u.id ? ' sel' : '') + ((pick && pick.cand.indexOf(u.id) >= 0) || nowCand.indexOf(u.id) >= 0 ? ' tgt' : '') + (u.frz ? ' frozen' : '') + (buffed ? ' buffed' : '') + (nerfed ? ' nerfed' : '') + (u.tok ? ' tok' : '') + (d.c >= V.ACE ? ' ace' : '') + '" data-uid="' + u.id + '" data-k="' + u.k + '">' + unitInner(u.k, a, u.hp, traitsOfUnit(u), u.hid) + '</div>';
 }
 // Công địch sẽ lọt vào Thành mình nếu không có ai chặn (chỉ tính khi mình đang phòng thủ).
 function threatOf(l, me) {
@@ -910,7 +965,7 @@ function infoLine(legal) {
     const c = s.hand[me].find(x => x.id === sel);
     if (c) {
       const d = C[c.k];
-      el.textContent = d.n + ': ' + (d.t === 'sp' && d.need === 'global' ? 'chạm vào bàn để dùng.' : 'chạm một làn sáng.');
+      el.textContent = d.n + ': ' + (d.now ? 'chạm một Lính địch đang sáng để hạ.' : d.t === 'sp' && d.need === 'global' ? 'chạm vào bàn để dùng.' : 'chạm một làn sáng.');
       return;
     }
   }
@@ -934,6 +989,7 @@ function whyNot(c) {
   if (V.costOf(s, me, c.k) > s.orders[me]) return 'không đủ Quân lệnh.';
   if (d.t === 'unit' && s.phase === 3) return 'giai đoạn này không ra Lính.';
   if (d.t === 'trick' && s.phase === 1) return 'giai đoạn này chưa đặt Mưu.';
+  if (d.now) return 'không có Lính địch nào đủ điều kiện.';
   if (d.t === 'trick') return 'đã đủ ' + V.trapsMax(s, me) + ' Mưu úp.';
   if (d.t === 'sp') return 'chưa có làn nào dùng được.';
   if (d.t === 'unit' && !V.laneOk(c.k, V.BIEN)) return 'các làn đã đầy (Biển chỉ nhận Lính Thủy).';
@@ -949,6 +1005,15 @@ $('board').addEventListener('click', async e => {
     const P = pick; pick = null;
     if (u && P.cand.indexOf(+u.dataset.uid) >= 0) { await doPlay(Object.assign({}, P.a, { tgt: +u.dataset.uid }), C[P.k]); return; }
     render(); flash('Đã huỷ. Chạm một làn sáng để đặt lại.'); return;
+  }
+  const selC = sel && s.turn === me ? s.hand[me].find(x => x.id === sel) : null;
+  if (selC && C[selC.k].now) {
+    const opts = V.legal(s).filter(a => a.id === sel && a.tgt != null);
+    let a = u ? opts.find(x => x.tgt === +u.dataset.uid) : null;
+    if (!a && lane && !u) { const inLane = opts.filter(x => x.lane === +lane.dataset.lane); if (inLane.length === 1) a = inLane[0]; }
+    if (a) { await doPlay({ t: 'trick', id: sel, lane: a.lane, tgt: a.tgt }, C[selC.k]); return; }
+    if (window.SFX) SFX.play('bump');
+    flash(C[selC.k].n + ': chạm thẳng vào một Lính địch đang sáng.'); return;
   }
   if (sel && lane && s.turn === me) {
     const l = +lane.dataset.lane, c = s.hand[me].find(x => x.id === sel);
@@ -1005,6 +1070,7 @@ function flyTarget(a, p, fresh) {
     if (wide && empty[1]) { const r2 = relRect(empty[1]); r.h = r2.y + r2.h - r.y; }
     return r;
   }
+  if (a.t === 'trick' && a.tgt != null) return relRect(unitEl(a.tgt) || laneEl(a.lane) || $('board'));
   if (a.t === 'trick') {
     // Mưu của đối thủ không lộ làn: bay vào ô đếm Mưu trên Thành.
     if (!mine) { const ch = $('cFoe').querySelectorAll('.chip2')[2]; return ch ? relRect(ch) : relRect($('cFoe')); }
@@ -1028,7 +1094,7 @@ async function flyCard(fly, a, p, fresh, my) {
   const hidUnit = a.t === 'unit' && fresh.some(e => e.e === 'unit' && e.hid);
   let el;
   if (fly.srcEl) el = fly.srcEl.cloneNode(true);
-  else if (a.t === 'trick' || hidUnit) { el = document.createElement('div'); el.className = 'card back'; el.innerHTML = '<b>?</b>'; }
+  else if ((a.t === 'trick' && a.tgt == null) || hidUnit) { el = document.createElement('div'); el.className = 'card back'; el.innerHTML = '<b>?</b>'; }
   else { const w = document.createElement('div'); w.innerHTML = cardHtml({ id: -1, k: fly.k }, p, []); el = w.firstElementChild; }
   el.classList.remove('sel', 'no', 'known'); el.classList.add('flycard');
   el.removeAttribute('data-card'); el.setAttribute('aria-hidden', 'true'); el.tabIndex = -1;
@@ -1053,9 +1119,9 @@ async function flyCard(fly, a, p, fresh, my) {
   await Promise.race([anim.finished.catch(() => {}), sleep(D + 150)]);
   if (my !== token) { el.remove(); return; }
   landRing(tx, ty);
-  if (a.t !== 'sp') render();   // Tuyệt kỹ để màn hiệu ứng riêng vẽ lại sau
+  const sp = a.t === 'sp' || a.tgt != null;
+  if (!sp) render();   // Tuyệt kỹ và Mưu dùng ngay để màn hiệu ứng riêng vẽ lại sau
   // Chạm sân: nảy nhẹ rồi tan vào ô (ô đã vẽ sẵn bên dưới).
-  const sp = a.t === 'sp';
   const fade = el.animate([
     { transform: end, opacity: 1 },
     { transform: T(dx, dy, s1 * (sp ? 1.25 : 1.06), 0), opacity: .9, offset: .4 },

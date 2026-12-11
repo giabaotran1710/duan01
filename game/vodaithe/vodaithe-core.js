@@ -144,8 +144,9 @@
     tieulydao: { t: 'trick', n: 'Tiếu lý tàng đao', c: 1, txt: 'Lính đầu tiên của mình ở làn này có Tất sát vòng này.' },
     tapkich:   { t: 'trick', n: 'Đánh úp doanh trại', c: 2, txt: 'Nếu đối thủ không có Lính ở làn này: Thành đối thủ mất 3 máu, Khiên không chặn được.' },
     hoanbinh:  { t: 'trick', n: 'Hoãn binh',  c: 1, txt: 'Lính địch đầu tiên ở làn này không đánh vòng này.' },
-    thanhtrung:{ t: 'trick', n: 'Thanh trừng', c: 2, txt: 'Hạ ngay Lính địch đầu tiên ở làn này nếu Công gốc của nó không quá 2. Không đúng điều kiện thì Mưu không có tác dụng.' },
-    amtien:    { t: 'trick', n: 'Ám tiễn đoạt soái', c: 4, txt: 'Hạ ngay Lính địch đầu tiên ở làn này nếu Công gốc của nó từ 5 trở lên. Không đúng điều kiện thì Mưu không có tác dụng.' },
+    // Mưu dùng ngay (now): không úp, chọn thẳng một Lính địch đang lộ ở bất kỳ làn nào, xét Công hiện tại.
+    thanhtrung:{ t: 'trick', n: 'Thanh trừng', c: 2, now: 'le2', txt: 'Dùng ngay: hạ một Lính địch đang lộ ở bất kỳ làn nào có Công hiện tại không quá 2.' },
+    amtien:    { t: 'trick', n: 'Ám tiễn đoạt soái', c: 4, now: 'ge5', txt: 'Dùng ngay: hạ một Lính địch đang lộ ở bất kỳ làn nào có Công hiện tại từ 5 trở lên.' },
     // Mưu đắt: tác động nhiều làn.
     thapdien:  { t: 'trick', n: 'Thập diện mai phục', c: 6, txt: 'Mọi Lính mình ở làn này và hai làn kề +2 Công vòng này.' },
     hoatien:   { t: 'trick', n: 'Hỏa tiễn trận', c: 7, txt: '3 sát thương cho mọi Lính địch ở làn này và hai làn kề.' },
@@ -411,6 +412,18 @@
   }
 
   // Danh sách hành động hợp lệ của bên đang đến lượt.
+  // Mưu dùng ngay: Lính địch đang lộ, ở mọi làn, có Công hiện tại thỏa điều kiện của lá.
+  function nowTargets(s, p, k) {
+    const d = CARDS[k], out = [];
+    if (!d || !d.now) return out;
+    for (let l = 0; l < LANES; l++) for (const u of s.lanes[l][other(p)]) {
+      if (u.hid || !u.k) continue;
+      const a = atkOf(s, u, l);
+      if (d.now === 'le2' ? a <= 2 : a >= 5) out.push({ u, l });
+    }
+    return out;
+  }
+
   function legal(s) {
     const out = [];
     if (s.winner !== null) return out;
@@ -425,6 +438,13 @@
           const key = c.k + ':' + l;
           if (seen[key]) continue; seen[key] = 1;
           out.push({ t: 'unit', id: c.id, k: c.k, lane: l });
+        }
+      } else if (d.t === 'trick' && d.now) {
+        if (s.phase === 1) continue;
+        for (const x of nowTargets(s, p, c.k)) {
+          const key = c.k + ':u' + x.u.id;
+          if (seen[key]) continue; seen[key] = 1;
+          out.push({ t: 'trick', id: c.id, k: c.k, lane: x.l, tgt: x.u.id });
         }
       } else if (d.t === 'trick') {
         if (s.phase === 1 || s.traps[p].length >= trapsMax(s, p)) continue;
@@ -456,7 +476,7 @@
     if (a.t === 'end') return s.winner === null;
     const c = s.hand[s.turn].find(x => x.id === a.id);
     if (!c) return false;
-    return legal(s).some(x => x.t === a.t && x.k === c.k && x.lane === a.lane);
+    return legal(s).some(x => x.t === a.t && x.k === c.k && x.lane === a.lane && (x.tgt == null || x.tgt === a.tgt));
   }
 
   // Áp một hành động. Trả về true nếu hợp lệ. Giai đoạn 3 kết thúc thì tự Khai chiến.
@@ -492,6 +512,12 @@
         const cand = s.hand[other(p)].filter(c => s.known[p].indexOf(c.id) < 0);
         if (cand.length) { const c = cand[Math.floor(rnd(s) * cand.length)]; s.known[p].push(c.id); s.log.push({ e: 'scout', p, id: c.id, k: c.k }); }
       }
+    } else if (a.t === 'trick' && d.now) {
+      const f = nowTargets(s, p, card.k).find(x => x.u.id === a.tgt);
+      s.log.push({ e: 'now', p, k: card.k, lane: f.l, uid: f.u.id, tk: f.u.k });
+      f.u.hp = 0;
+      sweep(s);
+      s.disc[p].push(card);
     } else if (a.t === 'trick') {
       s.traps[p].push({ id: card.id, k: card.k, lane: a.lane });
       s.log.push({ e: 'trick', p, lane: a.lane });
@@ -560,8 +586,6 @@
     switch (t.k) {
       case 'phuckich': if (mine[0]) { mine[0].bonus += 3; e.uid = mine[0].id; } break;
       case 'hochong': if (theirs[0]) { theirs[0].hp -= 2; e.uid = theirs[0].id; } break;
-      case 'thanhtrung': if (theirs[0] && CARDS[theirs[0].k].a <= 2) { theirs[0].hp = 0; e.uid = theirs[0].id; } else e.fail = 1; break;
-      case 'amtien': if (theirs[0] && CARDS[theirs[0].k].a >= 5) { theirs[0].hp = 0; e.uid = theirs[0].id; } else e.fail = 1; break;
       case 'rutquan':
         if (mine[0]) {
           const u = mine.shift(); e.uid = u.id;
@@ -851,7 +875,7 @@
 
   const api = {
     LANES, SLOTS, MAX_HAND, INCOME_MAX, SIEGE_ROUND, START_HP, SHIELD_FULL, BLOCKS_MAX, NUI, BIEN, LANE_NAMES, CARDS, TRAITS, CLASS_NAMES, isLinh, classOf, GENERALS, GEN_KEYS, CORE, DECK_LIST,
-    newGame, legal, apply, clone, viewFor, rnd, shuffle, used, atkOf, resolve, other, laneOk, has, armor, deckOf, spValid, laneOf, targetsFor, costOf, trapsMax, BASIC, UNIT_POOL, TRICK_POOL,
+    newGame, legal, apply, clone, viewFor, rnd, shuffle, used, atkOf, resolve, other, laneOk, has, armor, deckOf, spValid, laneOf, targetsFor, nowTargets, costOf, trapsMax, BASIC, UNIT_POOL, TRICK_POOL,
     BIG_POOL, ACE_POOL, BIG, ACE, isAce
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VDT = api;
