@@ -67,6 +67,23 @@
   var CATS = [['nen', 'Nền'], ['ga', 'Có ga'], ['qua', 'Quả & lá'], ['vi', 'Vị'], ['them', 'Thêm']];
   var BY = {};
   ING.forEach(function (g) { BY[g.id] = g; });
+  // Tag tính chất của từng nguyên liệu, chỉ dùng trong code để lọc và chấm điểm (không hiện ra màn hình)
+  var TAGS = {
+    tra_xanh: 'tea caffeine green', ca_phe: 'coffee bitter caffeine', sua_tuoi: 'dairy milk', nuoc_cam: 'fruit citrus',
+    nuoc_chanh: 'fruit citrus acid', tra_den: 'tea caffeine', nuoc_dua: 'coconut cooling', ca_cao: 'chocolate bitter',
+    sua_chua: 'dairy ferment cooling', matcha: 'tea caffeine green', rau_ma: 'herbal green cooling', nuoc_mia: 'sweet cane',
+    cot_dua: 'coconut creamy', nuoc_loc: 'plain', yakult: 'dairy ferment', khoai_mon: 'starchy creamy', dau_biec: 'floral',
+    dau: 'fruit berry', dua_hau: 'fruit cooling', bo: 'fruit starchy creamy', xoai: 'fruit tropical', chanh_day: 'fruit acid tropical',
+    tac: 'fruit citrus acid', me: 'fruit acid', dua: 'fruit acid tropical', mang_cau: 'fruit tropical', sau_rieng: 'fruit pungent creamy',
+    viet_quat: 'fruit berry', man: 'fruit acid', bac_ha: 'herb fresh', gung: 'herb warm spicy', sa: 'herb warm', dao: 'fruit',
+    hanh_la: 'herb savory pungent', duong: 'sweet', muoi: 'salty savory', sua_dac: 'dairy milk sweet', mat_ong: 'sweet',
+    da: 'ice', tran_chau: 'topping chewy', thach: 'topping chewy', dau_xanh: 'topping starchy', suong_sao: 'topping cooling',
+    com: 'topping starchy', nha_dam: 'topping cooling', hat_chia: 'topping', kem: 'dairy cream', trung: 'cream egg',
+    cheese: 'dairy cream', vai: 'fruit', que: 'herb warm spice', ot: 'spicy savory', sting: 'fizzy caffeine sweet',
+    soda: 'fizzy', cola: 'fizzy caffeine sweet', xi_muoi: 'salty acid'
+  };
+  ING.forEach(function (g) { g.tags = (TAGS[g.id] || '').split(' ').filter(Boolean); });
+  function withTag(t) { return ING.filter(function (g) { return g.tags.indexOf(t) >= 0; }).map(function (g) { return g.id; }); }
 
   // Công thức: đúng bộ nguyên liệu (không kể thứ tự). hint: lời khách tả khi chưa biết tên món.
   var R = function (id, name, ings, hint) { return { id: id, name: name, ings: ings, hint: hint }; };
@@ -306,6 +323,135 @@
     return rgb2hex(m.map(function (v) { return avg + (v - avg) * 1.35; }));
   }
 
+  // ===== Chấm điểm ở Pha thử (thang 100 mỗi mục) =====
+  // Thứ tự rót: nền → nước quả → vị ngọt/mặn → nước có ga → đá → đồ trang trí. Thạch, trân châu... cho lúc nào cũng được.
+  function pourRank(g) {
+    if (g.kind === 'bottom') return -1;
+    if (g.kind === 'ice') return 4;
+    if (g.kind === 'top' || g.kind === 'garnish') return 5;
+    return { nen: 0, qua: 1, vi: 2, ga: 3 }[g.cat] == null ? 2 : { nen: 0, qua: 1, vi: 2, ga: 3 }[g.cat];
+  }
+  // Kết hợp kỳ quặc, xếp 4 cấp từ nhẹ đến kinh dị. Mỗi luật: [cấp, hàm kiểm tra, lời nhận xét].
+  // h(a, b...) = ly có ít nhất một nguyên liệu trong từng nhóm; mỗi nhóm là tag hoặc danh sách id.
+  var CLASH_PEN = [0, 15, 30, 50, 90];
+  var CLASH_TEXT = ['', 'Vị hơi kỳ kỳ.', 'Kết cấu ly không ổn.', 'Uống vào dễ đau bụng.', 'Thức uống thảm họa!'];
+  var CLASH = [
+    [4, function (h) { return h(['hanh_la'], ['ca_phe', 'ca_cao', 'sau_rieng', 'dau', 'xoai', 'yakult', 'sua_chua', 'trung', 'mat_ong', 'cola', 'sting']); }, 'Hành lá đi với món này thành mùi hăng khó chịu.'],
+    [4, function (h) { return h(['hanh_la'], ['ot'], 'salty'); }, 'Hành, ớt và muối biến ly nước thành nước chấm.'],
+    [4, function (h, n) { return n >= 4 && h(['muoi', 'ot', 'hanh_la'], ['sua_tuoi', 'trung', 'cheese'], ['nuoc_chanh', 'me', 'xi_muoi'], ['cola', 'sting']); }, 'Thập cẩm đối nghịch, không ai uống nổi.'],
+    [3, function (h) { return h(['sua_tuoi', 'sua_chua', 'yakult'], ['nuoc_chanh', 'tac', 'me', 'dua', 'man'], 'fizzy'); }, 'Sữa, đồ chua và nước có ga cùng lúc dễ đầy bụng.'],
+    [3, function (h) { return h(['sau_rieng'], ['cola', 'sting', 'soda', 'ca_phe']); }, 'Sầu riêng với ga hay cà phê dễ cồn cào.'],
+    [3, function (h) { return h(['ot'], ['sua_tuoi', 'sua_dac', 'sua_chua', 'yakult', 'trung', 'cheese']); }, 'Ớt với sữa vừa cay vừa xót bụng.'],
+    [3, function (h) { return h(['ca_phe'], ['sting'], ['cola', 'matcha']); }, 'Quá nhiều chất kích thích trong một ly.'],
+    [3, function (h, n, cnt) { return cnt('cooling') >= 4; }, 'Quá nhiều món mát, dễ lạnh bụng.'],
+    [2, function (h) { return h(['sua_tuoi', 'sua_dac', 'kem', 'trung', 'cheese'], ['nuoc_chanh', 'tac', 'me', 'xi_muoi', 'chanh_day']); }, 'Sữa gặp đồ chua bị vón cục.'],
+    [2, function (h) { return h(['sua_tuoi', 'kem', 'trung', 'cheese'], 'fizzy'); }, 'Sữa gặp ga trào bọt và nổi cặn.'],
+    [2, function (h) { return h(['trung'], ['nuoc_dua', 'nuoc_mia', 'rau_ma', 'dua_hau', 'nuoc_chanh', 'tac', 'me', 'chanh_day', 'dua', 'man']); }, 'Kem trứng nổi váng tanh.'],
+    [2, function (h) { return h(['ca_phe'], ['nuoc_chanh', 'tac', 'me', 'xi_muoi']); }, 'Cà phê với đồ chua chát cổ họng.'],
+    [1, function (h) { return h('bitter', ['rau_ma', 'nuoc_mia']); }, 'Vị đắng với rau má hay nước mía bị lợ.'],
+    [1, function (h) { return h('warm', ['sua_tuoi', 'sua_dac', 'cot_dua', 'sua_chua']); }, 'Sả, gừng hay quế vào sữa bị nồng hắc.'],
+    [1, function (h) { return h('fizzy', ['dau_xanh', 'khoai_mon', 'bo', 'com', 'rau_ma']); }, 'Nước có ga với đồ bùi bị ngấy.'],
+    [1, function (h) { return h('salty', ['sua_tuoi', 'sua_dac', 'ca_cao', 'matcha', 'bo', 'xoai']); }, 'Muối thả thẳng vào sữa bị mặn chát.'],
+    // Bổ sung lần 2
+    [4, function (h, n, cnt) { return cnt(['hanh_la', 'ot', 'muoi', 'xi_muoi', 'gung', 'sa']) >= 2 && h(['sua_tuoi', 'sua_dac', 'trung', 'cheese', 'kem', 'ca_phe', 'cola', 'sting', 'soda']); }, 'Ly nước thành nồi nước lẩu mất rồi.'],
+    [4, function (h) { return h(['sau_rieng'], ['hanh_la'], ['bac_ha', 'que'], ['trung', 'cheese']); }, 'Mùi sầu riêng, hành, tinh dầu và trứng trộn lại bốc mùi khủng khiếp.'],
+    [4, function (h) { return h(['sau_rieng'], ['yakult', 'sua_chua'], ['cola', 'sting'], ['xi_muoi']); }, 'Vừa sủi bọt vón cục, vừa chua mặn, vừa nồng mùi sầu riêng.'],
+    [4, function (h, n, cnt, has) { return !has('da') && h(['cola', 'sting'], ['ot', 'hanh_la'], ['sua_tuoi', 'trung']); }, 'Như một bát súp có ga ấm nóng, sủi bọt đục ngầu.'],
+    [3, function (h, n, cnt) { return cnt(['duong', 'sua_dac', 'mat_ong', 'nuoc_mia', 'sting', 'cola']) >= 3; }, 'Ngọt quá mức, uống vào khé cổ.'],
+    [3, function (h) { return h(['yakult', 'sua_chua'], ['ca_phe', 'ca_cao', 'gung', 'que', 'sa', 'ot', 'muoi']); }, 'Sữa lên men gặp vị đắng hay cay dễ cồn cào.'],
+    [3, function (h) { return h(['gung', 'sa'], ['ot'], ['sua_tuoi', 'cola', 'sting']); }, 'Cay nóng với sữa hay ga làm xót dạ dày.'],
+    [3, function (h) { return h(['sau_rieng'], ['dua', 'me', 'chanh_day', 'nuoc_chanh', 'tac']); }, 'Sầu riêng với đồ chua dễ ợ chua, khó tiêu.'],
+    [2, function (h) { return h(['bo'], ['nuoc_chanh', 'tac', 'me', 'xi_muoi', 'chanh_day', 'dua', 'tra_xanh', 'tra_den', 'nuoc_loc', 'nuoc_dua']); }, 'Bơ không tan vào nước trong, bị tách dầu lợn cợn.'],
+    [2, function (h, n, cnt, has, liq) { return cnt(['dau_xanh', 'khoai_mon', 'bo', 'sau_rieng', 'tran_chau', 'thach', 'suong_sao', 'com', 'nha_dam', 'hat_chia', 'xi_muoi']) >= 3 && liq <= 1; }, 'Ly đặc quánh như chè, không hút được.'],
+    [2, function (h, n, cnt, has) { return h(['suong_sao', 'nha_dam', 'thach', 'hat_chia']) && (has('trung') || (has('ca_phe') && !has('da'))); }, 'Thạch trơn trong kem trứng hay cà phê nóng khó nuốt.'],
+    [2, function (h) { return h(['khoai_mon'], ['nuoc_chanh', 'tac', 'me', 'chanh_day', 'xi_muoi']); }, 'Khoai môn gặp đồ chua bị sượng và lợ.'],
+    [1, function (h) { return h(['bac_ha'], ['ca_phe', 'bo', 'dau_xanh', 'khoai_mon', 'sau_rieng', 'trung']); }, 'Bạc hà với món này ra mùi kem đánh răng.'],
+    [1, function (h) { return h(['que'], ['nuoc_dua', 'rau_ma', 'dua_hau', 'xoai', 'dau', 'yakult', 'cola', 'sting', 'soda']); }, 'Quế làm mất vị trái cây tươi mát.'],
+    [1, function (h) { return h(['dau_biec'], ['ca_phe', 'ca_cao', 'rau_ma', 'cola', 'sting']); }, 'Hoa đậu biếc bị ra màu nâu xám.'],
+    [1, function (h, n, cnt, has) { return !has('da') && h(['cola', 'sting', 'soda', 'nuoc_mia', 'rau_ma', 'yakult']); }, 'Món giải khát mà không có đá, uống bị ấm.']
+  ];
+  // Tìm kết hợp kỳ quặc nặng nhất trong ly. Trả về null nếu không có.
+  function clash(ids) {
+    var set = {}; ids.forEach(function (i) { set[i] = 1; });
+    var grp = function (x) { return typeof x === 'string' ? withTag(x) : x; };
+    var has = function (i) { return !!set[i]; };
+    var liq = ids.filter(function (i, k) { return BY[i] && BY[i].kind === 'liquid' && ids.indexOf(i) === k; }).length;
+    var h = function () { for (var k = 0; k < arguments.length; k++) { if (!grp(arguments[k]).some(function (i) { return set[i]; })) return false; } return true; };
+    var cnt = function (t) { return grp(t).filter(function (i) { return set[i]; }).length; };
+    var n = Object.keys(set).length, hit = null;
+    CLASH.forEach(function (c) { if (c[1](h, n, cnt, has, liq) && (!hit || c[0] > hit.level)) hit = { level: c[0], note: c[2] }; });
+    if (hit) { hit.pen = CLASH_PEN[hit.level]; hit.label = CLASH_TEXT[hit.level]; }
+    return hit;
+  }
+  // Cặp nguyên liệu từng đi chung trong ít nhất một công thức thì coi là hợp nhau
+  var NEUTRAL = { da: 1, duong: 1, nuoc_loc: 1 };
+  var PAIRS = null;
+  function pairOk(a, b) {
+    if (!PAIRS) {
+      PAIRS = {};
+      RECIPES.forEach(function (r) { r.ings.forEach(function (x) { r.ings.forEach(function (y) { if (x !== y) PAIRS[x + '|' + y] = 1; }); }); });
+    }
+    return !!PAIRS[a + '|' + b];
+  }
+  // Độ hợp: tỉ lệ cặp nguyên liệu hợp nhau (bỏ qua đá, đường, nước lọc)
+  function harmony(ids) {
+    var u = ids.filter(function (i, k) { return !NEUTRAL[i] && ids.indexOf(i) === k; }), n = 0, ok = 0;
+    for (var a = 0; a < u.length; a++) for (var b = a + 1; b < u.length; b++) { n++; if (pairOk(u[a], u[b])) ok++; }
+    return n ? ok / n : 1;
+  }
+  // ids: nguyên liệu theo thứ tự cho vào; stirAt: số nguyên liệu trong ly lúc khuấy lần cuối (-1 nếu chưa khuấy); known: các món đã biết
+  function rate(ids, stirAt, known) {
+    var gs = ids.map(function (i) { return BY[i]; }).filter(Boolean), notes = [];
+    var hasLiquid = gs.some(function (g) { return g.kind === 'liquid'; });
+    // Thứ tự: tỉ lệ cặp nguyên liệu đúng trước sau
+    var rk = gs.map(pourRank).filter(function (r) { return r >= 0; }), pairs = 0, good = 0;
+    for (var a = 0; a < rk.length; a++) for (var b = a + 1; b < rk.length; b++) { if (rk[a] === rk[b]) continue; pairs++; if (rk[a] < rk[b]) good++; }
+    var order = pairs ? good / pairs : 1;
+    if (order < 1) notes.push(order < 0.5 ? 'Thứ tự rót bị ngược nhiều.' : 'Thứ tự rót còn lộn xộn một chút.');
+    // Khuấy: cần khuấy sau khi đã cho hết nước và vị
+    var lastMix = -1, mixN = 0;
+    ids.forEach(function (i, k) { var g = BY[i]; if (g && (g.kind === 'liquid' || g.kind === 'sweet')) { lastMix = k; mixN++; } });
+    var stir = 1;
+    if (mixN > 1) {
+      if (stirAt > lastMix) stir = 1;
+      else if (stirAt >= 0) { stir = 0.5; notes.push('Khuấy sớm quá, còn nguyên liệu cho vào sau.'); }
+      else { stir = 0; notes.push('Chưa khuấy cho đều.'); }
+    }
+    // Độ hợp chiếm phần lớn điểm: trộn bừa thì không thể ngon
+    var hop = harmony(ids);
+    if (hop < 1) notes.unshift(hop < 0.4 ? 'Các nguyên liệu không hợp nhau chút nào.' : hop < 0.75 ? 'Có vài nguyên liệu không hợp nhau.' : 'Có một nguyên liệu hơi lạc vị.');
+    var ngon = hasLiquid ? 10 + order * 15 + stir * 15 + hop * 60 : 10;
+    // Quá nhiều nước nền hoặc quá nhiều thứ trong một ly bị loãng vị
+    var bases = gs.filter(function (g) { return g.cat === 'nen' && g.kind === 'liquid' && !NEUTRAL[g.id]; }).length;
+    if (bases > 2) { ngon -= (bases - 2) * 12; notes.push('Quá nhiều loại nước nền trong một ly.'); }
+    if (gs.length > 7) { ngon -= (gs.length - 7) * 6; notes.push('Ly có quá nhiều thứ, vị bị lẫn.'); }
+    if (!hasLiquid) notes = ['Ly chưa có nước nền.'];
+    // Trang trí: đồ thêm (thạch, kem, lá...)
+    var deco = gs.filter(function (g) { return g.kind === 'bottom' || g.kind === 'top' || g.kind === 'garnish'; }).length;
+    var trang = [20, 65, 88, 100][Math.min(deco, 3)] - Math.max(0, deco - 3) * 8;
+    if (!deco) notes.push('Thêm topping hoặc lá trang trí cho ly đẹp hơn.');
+    // Độ chuẩn: giống công thức gần nhất đến đâu
+    var best = null, bj = 0;
+    RECIPES.forEach(function (r) {
+      var inter = r.ings.filter(function (i) { return ids.indexOf(i) >= 0; }).length;
+      var j = inter / (r.ings.length + ids.length - inter);
+      if (j > bj) { bj = j; best = r; }
+    });
+    var chuan = bj * 100, near = '';
+    if (best && bj >= 1) near = 'Đúng công thức ' + best.name + '.';
+    else if (best && bj >= 0.5) near = (known && known.indexOf(best.id) >= 0) ? 'Gần giống món ' + best.name + '.' : 'Gần giống một món chưa có trong sổ.';
+    // Kết hợp kỳ quặc: chỉ xét khi ly không đúng hẳn một công thức trong sổ
+    // (món gần giống một công thức vốn đã phá cách như Cà phê muối cũng được bỏ qua)
+    var bad = bj >= 1 ? null : clash(ids);
+    if (bad && best && bj >= 0.6) { var own = clash(best.ings); if (own && own.level >= bad.level) bad = null; }
+    if (bad) { ngon = bad.level >= 4 ? Math.min(ngon, 5) : ngon - bad.pen; notes.unshift(bad.label + ' ' + bad.note); }
+    if (near) notes.unshift(near);
+    var c = function (v) { return Math.max(0, Math.min(100, Math.round(v))); };
+    var res = { ngon: c(ngon), trang: c(trang), chuan: c(chuan), notes: notes, clash: bad ? bad.level : 0 };
+    res.tong = c((res.ngon + res.trang + res.chuan) / 3);
+    return res;
+  }
+
   // Khách
   var CUSTS = [
     { n: 'Cô Lan', skin: '#f2c9a0', hair: '#2b1d16', style: 1, shirt: '#e07a8f' },
@@ -396,7 +542,7 @@
     ING: ING, BY: BY, CATS: CATS, RECIPES: RECIPES, RBY: RBY, START_OWNED: START_OWNED, START_KNOWN: START_KNOWN,
     MAX_IN_CUP: MAX_IN_CUP, liqColor: liqColor, DAY_LEN: DAY_LEN, CUSTS: CUSTS, THANK: THANK,
     key: key, findRecipe: findRecipe, canMake: canMake, price: price, judge: judge, reward: reward,
-    customName: customName, mixColor: mixColor, newOrder: newOrder, freshState: freshState, fixState: fixState, pick: pick
+    customName: customName, rate: rate, harmony: harmony, CLASH: CLASH, clash: clash, TAGS: TAGS, withTag: withTag, mixColor: mixColor, newOrder: newOrder, freshState: freshState, fixState: fixState, pick: pick
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = PC; else root.PC = PC;
 })(this);
