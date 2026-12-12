@@ -586,6 +586,7 @@
           case 'stir': for (var k = 0; k < 4; k++) { hiss(t + k * 0.25, 0.22, 0.06, 1200, 2400, 4); tone(2600 + k * 90, t + k * 0.25 + 0.1, 0.1, 0.04); } break;
           case 'trash': hiss(t, 0.6, 0.14, 1600, 300, 2); break;
           case 'tap': tone(660, t, 0.06, 0.05, 'triangle'); break;
+          case 'page': hiss(t, 0.32, 0.07, 2600, 900, 0.8); hiss(t + 0.22, 0.2, 0.04, 1800, 700, 0.8); tone(196, t + 0.36, 0.12, 0.03, 'sine'); break;
           case 'no': tone(330, t, 0.12, 0.05, 'triangle'); tone(262, t + 0.08, 0.14, 0.05, 'triangle'); break;
           case 'bell': tone(1568, t, 0.9, 0.09); tone(2093, t + 0.02, 0.8, 0.05); tone(1568, t + 0.22, 0.9, 0.06); break;
           case 'serve': hiss(t, 0.3, 0.05, 700, 1500, 1); tone(784, t + 0.1, 0.3, 0.06); tone(1046, t + 0.2, 0.4, 0.06); break;
