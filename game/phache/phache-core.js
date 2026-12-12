@@ -205,7 +205,30 @@
     R('chanh_mo_am', 'Chanh mật ong ấm', ['nuoc_loc', 'nuoc_chanh', 'mat_ong'], 'Ly nước ấm chua nhẹ, ngọt mùi mật ong, uống buổi sáng.'),
     R('tac_mat_ong', 'Nước tắc mật ong', ['nuoc_loc', 'tac', 'mat_ong'], 'Nước ấm dịu cổ họng, chua thơm quả nhỏ màu cam.'),
     R('gung_mat_ong', 'Nước gừng mật ong', ['nuoc_loc', 'gung', 'mat_ong'], 'Nước ấm cay nhẹ, ngọt mật ong, không có trà.'),
-    R('chia_mat_ong', 'Nước hạt chia mật ong', ['nuoc_loc', 'hat_chia', 'mat_ong', 'da'], 'Nước mát ngọt nhẹ, đầy những hạt nhỏ li ti nở tròn.')
+    R('chia_mat_ong', 'Nước hạt chia mật ong', ['nuoc_loc', 'hat_chia', 'mat_ong', 'da'], 'Nước mát ngọt nhẹ, đầy những hạt nhỏ li ti nở tròn.'),
+    R('tra_den_cheese', 'Hồng trà kem phô mai', ['tra_den', 'duong', 'cheese', 'da'], 'Trà màu hổ phách, trên mặt phủ lớp kem mằn mặn béo ngậy.'),
+    R('tra_xanh_cheese', 'Trà xanh kem phô mai', ['tra_xanh', 'duong', 'cheese', 'da'], 'Trà xanh thanh mát, phủ một lớp kem béo hơi mặn.'),
+    R('tra_xoai_cheese', 'Trà xoài kem phô mai', ['tra_xanh', 'xoai', 'duong', 'cheese', 'da'], 'Trà xanh với quả vàng thơm, trên có lớp kem mằn mặn.'),
+    R('hong_tra_tac', 'Hồng trà tắc', ['tra_den', 'tac', 'duong', 'da'], 'Trà hổ phách chua nhẹ, có quả nhỏ màu cam.'),
+    R('tra_tac_sa', 'Trà tắc sả', ['tra_xanh', 'sa', 'tac', 'duong', 'da'], 'Trà xanh chua thơm, có mùi cỏ thơm thơm.'),
+    R('tra_dua_hau', 'Trà dưa hấu', ['tra_xanh', 'dua_hau', 'duong', 'da'], 'Trà mát hồng hồng, ngọt vị quả đỏ mọng nước mùa hè.'),
+    R('tra_vq', 'Trà việt quất', ['tra_xanh', 'viet_quat', 'duong', 'da'], 'Trà xanh pha màu tím sẫm của quả mọng nhỏ xíu.'),
+    R('tra_dao_chia', 'Trà đào hạt chia', ['tra_den', 'dao', 'hat_chia', 'duong', 'da'], 'Trà đào hổ phách, đầy hạt nhỏ li ti nở tròn.'),
+    R('tra_vai_nd', 'Trà vải nha đam', ['tra_den', 'vai', 'nha_dam', 'duong', 'da'], 'Trà có quả trắng ngọt thơm, thêm miếng trong veo giòn giòn.'),
+    R('sua_khoai_tc', 'Sữa tươi khoai môn trân châu', ['sua_tuoi', 'khoai_mon', 'tran_chau', 'duong', 'da'], 'Sữa tím nhạt bùi bùi, dưới đáy có hạt dai dai.'),
+    R('yakult_cd', 'Yakult chanh dây', ['yakult', 'chanh_day', 'da'], 'Sữa chua uống chai nhỏ pha quả nhiều hạt, chua chua ngọt ngọt.'),
+    R('yakult_vq', 'Yakult việt quất', ['yakult', 'viet_quat', 'da'], 'Sữa chua uống chai nhỏ với quả mọng tím sẫm.'),
+    R('soda_yakult_dau', 'Soda Yakult dâu', ['soda', 'yakult', 'dau', 'da'], 'Nước có ga hồng hồng, béo nhẹ vị sữa chua uống.'),
+    R('sua_chua_man', 'Sữa chua mận', ['sua_chua', 'man', 'sua_dac', 'da'], 'Sữa chua mát lạnh, chua ngọt màu đỏ tím của quả mọng.'),
+    R('sua_chua_cd', 'Sữa chua chanh dây', ['sua_chua', 'chanh_day', 'sua_dac', 'da'], 'Sữa chua chua béo, thơm quả nhiều hạt.'),
+    R('st_dau_xanh', 'Sinh tố đậu xanh cốt dừa', ['dau_xanh', 'cot_dua', 'sua_dac', 'da'], 'Sinh tố bùi bùi hạt vàng, béo thơm cốt dừa.'),
+    R('st_dua', 'Sinh tố dứa', ['dua', 'sua_dac', 'sua_tuoi', 'da'], 'Sinh tố vàng nhạt, chua ngọt thơm quả có mắt.'),
+    R('cf_sua_tuoi', 'Cà phê sữa tươi', ['ca_phe', 'sua_tuoi', 'da'], 'Cà phê pha sữa tươi chứ không phải sữa đặc, có đá.'),
+    R('cacao_cot_dua', 'Ca cao cốt dừa', ['ca_cao', 'cot_dua', 'sua_dac', 'da'], 'Ca cao đậm béo, thơm mùi dừa, uống lạnh.'),
+    R('mia_sau_rieng', 'Nước mía sầu riêng', ['nuoc_mia', 'sau_rieng', 'da'], 'Nước mía ngọt mát, thơm nồng mùi quả nhiều gai.'),
+    R('mia_cot_dua', 'Nước mía cốt dừa', ['nuoc_mia', 'cot_dua', 'da'], 'Nước mía béo thơm mùi dừa.'),
+    R('dua_chia', 'Nước dừa hạt chia', ['nuoc_dua', 'hat_chia', 'da'], 'Nước dừa mát với hạt nhỏ li ti nở tròn.'),
+    R('da_me_xm', 'Đá me xí muội', ['me', 'xi_muoi', 'duong', 'da'], 'Nước chua chua nâu nâu, mằn mặn quả khô dưới đáy.')
   ];
   var RBY = {};
   RECIPES.forEach(function (r) { RBY[r.id] = r; });
