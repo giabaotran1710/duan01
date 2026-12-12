@@ -364,6 +364,22 @@
     if (hit) { hit.pen = CLASH_PEN[hit.level]; hit.label = CLASH_TEXT[hit.level]; }
     return hit;
   }
+  // Cặp nguyên liệu từng đi chung trong ít nhất một công thức thì coi là hợp nhau
+  var NEUTRAL = { da: 1, duong: 1, nuoc_loc: 1 };
+  var PAIRS = null;
+  function pairOk(a, b) {
+    if (!PAIRS) {
+      PAIRS = {};
+      RECIPES.forEach(function (r) { r.ings.forEach(function (x) { r.ings.forEach(function (y) { if (x !== y) PAIRS[x + '|' + y] = 1; }); }); });
+    }
+    return !!PAIRS[a + '|' + b];
+  }
+  // Độ hợp: tỉ lệ cặp nguyên liệu hợp nhau (bỏ qua đá, đường, nước lọc)
+  function harmony(ids) {
+    var u = ids.filter(function (i, k) { return !NEUTRAL[i] && ids.indexOf(i) === k; }), n = 0, ok = 0;
+    for (var a = 0; a < u.length; a++) for (var b = a + 1; b < u.length; b++) { n++; if (pairOk(u[a], u[b])) ok++; }
+    return n ? ok / n : 1;
+  }
   // ids: nguyên liệu theo thứ tự cho vào; stirAt: số nguyên liệu trong ly lúc khuấy lần cuối (-1 nếu chưa khuấy); known: các món đã biết
   function rate(ids, stirAt, known) {
     var gs = ids.map(function (i) { return BY[i]; }).filter(Boolean), notes = [];
@@ -382,7 +398,14 @@
       else if (stirAt >= 0) { stir = 0.5; notes.push('Khuấy sớm quá, còn nguyên liệu cho vào sau.'); }
       else { stir = 0; notes.push('Chưa khuấy cho đều.'); }
     }
-    var ngon = hasLiquid ? 20 + order * 50 + stir * 30 : 10;
+    // Độ hợp chiếm phần lớn điểm: trộn bừa thì không thể ngon
+    var hop = harmony(ids);
+    if (hop < 1) notes.unshift(hop < 0.4 ? 'Các nguyên liệu không hợp nhau chút nào.' : hop < 0.75 ? 'Có vài nguyên liệu không hợp nhau.' : 'Có một nguyên liệu hơi lạc vị.');
+    var ngon = hasLiquid ? 10 + order * 15 + stir * 15 + hop * 60 : 10;
+    // Quá nhiều nước nền hoặc quá nhiều thứ trong một ly bị loãng vị
+    var bases = gs.filter(function (g) { return g.cat === 'nen' && g.kind === 'liquid' && !NEUTRAL[g.id]; }).length;
+    if (bases > 2) { ngon -= (bases - 2) * 12; notes.push('Quá nhiều loại nước nền trong một ly.'); }
+    if (gs.length > 7) { ngon -= (gs.length - 7) * 6; notes.push('Ly có quá nhiều thứ, vị bị lẫn.'); }
     if (!hasLiquid) notes = ['Ly chưa có nước nền.'];
     // Trang trí: đồ thêm (thạch, kem, lá...)
     var deco = gs.filter(function (g) { return g.kind === 'bottom' || g.kind === 'top' || g.kind === 'garnish'; }).length;
@@ -500,7 +523,7 @@
     ING: ING, BY: BY, CATS: CATS, RECIPES: RECIPES, RBY: RBY, START_OWNED: START_OWNED, START_KNOWN: START_KNOWN,
     MAX_IN_CUP: MAX_IN_CUP, liqColor: liqColor, DAY_LEN: DAY_LEN, CUSTS: CUSTS, THANK: THANK,
     key: key, findRecipe: findRecipe, canMake: canMake, price: price, judge: judge, reward: reward,
-    customName: customName, rate: rate, CLASH: CLASH, clash: clash, TAGS: TAGS, withTag: withTag, mixColor: mixColor, newOrder: newOrder, freshState: freshState, fixState: fixState, pick: pick
+    customName: customName, rate: rate, harmony: harmony, CLASH: CLASH, clash: clash, TAGS: TAGS, withTag: withTag, mixColor: mixColor, newOrder: newOrder, freshState: freshState, fixState: fixState, pick: pick
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = PC; else root.PC = PC;
 })(this);
