@@ -212,14 +212,14 @@
     return !!r && canMake(r, st.owned);
   }
   function freshState() {
-    return { v: 1, xu: 0, day: 1, served: 0, inDay: 0, dayXu: 0, dayStars: 0, owned: START_OWNED.slice(), known: START_KNOWN.slice(), made: {}, total: 0, snd: 1, mus: 1, seenHelp: 0, dayNew: [], order: null };
+    return { v: 1, xu: 0, day: 1, served: 0, inDay: 0, dayXu: 0, dayStars: 0, owned: ING.map(function (g) { return g.id; }), known: START_KNOWN.slice(), made: {}, total: 0, snd: 1, mus: 1, seenHelp: 0, dayNew: [], order: null };
   }
   function fixState(s) {
     var f = freshState();
     if (!s || typeof s !== 'object') return f;
     Object.keys(f).forEach(function (k) { if (k === 'order') return; if (typeof s[k] !== typeof f[k] || (Array.isArray(f[k]) && !Array.isArray(s[k]))) s[k] = f[k]; });
     s.owned = s.owned.filter(function (i) { return BY[i]; });
-    START_OWNED.forEach(function (i) { if (s.owned.indexOf(i) < 0) s.owned.push(i); });
+    ING.forEach(function (g) { if (s.owned.indexOf(g.id) < 0) s.owned.push(g.id); }); // mọi nguyên liệu mở sẵn
     s.known = s.known.filter(function (i) { return RBY[i]; });
     START_KNOWN.forEach(function (i) { if (s.known.indexOf(i) < 0) s.known.push(i); });
     ['xu', 'day', 'served', 'inDay', 'dayXu', 'dayStars', 'total'].forEach(function (k) { s[k] = Math.max(0, Math.floor(+s[k]) || 0); });
