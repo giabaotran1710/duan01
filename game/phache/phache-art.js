@@ -521,9 +521,10 @@
       lift += 5;
     }
     if (this.extras.hat_chia) {
-      var e9 = this.extras.hat_chia.t;
+      var e9 = this.extras.hat_chia.t, low9 = BOT - 4 - lift, span9 = Math.max(4, Math.min(34, low9 - (surf + 5)));
       for (var q9 = 0; q9 < 46; q9++) {
-        var x9 = 24 + (q9 * 37 + 11) % 52 + Math.sin(this.seed * 3 + q9) * 2, y9 = BOT - 4 - (q9 % 9) * 4.2 - lift - (1 - e9) * (80 - q9 * 1.4);
+        var h9 = Math.abs(Math.sin(q9 * 12.9898 + 4.1) * 43758.5453) % 1, v9 = Math.abs(Math.sin(q9 * 78.233 + 1.7) * 24634.6345) % 1;
+        var x9 = 29 + h9 * 42, y9 = low9 - v9 * span9 - (1 - e9) * (80 - q9 * 1.4);
         if (this.stir > 0) { x9 += Math.sin(t * 5 + q9) * 2; y9 += Math.cos(t * 4 + q9) * 2; }
         var yy9 = Math.min(y9, BOT - 4);
         c.fillStyle = 'rgba(230,236,240,.45)'; c.beginPath(); c.arc(x9, yy9, 2.3, 0, 7); c.fill();
