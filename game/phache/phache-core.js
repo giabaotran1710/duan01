@@ -306,6 +306,60 @@
     return rgb2hex(m.map(function (v) { return avg + (v - avg) * 1.35; }));
   }
 
+  // ===== Chấm điểm ở Pha thử (thang 100 mỗi mục) =====
+  // Thứ tự rót: nền → nước quả → vị ngọt/mặn → nước có ga → đá → đồ trang trí. Thạch, trân châu... cho lúc nào cũng được.
+  function pourRank(g) {
+    if (g.kind === 'bottom') return -1;
+    if (g.kind === 'ice') return 4;
+    if (g.kind === 'top' || g.kind === 'garnish') return 5;
+    return { nen: 0, qua: 1, vi: 2, ga: 3 }[g.cat] == null ? 2 : { nen: 0, qua: 1, vi: 2, ga: 3 }[g.cat];
+  }
+  // Kết hợp kỳ quặc bị trừ điểm độ ngon: [[nguyên liệu, nguyên liệu], điểm trừ, lời nhận xét]. Sẽ bổ sung sau.
+  var CLASH = [];
+  // ids: nguyên liệu theo thứ tự cho vào; stirAt: số nguyên liệu trong ly lúc khuấy lần cuối (-1 nếu chưa khuấy); known: các món đã biết
+  function rate(ids, stirAt, known) {
+    var gs = ids.map(function (i) { return BY[i]; }).filter(Boolean), notes = [];
+    var hasLiquid = gs.some(function (g) { return g.kind === 'liquid'; });
+    // Thứ tự: tỉ lệ cặp nguyên liệu đúng trước sau
+    var rk = gs.map(pourRank).filter(function (r) { return r >= 0; }), pairs = 0, good = 0;
+    for (var a = 0; a < rk.length; a++) for (var b = a + 1; b < rk.length; b++) { if (rk[a] === rk[b]) continue; pairs++; if (rk[a] < rk[b]) good++; }
+    var order = pairs ? good / pairs : 1;
+    if (order < 1) notes.push(order < 0.5 ? 'Thứ tự rót bị ngược nhiều.' : 'Thứ tự rót còn lộn xộn một chút.');
+    // Khuấy: cần khuấy sau khi đã cho hết nước và vị
+    var lastMix = -1, mixN = 0;
+    ids.forEach(function (i, k) { var g = BY[i]; if (g && (g.kind === 'liquid' || g.kind === 'sweet')) { lastMix = k; mixN++; } });
+    var stir = 1;
+    if (mixN > 1) {
+      if (stirAt > lastMix) stir = 1;
+      else if (stirAt >= 0) { stir = 0.5; notes.push('Khuấy sớm quá, còn nguyên liệu cho vào sau.'); }
+      else { stir = 0; notes.push('Chưa khuấy cho đều.'); }
+    }
+    var ngon = hasLiquid ? 20 + order * 50 + stir * 30 : 10;
+    if (!hasLiquid) notes = ['Ly chưa có nước nền.'];
+    CLASH.forEach(function (c) {
+      if (ids.indexOf(c[0][0]) >= 0 && ids.indexOf(c[0][1]) >= 0) { ngon -= c[1]; if (c[2]) notes.push(c[2]); }
+    });
+    // Trang trí: đồ thêm (thạch, kem, lá...)
+    var deco = gs.filter(function (g) { return g.kind === 'bottom' || g.kind === 'top' || g.kind === 'garnish'; }).length;
+    var trang = [20, 65, 88, 100][Math.min(deco, 3)] - Math.max(0, deco - 3) * 8;
+    if (!deco) notes.push('Thêm topping hoặc lá trang trí cho ly đẹp hơn.');
+    // Độ chuẩn: giống công thức gần nhất đến đâu
+    var best = null, bj = 0;
+    RECIPES.forEach(function (r) {
+      var inter = r.ings.filter(function (i) { return ids.indexOf(i) >= 0; }).length;
+      var j = inter / (r.ings.length + ids.length - inter);
+      if (j > bj) { bj = j; best = r; }
+    });
+    var chuan = bj * 100, near = '';
+    if (best && bj >= 1) near = 'Đúng công thức ' + best.name + '.';
+    else if (best && bj >= 0.5) near = (known && known.indexOf(best.id) >= 0) ? 'Gần giống món ' + best.name + '.' : 'Gần giống một món chưa có trong sổ.';
+    if (near) notes.unshift(near);
+    var c = function (v) { return Math.max(0, Math.min(100, Math.round(v))); };
+    var res = { ngon: c(ngon), trang: c(trang), chuan: c(chuan), notes: notes };
+    res.tong = c((res.ngon + res.trang + res.chuan) / 3);
+    return res;
+  }
+
   // Khách
   var CUSTS = [
     { n: 'Cô Lan', skin: '#f2c9a0', hair: '#2b1d16', style: 1, shirt: '#e07a8f' },
@@ -396,7 +450,7 @@
     ING: ING, BY: BY, CATS: CATS, RECIPES: RECIPES, RBY: RBY, START_OWNED: START_OWNED, START_KNOWN: START_KNOWN,
     MAX_IN_CUP: MAX_IN_CUP, liqColor: liqColor, DAY_LEN: DAY_LEN, CUSTS: CUSTS, THANK: THANK,
     key: key, findRecipe: findRecipe, canMake: canMake, price: price, judge: judge, reward: reward,
-    customName: customName, mixColor: mixColor, newOrder: newOrder, freshState: freshState, fixState: fixState, pick: pick
+    customName: customName, rate: rate, CLASH: CLASH, mixColor: mixColor, newOrder: newOrder, freshState: freshState, fixState: fixState, pick: pick
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = PC; else root.PC = PC;
 })(this);

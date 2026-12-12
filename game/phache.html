@@ -89,7 +89,21 @@ svg{display:block}
 
 /* ===== Ly ===== */
 .bench{position:relative;flex:0 0 auto;height:clamp(168px,29vh,270px);background:linear-gradient(#f3d7b0,#f8e7cd);border-top:1px solid rgba(255,255,255,.6)}
-.bench canvas{position:absolute;inset:0;width:100%;height:100%}
+.bench canvas{position:absolute;inset:0;width:100%;height:100%;transition:transform .5s cubic-bezier(.3,1.2,.5,1)}
+.bench.rating canvas{transform:translateX(-25%)}
+.bench.rating .chips{opacity:0;pointer-events:none}
+.rate{position:absolute;right:10px;top:8px;bottom:8px;width:min(50%,250px);background:rgba(255,255,255,.92);border-radius:16px;box-shadow:0 6px 16px rgba(74,47,34,.16);padding:8px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;z-index:4;animation:rateIn .45s .15s both cubic-bezier(.3,1.2,.5,1)}
+@keyframes rateIn{from{opacity:0;transform:translateX(30px)}}
+.rFoot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rFoot span{font:800 13px/1 var(--body);color:var(--ink2);white-space:nowrap}
+.rFoot i{font:800 24px/1 var(--head);font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}
+.rRow{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:12.5px;font-weight:700;row-gap:3px}
+.rRow i{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
+.rBar{grid-column:span 2;height:8px;border-radius:9px;background:rgba(74,47,34,.1);overflow:hidden}
+.rBar b{display:block;height:100%;width:0;border-radius:9px;background:var(--pink)}
+.r2 .rBar b{background:var(--gold)}.r3 .rBar b{background:var(--mint)}
+.rNext{min-height:34px;padding:0 14px;border-radius:12px;background:var(--mint);color:#fff;font-weight:800;font-size:14px;box-shadow:0 3px 0 var(--mint2)}
+.rNext:active{transform:translateY(2px)}
 .chips{position:absolute;left:6px;right:6px;bottom:6px;display:flex;justify-content:center;flex-wrap:wrap;gap:4px;pointer-events:none}
 .chips button{pointer-events:auto;display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;padding:2px 8px 2px 3px;font-size:12px;font-weight:700;animation:pop .3s both}
 .chips button svg{width:18px;height:18px}
@@ -249,6 +263,12 @@ svg{display:block}
     <canvas id="cup" aria-label="Ly nước"></canvas>
     <div class="chips" id="chips"></div>
     <div class="toast" id="toast"></div>
+    <div class="rate" id="rate" hidden aria-live="polite">
+      <div class="rRow r1"><span>Độ ngon</span><i>0</i><div class="rBar"><b></b></div></div>
+      <div class="rRow r2"><span>Trang trí</span><i>0</i><div class="rBar"><b></b></div></div>
+      <div class="rRow r3"><span>Độ chuẩn</span><i>0</i><div class="rBar"><b></b></div></div>
+      <div class="rFoot"><span>Tổng <i id="rTot">0</i></span><button class="rNext" id="bRateNext">Pha tiếp</button></div>
+    </div>
   </section>
 
   <div class="actions">
@@ -326,8 +346,8 @@ svg{display:block}
     <button class="btn main" id="bDisc">Tuyệt!</button></div></div>
 </div>
 
-<script src="phache/phache-core.js?v=20261212i"></script>
-<script src="phache/phache-art.js?v=20261212i"></script>
+<script src="phache/phache-core.js?v=20261212j"></script>
+<script src="phache/phache-art.js?v=20261212j"></script>
 <script>
 (function () {
   'use strict';
@@ -462,18 +482,19 @@ svg{display:block}
   var SOUND = { liquid: 'pour', sweet: 'sweet', ice: 'ice', bottom: 'plop', top: 'cream', garnish: 'leaf' };
   function toggleIng(id) {
     if (lock || !PC.BY[id] || st.owned.indexOf(id) < 0) return;
-    if (cup.has(id)) { cup.remove(id); Snd.play('tap'); }
+    if (cup.has(id)) { if (cup.ids.indexOf(id) < stirAt) stirAt--; cup.remove(id); Snd.play('tap'); }
     else {
       if (cup.ids.length >= PC.MAX_IN_CUP) { toast('Ly đầy rồi, tối đa ' + PC.MAX_IN_CUP + ' thứ.'); Snd.play('no'); return; }
       cup.add(id); Snd.play(SOUND[PC.BY[id].kind], cup.layers.length); vibrate(8);
     }
     redraw();
   }
-  $('bTrash').onclick = function () { if (lock || !cup.ids.length) return; cup.reset(); Snd.play('trash'); redraw(); };
+  var stirAt = -1; // số nguyên liệu trong ly lúc khuấy lần cuối, để chấm điểm khuấy ở Pha thử
+  $('bTrash').onclick = function () { if (lock || !cup.ids.length) return; cup.reset(); stirAt = -1; Snd.play('trash'); redraw(); };
   $('bStir').onclick = function () {
     if (lock) return;
     if (!cup.layers.length) { toast('Chưa có nước để khuấy.'); return; }
-    cup.doStir(); Snd.play('stir'); vibrate([10, 60, 10, 60, 10]);
+    cup.doStir(); stirAt = cup.ids.length; Snd.play('stir'); vibrate([10, 60, 10, 60, 10]);
   };
   var tT = null;
   function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(function () { t.classList.remove('on'); }, 1900); }
@@ -534,7 +555,7 @@ svg{display:block}
       if (res.made) st.made[res.made.id] = (st.made[res.made.id] || 0) + 1;
       var fresh = res.made && learn(res.made.id);
       st.order = null; save();
-      cup.reset(); redraw(); lock = true; syncButtons(); hud(); setSky();
+      cup.reset(); stirAt = -1; redraw(); lock = true; syncButtons(); hud(); setSky();
       var next = function () {
         setTimeout(function () {
           $('cust').classList.add('leave'); $('bubble').classList.add('hide');
@@ -551,21 +572,42 @@ svg{display:block}
     if (lock) return;
     if (!cup.ids.length) { toast('Ly còn trống.'); return; }
     lock = true; syncButtons();
-    var ids = cup.ids.slice(), r = PC.findRecipe(ids);
+    var ids = cup.ids.slice(), r = PC.findRecipe(ids), res = PC.rate(ids, stirAt, st.known), isNew = false;
+    if (r) { st.made[r.id] = (st.made[r.id] || 0) + 1; isNew = learn(r.id); save(); hud(); }
     Snd.play('serve');
-    flyCup(function () {
-      cup.reset(); redraw(); lock = true; syncButtons();
+    // Ly dịch sang trái, bảng điểm hiện bên phải, thanh điểm chạy dần lên
+    $('bench').classList.add('rating');
+    var box = $('rate'); box.hidden = false;
+    var rows = box.querySelectorAll('.rRow'), vals = [res.ngon, res.trang, res.chuan];
+    rows.forEach(function (row) { row.querySelector('i').textContent = '0'; row.querySelector('b').style.width = '0'; });
+    $('rTot').textContent = '0';
+    var t0 = performance.now() + (reduced ? 0 : 450), dur = reduced ? 1 : 1100, gap = reduced ? 0 : 260;
+    (function f(now) {
+      var doneAll = true;
+      vals.forEach(function (v, k) {
+        var p = Math.max(0, Math.min(1, (now - t0 - k * gap) / dur)), e = 1 - Math.pow(1 - p, 3);
+        rows[k].querySelector('i').textContent = Math.round(v * e);
+        rows[k].querySelector('b').style.width = (v * e) + '%';
+        if (p < 1) doneAll = false;
+      });
+      var pt = Math.max(0, Math.min(1, (now - t0 - 3 * gap) / dur));
+      $('rTot').textContent = Math.round(res.tong * (1 - Math.pow(1 - pt, 3)));
+      if (!doneAll || pt < 1) requestAnimationFrame(f);
+      else Snd.play('star', res.tong >= 85 ? 3 : res.tong >= 65 ? 2 : res.tong >= 45 ? 1 : 0);
+    })(performance.now());
+    var h = '<div class="who">Mèo Mướp</div>';
+    h += r ? (isNew ? '<p>Món mới: <b>' + esc(r.name) + '</b>!</p>' : '<p>Đây là món <b>' + esc(r.name) + '</b>, sổ đã có rồi.</p>')
+      : '<p>Món tự chế: <b>' + esc(PC.customName(ids)) + '</b>.</p>';
+    var tips = res.notes.filter(function (n) { return !/^Đúng công thức/.test(n); }).slice(0, 2);
+    if (tips.length) h += '<p style="font-size:13px">' + tips.map(esc).join(' ') + '</p>';
+    bubble(h);
+    $('bRateNext').onclick = function () {
+      Snd.play('tap');
+      box.hidden = true; $('bench').classList.remove('rating');
+      cup.reset(); stirAt = -1; redraw(); lock = true; syncButtons();
       var done = function () { lock = false; syncButtons(); hud(); labBubble(); };
-      if (r) {
-        st.made[r.id] = (st.made[r.id] || 0) + 1;
-        if (learn(r.id)) { hud(); setTimeout(function () { discover(r, done); }, 300); return; }
-        save(); bubble('<div class="who">Mèo Mướp</div><p>Ngon! Đây là món <b>' + esc(r.name) + '</b>, sổ đã có rồi.</p>'); Snd.play('star', 2);
-      } else {
-        bubble('<div class="who">Mèo Mướp</div><p>Món tự chế: <b>' + esc(PC.customName(ids)) + '</b>. Chưa giống công thức nào trong sổ, thử đổi một chút xem.</p>');
-        Snd.play('star', 0);
-      }
-      setTimeout(done, reduced ? 200 : 2200);
-    });
+      if (isNew) discover(r, done); else done();
+    };
   }
   function labBubble() {
     var left = PC.RECIPES.filter(function (r) { return st.known.indexOf(r.id) < 0 && PC.canMake(r, st.owned); });
@@ -595,13 +637,13 @@ svg{display:block}
     l.innerHTML = h + h + h + h;
   });
   function showMenu() {
-    mode = 'menu'; $('menu').hidden = false;
+    mode = 'menu'; $('menu').hidden = false; $('rate').hidden = true; $('bench').classList.remove('rating');
     $('openSub').textContent = 'Ngày ' + st.day + (st.inDay ? ' · khách ' + (st.inDay + 1) + '/' + PC.DAY_LEN : '');
     $('bookSub').textContent = st.known.length + '/' + PC.RECIPES.length + ' món';
     syncToggles();
   }
   function enterPlay() {
-    $('menu').hidden = true; cup.reset(); lock = true; tab = 'nen';
+    $('menu').hidden = true; cup.reset(); stirAt = -1; lock = true; tab = 'nen';
     $('bubble').classList.add('hide'); $('bubble').innerHTML = '';
     hud(); setSky(); redraw(); resize();
   }
