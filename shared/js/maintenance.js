@@ -478,3 +478,27 @@
     window.addEventListener('pageshow', function (e) { if (e.persisted) check(false); });   // quay lại bằng nút Back (trang lấy từ bộ nhớ)
   })();
 })();
+
+/* Toàn màn hình tự động cho mọi game (chỉ trang có data-game, trang chủ không bị ảnh hưởng).
+ * Trình duyệt chỉ cho vào toàn màn hình khi người chơi chạm/bấm, nên lần chạm đầu tiên trong game sẽ bật toàn màn hình;
+ * nếu người chơi thoát ra (nút Back, Esc) thì lần chạm kế tiếp lại bật lại.
+ * Máy không hỗ trợ (iPhone) hoặc đã mở dạng ứng dụng (thêm vào màn hình chính) thì bỏ qua. */
+(function () {
+  'use strict';
+  var me = document.currentScript;
+  if (!me || !me.hasAttribute('data-game')) return;
+  var el = document.documentElement;
+  var req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req) return;
+  try { if (window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) return; } catch (e) {}
+  function inFs() { return document.fullscreenElement || document.webkitFullscreenElement; }
+  function go(e) {
+    if (inFs()) return;
+    // chỉ các sự kiện trình duyệt coi là "người dùng chủ động" mới được phép
+    if (e.type === 'pointerdown' && e.pointerType !== 'mouse') return;
+    if (e.type === 'pointerup' && e.pointerType === 'mouse') return;
+    if (e.type === 'keydown' && (e.key === 'Escape' || e.key === 'F11' || e.ctrlKey || e.metaKey || e.altKey)) return;
+    try { var p = req.call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(function () {}); } catch (err) {}
+  }
+  ['pointerdown', 'pointerup', 'touchend', 'keydown'].forEach(function (t) { document.addEventListener(t, go, true); });
+})();
