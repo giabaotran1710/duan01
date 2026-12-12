@@ -61,6 +61,7 @@
     ngare: ['tiles', '#2c3a26', '#a8703f', '#ffd76a'],
     nhaccong: ['curtain', '#2a0f14', '#8c1d27', '#e9bf6a'],
     luavit: ['tiles', '#4b8429', '#e9c77a', '#e0482f'],
+    phache: ['tiles', '#4a2f22', '#4fb89a', '#ff8fa3'],
     vodaithe: ['curtain', '#0c0f15', '#7d2418', '#f2c14e'],
     thongthai: ['blinds', '#0d2320', '#1c3b4f', '#f4c04e'],
     demsao: ['iris', '#020617', '#312e81', '#fde68a'],

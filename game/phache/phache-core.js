@@ -1,0 +1,290 @@
+/* Pha chế thức uống: dữ liệu nguyên liệu, công thức, khách và luật chấm (không đụng tới giao diện).
+   Chạy được cả trong trình duyệt (window.PC) lẫn Node (require) để kiểm tra tự động. */
+(function (root) {
+  'use strict';
+
+  // kind: liquid (rót vào ly), sweet (tan vào nước), ice, bottom (nằm đáy: trân châu, thạch), top (kem phủ trên), garnish (trang trí miệng ly)
+  // amt: lượng nước khi rót (để trộn màu); cost: giá mua ở chợ (0 = có sẵn)
+  var ING = [
+    { id: 'tra_xanh',   name: 'Trà xanh',   cat: 'nen',  kind: 'liquid', color: '#a9c95f', amt: 3,   cost: 0 },
+    { id: 'ca_phe',     name: 'Cà phê',     cat: 'nen',  kind: 'liquid', color: '#4a2812', amt: 2,   cost: 0 },
+    { id: 'sua_tuoi',   name: 'Sữa tươi',   cat: 'nen',  kind: 'liquid', color: '#f6f2e8', amt: 3,   cost: 0 },
+    { id: 'nuoc_cam',   name: 'Nước cam',   cat: 'nen',  kind: 'liquid', color: '#f7941d', amt: 3,   cost: 0 },
+    { id: 'nuoc_chanh', name: 'Nước chanh', cat: 'nen',  kind: 'liquid', color: '#e4ec8c', amt: 2.6, cost: 0 },
+    { id: 'tra_den',    name: 'Hồng trà',   cat: 'nen',  kind: 'liquid', color: '#b5541f', amt: 3,   cost: 20 },
+    { id: 'nuoc_dua',   name: 'Nước dừa',   cat: 'nen',  kind: 'liquid', color: '#eef1dc', amt: 3,   cost: 25 },
+    { id: 'ca_cao',     name: 'Ca cao',     cat: 'nen',  kind: 'liquid', color: '#6a3b24', amt: 2.6, cost: 30 },
+    { id: 'sua_chua',   name: 'Sữa chua',   cat: 'nen',  kind: 'liquid', color: '#fbf5ea', amt: 3,   cost: 35 },
+    { id: 'dau',        name: 'Dâu tây',    cat: 'qua',  kind: 'liquid', color: '#e2344f', amt: 2.2, cost: 35 },
+    { id: 'dua_hau',    name: 'Dưa hấu',    cat: 'qua',  kind: 'liquid', color: '#ff5b6b', amt: 3,   cost: 30 },
+    { id: 'bac_ha',     name: 'Bạc hà',     cat: 'qua',  kind: 'garnish', color: '#3fae5a', cost: 25 },
+    { id: 'gung',       name: 'Gừng',       cat: 'qua',  kind: 'garnish', color: '#e3c06a', cost: 25 },
+    { id: 'sa',         name: 'Sả',         cat: 'qua',  kind: 'garnish', color: '#c4d67a', cost: 30 },
+    { id: 'dao',        name: 'Đào',        cat: 'qua',  kind: 'garnish', color: '#ffb27a', cost: 40 },
+    { id: 'duong',      name: 'Đường',      cat: 'vi',   kind: 'sweet',  color: '#ffffff', cost: 0 },
+    { id: 'sua_dac',    name: 'Sữa đặc',    cat: 'vi',   kind: 'liquid', color: '#f1dfb4', amt: 1.2, cost: 0 },
+    { id: 'mat_ong',    name: 'Mật ong',    cat: 'vi',   kind: 'liquid', color: '#e9a31a', amt: 0.9, cost: 20 },
+    { id: 'muoi',       name: 'Muối',       cat: 'vi',   kind: 'sweet',  color: '#e9eef2', cost: 20 },
+    { id: 'da',         name: 'Đá',         cat: 'them', kind: 'ice',    color: '#dff4ff', cost: 0 },
+    { id: 'tran_chau',  name: 'Trân châu',  cat: 'them', kind: 'bottom', color: '#2c1a12', cost: 35 },
+    { id: 'thach',      name: 'Thạch dừa',  cat: 'them', kind: 'bottom', color: '#f3f1e2', cost: 35 },
+    { id: 'kem',        name: 'Kem tươi',   cat: 'them', kind: 'top',    color: '#fffaf0', cost: 35 },
+    // thêm 12/12: nguyên liệu từ các món phổ biến ở quán nước Việt Nam
+    { id: 'matcha',     name: 'Matcha',     cat: 'nen',  kind: 'liquid', color: '#7fae3c', amt: 2.4, cost: 0 },
+    { id: 'rau_ma',     name: 'Rau má',     cat: 'nen',  kind: 'liquid', color: '#5c9e3f', amt: 3,   cost: 0 },
+    { id: 'nuoc_mia',   name: 'Nước mía',   cat: 'nen',  kind: 'liquid', color: '#dcd28c', amt: 3,   cost: 0 },
+    { id: 'cot_dua',    name: 'Cốt dừa',    cat: 'nen',  kind: 'liquid', color: '#fbf7ec', amt: 1.6, cost: 0 },
+    { id: 'bo',         name: 'Bơ',         cat: 'qua',  kind: 'liquid', color: '#b5cf6a', amt: 2.6, cost: 0 },
+    { id: 'xoai',       name: 'Xoài',       cat: 'qua',  kind: 'liquid', color: '#ffb81f', amt: 2.6, cost: 0 },
+    { id: 'chanh_day',  name: 'Chanh dây',  cat: 'qua',  kind: 'liquid', color: '#f3b52f', amt: 2,   cost: 0 },
+    { id: 'tac',        name: 'Tắc',        cat: 'qua',  kind: 'liquid', color: '#ffa733', amt: 1.6, cost: 0 },
+    { id: 'me',         name: 'Me',         cat: 'qua',  kind: 'liquid', color: '#9a5a2c', amt: 2,   cost: 0 },
+    { id: 'vai',        name: 'Vải',        cat: 'qua',  kind: 'bottom', color: '#f6f1e4', cost: 0 },
+    { id: 'que',        name: 'Quế',        cat: 'vi',   kind: 'garnish', color: '#8b4a2b', cost: 0 },
+    { id: 'trung',      name: 'Kem trứng',  cat: 'them', kind: 'top',    color: '#f4d98a', cost: 0 },
+    { id: 'dau_xanh',   name: 'Đậu xanh',   cat: 'them', kind: 'bottom', color: '#e9c75a', cost: 0 },
+    { id: 'suong_sao',  name: 'Sương sáo',  cat: 'them', kind: 'bottom', color: '#2a2622', cost: 0 }
+  ];
+  var CATS = [['nen', 'Nền'], ['qua', 'Quả & lá'], ['vi', 'Vị'], ['them', 'Thêm']];
+  var BY = {};
+  ING.forEach(function (g) { BY[g.id] = g; });
+
+  // Công thức: đúng bộ nguyên liệu (không kể thứ tự). hint: lời khách tả khi chưa biết tên món.
+  var R = function (id, name, ings, hint) { return { id: id, name: name, ings: ings, hint: hint }; };
+  var RECIPES = [
+    R('tra_da', 'Trà đá', ['tra_xanh', 'da'], 'Một ly trà mát, không cần gì thêm.'),
+    R('cf_den', 'Cà phê đen đá', ['ca_phe', 'da'], 'Cà phê đậm, không sữa, có đá.'),
+    R('cf_sua', 'Cà phê sữa đá', ['ca_phe', 'sua_dac', 'da'], 'Cà phê ngọt béo, uống lạnh.'),
+    R('chanh_da', 'Nước chanh đá', ['nuoc_chanh', 'duong', 'da'], 'Chua chua ngọt ngọt, thật mát.'),
+    R('cam_vat', 'Nước cam', ['nuoc_cam', 'da'], 'Nước cam mát, giữ nguyên vị quả.'),
+    R('tra_chanh', 'Trà chanh', ['tra_xanh', 'nuoc_chanh', 'duong', 'da'], 'Trà mát có vị chua ngọt, uống ở góc phố.'),
+    R('bac_xiu', 'Bạc xỉu', ['ca_phe', 'sua_dac', 'sua_tuoi', 'da'], 'Nhiều sữa, chỉ một chút cà phê thôi.'),
+    R('cf_nong', 'Cà phê sữa nóng', ['ca_phe', 'sua_dac'], 'Cà phê ngọt béo, nhưng đừng cho đá nhé.'),
+    R('sua_cam', 'Sữa cam', ['nuoc_cam', 'sua_tuoi', 'duong', 'da'], 'Vị cam pha với sữa, ngọt dịu, có đá.'),
+    R('tra_xanh_sua', 'Trà xanh sữa', ['tra_xanh', 'sua_tuoi', 'duong', 'da'], 'Trà xanh béo vị sữa, ngọt nhẹ, mát lạnh.'),
+    R('sua_da', 'Sữa tươi đá', ['sua_tuoi', 'duong', 'da'], 'Ly sữa mát, thêm chút ngọt.'),
+    R('cam_chanh', 'Cam chanh', ['nuoc_cam', 'nuoc_chanh', 'duong', 'da'], 'Hai loại quả chua pha chung cho tỉnh người.'),
+    R('chanh_nong', 'Chanh nóng', ['nuoc_chanh', 'duong'], 'Chanh ngọt ấm bụng, không đá.'),
+    R('hong_tra', 'Hồng trà đá', ['tra_den', 'da'], 'Trà màu hổ phách, mát lạnh.'),
+    R('tra_sua', 'Trà sữa', ['tra_den', 'sua_tuoi', 'duong', 'da'], 'Trà màu hổ phách pha sữa, ngọt vừa.'),
+    R('tra_sua_tc', 'Trà sữa trân châu', ['tra_den', 'sua_tuoi', 'duong', 'tran_chau', 'da'], 'Trà sữa có hạt dai dai dưới đáy ly.'),
+    R('tra_sua_thach', 'Trà sữa thạch dừa', ['tra_den', 'sua_tuoi', 'duong', 'thach', 'da'], 'Trà sữa có miếng giòn giòn trong ly.'),
+    R('tra_dao', 'Trà đào', ['tra_den', 'dao', 'duong', 'da'], 'Trà hổ phách thơm mùi quả mùa hè, có miếng quả.'),
+    R('tra_dao_cam_sa', 'Trà đào cam sả', ['tra_den', 'dao', 'nuoc_cam', 'sa', 'da'], 'Trà có quả đào, thêm cam và mùi sả thơm.'),
+    R('tra_gung', 'Trà gừng mật ong', ['tra_den', 'gung', 'mat_ong'], 'Trà ấm, cay nhẹ, ngọt bằng mật ong.'),
+    R('hong_tra_chanh', 'Hồng trà chanh mật ong', ['tra_den', 'nuoc_chanh', 'mat_ong', 'da'], 'Trà hổ phách chua nhẹ, ngọt mật ong, có đá.'),
+    R('cam_mat_ong', 'Cam mật ong', ['nuoc_cam', 'mat_ong', 'da'], 'Nước cam ngọt bằng mật ong.'),
+    R('sua_mat_ong', 'Sữa nóng mật ong', ['sua_tuoi', 'mat_ong'], 'Ly sữa ấm ngọt thơm trước khi ngủ.'),
+    R('chanh_gung', 'Chanh gừng mật ong', ['nuoc_chanh', 'gung', 'mat_ong'], 'Ấm cổ: chua, cay nhẹ và ngọt mật.'),
+    R('chanh_bac_ha', 'Chanh bạc hà', ['nuoc_chanh', 'bac_ha', 'duong', 'da'], 'Thứ gì mát lạnh, có chanh và lá thơm.'),
+    R('dua_hau_bac_ha', 'Dưa hấu bạc hà', ['dua_hau', 'bac_ha', 'da'], 'Nước quả đỏ mát lạnh, thêm lá the the.'),
+    R('tra_bac_ha', 'Trà xanh bạc hà', ['tra_xanh', 'bac_ha', 'mat_ong', 'da'], 'Trà xanh the mát, ngọt mật ong.'),
+    R('cf_muoi', 'Cà phê muối', ['ca_phe', 'sua_dac', 'kem', 'muoi', 'da'], 'Cà phê có lớp kem mằn mặn ở trên.'),
+    R('chanh_muoi', 'Chanh muối', ['nuoc_chanh', 'muoi', 'duong', 'da'], 'Chanh mằn mặn ngọt ngọt, giải khát.'),
+    R('dua_tuoi', 'Nước dừa tươi', ['nuoc_dua', 'da'], 'Nước của quả xanh, trong và ngọt mát.'),
+    R('cf_dua', 'Cà phê dừa', ['ca_phe', 'nuoc_dua', 'sua_dac', 'da'], 'Cà phê thơm vị dừa, béo ngọt.'),
+    R('dua_thach', 'Dừa thạch', ['nuoc_dua', 'thach', 'da'], 'Nước dừa có miếng giòn giòn.'),
+    R('tra_xanh_kem', 'Trà xanh kem', ['tra_xanh', 'sua_tuoi', 'kem'], 'Trà xanh sữa, phủ một lớp kem trắng.'),
+    R('socola_kem', 'Sô-cô-la kem', ['ca_cao', 'sua_tuoi', 'kem'], 'Vị đắng ngọt nâu sẫm, phủ kem trắng.'),
+    R('cacao_sua', 'Ca cao sữa nóng', ['ca_cao', 'sua_tuoi', 'duong'], 'Ly nâu ấm áp vị sữa, không đá.'),
+    R('cacao_da', 'Ca cao sữa đá', ['ca_cao', 'sua_dac', 'da'], 'Ca cao ngọt béo, mát lạnh.'),
+    R('sinh_to_dau', 'Sinh tố dâu', ['dau', 'sua_tuoi', 'duong', 'da'], 'Màu hồng, vị quả đỏ và sữa.'),
+    R('sua_chua_dau', 'Sữa chua dâu', ['dau', 'sua_chua', 'mat_ong'], 'Chua dịu, có quả đỏ, ngọt mật ong.'),
+    R('ep_dua_hau', 'Nước ép dưa hấu', ['dua_hau', 'da'], 'Nước quả đỏ mọng, mát lạnh.'),
+    R('sua_chua_da', 'Sữa chua đánh đá', ['sua_chua', 'sua_dac', 'da'], 'Chua chua béo béo, có đá.'),
+    R('sua_chua_tc', 'Sữa chua trân châu', ['sua_chua', 'tran_chau', 'sua_dac', 'da'], 'Sữa chua mát có hạt dai dai.'),
+    R('sua_tuoi_tc', 'Sữa tươi trân châu', ['sua_tuoi', 'tran_chau', 'duong', 'da'], 'Sữa mát có hạt dai dai, không trà.'),
+    R('tra_sa', 'Trà sả mật ong', ['tra_xanh', 'sa', 'mat_ong', 'da'], 'Trà xanh thơm mùi sả, ngọt mật.'),
+    // thêm 12/12: món sưu tầm từ thực đơn quán nước, trà sữa, sinh tố
+    R('st_bo', 'Sinh tố bơ', ['bo', 'sua_dac', 'sua_tuoi', 'da'], 'Món xanh xanh béo ngậy, thêm sữa đặc với sữa tươi.'),
+    R('st_bo_sc', 'Sinh tố bơ sữa chua', ['bo', 'sua_chua', 'mat_ong', 'da'], 'Bơ béo trộn sữa chua chua chua, ngọt nhẹ mật ong.'),
+    R('st_bo_cf', 'Sinh tố bơ cà phê', ['bo', 'ca_phe', 'sua_dac', 'da'], 'Bơ béo mà thoang thoảng vị cà phê đắng.'),
+    R('st_xoai', 'Sinh tố xoài', ['xoai', 'sua_dac', 'sua_tuoi', 'da'], 'Món vàng ươm mùi xoài chín, béo vị sữa.'),
+    R('sc_xoai', 'Sữa chua xoài', ['xoai', 'sua_chua', 'mat_ong'], 'Xoài thơm với sữa chua, không cần đá.'),
+    R('xoai_cd', 'Xoài chanh dây', ['xoai', 'chanh_day', 'duong', 'da'], 'Hai loại quả vàng, một ngọt một chua.'),
+    R('tra_xoai', 'Trà xoài', ['tra_xanh', 'xoai', 'duong', 'da'], 'Trà mát có vị xoài chín.'),
+    R('matcha_latte', 'Matcha latte', ['matcha', 'sua_tuoi', 'duong', 'da'], 'Màu xanh lá với sữa tươi, mát lạnh.'),
+    R('matcha_nong', 'Matcha sữa nóng', ['matcha', 'sua_tuoi', 'duong'], 'Ly xanh lá ấm áp, có sữa, không đá.'),
+    R('matcha_kem', 'Matcha kem', ['matcha', 'sua_tuoi', 'kem'], 'Xanh lá, sữa, phủ một lớp kem bông.'),
+    R('matcha_tc', 'Trà sữa matcha trân châu', ['matcha', 'sua_tuoi', 'duong', 'tran_chau', 'da'], 'Trà sữa màu xanh lá, có hạt dai dai.'),
+    R('tra_vai', 'Trà vải', ['tra_den', 'vai', 'duong', 'da'], 'Hồng trà có quả trắng tròn ngọt thơm.'),
+    R('cd_da', 'Nước chanh dây', ['chanh_day', 'duong', 'da'], 'Nước quả vàng chua chua, thêm đường.'),
+    R('cd_mo', 'Chanh dây mật ong', ['chanh_day', 'mat_ong', 'da'], 'Quả chua vàng với mật ong, mát lạnh.'),
+    R('tra_cd', 'Trà chanh dây', ['tra_xanh', 'chanh_day', 'duong', 'da'], 'Trà mát có vị chanh dây chua ngọt.'),
+    R('tra_tac', 'Trà tắc', ['tra_xanh', 'tac', 'duong', 'da'], 'Trà với quả nhỏ màu cam chua chua, quán vỉa hè hay bán.'),
+    R('mia', 'Nước mía', ['nuoc_mia', 'da'], 'Nước ép từ cây mía, ngọt tự nhiên.'),
+    R('mia_tac', 'Nước mía tắc', ['nuoc_mia', 'tac', 'da'], 'Nước mía có thêm vị quả nhỏ chua chua.'),
+    R('rau_ma', 'Rau má đá', ['rau_ma', 'duong', 'da'], 'Nước lá xanh mát, thêm chút đường.'),
+    R('rau_ma_dx', 'Rau má đậu xanh', ['rau_ma', 'dau_xanh', 'duong', 'da'], 'Nước lá xanh có hạt đậu bùi bùi.'),
+    R('rau_ma_dua', 'Rau má sữa dừa', ['rau_ma', 'cot_dua', 'duong', 'da'], 'Nước lá xanh béo béo vị dừa.'),
+    R('sua_dx', 'Sữa đậu xanh', ['dau_xanh', 'sua_tuoi', 'duong', 'da'], 'Sữa tươi với đậu bùi bùi.'),
+    R('cf_cot_dua', 'Cà phê cốt dừa', ['ca_phe', 'cot_dua', 'sua_dac', 'da'], 'Cà phê béo ngậy vị cốt dừa.'),
+    R('cf_trung', 'Cà phê trứng', ['ca_phe', 'trung', 'sua_dac'], 'Cà phê nóng phủ lớp kem vàng bông mềm.'),
+    R('ca_cao_trung', 'Ca cao trứng', ['ca_cao', 'trung', 'sua_dac'], 'Ca cao nóng phủ lớp kem vàng bông mềm.'),
+    R('suong_sao', 'Sương sáo nước cốt dừa', ['suong_sao', 'cot_dua', 'sua_dac', 'da'], 'Thạch đen mát lạnh với nước béo trắng.'),
+    R('suong_sao_mia', 'Nước mía sương sáo', ['nuoc_mia', 'suong_sao', 'da'], 'Nước mía có thạch đen mát.'),
+    R('da_me', 'Đá me', ['me', 'duong', 'da'], 'Nước quả chua màu nâu, ngọt đường.'),
+    R('tra_que', 'Trà quế mật ong', ['tra_den', 'que', 'mat_ong'], 'Trà nóng thơm mùi quế, ngọt mật ong.'),
+    R('tra_gung_sa', 'Trà gừng sả', ['tra_xanh', 'gung', 'sa'], 'Trà nóng cay cay, thơm sả.'),
+    R('cacao_bh', 'Ca cao bạc hà', ['ca_cao', 'sua_tuoi', 'bac_ha', 'da'], 'Ca cao sữa mát lạnh, the the lá xanh.'),
+    R('cf_que', 'Cà phê quế', ['ca_phe', 'que', 'sua_dac'], 'Cà phê sữa nóng thơm mùi quế.'),
+    R('dua_vai', 'Dừa vải', ['nuoc_dua', 'vai', 'da'], 'Nước dừa mát có quả trắng ngọt thơm.')
+  ];
+  var RBY = {};
+  RECIPES.forEach(function (r) { RBY[r.id] = r; });
+  var START_OWNED = ING.filter(function (g) { return !g.cost; }).map(function (g) { return g.id; });
+  var START_KNOWN = ['tra_da', 'cf_den', 'cf_sua', 'chanh_da', 'cam_vat'];
+  var MAX_IN_CUP = 6;
+  var DAY_LEN = 8;
+
+  function key(ids) { return ids.slice().sort().join('+'); }
+  var RKEY = {};
+  RECIPES.forEach(function (r) { RKEY[key(r.ings)] = r; });
+  function findRecipe(ids) { return RKEY[key(ids)] || null; }
+  function canMake(r, owned) { return r.ings.every(function (i) { return owned.indexOf(i) >= 0; }); }
+  function price(r) { return 4 + r.ings.length * 2; }
+  function liquidCount(ids) { return ids.filter(function (i) { return BY[i] && BY[i].kind === 'liquid'; }).length; }
+
+  // Chấm ly: target là công thức khách muốn (null khi khách để tuỳ quán)
+  function judge(order, ids) {
+    var made = findRecipe(ids);
+    if (order.type === 'free') {
+      if (!ids.length) return { stars: 0, made: made };
+      return { stars: made ? 3 : 2, made: made, missing: [], extra: [] };
+    }
+    var t = RBY[order.recipe];
+    var missing = t.ings.filter(function (i) { return ids.indexOf(i) < 0; });
+    var extra = ids.filter(function (i) { return t.ings.indexOf(i) < 0; });
+    var d = missing.length + extra.length;
+    var stars = !ids.length ? 0 : d === 0 ? 3 : d === 1 ? 2 : 1;
+    return { stars: stars, made: made, missing: missing, extra: extra };
+  }
+  // Tiền nhận: giá món theo số sao, thêm tiền boa khi đủ sao, khuấy đều ly có từ hai thứ nước
+  function reward(order, res, stirred, ids) {
+    if (!res.stars) return { xu: 0, tip: 0 };
+    var base = order.type === 'free' ? 4 + ids.length * 2 : price(RBY[order.recipe]);
+    var xu = Math.max(2, Math.round(base * [0, 0.4, 0.7, 1][res.stars]));
+    var tip = 0;
+    if (res.stars === 3) tip += 2 + (order.type === 'hint' ? 4 : 0);
+    if (stirred && liquidCount(ids) >= 2) tip += 1;
+    return { xu: xu, tip: tip };
+  }
+
+  // Tên cho món tự chế: lấy nước chính rồi thêm vài vị
+  function customName(ids) {
+    var liq = ids.filter(function (i) { return BY[i].kind === 'liquid' && i !== 'sua_dac' && i !== 'mat_ong'; });
+    var rest = ids.filter(function (i) { return liq.indexOf(i) < 0 && i !== 'da'; });
+    var parts = liq.concat(rest).slice(0, 3).map(function (i) { return BY[i].name.toLowerCase(); });
+    if (!parts.length) return ids.indexOf('da') >= 0 ? 'Ly đá mát' : 'Ly trống';
+    var n = parts.join(' ');
+    n = n.charAt(0).toUpperCase() + n.slice(1);
+    if (ids.indexOf('da') >= 0 && ids.length <= 4) n += ' đá';
+    return n;
+  }
+
+  function hex2rgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function rgb2hex(c) { return '#' + c.map(function (v) { var s = Math.round(Math.max(0, Math.min(255, v))).toString(16); return s.length < 2 ? '0' + s : s; }).join(''); }
+  // Màu nước sau khi khuấy: trộn theo lượng, màu đậm (cà phê, ca cao) át màu nhạt hơn một chút, rồi tăng độ tươi cho khỏi xám
+  function mixColor(ids) {
+    var sum = [0, 0, 0], w = 0;
+    ids.forEach(function (i) {
+      var g = BY[i];
+      if (!g || g.kind !== 'liquid') return;
+      var c = hex2rgb(g.color), lum = (c[0] * .3 + c[1] * .59 + c[2] * .11) / 255;
+      var k = g.amt * (1.3 - lum * 0.6);
+      sum[0] += c[0] * k; sum[1] += c[1] * k; sum[2] += c[2] * k; w += k;
+    });
+    if (!w) return null;
+    var m = [sum[0] / w, sum[1] / w, sum[2] / w], avg = (m[0] + m[1] + m[2]) / 3;
+    return rgb2hex(m.map(function (v) { return avg + (v - avg) * 1.35; }));
+  }
+
+  // Khách
+  var CUSTS = [
+    { n: 'Cô Lan', skin: '#f2c9a0', hair: '#2b1d16', style: 1, shirt: '#e07a8f' },
+    { n: 'Bác Tư', skin: '#d9a77c', hair: '#c9c9c9', style: 0, shirt: '#5b8fb9', glasses: 1 },
+    { n: 'Anh Minh', skin: '#efc39b', hair: '#1d1410', style: 0, shirt: '#6aa86a' },
+    { n: 'Chị Hoa', skin: '#f3cfa8', hair: '#3a2418', style: 2, shirt: '#f2b14e' },
+    { n: 'Bé Na', skin: '#f6d2ad', hair: '#2d1b12', style: 3, shirt: '#ff8fb1' },
+    { n: 'Ông Sáu', skin: '#c99068', hair: '#e6e6e6', style: 4, shirt: '#8d6e63', hat: 1 },
+    { n: 'Chị Thảo', skin: '#eec09a', hair: '#5a3622', style: 1, shirt: '#7aa2ff', glasses: 1 },
+    { n: 'Anh Khoa', skin: '#dcae84', hair: '#2a2a2a', style: 5, shirt: '#ff8a5c' },
+    { n: 'Em Vy', skin: '#f7d5b3', hair: '#1f140e', style: 2, shirt: '#b48cff' },
+    { n: 'Cô Mai', skin: '#e9b98f', hair: '#4a2c1c', style: 3, shirt: '#4fd1c5' },
+    { n: 'Chú Bảy', skin: '#c98d62', hair: '#3a3a3a', style: 4, shirt: '#e5484d', hat: 1 },
+    { n: 'Anh Tuấn', skin: '#f0c7a1', hair: '#24160f', style: 5, shirt: '#3f6e8c', glasses: 1 },
+    { n: 'Bà Hai', skin: '#deae86', hair: '#f0f0f0', style: 1, shirt: '#9c6b9e' },
+    { n: 'Chị Ngân', skin: '#f5cda7', hair: '#6b3a1f', style: 2, shirt: '#5ad1a0' },
+    { n: 'Cậu Bin', skin: '#eab88d', hair: '#2b1b10', style: 0, shirt: '#ffd84d' },
+    { n: 'Cô Duyên', skin: '#f0c49c', hair: '#151010', style: 3, shirt: '#c0392b' }
+  ];
+  var ASK = [
+    'Cho mình một ly {r} nhé!', 'Bạn làm giúp mình ly {r} được không?', 'Hôm nay mình uống {r}.',
+    'Một {r}, cảm ơn bạn!', 'Cho cô xin ly {r}.', 'Ly {r} như mọi khi nhé.'
+  ];
+  var FREE = ['Tuỳ bạn pha, mình tin tay nghề của quán!', 'Bạn chọn giúp mình một món ngon nhé.', 'Món gì cũng được, miễn là bạn thích.'];
+  var THANK = [
+    ['', ''],
+    ['Cũng lạ miệng đấy, cảm ơn nhé!', 'Không giống lắm, nhưng uống cũng vui.', 'Hơi khác ý mình, lần sau thử lại nhé.'],
+    ['Gần đúng rồi, ngon lắm!', 'Thiếu một chút thôi, vẫn ngon!', 'Uống được lắm đó.'],
+    ['Đúng vị mình thích!', 'Tuyệt vời, cảm ơn bạn!', 'Ngon quá, mai mình lại ghé!', 'Chuẩn luôn!']
+  ];
+
+  function pick(a, rnd) { return a[Math.floor(rnd() * a.length) % a.length]; }
+
+  // Tạo khách mới: phần lớn gọi món đã biết, đôi khi tả món chưa biết (để khám phá), đôi khi để tuỳ quán
+  function newOrder(st, rnd, lastCust) {
+    rnd = rnd || Math.random;
+    var ci;
+    do { ci = Math.floor(rnd() * CUSTS.length); } while (CUSTS.length > 1 && ci === lastCust);
+    var known = RECIPES.filter(function (r) { return st.known.indexOf(r.id) >= 0 && canMake(r, st.owned); });
+    var hidden = RECIPES.filter(function (r) { return st.known.indexOf(r.id) < 0 && canMake(r, st.owned); });
+    var x = rnd(), o;
+    if (hidden.length && x < 0.34) {
+      var r = pick(hidden, rnd);
+      o = { type: 'hint', recipe: r.id, text: r.hint };
+    } else if (x > 0.9 || !known.length) {
+      o = { type: 'free', text: pick(FREE, rnd) };
+    } else {
+      var k = pick(known, rnd);
+      o = { type: 'known', recipe: k.id, text: pick(ASK, rnd).replace('{r}', k.name) };
+    }
+    o.cust = ci;
+    return o;
+  }
+
+  function validOrder(o, st) {
+    if (!o || typeof o !== 'object' || !(o.cust >= 0 && o.cust < CUSTS.length) || typeof o.text !== 'string') return false;
+    if (o.type === 'free') return true;
+    if (o.type !== 'known' && o.type !== 'hint') return false;
+    var r = RBY[o.recipe];
+    return !!r && canMake(r, st.owned);
+  }
+  function freshState() {
+    return { v: 1, xu: 0, day: 1, served: 0, inDay: 0, dayXu: 0, dayStars: 0, owned: ING.map(function (g) { return g.id; }), known: START_KNOWN.slice(), made: {}, total: 0, snd: 1, mus: 1, seenHelp: 0, dayNew: [], order: null };
+  }
+  function fixState(s) {
+    var f = freshState();
+    if (!s || typeof s !== 'object') return f;
+    Object.keys(f).forEach(function (k) { if (k === 'order') return; if (typeof s[k] !== typeof f[k] || (Array.isArray(f[k]) && !Array.isArray(s[k]))) s[k] = f[k]; });
+    s.owned = s.owned.filter(function (i) { return BY[i]; });
+    ING.forEach(function (g) { if (s.owned.indexOf(g.id) < 0) s.owned.push(g.id); }); // mọi nguyên liệu mở sẵn
+    s.known = s.known.filter(function (i) { return RBY[i]; });
+    START_KNOWN.forEach(function (i) { if (s.known.indexOf(i) < 0) s.known.push(i); });
+    ['xu', 'day', 'served', 'inDay', 'dayXu', 'dayStars', 'total'].forEach(function (k) { s[k] = Math.max(0, Math.floor(+s[k]) || 0); });
+    if (s.day < 1) s.day = 1;
+    if (s.inDay >= DAY_LEN) s.inDay = 0;
+    if (!s.made || typeof s.made !== 'object' || Array.isArray(s.made)) s.made = {};
+    s.dayNew = s.dayNew.filter(function (i) { return RBY[i]; });
+    if (!validOrder(s.order, s)) s.order = null;
+    return s;
+  }
+
+  var PC = {
+    ING: ING, BY: BY, CATS: CATS, RECIPES: RECIPES, RBY: RBY, START_OWNED: START_OWNED, START_KNOWN: START_KNOWN,
+    MAX_IN_CUP: MAX_IN_CUP, DAY_LEN: DAY_LEN, CUSTS: CUSTS, THANK: THANK,
+    key: key, findRecipe: findRecipe, canMake: canMake, price: price, judge: judge, reward: reward,
+    customName: customName, mixColor: mixColor, newOrder: newOrder, freshState: freshState, fixState: fixState, pick: pick
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = PC; else root.PC = PC;
+})(this);
