@@ -47,6 +47,7 @@
     { id: 'sting',      name: 'Sting',      cat: 'ga',   kind: 'liquid', color: '#d81e2c', amt: 2.4,   cost: 0 },
     { id: 'soda',       name: 'Soda',       cat: 'ga',   kind: 'liquid', color: '#e2f4fa', amt: 3,   cost: 0, tint: 0.12 },
     { id: 'cola',       name: 'Cola',       cat: 'ga',   kind: 'liquid', color: '#3a1a10', amt: 3,   cost: 0 },
+    { id: 'nuoc_loc',   name: 'Nước lọc',   cat: 'nen',  kind: 'liquid', color: '#eef8fc', amt: 3,   cost: 0, tint: 0.3 },
     { id: 'yakult',     name: 'Yakult',     cat: 'nen',  kind: 'liquid', color: '#f3e4bf', amt: 2,   cost: 0 },
     { id: 'khoai_mon',  name: 'Khoai môn',  cat: 'nen',  kind: 'liquid', color: '#a77fd6', amt: 2.6,   cost: 0 },
     { id: 'dau_biec',   name: 'Hoa đậu biếc', cat: 'nen', kind: 'liquid', color: '#3550c8', amt: 1.6, cost: 0 },
@@ -196,7 +197,15 @@
     R('mocha_da', 'Mocha đá', ['ca_phe', 'ca_cao', 'sua_tuoi', 'duong', 'da'], 'Ly nâu đậm vừa đắng thơm vị cà phê vừa ngậy mùi sô-cô-la.'),
     R('rau_ma_sau_rieng', 'Rau má sầu riêng', ['rau_ma', 'sau_rieng', 'cot_dua', 'duong', 'da'], 'Nước lá xanh béo ngậy, có mùi thơm nồng của loại quả nhiều gai cứng.'),
     R('st_bo_sau_rieng', 'Sinh tố bơ sầu riêng', ['bo', 'sau_rieng', 'sua_dac', 'da'], 'Thật béo ngậy, quả xanh mềm gặp quả vàng mùi nồng.'),
-    R('tra_chanh_chia', 'Trà chanh hạt chia', ['tra_xanh', 'nuoc_chanh', 'hat_chia', 'duong', 'da'], 'Trà chanh mát lạnh có rất nhiều hạt nhỏ li ti nở tròn trong ly.')
+    R('tra_chanh_chia', 'Trà chanh hạt chia', ['tra_xanh', 'nuoc_chanh', 'hat_chia', 'duong', 'da'], 'Trà chanh mát lạnh có rất nhiều hạt nhỏ li ti nở tròn trong ly.'),
+    R('loc_da', 'Nước lọc đá', ['nuoc_loc', 'da'], 'Cho xin ly nước trong mát, có đá là được.'),
+    R('americano', 'Americano đá', ['ca_phe', 'nuoc_loc', 'da'], 'Cà phê đen pha loãng hơn, uống nhẹ mà vẫn thơm.'),
+    R('nha_dam_phen', 'Nước nha đam đường phèn', ['nuoc_loc', 'nha_dam', 'duong', 'da'], 'Nước ngọt thanh, có những miếng trong veo giòn giòn.'),
+    R('nuoc_xm', 'Nước xí muội đá', ['nuoc_loc', 'xi_muoi', 'duong', 'da'], 'Nước chua chua mặn mặn ngọt ngọt, có quả khô nâu đỏ dưới đáy.'),
+    R('chanh_mo_am', 'Chanh mật ong ấm', ['nuoc_loc', 'nuoc_chanh', 'mat_ong'], 'Ly nước ấm chua nhẹ, ngọt mùi mật ong, uống buổi sáng.'),
+    R('tac_mat_ong', 'Nước tắc mật ong', ['nuoc_loc', 'tac', 'mat_ong'], 'Nước ấm dịu cổ họng, chua thơm quả nhỏ màu cam.'),
+    R('gung_mat_ong', 'Nước gừng mật ong', ['nuoc_loc', 'gung', 'mat_ong'], 'Nước ấm cay nhẹ, ngọt mật ong, không có trà.'),
+    R('chia_mat_ong', 'Nước hạt chia mật ong', ['nuoc_loc', 'hat_chia', 'mat_ong', 'da'], 'Nước mát ngọt nhẹ, đầy những hạt nhỏ li ti nở tròn.')
   ];
   var RBY = {};
   RECIPES.forEach(function (r) { RBY[r.id] = r; });
