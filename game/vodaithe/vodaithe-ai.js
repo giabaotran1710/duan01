@@ -2,14 +2,42 @@
  *
  * Mỗi giai đoạn của mình, AI sinh nhiều "kế hoạch" (chuỗi quân/mưu đặt ra), với mỗi kế hoạch dựng vài thế giới giả định
  * (tay bài và Mưu úp của đối thủ bốc từ các lá chưa lộ), chạy nốt vòng bằng chính bộ luật thật rồi chấm điểm. Chọn kế hoạch tốt nhất trung bình.
- *   Dễ: kế hoạch ngẫu nhiên, hay bỏ phí Quân lệnh.   Vừa: 10 kế hoạch × 2 thế giới.   Khó: 36 × 5.   Rất khó: 60 × 9 và đoán làn đối thủ hay úp Mưu theo thói quen.
+ *   Dễ: kế hoạch ngẫu nhiên, hay bỏ phí Quân lệnh.   Vừa: 10 kế hoạch × 2 thế giới.
+ *   Khó: 20 kế hoạch chấm trên cùng 4 thế giới (so sánh công bằng), rồi dò quanh kế hoạch tốt nhất (đổi làn, bớt lá).
+ *   Rất khó: như Khó với 30 × 6, dò hai lượt, và trong thế giới giả định đối thủ đáp trả khôn (thử 6 cách, chọn cách tốt nhất cho họ
+ *   từ góc nhìn của họ), nên không ném quân vào chỗ dễ bị chặn; đoán làn đối thủ hay úp Mưu theo thói quen.
+ *   Từ Khó trở lên, thế cờ được chấm coi trọng quân trên sân hơn máu Thành (đo bằng tool/vodaithe-sim.js: mạnh hơn rõ).
  * Không đụng DOM nên chạy được cả trong Node để đo cân bằng. */
 (function (root) {
   'use strict';
   const V = root.VDT || require('./vodaithe-core.js');
   const CARDS = V.CARDS, LANES = V.LANES;
-  const LEVELS = [{ N: 1, M: 0, lazy: 0.3 }, { N: 10, M: 2, lazy: 0.1 }, { N: 36, M: 5, lazy: 0.05 }, { N: 60, M: 9, lazy: 0.03 }];
+  // v2: chấm trên cùng bộ thế giới; LS: số lượt dò quanh; K: số cách đáp trả đối thủ thử trong thế giới giả định; ms: giới hạn nghĩ trên trình duyệt.
+  const LEVELS = [{ N: 1, M: 0, lazy: 0.3 }, { N: 10, M: 2, lazy: 0.1 },
+    { N: 20, M: 4, lazy: 0.05, v2: 1, LS: 1, W: { hp: 3 }, ms: 900 }, { N: 30, M: 6, lazy: 0.03, v2: 1, LS: 2, K: 6, W: { hp: 3 }, ms: 1600 }];
 
+  // Sao chép sâu nhanh (trạng thái là object thuần): nhanh hơn JSON nhiều lần, AI sao chép rất nhiều.
+  function dc(o) {
+    if (Array.isArray(o)) { const n = o.length, a = new Array(n); for (let i = 0; i < n; i++) { const v = o[i]; a[i] = v !== null && typeof v === 'object' ? dc(v) : v; } return a; }
+    const r = {};
+    for (const k in o) { const v = o[k]; r[k] = v !== null && typeof v === 'object' ? dc(v) : v; }
+    return r;
+  }
+  // Góc nhìn của bên p (như VDT.viewFor) nhưng sao chép nhanh; chỉ dùng trong thế giới giả định.
+  function viewOf(s, p) {
+    const o = 1 - p, v = dc(s), kn = s.known[p];
+    v.hand[o] = v.hand[o].map(c => kn.indexOf(c.id) >= 0 ? c : { id: c.id, k: null });
+    v.deck[o] = v.deck[o].map(c => ({ id: c.id, k: null }));
+    v.deck[p] = v.deck[p].map(c => ({ id: c.id, k: null }));
+    v.traps[o] = v.traps[o].map(t => ({ id: t.id, k: null, lane: -1 }));
+    v.sp[o] = v.sp[o].map(() => null); v.sp[p] = v.sp[p].map(() => null);
+    for (let l = 0; l < LANES; l++) v.lanes[l][o] = v.lanes[l][o].map(u => u.hid ? { id: u.id, k: null, owner: o, hp: 1, a: 0, sz: 1, bonus: 0, tok: 0, x: {}, tmp: {}, frz: 0, hid: 1 } : u);
+    v.known[o] = []; v.log = []; v.noSnap = 1;
+    v.list[o] = BASE_LIST[s.gen[o]] || (BASE_LIST[s.gen[o]] = V.deckOf(s.gen[o]));
+    v.seed = (s.seed ^ 0x5bd1e995) | 0;
+    return v;
+  }
+  const BASE_LIST = {};
   const R = seed => ({ seed: (seed >>> 0) || 7 });
   const rnd = r => V.rnd(r);
 
@@ -59,11 +87,14 @@
     for (const c of st.hand[me]) { const d = c.k && CARDS[c.k]; if (d && d.t !== 'sp' && d.c >= V.BIG) need = Math.max(need, d.c); }
     return need ? Math.min(st.orders[me], need) * tune.save : 0;
   }
+  // Trọng số chấm thế cờ; mỗi mức có thể ghi đè (cfg.W).
+  const W = { hp: 10, field: 1, hand: 0.5, ord: 0.8, sh: 1.5 };
+  let CW = W;
   function score(st, me) {
     const o = 1 - me;
     if (st.winner === me) return 1e4;
     if (st.winner === o) return -1e4;
-    return (st.hp[me] - st.hp[o]) * 10 + fieldValue(st, me) - fieldValue(st, o) + (st.hand[me].length - st.hand[o].length) * 0.5 + (st.orders[me] - st.orders[o]) * 0.8 + (st.shield[me] - st.shield[o]) * 1.5 +
+    return (st.hp[me] - st.hp[o]) * CW.hp + (fieldValue(st, me) - fieldValue(st, o)) * CW.field + (st.hand[me].length - st.hand[o].length) * CW.hand + (st.orders[me] - st.orders[o]) * CW.ord + (st.shield[me] - st.shield[o]) * CW.sh +
       saveValue(st, me);
   }
 
@@ -75,9 +106,46 @@
     }
   }
 
+  // Đối thủ trong thế giới giả định đáp lại "khôn": thử k kế hoạch, mỗi cái chấm bằng cách đánh nốt vòng trên một thế giới đối thủ tự đoán
+  // (không nhìn bài úp của mình), rồi chọn cái tốt nhất cho họ. Trả về chuỗi hành động đã áp vào w.
+  function respond(w, r, k) {
+    const p = w.turn;
+    const opts = [], seen = {};
+    for (let i = 0; i < k; i++) {
+      const c = dc(w);
+      const acts = autoPhase(c, r, i === 0 ? 1 : 0.06 * (0.5 + rnd(r)));
+      const key = acts.map(a => a.id + ':' + a.lane + ':' + (a.tgt || '')).join(',');
+      if (seen[key]) continue; seen[key] = 1;
+      opts.push(acts);
+    }
+    let best = opts[0];
+    if (opts.length > 1) {
+      const guess = determinize(viewOf(w, p), p, r, null), sd = (rnd(r) * 4294967296) >>> 0;
+      let bv = -Infinity;
+      for (const acts of opts) {
+        const c = dc(guess);
+        for (const a of acts) V.apply(c, a);
+        V.apply(c, { t: 'end' });
+        finishRound(c, R(sd), 0.08);
+        const v = score(c, p);
+        if (v > bv) { bv = v; best = acts; }
+      }
+    }
+    for (const a of best) V.apply(w, a);
+    V.apply(w, { t: 'end' });
+  }
+  // Đánh nốt vòng: đối thủ đáp khôn (respond), mình đi theo nước mặc định.
+  function finishSmart(w, me, r, k) {
+    const r0 = w.round;
+    for (let g = 0; g < 8 && w.winner === null && w.round === r0; g++) {
+      if (w.turn !== me) respond(w, r, k);
+      else { autoPhase(w, r, 0.08); V.apply(w, { t: 'end' }); }
+    }
+  }
+
   // Dựng một thế giới khả dĩ: điền các lá bị che của đối thủ (và thứ tự chồng bài của mình) từ các lá chưa lộ.
   function determinize(view, me, r, mem) {
-    const w = V.clone(view), o = 1 - me;
+    const w = dc(view), o = 1 - me;
     const pool = (visibleKinds, list) => {
       const cnt = {};
       for (const k of list) cnt[k] = (cnt[k] || 0) + 1;
@@ -135,8 +203,8 @@
     return counts.length - 1;
   }
 
-  function create(level, seed) {
-    const cfg = LEVELS[Math.max(0, Math.min(3, level | 0))];
+  function create(level, seed, over) {
+    const cfg = Object.assign({}, LEVELS[Math.max(0, Math.min(3, level | 0))], over || {});
     const r = R(seed || (Date.now() & 0x7fffffff));
     const mem = { lanes: new Array(LANES).fill(0) };
     return {
@@ -146,28 +214,71 @@
       // Trả về chuỗi hành động cho giai đoạn hiện tại của bên đến lượt, kết thúc bằng {t:'end'}.
       plan(view) {
         const me = view.turn;
+        CW = Object.assign({}, W, cfg.W || {});
+        // Giới hạn thời gian nghĩ (trình duyệt): hết giờ thì chọn kế hoạch tốt nhất đã chấm.
+        const t0 = Date.now(), budget = typeof window !== 'undefined' ? cfg.ms || 0 : 0, late = () => budget > 0 && Date.now() - t0 > budget;
         const cands = [], seen = {};
         for (let i = 0; i < cfg.N; i++) {
-          const w = V.clone(view);
+          const w = dc(view);
           const acts = autoPhase(w, r, (i === 0 && cfg.N > 1) ? 1 : cfg.lazy * (0.5 + rnd(r)));
-          const key = acts.map(a => a.id + ':' + a.lane).join(',');
+          const key = acts.map(a => a.id + ':' + a.lane + ':' + (a.tgt || '')).join(',');
           if (seen[key]) continue; seen[key] = 1;
           cands.push(acts);
         }
         let best = cands[0];
-        if (cfg.M > 0 && cands.length > 1) {
+        if (cfg.M > 0 && cands.length > 1 && !cfg.v2) {
+          // Vừa: mỗi kế hoạch chấm trên các thế giới riêng.
           let bestScore = -Infinity;
           for (const acts of cands) {
             let total = 0;
             for (let m = 0; m < cfg.M; m++) {
-              const w = determinize(view, me, r, level === 3 ? mem : null);
+              const w = determinize(view, me, r, null);
               for (const a of acts) V.apply(w, a);
               V.apply(w, { t: 'end' });
               finishRound(w, r, 0.08);
               total += score(w, me);
             }
-            const avg = total / cfg.M;
-            if (avg > bestScore) { bestScore = avg; best = acts; }
+            if (total > bestScore) { bestScore = total; best = acts; }
+          }
+        } else if (cfg.M > 0 && cands.length > 1) {
+          // Cùng một bộ thế giới giả định và cùng hạt giống cho mọi kế hoạch: so sánh công bằng, ít nhiễu.
+          const worlds = [], seeds = [];
+          for (let m = 0; m < cfg.M; m++) { worlds.push(determinize(view, me, r, level === 3 ? mem : null)); seeds.push((rnd(r) * 4294967296) >>> 0); }
+          const evalOn = (acts, m) => {
+            const w = dc(worlds[m]);
+            for (const a of acts) V.apply(w, a);
+            V.apply(w, { t: 'end' });
+            const rr = R(seeds[m]);
+            if (cfg.K) finishSmart(w, me, rr, cfg.K); else finishRound(w, rr, 0.08);
+            return score(w, me);
+          };
+          const value = acts => { let t = 0; for (let m = 0; m < cfg.M; m++) t += evalOn(acts, m); return t / cfg.M; };
+          let bestScore = -Infinity;
+          for (const acts of cands) {
+            if (late()) break;
+            const v = value(acts);
+            if (v > bestScore) { bestScore = v; best = acts; }
+          }
+          // Dò quanh kế hoạch tốt nhất: đổi làn từng lá, hoặc bớt một lá (giữ Quân lệnh cho vòng sau).
+          if (cfg.LS) {
+            const okIn = acts => { const t = dc(view); for (const a of acts) if (!V.apply(t, a)) return false; return true; };
+            for (let pass = 0; pass < cfg.LS && !late(); pass++) {
+              let improved = false;
+              const base = best, vars = [];
+              for (let i = 0; i < base.length; i++) {
+                const a = base[i];
+                if (a.lane >= 0 && (a.t === 'unit' || (a.t === 'trick' && a.tgt == null) || a.t === 'sp')) for (let l = 0; l < LANES; l++) if (l !== a.lane) vars.push(base.map((x, j) => j === i ? Object.assign({}, x, { lane: l }) : x));
+                vars.push(base.filter((x, j) => j !== i));
+              }
+              for (const v of vars) {
+                if (late()) break;
+                const key = v.map(a => a.id + ':' + a.lane + ':' + (a.tgt || '')).join(',');
+                if (seen[key] || !okIn(v)) continue; seen[key] = 1;
+                const sc = value(v);
+                if (sc > bestScore + 0.01) { bestScore = sc; best = v; improved = true; }
+              }
+              if (!improved) break;
+            }
           }
         }
         return best.concat([{ t: 'end' }]);
