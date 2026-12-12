@@ -140,6 +140,17 @@
         [[16, 18], [24, 14], [32, 18], [14, 28], [22, 24], [30, 26], [36, 30], [18, 36], [27, 35]].forEach(function (p) { s += '<path d="M' + p[0] + ' ' + p[1] + 'l1.5-3 1.5 3z" fill="#3f7d2c"/>'; });
         s += '<path d="M24 28c5 0 9 3 9 8s-4 6-9 6-9-1-9-6 4-8 9-8z" fill="#f6f4e6"/><g fill="#2a1a12"><ellipse cx="21" cy="34" rx="1" ry="1.6"/><ellipse cx="27" cy="35" rx="1" ry="1.6"/></g><path d="M24 9V5" stroke="#6b4c38" stroke-width="2"/>';
         break;
+      case 'sau_rieng':
+        s += '<path d="M8 30c0-12 7-21 16-21s16 9 16 21-7 13-16 13S8 42 8 30z" fill="#8aa83a"/>';
+        [[14, 18], [20, 13], [28, 13], [34, 18], [11, 27], [37, 27], [12, 36], [36, 36], [20, 40], [28, 40]].forEach(function (p) { s += '<path d="M' + (p[0] - 2) + ' ' + (p[1] + 1.5) + 'l2-4.5 2 4.5z" fill="#5f7a22"/>'; });
+        s += '<path d="M15 32c0-6 4-11 9-11s9 5 9 11-4 8-9 8-9-2-9-8z" fill="#f5dc5a" stroke="#d9b832" stroke-width="1.2"/><path d="M19 28c2-2 4-3 6-3" stroke="#fff3a8" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M24 9V5" stroke="#6b4c38" stroke-width="2"/>';
+        break;
+      case 'hat_chia':
+        s += bowl;
+        [[16, 24], [20, 22], [24, 23], [28, 22], [32, 24], [18, 26.5], [22, 26], [26, 26.5], [30, 26], [34, 25.5], [14, 25.5]].forEach(function (p) {
+          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.1" fill="rgba(225,232,236,.75)" stroke="#b8c4cc" stroke-width=".5"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="1" fill="#2a2522"/>';
+        });
+        break;
       case 'viet_quat':
         [[18, 22], [29, 21], [23, 31], [14, 32], [33, 32], [24, 13]].forEach(function (p) {
           s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="#4a3a8c"/><circle cx="' + (p[0] - 2) + '" cy="' + (p[1] - 2) + '" r="1.8" fill="#8a7cc8" opacity=".7"/><path d="M' + (p[0] - 1.5) + ' ' + (p[1] - 6) + 'h3" stroke="#2a1f5a" stroke-width="1.4"/>';
@@ -503,6 +514,16 @@
         c.fillStyle = q7 % 3 ? '#9cc64a' : '#b9da6a'; c.beginPath(); c.ellipse(0, 0, 2.2, 1.1, 0, 0, 7); c.fill(); c.restore();
       }
       lift += 5;
+    }
+    if (this.extras.hat_chia) {
+      var e9 = this.extras.hat_chia.t;
+      for (var q9 = 0; q9 < 46; q9++) {
+        var x9 = 24 + (q9 * 37 + 11) % 52 + Math.sin(this.seed * 3 + q9) * 2, y9 = BOT - 4 - (q9 % 9) * 4.2 - lift - (1 - e9) * (80 - q9 * 1.4);
+        if (this.stir > 0) { x9 += Math.sin(t * 5 + q9) * 2; y9 += Math.cos(t * 4 + q9) * 2; }
+        var yy9 = Math.min(y9, BOT - 4);
+        c.fillStyle = 'rgba(230,236,240,.45)'; c.beginPath(); c.arc(x9, yy9, 2.3, 0, 7); c.fill();
+        c.fillStyle = '#2a2522'; c.beginPath(); c.arc(x9, yy9, 1, 0, 7); c.fill();
+      }
     }
     if (this.extras.xi_muoi) {
       var e8 = this.extras.xi_muoi.t;

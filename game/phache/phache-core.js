@@ -52,6 +52,7 @@
     { id: 'dau_biec',   name: 'Hoa đậu biếc', cat: 'nen', kind: 'liquid', color: '#3550c8', amt: 1.6, cost: 0 },
     { id: 'dua',        name: 'Dứa',        cat: 'qua',  kind: 'liquid', color: '#f8d24a', amt: 2.4, cost: 0 },
     { id: 'mang_cau',   name: 'Mãng cầu',   cat: 'qua',  kind: 'liquid', color: '#e6eecb', amt: 2.4, cost: 0 },
+    { id: 'sau_rieng',  name: 'Sầu riêng',  cat: 'qua',  kind: 'liquid', color: '#f5e17a', amt: 2.4, cost: 0 },
     { id: 'viet_quat',  name: 'Việt quất',  cat: 'qua',  kind: 'liquid', color: '#4a3a8c', amt: 1.8, cost: 0 },
     { id: 'man',        name: 'Mận',        cat: 'qua',  kind: 'liquid', color: '#b3304e', amt: 2,   cost: 0 },
     { id: 'hanh_la',    name: 'Hành lá',    cat: 'qua',  kind: 'garnish', color: '#4fae3c', cost: 0 },
@@ -59,6 +60,7 @@
     { id: 'xi_muoi',    name: 'Xí muội',    cat: 'vi',   kind: 'bottom', color: '#8a2f2a', cost: 0 },
     { id: 'com',        name: 'Cốm',        cat: 'them', kind: 'bottom', color: '#9cc64a', cost: 0 },
     { id: 'nha_dam',    name: 'Nha đam',    cat: 'them', kind: 'bottom', color: '#eef6e6', cost: 0 },
+    { id: 'hat_chia',   name: 'Hạt chia',   cat: 'them', kind: 'bottom', color: '#3a3532', cost: 0 },
     { id: 'cheese',     name: 'Kem phô mai', cat: 'them', kind: 'top',   color: '#fbecc0', cost: 0 }
   ];
   var CATS = [['nen', 'Nền'], ['ga', 'Có ga'], ['qua', 'Quả & lá'], ['vi', 'Vị'], ['them', 'Thêm']];
@@ -176,7 +178,25 @@
     R('tra_dau_cheese', 'Trà dâu kem phô mai', ['tra_xanh', 'dau', 'duong', 'cheese', 'da'], 'Trà quả đỏ phủ kem mằn mặn béo.'),
     R('matcha_dau', 'Matcha dâu', ['matcha', 'sua_tuoi', 'dau', 'da'], 'Ly ba lớp đỏ, trắng, xanh đang rất được ưa chuộng.'),
     R('matcha_xoai', 'Matcha xoài', ['matcha', 'sua_tuoi', 'xoai', 'da'], 'Trà xanh sữa với quả vàng thơm.'),
-    R('dua_nha_dam', 'Nước dừa nha đam', ['nuoc_dua', 'nha_dam', 'da'], 'Nước dừa mát có những miếng trong veo giòn giòn.')
+    R('dua_nha_dam', 'Nước dừa nha đam', ['nuoc_dua', 'nha_dam', 'da'], 'Nước dừa mát có những miếng trong veo giòn giòn.'),
+    R('dua_tac', 'Dừa tắc', ['nuoc_dua', 'tac', 'duong', 'da'], 'Nước dừa mát ngọt, thêm chút chua thơm của quả nhỏ màu cam.'),
+    R('tra_tac_xm', 'Trà tắc xí muội', ['tra_xanh', 'tac', 'xi_muoi', 'duong', 'da'], 'Trà mát chua ngọt, có vị mằn mặn thơm thơm của ô mai.'),
+    R('tra_yakult', 'Trà xanh Yakult', ['tra_xanh', 'yakult', 'duong', 'da'], 'Trà xanh pha cùng sữa chua uống chai nhỏ, chua ngọt dịu.'),
+    R('sua_tc_trung', 'Sữa tươi trân châu kem trứng', ['sua_tuoi', 'tran_chau', 'duong', 'trung', 'da'], 'Sữa tươi có hạt dai dai ở đáy, trên mặt phủ lớp kem vàng béo ngậy.'),
+    R('ts_suong_sao', 'Trà sữa sương sáo', ['tra_den', 'sua_tuoi', 'suong_sao', 'duong', 'da'], 'Trà sữa màu hổ phách, có những miếng thạch đen mềm mát dưới đáy.'),
+    R('rau_ma_dx_dua', 'Rau má đậu xanh sữa dừa', ['rau_ma', 'dau_xanh', 'cot_dua', 'duong', 'da'], 'Nước lá xanh vừa bùi vị đậu vừa béo thơm nước cốt dừa.'),
+    R('sua_dau_biec_tc', 'Sữa tươi hoa đậu biếc trân châu', ['dau_biec', 'sua_tuoi', 'duong', 'tran_chau', 'da'], 'Ly sữa màu xanh lam bắt mắt, có hạt đen dai dai bên dưới.'),
+    R('tra_dau_biec', 'Trà hoa đậu biếc chanh mật ong', ['tra_xanh', 'dau_biec', 'nuoc_chanh', 'mat_ong', 'da'], 'Trà màu tím mộng mơ, chua nhẹ và ngọt mùi mật ong.'),
+    R('matcha_cheese', 'Matcha kem phô mai', ['matcha', 'sua_tuoi', 'duong', 'cheese', 'da'], 'Trà xanh sữa mát lạnh, phủ lớp kem mằn mặn béo ngậy ở trên.'),
+    R('matcha_cot_dua', 'Matcha cốt dừa', ['matcha', 'cot_dua', 'sua_dac', 'da'], 'Vị trà xanh đắng nhẹ hoà cùng cốt dừa béo ngậy mát lạnh.'),
+    R('sua_chua_nd', 'Sữa chua nha đam', ['sua_chua', 'nha_dam', 'sua_dac', 'da'], 'Sữa chua chua béo, thêm những miếng trong veo giòn sần sật.'),
+    R('sua_chua_vq', 'Sữa chua việt quất', ['sua_chua', 'viet_quat', 'sua_dac', 'da'], 'Sữa chua mát lạnh pha màu tím sẫm của quả mọng chua ngọt.'),
+    R('sua_chua_com', 'Sữa chua cốm', ['sua_chua', 'com', 'sua_dac', 'da'], 'Sữa chua mát lạnh, thơm mùi lúa non với những hạt xanh bùi bùi.'),
+    R('st_mang_cau', 'Sinh tố mãng cầu', ['mang_cau', 'sua_dac', 'sua_tuoi', 'da'], 'Sinh tố trắng mịn, chua ngọt béo ngậy từ loại quả có gai mềm.'),
+    R('mocha_da', 'Mocha đá', ['ca_phe', 'ca_cao', 'sua_tuoi', 'duong', 'da'], 'Ly nâu đậm vừa đắng thơm vị cà phê vừa ngậy mùi sô-cô-la.'),
+    R('rau_ma_sau_rieng', 'Rau má sầu riêng', ['rau_ma', 'sau_rieng', 'cot_dua', 'duong', 'da'], 'Nước lá xanh béo ngậy, có mùi thơm nồng của loại quả nhiều gai cứng.'),
+    R('st_bo_sau_rieng', 'Sinh tố bơ sầu riêng', ['bo', 'sau_rieng', 'sua_dac', 'da'], 'Thật béo ngậy, quả xanh mềm gặp quả vàng mùi nồng.'),
+    R('tra_chanh_chia', 'Trà chanh hạt chia', ['tra_xanh', 'nuoc_chanh', 'hat_chia', 'duong', 'da'], 'Trà chanh mát lạnh có rất nhiều hạt nhỏ li ti nở tròn trong ly.')
   ];
   var RBY = {};
   RECIPES.forEach(function (r) { RBY[r.id] = r; });
