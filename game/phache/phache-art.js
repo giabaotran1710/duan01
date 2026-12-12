@@ -113,6 +113,11 @@
           (id === 'sting' ? '<path d="M22 25l-3 5h4l-2 4 6-6h-4l2-3z" fill="#d81e2c"/>' : '<path d="M17 29c4-3 9 3 14-1" stroke="#fff" stroke-width="1.6" fill="none"/>') +
           '<path d="M18 14c-1 3-1 6-1 9" stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-linecap="round"/>';
         break;
+      case 'nuoc_loc':
+        s += '<path d="M19 6h10v4c3 1 6 4 6 8v21a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3V18c0-4 3-7 6-8z" fill="rgba(214,238,248,.85)" stroke="#7fb4c8" stroke-width="1.5"/><rect x="18" y="3" width="12" height="5" rx="1.5" fill="#3d8fd0"/>' +
+          '<path d="M13 24h22" stroke="#9cc8da" stroke-width="1"/><path d="M17 20v16" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>' +
+          '<path d="M27 26c0 0-3.5 4-3.5 6.2a3.5 3.5 0 0 0 7 0C30.5 30 27 26 27 26z" fill="#5fb0e6"/><circle cx="26" cy="31.5" r=".9" fill="#fff" opacity=".8"/>';
+        break;
       case 'soda':
         s += '<rect x="13" y="9" width="22" height="33" rx="4" fill="#d8eef6" stroke="#7fb4c8" stroke-width="1.5"/><rect x="15" y="6" width="18" height="5" rx="2" fill="#a9c9d6"/>' +
           '<rect x="13" y="19" width="22" height="12" fill="#3fb37f"/><path d="M17 25h14" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' +
