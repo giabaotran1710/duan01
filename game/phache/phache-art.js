@@ -47,6 +47,64 @@
             : '<rect x="' + (p[0] - 2.5) + '" y="' + (p[1] - 2.5) + '" width="5" height="5" rx="1" fill="#f8f7ee" stroke="#d8d3b8" stroke-width=".8"/>';
         });
         break;
+      case 'bo':
+        s += '<path d="M24 5c7 0 11 9 12 18 1 10-5 19-12 19S11 33 12 23C13 14 17 5 24 5z" fill="#3d6b2a"/><path d="M24 8c5 0 9 8 10 16 1 8-4 15-10 15s-11-7-10-15C15 16 19 8 24 8z" fill="#c9de7c"/>' +
+          '<path d="M24 12c4 0 6 6 7 12 0 6-3 11-7 11s-7-5-7-11c1-6 3-12 7-12z" fill="#e6efa6"/><circle cx="24" cy="27" r="5.5" fill="#8a5a2b"/><circle cx="22.6" cy="25.6" r="1.4" fill="#b98656"/>';
+        break;
+      case 'xoai':
+        s += '<path d="M12 28c-2-10 6-19 16-18 8 1 12 9 9 17-3 9-11 14-18 12-4-1-6-5-7-11z" fill="#ffb81f"/><path d="M28 10c4 2 7 5 8 9" stroke="#f08a1c" stroke-width="2" fill="none" opacity=".6"/>' +
+          '<ellipse cx="20" cy="24" rx="4" ry="6" fill="#ffd979" opacity=".8" transform="rotate(-20 20 24)"/><path d="M27 10c1-3 4-5 7-5-1 3-4 5-7 5z" fill="#5fae57"/>';
+        break;
+      case 'matcha':
+        s += bowl + '<path d="M11 26c3-5 23-5 26 0z" fill="#7fae3c"/><path d="M14 25c3-2 17-2 20 0" stroke="#a3cc63" stroke-width="1.4" fill="none"/>' +
+          '<path d="M33 6l-8 16" stroke="#d8b878" stroke-width="2.4" stroke-linecap="round"/><path d="M23 20c-2 4 0 7 3 6s3-4 1-7" fill="none" stroke="#d8b878" stroke-width="1.2"/>';
+        break;
+      case 'rau_ma':
+        s += '<path d="M24 42V26M24 30l-8-6M24 30l8-7M24 36l-9 1M24 36l9 0" stroke="#3f7d2c" stroke-width="1.6"/>' +
+          '<circle cx="14" cy="21" r="7" fill="#5fae45"/><circle cx="34" cy="20" r="7" fill="#6cbd52"/><circle cx="24" cy="14" r="8" fill="#56a33d"/><circle cx="13" cy="36" r="5.5" fill="#6cbd52"/><circle cx="35" cy="35" r="5.5" fill="#5fae45"/>' +
+          '<path d="M24 14l-4-5M24 14l4-5M24 14v-6M14 21l-4-3M34 20l4-3" stroke="#8fd16a" stroke-width=".9"/>';
+        break;
+      case 'nuoc_mia':
+        s += '<rect x="11" y="4" width="7" height="40" rx="3" fill="#8bab4e"/><path d="M11 15h7M11 27h7M11 38h7" stroke="#5f7d2c" stroke-width="2"/>' +
+          '<path d="M24 20h14l-1.6 20a2 2 0 0 1-2 1.8H27.600a2 2 0 0 1-2-1.8z" fill="rgba(255,255,255,.75)" stroke="#a7b8c2" stroke-width="1.5"/><path d="M25 25h12l-1.200 14H26.200z" fill="#dcd28c"/><path d="M27 25h8" stroke="#f6f0c4" stroke-width="2"/>';
+        break;
+      case 'cot_dua':
+        s += '<path d="M6 26c0-10 8-16 18-16s18 6 18 16z" fill="#7a4a2a"/><path d="M9 26c0-8 7-13 15-13s15 5 15 13z" fill="#fbf7ec"/>' +
+          '<path d="M6 26h36c0 8-8 14-18 14S6 34 6 26z" fill="#8b5a33"/><path d="M12 30c4 4 20 4 24 0" stroke="#a87048" stroke-width="1.4" fill="none"/>';
+        break;
+      case 'chanh_day':
+        s += '<circle cx="24" cy="25" r="15" fill="#6b2a4a"/><circle cx="24" cy="25" r="12" fill="#f3e1a8"/><circle cx="24" cy="25" r="10" fill="#f3b52f"/>' +
+          '<g fill="#3a2410"><circle cx="20" cy="22" r="1.2"/><circle cx="27" cy="21" r="1.2"/><circle cx="24" cy="27" r="1.2"/><circle cx="19" cy="29" r="1.2"/><circle cx="29" cy="28" r="1.2"/><circle cx="24" cy="20" r="1"/></g>';
+        break;
+      case 'tac':
+        s += '<path d="M20 12c2-4 6-5 8-4-1 3-5 5-8 4z" fill="#5fae57"/><circle cx="16" cy="28" r="8" fill="#ff9f1c"/><circle cx="31" cy="30" r="8" fill="#ffa733"/><circle cx="23" cy="19" r="7.5" fill="#ffb347"/>' +
+          '<circle cx="21" cy="17" r="2" fill="#ffd79a"/><circle cx="14" cy="26" r="2" fill="#ffd79a"/><circle cx="29" cy="28" r="2" fill="#ffd79a"/>';
+        break;
+      case 'me':
+        s += '<path d="M8 30c4-8 8-4 12-10s8-6 12-2 7 2 9-2" stroke="#9a5a2c" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+          '<path d="M8 30c4-8 8-4 12-10s8-6 12-2 7 2 9-2" stroke="#c48a52" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="3 4"/><path d="M41 16l3-4" stroke="#6b3c1c" stroke-width="2" stroke-linecap="round"/>';
+        break;
+      case 'vai':
+        s += '<path d="M20 10c1-3 4-4 6-3" stroke="#6b8a3a" stroke-width="1.6" fill="none"/><circle cx="16" cy="27" r="9" fill="#d23c4f"/><circle cx="31" cy="27" r="9" fill="#f6f1e4" stroke="#e2d8c0" stroke-width="1.2"/>' +
+          '<g fill="#a92a3c"><circle cx="13" cy="24" r="1"/><circle cx="17" cy="22" r="1"/><circle cx="20" cy="27" r="1"/><circle cx="13" cy="30" r="1"/><circle cx="17" cy="32" r="1"/></g><ellipse cx="28" cy="24" rx="3" ry="4" fill="#fff" opacity=".8"/><circle cx="23" cy="13" r="2.4" fill="#d23c4f"/>';
+        break;
+      case 'que':
+        s += '<g transform="rotate(-30 24 24)"><rect x="9" y="17" width="30" height="7" rx="3.5" fill="#8b4a2b"/><rect x="11" y="25" width="28" height="7" rx="3.5" fill="#a35a33"/>' +
+          '<path d="M12 20h24M14 28h22" stroke="#c98a5a" stroke-width="1" opacity=".7"/><ellipse cx="9.500" cy="20.500" rx="2" ry="3.500" fill="#c98a5a"/><ellipse cx="11.500" cy="28.500" rx="2" ry="3.500" fill="#d9a070"/></g>';
+        break;
+      case 'trung':
+        s += '<ellipse cx="17" cy="28" rx="8" ry="10" fill="#fffaf0" stroke="#e3d6c0" stroke-width="1.4"/>' +
+          '<path d="M24 34c0-4 3-6 5-6 0-4 3-7 6-7s6 3 6 7c2 0 4 2 4 6z" fill="#f4d98a" stroke="#d9b45a" stroke-width="1.2"/><path d="M35 21c1 2 0 3-2 4" stroke="#d9b45a" stroke-width="1" fill="none"/>';
+        break;
+      case 'dau_xanh':
+      case 'suong_sao':
+        s += bowl;
+        var pts2 = [[15, 24], [19, 22], [23, 23], [27, 22], [31, 23], [34, 25], [17, 26], [21, 26], [25, 26], [29, 26], [33, 26]];
+        pts2.forEach(function (p, k) {
+          s += id === 'dau_xanh' ? '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.1" fill="#e9c75a" stroke="#c9a23a" stroke-width=".6"/>'
+            : (k % 2 ? '' : '<rect x="' + (p[0] - 3) + '" y="' + (p[1] - 3) + '" width="6" height="6" rx="1" fill="#2a2622" stroke="#4a443c" stroke-width=".8"/>');
+        });
+        break;
       case 'kem':
         s += '<path d="M14 30l10 14 10-14z" fill="#e8b97a"/><path d="M16 32h16M18 36h12" stroke="#c98f4f" stroke-width="1"/>' +
           '<path d="M12 29c0-5 4-6 6-6 0-5 4-8 6-8s6 3 6 8c2 0 6 1 6 6z" fill="#fffaf0" stroke="#e3d6c0" stroke-width="1.5"/><path d="M24 15c1 2 0 4-2 5" stroke="#e3d6c0" stroke-width="1.2" fill="none"/>';
@@ -322,6 +380,39 @@
         c.fillRect(-2.8, -2.8, 5.6, 5.6); c.strokeRect(-2.8, -2.8, 5.6, 5.6); c.restore();
       }
     }
+    // đáy: vải, đậu xanh, sương sáo
+    var lift = (this.extras.tran_chau ? 8 : 0) + (this.extras.thach ? 6 : 0);
+    if (this.extras.suong_sao) {
+      var e3 = this.extras.suong_sao.t;
+      for (var q3 = 0; q3 < 9; q3++) {
+        var x3 = 28 + (q3 * 23 + 7) % 42, y3 = BOT - 7 - (q3 % 3) * 7 - lift - (1 - e3) * (70 - q3 * 4);
+        c.save(); c.translate(x3, Math.min(y3, BOT - 7)); c.rotate(q3 * 0.9 + (this.stir > 0 ? t * 3 : 0));
+        c.fillStyle = 'rgba(38,34,30,.88)'; c.fillRect(-4, -4, 8, 8);
+        c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(-3, -3, 3, 1.2); c.restore();
+      }
+      lift += 8;
+    }
+    if (this.extras.dau_xanh) {
+      var e4 = this.extras.dau_xanh.t;
+      for (var q4 = 0; q4 < 30; q4++) {
+        var x4 = 25 + (q4 * 31 + 3) % 50 + Math.sin(this.seed + q4) * 1.5, y4 = BOT - 3 - (q4 % 4) * 3 - lift - (1 - e4) * (80 - q4 * 2);
+        if (this.stir > 0) x4 += Math.sin(t * 6 + q4) * 1.5;
+        c.fillStyle = '#e9c75a'; c.beginPath(); c.arc(x4, Math.min(y4, BOT - 3), 2, 0, 7); c.fill();
+        c.fillStyle = 'rgba(255,250,220,.6)'; c.beginPath(); c.arc(x4 - 0.6, Math.min(y4, BOT - 3) - 0.6, 0.6, 0, 7); c.fill();
+      }
+      lift += 6;
+    }
+    if (this.extras.vai) {
+      var e5 = this.extras.vai.t;
+      for (var q5 = 0; q5 < 4; q5++) {
+        var x5 = 32 + q5 * 12 + Math.sin(this.seed * 2 + q5) * 3, y5 = BOT - 8 - (q5 % 2) * 7 - lift - (1 - e5) * (70 - q5 * 6);
+        if (this.stir > 0) x5 += Math.sin(t * 5 + q5) * 2;
+        var yy5 = Math.min(y5, BOT - 8);
+        c.fillStyle = 'rgba(250,246,234,.95)'; c.strokeStyle = 'rgba(220,210,185,.9)'; c.lineWidth = 0.8;
+        c.beginPath(); c.ellipse(x5, yy5, 6, 5.4, 0, 0, 7); c.fill(); c.stroke();
+        c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.ellipse(x5 - 2, yy5 - 2, 1.8, 1.3, -0.4, 0, 7); c.fill();
+      }
+    }
     // lát quả nổi: gừng, đào
     function slices(id, n, col, ring, shape) {
       var ex = self.extras[id]; if (!ex) return;
@@ -366,10 +457,11 @@
       c.globalAlpha = 1 - Math.max(0, this.fly - 0.6) * 2.5;
     }
     // kem phủ
-    if (this.extras.kem) {
-      var ke = this.extras.kem.t, ky = Math.min(surf, BOT - 2) - 1;
+    var topEx = this.extras.kem || this.extras.trung, eggTop = !this.extras.kem && !!this.extras.trung;
+    if (topEx) {
+      var ke = topEx.t, ky = Math.min(surf, BOT - 2) - 1;
       c.save(); c.translate(50, ky); c.scale(ke, ke);
-      c.fillStyle = '#fffaf0'; c.strokeStyle = '#eadfc8'; c.lineWidth = 1;
+      c.fillStyle = eggTop ? '#f4d98a' : '#fffaf0'; c.strokeStyle = eggTop ? '#d9b45a' : '#eadfc8'; c.lineWidth = 1;
       c.beginPath(); c.ellipse(0, -2, 34, 7, 0, 0, 7); c.fill(); c.stroke();
       c.beginPath(); c.ellipse(-12, -8, 12, 8, 0, 0, 7); c.ellipse(10, -8, 13, 8.5, 0, 0, 7); c.fill();
       c.beginPath(); c.ellipse(0, -15, 10, 7.5, 0, 0, 7); c.fill(); c.stroke();
@@ -384,6 +476,14 @@
       c.save(); c.translate(30, 40 - (1 - se) * 40); c.rotate(-0.35);
       c.fillStyle = '#9fb34a'; c.fillRect(-2.4, -40, 4.8, 80); c.fillStyle = '#e4eec0'; c.fillRect(-2, 0, 4, 40);
       c.fillStyle = '#7d9433'; c.fillRect(-1, -46, 2, 8); c.restore();
+    }
+    // thanh quế cắm trong ly
+    if (this.extras.que) {
+      var qe = this.extras.que.t;
+      c.save(); c.translate(70, 36 - (1 - qe) * 40); c.rotate(0.3);
+      c.fillStyle = '#8b4a2b'; roundRect(c, -3, -36, 6, 64, 3); c.fill();
+      c.fillStyle = '#a35a33'; c.fillRect(-1, -36, 2, 64);
+      c.fillStyle = '#c98a5a'; c.beginPath(); c.ellipse(0, -36, 3, 1.4, 0, 0, 7); c.fill(); c.restore();
     }
     // mặt trước ly: viền, ánh sáng
     this.glassPath(c, 0); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2.2; c.stroke();

@@ -28,7 +28,22 @@
     { id: 'da',         name: 'Đá',         cat: 'them', kind: 'ice',    color: '#dff4ff', cost: 0 },
     { id: 'tran_chau',  name: 'Trân châu',  cat: 'them', kind: 'bottom', color: '#2c1a12', cost: 35 },
     { id: 'thach',      name: 'Thạch dừa',  cat: 'them', kind: 'bottom', color: '#f3f1e2', cost: 35 },
-    { id: 'kem',        name: 'Kem tươi',   cat: 'them', kind: 'top',    color: '#fffaf0', cost: 35 }
+    { id: 'kem',        name: 'Kem tươi',   cat: 'them', kind: 'top',    color: '#fffaf0', cost: 35 },
+    // thêm 12/12: nguyên liệu từ các món phổ biến ở quán nước Việt Nam
+    { id: 'matcha',     name: 'Matcha',     cat: 'nen',  kind: 'liquid', color: '#7fae3c', amt: 2.4, cost: 0 },
+    { id: 'rau_ma',     name: 'Rau má',     cat: 'nen',  kind: 'liquid', color: '#5c9e3f', amt: 3,   cost: 0 },
+    { id: 'nuoc_mia',   name: 'Nước mía',   cat: 'nen',  kind: 'liquid', color: '#dcd28c', amt: 3,   cost: 0 },
+    { id: 'cot_dua',    name: 'Cốt dừa',    cat: 'nen',  kind: 'liquid', color: '#fbf7ec', amt: 1.6, cost: 0 },
+    { id: 'bo',         name: 'Bơ',         cat: 'qua',  kind: 'liquid', color: '#b5cf6a', amt: 2.6, cost: 0 },
+    { id: 'xoai',       name: 'Xoài',       cat: 'qua',  kind: 'liquid', color: '#ffb81f', amt: 2.6, cost: 0 },
+    { id: 'chanh_day',  name: 'Chanh dây',  cat: 'qua',  kind: 'liquid', color: '#f3b52f', amt: 2,   cost: 0 },
+    { id: 'tac',        name: 'Tắc',        cat: 'qua',  kind: 'liquid', color: '#ffa733', amt: 1.6, cost: 0 },
+    { id: 'me',         name: 'Me',         cat: 'qua',  kind: 'liquid', color: '#9a5a2c', amt: 2,   cost: 0 },
+    { id: 'vai',        name: 'Vải',        cat: 'qua',  kind: 'bottom', color: '#f6f1e4', cost: 0 },
+    { id: 'que',        name: 'Quế',        cat: 'vi',   kind: 'garnish', color: '#8b4a2b', cost: 0 },
+    { id: 'trung',      name: 'Kem trứng',  cat: 'them', kind: 'top',    color: '#f4d98a', cost: 0 },
+    { id: 'dau_xanh',   name: 'Đậu xanh',   cat: 'them', kind: 'bottom', color: '#e9c75a', cost: 0 },
+    { id: 'suong_sao',  name: 'Sương sáo',  cat: 'them', kind: 'bottom', color: '#2a2622', cost: 0 }
   ];
   var CATS = [['nen', 'Nền'], ['qua', 'Quả & lá'], ['vi', 'Vị'], ['them', 'Thêm']];
   var BY = {};
@@ -79,7 +94,41 @@
     R('sua_chua_da', 'Sữa chua đánh đá', ['sua_chua', 'sua_dac', 'da'], 'Chua chua béo béo, có đá.'),
     R('sua_chua_tc', 'Sữa chua trân châu', ['sua_chua', 'tran_chau', 'sua_dac', 'da'], 'Sữa chua mát có hạt dai dai.'),
     R('sua_tuoi_tc', 'Sữa tươi trân châu', ['sua_tuoi', 'tran_chau', 'duong', 'da'], 'Sữa mát có hạt dai dai, không trà.'),
-    R('tra_sa', 'Trà sả mật ong', ['tra_xanh', 'sa', 'mat_ong', 'da'], 'Trà xanh thơm mùi sả, ngọt mật.')
+    R('tra_sa', 'Trà sả mật ong', ['tra_xanh', 'sa', 'mat_ong', 'da'], 'Trà xanh thơm mùi sả, ngọt mật.'),
+    // thêm 12/12: món sưu tầm từ thực đơn quán nước, trà sữa, sinh tố
+    R('st_bo', 'Sinh tố bơ', ['bo', 'sua_dac', 'sua_tuoi', 'da'], 'Món xanh xanh béo ngậy, thêm sữa đặc với sữa tươi.'),
+    R('st_bo_sc', 'Sinh tố bơ sữa chua', ['bo', 'sua_chua', 'mat_ong', 'da'], 'Bơ béo trộn sữa chua chua chua, ngọt nhẹ mật ong.'),
+    R('st_bo_cf', 'Sinh tố bơ cà phê', ['bo', 'ca_phe', 'sua_dac', 'da'], 'Bơ béo mà thoang thoảng vị cà phê đắng.'),
+    R('st_xoai', 'Sinh tố xoài', ['xoai', 'sua_dac', 'sua_tuoi', 'da'], 'Món vàng ươm mùi xoài chín, béo vị sữa.'),
+    R('sc_xoai', 'Sữa chua xoài', ['xoai', 'sua_chua', 'mat_ong'], 'Xoài thơm với sữa chua, không cần đá.'),
+    R('xoai_cd', 'Xoài chanh dây', ['xoai', 'chanh_day', 'duong', 'da'], 'Hai loại quả vàng, một ngọt một chua.'),
+    R('tra_xoai', 'Trà xoài', ['tra_xanh', 'xoai', 'duong', 'da'], 'Trà mát có vị xoài chín.'),
+    R('matcha_latte', 'Matcha latte', ['matcha', 'sua_tuoi', 'duong', 'da'], 'Màu xanh lá với sữa tươi, mát lạnh.'),
+    R('matcha_nong', 'Matcha sữa nóng', ['matcha', 'sua_tuoi', 'duong'], 'Ly xanh lá ấm áp, có sữa, không đá.'),
+    R('matcha_kem', 'Matcha kem', ['matcha', 'sua_tuoi', 'kem'], 'Xanh lá, sữa, phủ một lớp kem bông.'),
+    R('matcha_tc', 'Trà sữa matcha trân châu', ['matcha', 'sua_tuoi', 'duong', 'tran_chau', 'da'], 'Trà sữa màu xanh lá, có hạt dai dai.'),
+    R('tra_vai', 'Trà vải', ['tra_den', 'vai', 'duong', 'da'], 'Hồng trà có quả trắng tròn ngọt thơm.'),
+    R('cd_da', 'Nước chanh dây', ['chanh_day', 'duong', 'da'], 'Nước quả vàng chua chua, thêm đường.'),
+    R('cd_mo', 'Chanh dây mật ong', ['chanh_day', 'mat_ong', 'da'], 'Quả chua vàng với mật ong, mát lạnh.'),
+    R('tra_cd', 'Trà chanh dây', ['tra_xanh', 'chanh_day', 'duong', 'da'], 'Trà mát có vị chanh dây chua ngọt.'),
+    R('tra_tac', 'Trà tắc', ['tra_xanh', 'tac', 'duong', 'da'], 'Trà với quả nhỏ màu cam chua chua, quán vỉa hè hay bán.'),
+    R('mia', 'Nước mía', ['nuoc_mia', 'da'], 'Nước ép từ cây mía, ngọt tự nhiên.'),
+    R('mia_tac', 'Nước mía tắc', ['nuoc_mia', 'tac', 'da'], 'Nước mía có thêm vị quả nhỏ chua chua.'),
+    R('rau_ma', 'Rau má đá', ['rau_ma', 'duong', 'da'], 'Nước lá xanh mát, thêm chút đường.'),
+    R('rau_ma_dx', 'Rau má đậu xanh', ['rau_ma', 'dau_xanh', 'duong', 'da'], 'Nước lá xanh có hạt đậu bùi bùi.'),
+    R('rau_ma_dua', 'Rau má sữa dừa', ['rau_ma', 'cot_dua', 'duong', 'da'], 'Nước lá xanh béo béo vị dừa.'),
+    R('sua_dx', 'Sữa đậu xanh', ['dau_xanh', 'sua_tuoi', 'duong', 'da'], 'Sữa tươi với đậu bùi bùi.'),
+    R('cf_cot_dua', 'Cà phê cốt dừa', ['ca_phe', 'cot_dua', 'sua_dac', 'da'], 'Cà phê béo ngậy vị cốt dừa.'),
+    R('cf_trung', 'Cà phê trứng', ['ca_phe', 'trung', 'sua_dac'], 'Cà phê nóng phủ lớp kem vàng bông mềm.'),
+    R('ca_cao_trung', 'Ca cao trứng', ['ca_cao', 'trung', 'sua_dac'], 'Ca cao nóng phủ lớp kem vàng bông mềm.'),
+    R('suong_sao', 'Sương sáo nước cốt dừa', ['suong_sao', 'cot_dua', 'sua_dac', 'da'], 'Thạch đen mát lạnh với nước béo trắng.'),
+    R('suong_sao_mia', 'Nước mía sương sáo', ['nuoc_mia', 'suong_sao', 'da'], 'Nước mía có thạch đen mát.'),
+    R('da_me', 'Đá me', ['me', 'duong', 'da'], 'Nước quả chua màu nâu, ngọt đường.'),
+    R('tra_que', 'Trà quế mật ong', ['tra_den', 'que', 'mat_ong'], 'Trà nóng thơm mùi quế, ngọt mật ong.'),
+    R('tra_gung_sa', 'Trà gừng sả', ['tra_xanh', 'gung', 'sa'], 'Trà nóng cay cay, thơm sả.'),
+    R('cacao_bh', 'Ca cao bạc hà', ['ca_cao', 'sua_tuoi', 'bac_ha', 'da'], 'Ca cao sữa mát lạnh, the the lá xanh.'),
+    R('cf_que', 'Cà phê quế', ['ca_phe', 'que', 'sua_dac'], 'Cà phê sữa nóng thơm mùi quế.'),
+    R('dua_vai', 'Dừa vải', ['nuoc_dua', 'vai', 'da'], 'Nước dừa mát có quả trắng ngọt thơm.')
   ];
   var RBY = {};
   RECIPES.forEach(function (r) { RBY[r.id] = r; });
