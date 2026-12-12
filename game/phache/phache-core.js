@@ -334,7 +334,7 @@
   // Kết hợp kỳ quặc, xếp 4 cấp từ nhẹ đến kinh dị. Mỗi luật: [cấp, hàm kiểm tra, lời nhận xét].
   // h(a, b...) = ly có ít nhất một nguyên liệu trong từng nhóm; mỗi nhóm là tag hoặc danh sách id.
   var CLASH_PEN = [0, 15, 30, 50, 90];
-  var CLASH_TEXT = ['', 'Vị hơi kỳ kỳ.', 'Ly bị vón cục, lợn cợn.', 'Uống vào dễ đau bụng.', 'Thức uống thảm họa!'];
+  var CLASH_TEXT = ['', 'Vị hơi kỳ kỳ.', 'Kết cấu ly không ổn.', 'Uống vào dễ đau bụng.', 'Thức uống thảm họa!'];
   var CLASH = [
     [4, function (h) { return h(['hanh_la'], ['ca_phe', 'ca_cao', 'sau_rieng', 'dau', 'xoai', 'yakult', 'sua_chua', 'trung', 'mat_ong', 'cola', 'sting']); }, 'Hành lá đi với món này thành mùi hăng khó chịu.'],
     [4, function (h) { return h(['hanh_la'], ['ot'], 'salty'); }, 'Hành, ớt và muối biến ly nước thành nước chấm.'],
@@ -351,16 +351,35 @@
     [1, function (h) { return h('bitter', ['rau_ma', 'nuoc_mia']); }, 'Vị đắng với rau má hay nước mía bị lợ.'],
     [1, function (h) { return h('warm', ['sua_tuoi', 'sua_dac', 'cot_dua', 'sua_chua']); }, 'Sả, gừng hay quế vào sữa bị nồng hắc.'],
     [1, function (h) { return h('fizzy', ['dau_xanh', 'khoai_mon', 'bo', 'com', 'rau_ma']); }, 'Nước có ga với đồ bùi bị ngấy.'],
-    [1, function (h) { return h('salty', ['sua_tuoi', 'sua_dac', 'ca_cao', 'matcha', 'bo', 'xoai']); }, 'Muối thả thẳng vào sữa bị mặn chát.']
+    [1, function (h) { return h('salty', ['sua_tuoi', 'sua_dac', 'ca_cao', 'matcha', 'bo', 'xoai']); }, 'Muối thả thẳng vào sữa bị mặn chát.'],
+    // Bổ sung lần 2
+    [4, function (h, n, cnt) { return cnt(['hanh_la', 'ot', 'muoi', 'xi_muoi', 'gung', 'sa']) >= 2 && h(['sua_tuoi', 'sua_dac', 'trung', 'cheese', 'kem', 'ca_phe', 'cola', 'sting', 'soda']); }, 'Ly nước thành nồi nước lẩu mất rồi.'],
+    [4, function (h) { return h(['sau_rieng'], ['hanh_la'], ['bac_ha', 'que'], ['trung', 'cheese']); }, 'Mùi sầu riêng, hành, tinh dầu và trứng trộn lại bốc mùi khủng khiếp.'],
+    [4, function (h) { return h(['sau_rieng'], ['yakult', 'sua_chua'], ['cola', 'sting'], ['xi_muoi']); }, 'Vừa sủi bọt vón cục, vừa chua mặn, vừa nồng mùi sầu riêng.'],
+    [4, function (h, n, cnt, has) { return !has('da') && h(['cola', 'sting'], ['ot', 'hanh_la'], ['sua_tuoi', 'trung']); }, 'Như một bát súp có ga ấm nóng, sủi bọt đục ngầu.'],
+    [3, function (h, n, cnt) { return cnt(['duong', 'sua_dac', 'mat_ong', 'nuoc_mia', 'sting', 'cola']) >= 3; }, 'Ngọt quá mức, uống vào khé cổ.'],
+    [3, function (h) { return h(['yakult', 'sua_chua'], ['ca_phe', 'ca_cao', 'gung', 'que', 'sa', 'ot', 'muoi']); }, 'Sữa lên men gặp vị đắng hay cay dễ cồn cào.'],
+    [3, function (h) { return h(['gung', 'sa'], ['ot'], ['sua_tuoi', 'cola', 'sting']); }, 'Cay nóng với sữa hay ga làm xót dạ dày.'],
+    [3, function (h) { return h(['sau_rieng'], ['dua', 'me', 'chanh_day', 'nuoc_chanh', 'tac']); }, 'Sầu riêng với đồ chua dễ ợ chua, khó tiêu.'],
+    [2, function (h) { return h(['bo'], ['nuoc_chanh', 'tac', 'me', 'xi_muoi', 'chanh_day', 'dua', 'tra_xanh', 'tra_den', 'nuoc_loc', 'nuoc_dua']); }, 'Bơ không tan vào nước trong, bị tách dầu lợn cợn.'],
+    [2, function (h, n, cnt, has, liq) { return cnt(['dau_xanh', 'khoai_mon', 'bo', 'sau_rieng', 'tran_chau', 'thach', 'suong_sao', 'com', 'nha_dam', 'hat_chia', 'xi_muoi']) >= 3 && liq <= 1; }, 'Ly đặc quánh như chè, không hút được.'],
+    [2, function (h, n, cnt, has) { return h(['suong_sao', 'nha_dam', 'thach', 'hat_chia']) && (has('trung') || (has('ca_phe') && !has('da'))); }, 'Thạch trơn trong kem trứng hay cà phê nóng khó nuốt.'],
+    [2, function (h) { return h(['khoai_mon'], ['nuoc_chanh', 'tac', 'me', 'chanh_day', 'xi_muoi']); }, 'Khoai môn gặp đồ chua bị sượng và lợ.'],
+    [1, function (h) { return h(['bac_ha'], ['ca_phe', 'bo', 'dau_xanh', 'khoai_mon', 'sau_rieng', 'trung']); }, 'Bạc hà với món này ra mùi kem đánh răng.'],
+    [1, function (h) { return h(['que'], ['nuoc_dua', 'rau_ma', 'dua_hau', 'xoai', 'dau', 'yakult', 'cola', 'sting', 'soda']); }, 'Quế làm mất vị trái cây tươi mát.'],
+    [1, function (h) { return h(['dau_biec'], ['ca_phe', 'ca_cao', 'rau_ma', 'cola', 'sting']); }, 'Hoa đậu biếc bị ra màu nâu xám.'],
+    [1, function (h, n, cnt, has) { return !has('da') && h(['cola', 'sting', 'soda', 'nuoc_mia', 'rau_ma', 'yakult']); }, 'Món giải khát mà không có đá, uống bị ấm.']
   ];
   // Tìm kết hợp kỳ quặc nặng nhất trong ly. Trả về null nếu không có.
   function clash(ids) {
     var set = {}; ids.forEach(function (i) { set[i] = 1; });
     var grp = function (x) { return typeof x === 'string' ? withTag(x) : x; };
+    var has = function (i) { return !!set[i]; };
+    var liq = ids.filter(function (i, k) { return BY[i] && BY[i].kind === 'liquid' && ids.indexOf(i) === k; }).length;
     var h = function () { for (var k = 0; k < arguments.length; k++) { if (!grp(arguments[k]).some(function (i) { return set[i]; })) return false; } return true; };
-    var cnt = function (t) { return withTag(t).filter(function (i) { return set[i]; }).length; };
+    var cnt = function (t) { return grp(t).filter(function (i) { return set[i]; }).length; };
     var n = Object.keys(set).length, hit = null;
-    CLASH.forEach(function (c) { if (c[1](h, n, cnt) && (!hit || c[0] > hit.level)) hit = { level: c[0], note: c[2] }; });
+    CLASH.forEach(function (c) { if (c[1](h, n, cnt, has, liq) && (!hit || c[0] > hit.level)) hit = { level: c[0], note: c[2] }; });
     if (hit) { hit.pen = CLASH_PEN[hit.level]; hit.label = CLASH_TEXT[hit.level]; }
     return hit;
   }
