@@ -427,7 +427,7 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 </div>
 
 <script src="vodaithe/vodaithe-core.js?v=20"></script>
-<script src="vodaithe/vodaithe-ai.js?v=7"></script>
+<script src="vodaithe/vodaithe-ai.js?v=8"></script>
 <script src="vodaithe/vodaithe-art.js?v=12"></script>
 <script>
 (function(){
@@ -436,7 +436,7 @@ const V = window.VDT, AI = window.VDTAI, C = V.CARDS, GEN = V.GENERALS, TR = V.T
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const LV_NAMES = ['Dễ', 'Vừa', 'Khó', 'Rất khó'];
-const LV_NOTE = ['Hay bỏ phí Quân lệnh, đánh bừa.', 'Biết tính trước một vòng.', 'Đoán Mưu úp của bạn, khó bắt bài.', 'Như Khó, thêm nhớ thói quen úp Mưu của bạn.'];
+const LV_NOTE = ['Hay bỏ phí Quân lệnh, đánh bừa.', 'Biết tính trước một vòng.', 'Đoán Mưu úp của bạn, dò làn đặt quân kỹ.', 'Tính trước cách bạn đáp trả, nhớ thói quen úp Mưu của bạn.'];
 const PHASES = ['Xuất quân', 'Bày trận', 'Kế hiểm', 'Khai chiến'];
 const PHASE_HINT = ['Bên tấn công ra Lính hoặc dùng Tuyệt kỹ.', 'Bên phòng thủ ra Lính, úp Mưu hoặc dùng Tuyệt kỹ.', 'Bên tấn công úp Mưu hoặc dùng Tuyệt kỹ.', ''];
 const ICON = {
@@ -842,12 +842,16 @@ async function aiTurn(my) {
   $('info').textContent = 'Máy đang nghĩ…';
   await sleep(450);
   if (my !== token) return;
-  const plan = ai.plan(V.viewFor(s, s.turn));
-  for (const a of plan) {
+  let plan = ai.plan(V.viewFor(s, s.turn)), replans = 0;
+  for (let i = 0; i < plan.length; i++) {
+    const a = plan[i];
     if (my !== token) return;
     if (a.t === 'end') break;
-    const p = s.turn, fresh = await act(a, my);
+    const p = s.turn, h0 = s.hand[p].length, fresh = await act(a, my);
     if (my !== token) return;
+    // Nước đã tính không còn hợp lệ (mục tiêu ngẫu nhiên đổi), hoặc vừa rút thêm lá: tính lại phần còn lại của giai đoạn.
+    const again = (!fresh || s.hand[p].length >= h0) && replans < 4 && s.winner === null && s.turn === p;
+    if (!fresh) { if (again) { replans++; plan = ai.plan(V.viewFor(s, s.turn)); i = -1; } continue; }
     render();
     if (window.SFX) SFX.play(a.t === 'unit' ? 'place' : 'deal');
     // Cho người chơi thấy ngay đối thủ vừa ra gì; lá úp (Lính Ẩn, Mưu) chỉ báo có, chờ lật mới hiện thông tin.
@@ -856,6 +860,7 @@ async function aiTurn(my) {
     else if (ue) { const f = findUnit(ue.uid); showTemp(peekHtml(ue.k, { u: f && f.u, l: ue.lane, who: foeLb(p) + ' ra Lính · ' + laneLb(ue.lane) }), true, 2000); pulse(unitEl(ue.uid), 'reveal'); }
     else if (a.t === 'trick') showTemp(hiddenPeek(foeLb(p) + ' bày Mưu', 'Mưu úp', 'Lật ra khi Khai chiến.'), true, 1500);
     await sleep(ue ? 1300 : 700);
+    if (again && my === token) { replans++; plan = ai.plan(V.viewFor(s, s.turn)); i = -1; }
   }
   if (my !== token) return;
   await endPhase(my);

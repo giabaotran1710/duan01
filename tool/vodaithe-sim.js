@@ -11,12 +11,15 @@ function play(seed, lv0, lv1, gens, rec) {
   let guard = 0;
   while (s.winner === null && guard++ < 400) {
     const p = s.turn;
-    const plan = ai[p].plan(V.viewFor(s, p));
-    for (const a of plan) {
-      const r = s.round;
-      if (!V.apply(s, a)) throw new Error('AI ra nước sai ' + JSON.stringify(a));
-      if (rec && a.t !== 'end') rec.push({ p, k: a.k, r });
+    // Như trong game: nước đã tính không còn hợp lệ (mục tiêu ngẫu nhiên đổi) hoặc vừa rút thêm lá thì tính lại phần còn lại.
+    let plan = ai[p].plan(V.viewFor(s, p)), rep = 0;
+    for (let i = 0; i < plan.length; i++) {
+      const a = plan[i], r = s.round, h0 = s.hand[p].length;
+      if (a.t === 'end') { V.apply(s, a); break; }
+      const ok = V.apply(s, a);
+      if (ok && rec) rec.push({ p, k: a.k, r });
       if (s.winner !== null) break;
+      if ((!ok || s.hand[p].length >= h0) && rep < 4 && s.turn === p) { rep++; plan = ai[p].plan(V.viewFor(s, p)); i = -1; }
     }
     const flips = s.log.filter(e => e.e === 'flip');
     ai[0].observe(flips, 0); ai[1].observe(flips, 1);
