@@ -50,3 +50,13 @@ Người chơi muốn đánh tới khi một bên thua. Đổi:
 - **Thành hao mòn** từ vòng 15 (`SIEGE_ROUND`): đầu mỗi vòng cả hai Thành mất 1, 2, 3... máu, không qua Khiên. Ván hai bên cùng thủ chặt vẫn có hồi kết. Cùng sụp: bên ít máu hơn thua, bằng thì bên vừa tấn công thua.
 - Đấu máy: máy dùng cùng Chủ tướng với người chơi.
 
+
+## Bản 5 (12/12/2026): máy Khó và Rất khó mạnh hơn
+Người chơi thắng Rất khó khá dễ; đo lại thì Rất khó cũ không hơn Khó cũ (45% sau 150 ván). Đổi (chỉ `vodaithe-ai.js`, mức Dễ và Vừa giữ nguyên):
+- Mọi kế hoạch được chấm trên cùng một bộ thế giới giả định (cùng hạt giống), nên so sánh công bằng, không chọn nhầm kế hoạch "gặp may".
+- Sau khi chọn, máy dò quanh kế hoạch tốt nhất: đổi làn từng lá, hoặc bớt một lá để giữ Quân lệnh.
+- Rất khó: trong thế giới giả định, đối thủ đáp trả khôn (thử 6 cách từ góc nhìn của họ, không nhìn bài úp), nên máy không ném quân vào chỗ dễ bị chặn.
+- Chấm thế cờ coi trọng quân trên sân hơn máu Thành (máu Thành 3 điểm thay vì 10).
+- Vẫn không nhìn trộm bài. Trên trình duyệt có giới hạn thời gian nghĩ (Khó 0,9 giây, Rất khó 1,6 giây).
+- Trong game và trong `tool/vodaithe-sim.js`: nước đã tính mà không còn hợp lệ, hoặc vừa rút thêm lá, thì máy tính lại phần còn lại của giai đoạn.
+- Kết quả tự đấu (mỗi bên đi trước một nửa, cùng tướng): Rất khó mới thắng Rất khó cũ 63% (400 ván), Khó mới thắng Khó cũ 57% (300 ván). Gặp một đối thủ thử nghiệm được nhìn hết bài và biết đáp trả, Rất khó cũ chỉ thắng 35%, Rất khó mới 53%.
