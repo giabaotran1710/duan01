@@ -327,7 +327,7 @@
   ];
   var ASK = [
     'Cho mình một ly {r} nhé!', 'Bạn làm giúp mình ly {r} được không?', 'Hôm nay mình uống {r}.',
-    'Một {r}, cảm ơn bạn!', 'Cho cô xin ly {r}.', 'Ly {r} như mọi khi nhé.'
+    'Một {r}, cảm ơn bạn!', 'Cho {x} xin ly {r}.', 'Ly {r} như mọi khi nhé.'
   ];
   var FREE = ['Tuỳ bạn pha, mình tin tay nghề của quán!', 'Bạn chọn giúp mình một món ngon nhé.', 'Món gì cũng được, miễn là bạn thích.'];
   var THANK = [
@@ -336,6 +336,10 @@
     ['Gần đúng rồi, ngon lắm!', 'Thiếu một chút thôi, vẫn ngon!', 'Uống được lắm đó.'],
     ['Đúng vị mình thích!', 'Tuyệt vời, cảm ơn bạn!', 'Ngon quá, mai mình lại ghé!', 'Chuẩn luôn!']
   ];
+
+  // Khách tự xưng theo vai trong tên: Chú Bảy xưng chú, Bé Na xưng con...
+  var XUNG = { 'Cô': 'cô', 'Bác': 'bác', 'Anh': 'anh', 'Chị': 'chị', 'Bé': 'con', 'Ông': 'ông', 'Chú': 'chú', 'Em': 'em', 'Bà': 'bà', 'Cậu': 'em' };
+  function xung(c) { return XUNG[c.n.split(' ')[0]] || 'mình'; }
 
   function pick(a, rnd) { return a[Math.floor(rnd() * a.length) % a.length]; }
 
@@ -354,7 +358,7 @@
       o = { type: 'free', text: pick(FREE, rnd) };
     } else {
       var k = pick(known, rnd);
-      o = { type: 'known', recipe: k.id, text: pick(ASK, rnd).replace('{r}', k.name) };
+      o = { type: 'known', recipe: k.id, text: pick(ASK, rnd).replace('{r}', k.name).replace('{x}', xung(CUSTS[ci])) };
     }
     o.cust = ci;
     return o;
@@ -384,6 +388,7 @@
     if (!s.made || typeof s.made !== 'object' || Array.isArray(s.made)) s.made = {};
     s.dayNew = s.dayNew.filter(function (i) { return RBY[i]; });
     if (!validOrder(s.order, s)) s.order = null;
+    else if (s.order.text.indexOf('Cho cô xin ly ') === 0) s.order.text = s.order.text.replace('cô', xung(CUSTS[s.order.cust]));
     return s;
   }
 
