@@ -284,7 +284,25 @@
     R('sua_chua_flan', 'Sữa chua bánh flan', ['sua_chua', 'banh_flan', 'da'], 'Sữa chua mát lạnh, kèm miếng bánh trứng vàng mềm.'),
     R('sua_tuoi_oreo', 'Sữa tươi Oreo', ['sua_tuoi', 'oreo', 'duong', 'da'], 'Sữa trắng mát rắc đầy vụn bánh quy đen giòn.'),
     R('tra_sua_oreo_cheese', 'Trà sữa Oreo kem phô mai', ['tra_den', 'sua_tuoi', 'oreo', 'cheese', 'da'], 'Trà sữa phủ kem mằn mặn, trên rắc vụn bánh quy đen.'),
-    R('matcha_oreo', 'Matcha Oreo', ['matcha', 'sua_tuoi', 'oreo', 'da'], 'Matcha sữa xanh mát, rắc vụn bánh quy đen giòn.')
+    R('matcha_oreo', 'Matcha Oreo', ['matcha', 'sua_tuoi', 'oreo', 'da'], 'Matcha sữa xanh mát, rắc vụn bánh quy đen giòn.'),
+    R('olong_vai', 'Ô long vải', ['tra_olong', 'vai', 'duong', 'da'], 'Trà rang thơm dịu, đáy ly có mấy quả trắng tròn ngọt mọng.'),
+    R('olong_xoai_cheese', 'Ô long xoài kem phô mai', ['tra_olong', 'xoai', 'duong', 'cheese', 'da'], 'Trà rang thơm quyện vị quả vàng chín, trên phủ kem mằn mặn.'),
+    R('olong_sua_duong_den', 'Ô long sữa trân châu đường đen', ['tra_olong', 'sua_tuoi', 'duong_den', 'tran_chau', 'da'], 'Trà sữa vị rang dịu, có siro nâu sẫm thơm caramen và hạt đen dai.'),
+    R('ts_duong_den', 'Trà sữa trân châu đường đen', ['tra_den', 'sua_tuoi', 'duong_den', 'tran_chau', 'da'], 'Trà sữa nâu đậm mùi đường thắng, hút cùng hạt đen dai dai.'),
+    R('ts_khoai_cheese', 'Trà sữa khoai môn kem phô mai', ['tra_den', 'sua_tuoi', 'khoai_mon', 'cheese', 'da'], 'Trà sữa tim tím béo bùi, trên mặt phủ kem mặn.'),
+    R('dau_nanh_dau_xanh', 'Sữa đậu nành đậu xanh', ['sua_dau_nanh', 'dau_xanh', 'duong', 'da'], 'Sữa hạt trắng ngà pha đậu vàng nghiền bùi bùi, ngọt thanh.'),
+    R('dau_nanh_chia', 'Sữa đậu nành hạt chia', ['sua_dau_nanh', 'hat_chia', 'duong', 'da'], 'Sữa hạt trắng ngà mát lạnh, đầy hạt nhỏ li ti nở tròn.'),
+    R('tra_oi_xm', 'Trà ổi hồng xí muội', ['tra_xanh', 'oi', 'xi_muoi', 'duong', 'da'], 'Trà hồng nhạt thơm mùi ổi, thêm vị chua mặn của ô mai.'),
+    R('mia_dua', 'Nước mía dứa', ['nuoc_mia', 'dua', 'da'], 'Nước mía ngọt thanh quyện vị chua thơm của quả vàng nhiều mắt.'),
+    R('dua_tac_chia', 'Nước dừa tắc hạt chia', ['nuoc_dua', 'tac', 'hat_chia', 'da'], 'Nước dừa mát lạnh chua nhẹ, đầy hạt li ti nở tròn.'),
+    R('soda_oi', 'Soda ổi hồng', ['soda', 'oi', 'duong', 'da'], 'Nước có ga sủi tăm màu hồng phấn, thơm mùi ổi.'),
+    R('yakult_xoai', 'Yakult xoài', ['yakult', 'xoai', 'da'], 'Sữa chua uống chai nhỏ pha xoài chín, chua ngọt dịu.'),
+    R('st_mit', 'Sinh tố mít', ['mit', 'sua_dac', 'sua_tuoi', 'da'], 'Sinh tố vàng ươm béo ngậy, thơm lừng mùi mít.'),
+    R('sua_chua_thach', 'Sữa chua thạch dừa', ['sua_chua', 'thach', 'sua_dac', 'da'], 'Sữa chua đánh đá chua béo, có miếng vuông trắng giòn sần sật.'),
+    R('cacao_oreo', 'Ca cao Oreo', ['ca_cao', 'sua_tuoi', 'oreo', 'da'], 'Sô-cô-la sữa mát lạnh, trên rắc đầy vụn bánh quy đen.'),
+    R('sua_flan_duong_den', 'Sữa tươi bánh flan đường đen', ['sua_tuoi', 'duong_den', 'banh_flan', 'da'], 'Sữa trắng có vệt siro nâu sẫm, trên đặt miếng bánh trứng mềm mịn.'),
+    R('sua_com', 'Sữa tươi cốm', ['sua_tuoi', 'com', 'duong', 'da'], 'Sữa trắng mát lạnh thoảng hương lúa non, đáy có hạt xanh dẻo.'),
+    R('soda_me', 'Soda me', ['soda', 'me', 'duong', 'da'], 'Nước có ga sủi bọt màu nâu nhạt, chua ngọt đậm đà.')
   ];
   var RBY = {};
   RECIPES.forEach(function (r) { RBY[r.id] = r; });
