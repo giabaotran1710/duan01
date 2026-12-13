@@ -539,7 +539,7 @@
         othaison: { n: 'Núi Thái Sơn', g: 'c2_thaison', el: 'tho', c: 4, blk: 24, thorns: 3, ts: { blk: 8 }, r: 2 },
         vnguhanh: { n: 'Ngũ hành quy nhất', g: 'c2_nguhanh', el: 'vo', c: 2, d: 6, perEl: 5, r: 1 },
         vluuly: { n: 'Ngũ sắc lưu ly', g: 'c2_luuly', el: 'vo', c: 1, blk: 3, blkEl: 3, r: 1 },
-        vbatquai: { n: 'Trận Bát quái', g: 'c2_batquai', el: 'vo', c: 2, all: 1, d: 6, perEl: 3, r: 2 },
+        vbatquai: { n: 'Trận Bát quái', g: 'c2_batquai', el: 'vo', c: 2, all: 1, d: 6, perEl: 4, r: 2 },
         vanngu: { n: 'Ấn ngũ hành', g: 'c2_anngu', el: 'vo', c: 0, d: 2, perEl: 3, r: 1 },
         vluthong: { n: 'Mưu Lý Thông', g: 'c2_luthong', el: 'vo', c: 1, weak: 2, vuln: 2, exh: 1, r: 1 },
         vbuangu: { n: 'Bùa ngũ sắc', g: 'c2_buangusac', el: 'vo', c: 1, immune: 1, blk: 2, blkEl: 2, r: 2 },
