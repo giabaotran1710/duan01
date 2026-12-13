@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <script src="../shared/js/maintenance.js?v=20261213a" data-game="loira"></script>
 <script src="../shared/js/scene.js" data-game="loira"></script>
-<script src="../shared/js/sfx.js?v=20261125a"></script>
+<script src="../shared/js/sfx.js?v=20261125a" data-bank="loira"></script>
+<script src="../shared/js/bgm.js?v=20261115"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d1430">
 <title>Lối Ra</title>
@@ -115,6 +116,24 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
 #stamp{position:absolute;right:22px;top:34px;font:400 22px var(--sign);color:#d6281d;border:3px solid #d6281d;border-radius:6px;padding:1px 7px;transform:rotate(-14deg) scale(0);opacity:0;mix-blend-mode:multiply}
 #stamp.on{animation:stamp .45s cubic-bezier(.2,1.6,.5,1) forwards}
 @keyframes stamp{0%{transform:rotate(-14deg) scale(2.6);opacity:0}60%{opacity:.95}100%{transform:rotate(-14deg) scale(1);opacity:.9}}
+
+/* radio trên xe: bật/tắt nhạc và tiếng */
+#radio{position:absolute;left:104px;top:50px;display:flex;align-items:flex-end;gap:3px;height:36px;padding:7px 10px;border-radius:10px;background:linear-gradient(#262b38,#161a24);border:2px solid #3a4052;box-shadow:0 5px 12px #0008,inset 0 1px 0 #ffffff14;transition:transform .15s}
+#radio:active{transform:scale(.92)}
+#radio i{display:block;width:4px;border-radius:2px;background:var(--neon);box-shadow:0 0 6px var(--neon);height:6px;animation:eq .9s ease-in-out infinite alternate}
+#radio i:nth-child(2){animation-delay:-.3s;animation-duration:.7s}#radio i:nth-child(3){animation-delay:-.6s;animation-duration:1.1s}#radio i:nth-child(4){animation-delay:-.15s;animation-duration:.8s}
+@keyframes eq{from{height:4px}to{height:18px}}
+#radio.off i{animation:none;height:3px;background:#5a6278;box-shadow:none}
+#radio.off::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;background:#ff5a4d;transform:rotate(-24deg)}
+/* cú tông */
+.ram{position:absolute;z-index:8;pointer-events:none;width:calc(var(--cell)*1.9);height:calc(var(--cell)*1.9);margin:calc(var(--cell)*-.95) 0 0 calc(var(--cell)*-.95);display:grid;place-items:center;animation:ram .9s cubic-bezier(.2,1.6,.4,1) forwards}
+.ram svg{position:absolute;inset:0;width:100%;height:100%}
+.ram b{position:relative;font:400 calc(var(--cell)*.42)/1 var(--sign);color:#fff;-webkit-text-stroke:2px #b3120a;text-shadow:0 3px 0 #b3120a;transform:rotate(-8deg)}
+@keyframes ram{0%{transform:scale(.2) rotate(-20deg);opacity:0}15%{opacity:1}35%{transform:scale(1.08) rotate(4deg)}55%{transform:scale(1)}80%{opacity:1}100%{transform:scale(1.15);opacity:0}}
+#lot.shake{animation:shake .38s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,2px)}40%,60%{transform:translate(7px,-1px)}}
+.car.jolt2 .body{animation:jolt2 .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes jolt2{20%{transform:translate(var(--jx),var(--jy)) rotate(var(--jr))}50%{transform:translate(calc(var(--jx)*-.35),calc(var(--jy)*-.35)) rotate(calc(var(--jr)*-.5))}}
 
 /* bãi xe */
 #lot{position:relative;margin-right:22px;width:var(--bs);height:var(--bs);border-radius:18px;padding:calc(var(--cell)*.32);
@@ -257,6 +276,7 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
  #top{height:122px;margin-top:22px}
  #lvSign{left:4px;top:8px}
  #ticket{right:4px;top:10px;width:136px}
+ #radio{left:4px;top:auto;bottom:-46px}
  #ctrl{flex-direction:column;align-items:center;justify-content:space-evenly;gap:10px;min-height:0}
  #light::after{display:none}
  .lamp{width:60px}
@@ -275,7 +295,7 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
 <!-- MENU -->
 <section id="menu" class="scr">
   <h1 class="neon">LỐI <b>RA</b></h1>
-  <p class="tag">Đẩy xe dọc theo làn, mở đường cho chiếc xe đỏ chạy khỏi bãi.</p>
+  <p class="tag">Đẩy xe dọc theo làn, mở đường rồi chạm xe đỏ cho nó lao khỏi bãi.</p>
   <div id="gateArt" aria-hidden="true"></div>
   <div class="mbtns">
     <button class="plate p-go" id="bGo"><span class="pi">P</span><span class="pt"><b id="goLbl">VÀO BÃI</b><small id="goSub">Màn 1</small></span><span class="arr">➜</span></button>
@@ -288,6 +308,7 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
 <section id="play" class="scr" hidden>
   <div id="top">
     <div id="lvSign"><div class="disc"><small>MÀN</small><b id="lvNo">1</b></div></div>
+    <button id="radio" aria-label="Tắt nhạc và tiếng" aria-pressed="true"><i></i><i></i><i></i><i></i></button>
     <div id="ticket" aria-live="polite">
       <div class="tk-h"><span>VÉ GIỮ XE</span><span id="tkNo">#0001</span></div>
       <div class="tk-row"><span>Số nước</span><span class="tk-mv" id="tkMv"><i>0</i></span></div>
@@ -349,7 +370,14 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
 (function () {
 'use strict';
 var $ = function (id) { return document.getElementById(id); };
-var sfx = function (n, o) { try { if (window.SFX) SFX.play(n, o); } catch (e) {} };
+var muted = false;
+try { muted = localStorage.getItem('loira_mute') === '1'; } catch (e) {}
+var sfx = function (n, o) { try { if (window.SFX && !muted) SFX.play(n, o); } catch (e) {} };
+/* nhạc nền: "Lights at Night" (CC0, OpenGameArt), bắt đầu ở lần chạm đầu tiên */
+var BGM = window.WebLoop ? WebLoop('../audio/loira.mp3', 0.32) : { play: function () {}, setMuted: function () {} };
+BGM.setMuted(muted);
+document.addEventListener('pointerdown', function () { if (!muted) BGM.play(); }, true);
+document.addEventListener('keydown', function () { if (!muted) BGM.play(); }, true);
 var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 var KEY = 'loira_v1', PER_FLOOR = 24;
 var save = (function () { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
@@ -359,6 +387,13 @@ function totalStars() { var t = 0; for (var k in save.st) t += save.st[k]; retur
 function submit() { try { var s = totalStars(); if (window.Scores && s > 0) Scores.submit('loira', s); } catch (e) {} }
 var toastT;
 function say(t) { var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('on'); }, 2200); }
+function setMute(m) {
+  muted = m; BGM.setMuted(m); if (!m) BGM.play();
+  try { localStorage.setItem('loira_mute', m ? '1' : '0'); } catch (e) {}
+  var r = $('radio'); r.classList.toggle('off', m); r.setAttribute('aria-pressed', String(!m)); r.setAttribute('aria-label', m ? 'Bật nhạc và tiếng' : 'Tắt nhạc và tiếng');
+}
+$('radio').onclick = function () { setMute(!muted); if (!muted) sfx('blink', { vol: .6 }); };
+setMute(muted);
 function show(id) { ['menu', 'play', 'map'].forEach(function (s) { $(s).hidden = s !== id; }); }
 
 /* ---------- phố đêm phía sau ---------- */
@@ -521,7 +556,7 @@ var gateOpen = false;
 function gate() {
   var g = LR.grid(LV.cars, pos, LV.walls), v = LV.cars[0], ok = true;
   for (var c = pos[0] + 2; c < 6; c++) if (g[v.r * 6 + c] >= 0) { ok = false; break; }
-  if (ok !== gateOpen) { gateOpen = ok; $('gate').classList.toggle('open', ok); if (ok) sfx('select', { pitch: 1.3 }); }
+  if (ok !== gateOpen) { gateOpen = ok; $('gate').classList.toggle('open', ok); if (ok) sfx('gate'); }
 }
 
 /* ---------- kéo xe ---------- */
@@ -562,8 +597,8 @@ function endDrag(ev) {
   if (d.out && d.off / cell > d.hi - .45 && (d.vel > -.2)) t = d.hi;
   var from = pos[i];
   if (!d.moved) {
+    if (i === 0) { place(0, from); ram(); return; }
     d.e.classList.add('sel'); slide(i, from, from, d.off);
-    if (i === 0 && !gateOpen) say('Dọn đường cho xe đỏ tới cửa LỐI RA bên phải.');
     return;
   }
   slide(i, from, from + t, d.off);
@@ -579,11 +614,10 @@ function slide(i, from, to, offPx) {
   var endT = e.style.transform;
   e.animate([{ transform: 'translate(' + startX + 'px,' + startY + 'px)' }, { transform: endT }], { duration: 300 + Math.min(220, Math.abs(to - from) * 40), easing: 'cubic-bezier(.25,1.45,.45,1)' });
 }
-function commit(i, from, to, user) {
+function commit(i, from, to, user, quiet) {
   pos[i] = to;
   if (user) hist.push([i, from, to]);
-  sfx('clack', { pitch: .9 + Math.random() * .2 });
-  skid(i, from, to);
+  if (!quiet) { sfx('clack', { pitch: .9 + Math.random() * .2 }); skid(i, from, to); }
   ticket(true); gate();
   if (i === 0 && to === 4) win();
 }
@@ -596,6 +630,45 @@ function bump(i, side) {
   if (other >= 0 && other < 99) jolt(els[other], v.h ? side * cell * .06 : 0, v.h ? 0 : side * cell * .06);
   var lr = lane.getBoundingClientRect(), cx = (v.h ? (side > 0 ? p : p + 1) : v.c + .5) * cell, cy = (v.h ? v.r + .5 : (side > 0 ? p : p + 1)) * cell;
   if (p >= 0 && p <= 6) dust(lr.left + cx, lr.top + cy, 8, '#c9cfdb');
+}
+/* chạm xe đỏ: xe tự lao về phía cổng. Đường thông thì chạy thẳng ra; bị chắn thì tông "rầm" rồi dừng sát xe chắn */
+function ram() {
+  if (busy || drag) return;
+  clearHint();
+  var v = LV.cars[0], g = LR.grid(LV.cars, pos, LV.walls), rg = LR.range(LV.cars, pos, g, 0), from = pos[0], to = from + rg[1], e = els[0];
+  if (to === 4) { hist.push([0, from, 4]); pos[0] = 4; ticket(true); gate(); win(from); return; }
+  busy = true; e.classList.add('hl');
+  sfx('rev', { vol: .55, pitch: 1.15 });
+  var y = v.r * cell, hitX = (to + .16) * cell, d = to - from + .16, T = RM ? 1 : 170 + d * 95;
+  var blk = g[v.r * 6 + to + 2];
+  var a = e.animate ? e.animate([{ transform: 'translate(' + from * cell + 'px,' + y + 'px)' }, { transform: 'translate(' + (from - .1) * cell + 'px,' + y + 'px)', offset: .12 }, { transform: 'translate(' + hitX + 'px,' + y + 'px)' }], { duration: T + 90, easing: 'cubic-bezier(.55,0,.9,.6)', fill: 'forwards' }) : null;
+  setTimeout(function () {
+    sfx('crash');
+    if (navigator.vibrate) try { navigator.vibrate([30, 20, 40]); } catch (x) {}
+    var lot = $('lot'); lot.classList.remove('shake'); void lot.offsetWidth; if (!RM) lot.classList.add('shake');
+    if (blk >= 0 && blk < 99) {
+      var be = els[blk]; be.style.setProperty('--jx', cell * .2 + 'px'); be.style.setProperty('--jy', ((Math.random() - .5) * cell * .08) + 'px'); be.style.setProperty('--jr', ((Math.random() < .5 ? -1 : 1) * (5 + Math.random() * 4)) + 'deg');
+      be.classList.remove('jolt2'); void be.offsetWidth; if (!RM) be.classList.add('jolt2');
+      setTimeout(function () { sfx('horn', { vol: .8 }); be.classList.add('hl'); setTimeout(function () { be.classList.remove('hl'); }, 500); }, 420);
+    }
+    var lr = lane.getBoundingClientRect(), ix = (to + 2) * cell, iy = (v.r + .5) * cell;
+    sparks(lr.left + ix, lr.top + iy); dust(lr.left + ix, lr.top + iy, 10, '#c9cfdb');
+    var b = document.createElement('div'); b.className = 'ram'; b.style.left = ix + 'px'; b.style.top = (iy - cell * .55) + 'px';
+    b.innerHTML = '<svg viewBox="-50 -50 100 100"><path d="' + burst() + '" fill="#ffd23f" stroke="#b3120a" stroke-width="3" stroke-linejoin="round"/></svg><b>RẦM!</b>';
+    lane.appendChild(b); setTimeout(function () { b.remove(); }, 950);
+    if (a) a.cancel();
+    slide(0, to + .16, to, 0);
+    e.classList.remove('hl');
+    if (to !== from) commit(0, from, to, true, true);
+    else ticket(false);
+    setTimeout(function () { busy = false; }, 280);
+  }, T);
+}
+function burst() { var p = '', n = 12; for (var k = 0; k < n * 2; k++) { var r = k % 2 ? 22 : 46 - (k % 4 ? 6 : 0), t = k / (n * 2) * Math.PI * 2 - .2; p += (k ? 'L' : 'M') + (Math.cos(t) * r).toFixed(1) + ' ' + (Math.sin(t) * r * .8).toFixed(1); } return p + 'Z'; }
+function sparks(x, y) {
+  if (RM) return;
+  for (var i = 0; i < 26; i++) { var a = Math.PI + (Math.random() - .5) * 2.4, s = 160 + Math.random() * 260; parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, g: 520, life: .35 + Math.random() * .35, t: 0, r: 2, c: Math.random() < .5 ? '#ffd23f' : '#ff8a3d', k: 's' }); }
+  run();
 }
 function jolt(e, x, y) { if (RM) return; e.style.setProperty('--jx', x + 'px'); e.style.setProperty('--jy', y + 'px'); e.style.setProperty('--jr', ((Math.random() - .5) * 4) + 'deg'); e.classList.remove('jolt'); void e.offsetWidth; e.classList.add('jolt'); }
 function skid(i, from, to) {
@@ -645,10 +718,10 @@ function showMove(mv, hand) {
     hd.animate([{ transform: 'translate(0,0) scale(1)', opacity: 0 }, { transform: 'translate(0,0) scale(.9)', opacity: 1, offset: .2 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.9)', opacity: 1, offset: .75 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1)', opacity: 0 }], { duration: 1600, iterations: Infinity, easing: 'ease-in-out' });
   }
 }
-function tutor() { if (!LV || LV.n !== 1 || hist.length || $('play').hidden) return; var s = LR.solve(LV.cars, LV.walls, pos); if (s && s.length) { showMove(s[0], true); say('Kéo xe theo chiều dài của nó. Mở đường cho xe đỏ!'); } }
+function tutor() { if (!LV || LV.n !== 1 || hist.length || $('play').hidden) return; var s = LR.solve(LV.cars, LV.walls, pos); if (s && s.length) { showMove(s[0], true); say('Kéo xe theo chiều dài của nó. Đường thông thì chạm xe đỏ!'); } }
 $('bHint').onclick = function () {
   if (busy || drag) return;
-  flash('bHint'); sfx('select');
+  flash('bHint'); sfx('blink', { vol: .7 });
   setTimeout(function () {
     var s = LR.solve(LV.cars, LV.walls, pos, 600000);
     if (!s) { say('Bãi kẹt quá, thử làm lại nhé.'); return; }
@@ -660,19 +733,19 @@ $('bHint').onclick = function () {
 };
 
 /* ---------- thắng: xe đỏ lao qua thanh chắn ---------- */
-function win() {
+function win(fromCol) {
   busy = true; clearHint();
   var mv = hist.length, st = starsFor(mv), n = LV.n, e = els[0], v = LV.cars[0];
   var prev = save.st[n] || 0;
   if (st > prev) save.st[n] = st;
   if (n > save.max) save.max = n;
   persist(); submit();
-  var x0 = 4 * cell, y0 = v.r * cell, x1 = x0 + cell * 5;
+  var x0 = 4 * cell, y0 = v.r * cell, x1 = x0 + cell * 5, xs = (fromCol == null ? 4 : fromCol) * cell;
   setTimeout(function () {
-    sfx('whoosh', { pitch: .8 });
+    sfx('rev');
     e.classList.add('hl', 'lift');
     if (!RM && e.animate) {
-      e.animate([{ transform: 'translate(' + x0 + 'px,' + y0 + 'px)' }, { transform: 'translate(' + (x0 - cell * .12) + 'px,' + y0 + 'px)', offset: .18 }, { transform: 'translate(' + x1 + 'px,' + y0 + 'px)', opacity: 1, offset: .85 }, { transform: 'translate(' + (x1 + cell) + 'px,' + y0 + 'px)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.55,0,.75,.4)', fill: 'forwards' });
+      e.animate([{ transform: 'translate(' + xs + 'px,' + y0 + 'px)' }, { transform: 'translate(' + (xs - cell * .12) + 'px,' + y0 + 'px)', offset: .18 }, { transform: 'translate(' + x1 + 'px,' + y0 + 'px)', opacity: 1, offset: .85 }, { transform: 'translate(' + (x1 + cell) + 'px,' + y0 + 'px)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.55,0,.75,.4)', fill: 'forwards' });
       for (var k = 0; k < 6; k++) (function (k) {
         setTimeout(function () {
           var s = document.createElement('div'); s.className = 'speed';
@@ -684,7 +757,7 @@ function win() {
       var lr = lane.getBoundingClientRect();
       for (var p = 0; p < 4; p++) setTimeout(function () { dust(lr.left + x0 + cell * .1, lr.top + y0 + cell * .5, 6, '#9aa3b8'); }, 150 + p * 80);
     }
-  }, 260);
+  }, fromCol == null ? 260 : 40);
   setTimeout(function () { $('stamp').classList.add('on'); sfx('hit', { vol: .5 }); }, 1050);
   setTimeout(function () { result(mv, st, prev); }, 1500);
 }
@@ -735,6 +808,7 @@ function run() { if (running) return; running = true; var last = performance.now
     var a = 1 - p.t / p.life; cx.globalAlpha = Math.max(0, a);
     cx.fillStyle = p.c;
     if (p.k === 'c') { p.rot += p.vr * dt; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillRect(-p.r, -p.r * .45, p.r * 2, p.r * .9 * Math.abs(Math.cos(p.rot * 1.3)) + 1); cx.restore(); }
+    else if (p.k === 's') { cx.strokeStyle = p.c; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x - p.vx * .03, p.y - p.vy * .03); cx.stroke(); }
     else { cx.beginPath(); cx.arc(p.x, p.y, p.r * (1 + p.t * 2), 0, 7); cx.fill(); }
   }
   cx.globalAlpha = 1;
@@ -803,6 +877,7 @@ document.addEventListener('keydown', function (e) {
   if ($('play').hidden || !$('res').hidden || busy) return;
   if (e.key === 'z' || e.key === 'Backspace') { $('bUndo').onclick(); return; }
   if (e.key === 'r') { $('bReset').onclick(); return; }
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ram(); return; }
   if (e.key === 'Tab') { e.preventDefault(); if (sel >= 0 && els[sel]) els[sel].classList.remove('sel'); sel = (sel + (e.shiftKey ? els.length - 1 : 1)) % els.length; els[sel].classList.add('sel'); return; }
   var dir = { ArrowLeft: [-1, 1], ArrowRight: [1, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
   if (!dir) return;
