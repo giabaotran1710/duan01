@@ -106,7 +106,7 @@
     tukhi:   { n: 'Tụ khí',          g: 'swirl',    el: 'moc',  c: 1, en: 3, self: 4, r: 1 },
     day:     { n: 'Dây leo trói',    g: 'vine',     el: 'moc',  c: 1, d: 4, weak: 2, r: 1 },
     rung:    { n: 'Rừng gai',        g: 'bramble',  el: 'moc',  c: 2, thorns: 4, blk: 6, exh: 1, r: 2 },
-    caydan:  { n: 'Cây đa thần',     g: 'tree',     el: 'moc',  c: 3, heal: 8, blk: 18, r: 2 },
+    caydan:  { n: 'Cây đa thần',     g: 'tree',     el: 'moc',  c: 3, heal: 8, blk: 15, r: 2 },
     // Thủy
     ne:      { n: 'Né tránh',        g: 'wind',     el: 'thuy', c: 1, blk: 5, draw: 1, r: 1 },
     thau:    { n: 'Nhìn thấu',       g: 'eye',      el: 'thuy', c: 1, weak: 2, draw: 1, r: 1 },
@@ -307,13 +307,13 @@
     thietbich: { n: 'Thiết bích', g: 'portcullis', el: 'kim', c: 4, blk: 28, armor: 2, r: 2 },
     hoisinh:   { n: 'Hồi sinh', g: 'egg', el: 'moc', c: 4, heal: 50, regen: 3, maxhp: 6, gone: 1, r: 2 },
     bangha:    { n: 'Băng hà', g: 'iceberg', el: 'thuy', c: 4, all: 1, d: 16, vulnAll: 1, weakAll: 2, freeze: 1, exh: 1, r: 2 },
-    cuongno:   { n: 'Cuồng nộ', g: 'brokenchain', el: 'hoa', c: 4, d: 18, str: 6, self: 3, exh: 1, r: 2 },
+    cuongno:   { n: 'Cuồng nộ', g: 'brokenchain', el: 'hoa', c: 4, d: 20, str: 6, self: 2, exh: 1, r: 2 },
     vantuong:  { n: 'Vạn tượng', g: 'mandala', el: 'vo', c: 4, d: 10, blk: 10, draw: 3, en: 1, r: 2 },
     phanthan:  { n: 'Phân thân', g: 'clones', el: 'kim', c: 4, d: 5, hits: 5, pierce: 1, vuln: 2, r: 2 },
     diaoai:    { n: 'Địa lao', g: 'cage', el: 'tho', c: 4, all: 1, d: 15, vulnAll: 3, weakAll: 3, freeze: 1, gone: 1, r: 2 },
     nhatcuoi:  { n: 'Nhát cuối', g: 'guillotine', el: 'kim', c: 4, d: 32, pierce: 1, r: 1 },
     thanmoc:   { n: 'Thần mộc', g: 'bonsai', el: 'moc', c: 4, heal: 10, thorns: 3, regen: 5, exh: 1, r: 2 },
-    canhbac:   { n: 'Canh bạc lớn', g: 'slot', el: 'vo', c: 4, all: 1, luck: { p: .4, hi: { d: 50 }, lo: { d: 10, self: 8 }, t: 'xs' }, r: 2 },
+    canhbac:   { n: 'Canh bạc lớn', g: 'slot', el: 'vo', c: 4, all: 1, luck: { p: .45, hi: { d: 50 }, lo: { d: 10, self: 5 }, t: 'xs' }, r: 2 },
     baobai:    { n: 'Bão bài', g: 'shredder', el: 'vo', c: 4, all: 1, d: 6, blk: 10, discAll: 1, dd: 6, dDraw: 1, r: 2 },
     thiensat:  { n: 'Thiên sát', g: 'volcano', el: 'hoa', c: 4, all: 1, d: 50, burnAll: 8, gone: 1, r: 2 },
     thanhtri:  { n: 'Thành trì', g: 'castle', el: 'tho', c: 4, blk: 30, r: 1 },
@@ -350,10 +350,10 @@
     kdaotruyna: { n: 'Lệnh truy nã', g: 'wanted', el: 'kim', c: 2, d: 11, bounty: 25, r: 1 },
     kneembac:   { n: 'Ném bạc', g: 'silverthrow', el: 'kim', c: 2, d: 10, perGold: 8, r: 1 },
     kkiemnhip:  { n: 'Kiếm theo nhịp', g: 'rhythmblade', el: 'kim', c: 2, d: 5, perPlay: 4, r: 1 },
-    kbuockiem:  { n: 'Bước kiếm', g: 'swordstep', el: 'kim', c: 2, d: 7, dodge: 1, r: 1 },
-    kchuongdong: { n: 'Chuông đồng vang', g: 'bronzebell', el: 'kim', c: 3, bomb: { t: 2, d: 21, all: 1 }, r: 1 },
+    kbuockiem:  { n: 'Bước kiếm', g: 'swordstep', el: 'kim', c: 2, d: 6, dodge: 1, r: 1 },
+    kchuongdong: { n: 'Chuông đồng vang', g: 'bronzebell', el: 'kim', c: 3, bomb: { t: 1, d: 22, all: 1 }, r: 1 },
     kdaibang:   { n: 'Đại bàng cắp mắt', g: 'eagle', el: 'kim', c: 3, all: 1, d: 10, blindAll: 1, r: 2 },
-    khonkiem:   { n: 'Hồn kiếm', g: 'swordspirit', el: 'kim', c: 3, d: 10, perExh: 6, r: 2 },
+    khonkiem:   { n: 'Hồn kiếm', g: 'swordspirit', el: 'kim', c: 3, d: 14, perExh: 6, r: 2 },
     kthoren:    { n: 'Thợ rèn thần tốc', g: 'smithhand', el: 'kim', c: 3, d: 14, free: 2, r: 2 },
     kluoikep:   { n: 'Song đao bạo kích', g: 'twinblades', el: 'kim', c: 3, d: 8, hits: 2, cc: .5, r: 1 },
     kvankiem:   { n: 'Vạn kiếm quy tông', g: 'swordswarm', el: 'kim', c: 4, d: 4, hits: 9, rh: 1, r: 2 },
@@ -369,7 +369,7 @@
     mhoruoi:    { n: 'Hổ rình mồi', g: 'tiger', el: 'moc', c: 2, d: 9, lowHp: 8, r: 1 },
     mquano:     { n: 'Quả nổ bồ hòn', g: 'podbomb', el: 'moc', c: 2, bomb: { t: 2, d: 20 }, r: 1 },
     mnapam:     { n: 'Cây nắp ấm', g: 'pitcher', el: 'moc', c: 2, d: 9, eatVuln: 5, r: 2 },
-    mbayong:    { n: 'Bầy ong rừng', g: 'bees', el: 'moc', c: 2, d: 3, hits: 5, rh: 1, r: 1 },
+    mbayong:    { n: 'Bầy ong rừng', g: 'bees', el: 'moc', c: 2, d: 4, hits: 5, rh: 1, r: 1 },
     mbaotu:     { n: 'Bào tử độc', g: 'spores', el: 'moc', c: 2, burn: 6, spread: 1, r: 2 },
     mvuotgau:   { n: 'Vuốt gấu rừng', g: 'bearpaw', el: 'moc', c: 3, d: 9, hits: 2, cc: .5, r: 1 },
     mquynh:     { n: 'Quỳnh nở đêm', g: 'nightbloom', el: 'moc', c: 3, heal: 15, draw: 3, eth: 1, r: 1 },
@@ -389,13 +389,13 @@
     tdongxiet:  { n: 'Dòng xiết', g: 'rapids', el: 'thuy', c: 2, d: 6, perPlay: 3, r: 1 },
     tthuyloi:   { n: 'Thủy lôi', g: 'seamine', el: 'thuy', c: 2, bomb: { t: 3, d: 24 }, r: 1 },
     tvongxoay:  { n: 'Vòng xoáy Thủy Tề', g: 'maelstrom', el: 'thuy', c: 2, blk: 9, redraw: 2, r: 2 },
-    thaidang:   { n: 'Ngọn hải đăng', g: 'lighthouse', el: 'thuy', c: 3, blk: 22, dodge: 1, keep: 1, r: 2 },
+    thaidang:   { n: 'Ngọn hải đăng', g: 'lighthouse', el: 'thuy', c: 3, blk: 16, dodge: 1, keep: 1, r: 2 },
     ttrieucuong: { n: 'Triều cường', g: 'tidebore', el: 'thuy', c: 3, all: 1, d: 12, blk: 10, eth: 1, r: 2 },
     tbienmu:    { n: 'Biển sương mù', g: 'seafog', el: 'thuy', c: 3, blk: 10, blindAll: 2, r: 1 },
     tcachep:    { n: 'Cá chép hóa rồng', g: 'carpdragon', el: 'thuy', c: 3, d: 6, hits: 3, cc: .5, r: 2 },
-    tdancanhay: { n: 'Đàn cá nhảy', g: 'leapfish', el: 'thuy', c: 3, d: 4, hits: 6, rh: 1, r: 1 },
+    tdancanhay: { n: 'Đàn cá nhảy', g: 'leapfish', el: 'thuy', c: 3, d: 5, hits: 6, rh: 1, r: 1 },
     tthuytinh:  { n: 'Thủy Tinh dâng nước', g: 'risingflood', el: 'thuy', c: 4, blk: 8, bomb: { t: 2, d: 30, all: 1 }, r: 2 },
-    tlongcung:  { n: 'Long cung kết giới', g: 'palace', el: 'thuy', c: 4, blk: 14, blindAll: 2, dodge: 2, r: 2 },
+    tlongcung:  { n: 'Long cung kết giới', g: 'palace', el: 'thuy', c: 4, blk: 12, blindAll: 2, dodge: 1, r: 2 },
     // --- bài mới: HỎA ---
     hpaotep:    { n: 'Pháo tép', g: 'petard', el: 'hoa', c: 0, bomb: { t: 1, d: 5 }, r: 1 },
     hpaogiao:   { n: 'Pháo giao thừa', g: 'firestring', el: 'hoa', c: 1, d: 3, perPlay: 2, r: 1 },
@@ -408,13 +408,13 @@
     hpaohoa:    { n: 'Pháo hoa rực trời', g: 'fireworks', el: 'hoa', c: 2, all: 1, d: 9, eth: 1, r: 1 },
     htrotan:    { n: 'Tro tàn bùng lại', g: 'ashes', el: 'hoa', c: 2, d: 8, perExh: 4, r: 2 },
     hlogom:     { n: 'Lò gốm', g: 'kiln', el: 'hoa', c: 2, d: 9, chainEl: 'tho', r: 1 },
-    hbomtre:    { n: 'Ống tre nổ', g: 'bamboopop', el: 'hoa', c: 3, burnAll: 2, bomb: { t: 2, d: 17, all: 1 }, r: 1 },
+    hbomtre:    { n: 'Ống tre nổ', g: 'bamboopop', el: 'hoa', c: 3, burnAll: 3, bomb: { t: 1, d: 16, all: 1 }, r: 1 },
     hdottrai:   { n: 'Đốt trại giặc', g: 'campburn', el: 'hoa', c: 3, all: 1, d: 15, bounty: 15, r: 2 },
     hbuanung:   { n: 'Búa nung đỏ', g: 'redhammer', el: 'hoa', c: 3, d: 18, execHp: 30, r: 2 },
     hthangthien: { n: 'Pháo thăng thiên', g: 'skyrocket', el: 'hoa', c: 3, d: 15, fin: 14, r: 1 },
     hnungchay:  { n: 'Nung chảy', g: 'crucible', el: 'hoa', c: 3, d: 12, eatVuln: 6, r: 2 },
-    hthienphao: { n: 'Thiên pháo đại hội', g: 'cannon', el: 'hoa', c: 4, burnAll: 3, bomb: { t: 2, d: 32, all: 1 }, r: 2 },
-    hlieumanh:  { n: 'Ôm pháo xông trận', g: 'fusefist', el: 'hoa', c: 4, d: 34, self: 6, lowHp: 14, r: 2 },
+    hthienphao: { n: 'Thiên pháo đại hội', g: 'cannon', el: 'hoa', c: 4, burnAll: 3, bomb: { t: 1, d: 30, all: 1 }, r: 2 },
+    hlieumanh:  { n: 'Ôm pháo xông trận', g: 'fusefist', el: 'hoa', c: 4, d: 38, self: 3, lowHp: 14, r: 2 },
     // --- bài mới: THỔ ---
     ochotda:    { n: 'Hòn đá chốt', g: 'pebble', el: 'tho', c: 0, d: 2, fin: 4, r: 1 },
     ococmoc:    { n: 'Cọc mốc', g: 'stake', el: 'tho', c: 1, d: 3, mark: 2, r: 1 },
@@ -432,8 +432,8 @@
     ocuocchim:  { n: 'Cuốc đào vàng', g: 'pickaxe', el: 'tho', c: 3, d: 7, hits: 3, bounty: 25, r: 1 },
     odoinui:    { n: 'Dời non lấp biển', g: 'movemount', el: 'tho', c: 3, all: 1, d: 18, eth: 1, r: 2 },
     oroisat:    { n: 'Roi sắt Thánh Gióng', g: 'ironrod', el: 'tho', c: 3, d: 11, hits: 2, cc: .5, r: 2 },
-    osontinh:   { n: 'Sơn Tinh dựng núi', g: 'peak', el: 'tho', c: 4, blk: 40, thorns: 1, dodge: 3, exh: 1, r: 2 },
-    odanbinh:   { n: 'Dân binh xông trận', g: 'villagers', el: 'tho', c: 4, d: 26, perPlay: 5, r: 2 },
+    osontinh:   { n: 'Sơn Tinh dựng núi', g: 'peak', el: 'tho', c: 4, blk: 28, thorns: 1, dodge: 2, exh: 1, r: 2 },
+    odanbinh:   { n: 'Dân binh xông trận', g: 'villagers', el: 'tho', c: 4, d: 30, perPlay: 5, r: 2 },
     // --- bài mới: VÔ HÀNH ---
     vxautien:   { n: 'Xâu tiền', g: 'coinstring', el: 'vo', c: 0, d: 1, perGold: 25, r: 1 },
     vthoico:    { n: 'Chớp thời cơ', g: 'chronometer', el: 'vo', c: 0, free: 1, eth: 1, r: 1 },
@@ -451,10 +451,10 @@
     vluoivet:   { n: 'Lưới vét', g: 'fishnet', el: 'vo', c: 2, d: 7, lowHp: 6, exec: 20, bounty: 30, r: 2 },
     vruongbau:  { n: 'Rương châu báu', g: 'chest', el: 'vo', c: 3, d: 16, perGold: 8, bounty: 40, exh: 1, r: 1 },
     vxocdia:    { n: 'Xóc đĩa', g: 'diceplate', el: 'vo', c: 3, d: 6, hits: 4, rh: 1, cc: .4, r: 2 },
-    vchuoingoc: { n: 'Chuỗi ngọc', g: 'beadstring', el: 'vo', c: 3, all: 1, d: 6, blk: 4, draw: 2, chainEl: 'kim', r: 1 },
+    vchuoingoc: { n: 'Chuỗi ngọc', g: 'beadstring', el: 'vo', c: 3, all: 1, d: 8, blk: 6, draw: 2, chainEl: 'kim', r: 1 },
     vhupao:     { n: 'Hũ pháo', g: 'powderkeg', el: 'vo', c: 3, blindAll: 1, bomb: { t: 2, d: 19, all: 1 }, r: 2 },
     vkhobau:    { n: 'Bản đồ kho báu', g: 'treasuremap', el: 'vo', c: 3, draw: 3, en: 1, gold: 70, eth: 1, exh: 1, r: 2 },
-    vthuyenrong: { n: 'Thuyền rồng', g: 'longboat', el: 'vo', c: 4, all: 1, d: 12, blk: 10, draw: 2, free: 2, r: 2 },
+    vthuyenrong: { n: 'Thuyền rồng', g: 'longboat', el: 'vo', c: 4, all: 1, d: 12, blk: 10, draw: 2, free: 1, r: 2 },
     // ===== BÀI NGẪU NHIÊN: rr = khoảng chỉ số tung mỗi lần dùng (nhận từ a đến b), rx = một trong nhiều hiệu ứng, chia đều =====
     //  Chỉ số kỳ vọng nhỉnh hơn mặt bằng thẻ thường cùng năng lượng khoảng 5-10% để bù cho độ may rủi.
     rngiot:    { n: 'Hạt giống lạ', g: 'r_giot', el: 'moc', c: 0, rr: { heal: [2, 6] }, r: 1 },
@@ -507,6 +507,35 @@
     ttiengdan:  { n: 'Khúc đàn hàng binh', g: 'c_khucdan', el: 'thuy', c: 2, weakAll: 1, sapAll: 1, blk: 4, exh: 1, r: 2 },
     tnieucom:   { n: 'Cơm đãi quân', g: 'c_comdai', el: 'tho', c: 1, heal: 5, blk: 5, draw: 1, gone: 1, r: 2 },
     kchemchan:  { n: 'Chém Chằn tinh', g: 'c_chemchan', el: 'kim', c: 3, d: 22, vuln: 2, r: 2 },
+    // --- bài mới 13/12/2026: Tương sinh (ts: nối tiếp chuỗi tương sinh thì được cộng thêm chỉ số) và Ngũ hành (perEl/blkEl: mạnh dần theo số hành khác nhau đã đánh trong lượt) ---
+    kmachvang:  { n: 'Mạch vàng lộ thiên', g: 'c2_machvang', el: 'kim', c: 1, d: 6, ts: { d: 6 }, r: 1 },
+    kchuongkim: { n: 'Chuông vàng hộ thể', g: 'c2_chuongkim', el: 'kim', c: 2, blk: 10, ts: { blk: 3, armor: 1 }, r: 1 },
+    klongbang:  { n: 'Lông Đại bàng', g: 'c2_longdaibang', el: 'kim', c: 1, d: 4, dodge: 1, exh: 1, r: 2 },
+    kgiaodong:  { n: 'Giáo đồng Đông Sơn', g: 'c2_giaodong', el: 'kim', c: 2, d: 10, pierce: 1, ts: { d: 6 }, r: 1 },
+    mmamxanh:   { n: 'Mầm xanh đội đất', g: 'c2_mamxanh', el: 'moc', c: 1, heal: 2, blk: 4, ts: { heal: 2, draw: 1 }, r: 1 },
+    mtruc:      { n: 'Trúc chẻ ngói tan', g: 'c2_truc', el: 'moc', c: 2, d: 10, ts: { d: 7, weak: 1 }, r: 1 },
+    mreda:      { n: 'Rễ đa níu chân', g: 'c2_reda', el: 'moc', c: 1, d: 4, weak: 2, ts: { sap: 1 }, r: 1 },
+    msen:       { n: 'Hoa sen nở', g: 'c2_sen', el: 'moc', c: 1, blk: 5, ts: { heal: 4 }, r: 1 },
+    tgiotsuong: { n: 'Giọt sương mai', g: 'c2_suong', el: 'thuy', c: 0, blk: 3, ts: { draw: 1 }, r: 1 },
+    tsongbac:   { n: 'Sóng bạc đầu', g: 'c2_songbac', el: 'thuy', c: 2, all: 1, d: 7, ts: { d: 3, weakAll: 1 }, r: 1 },
+    tthaitu:    { n: 'Thái tử Thủy Tề', g: 'c2_thaitu', el: 'thuy', c: 3, blk: 12, heal: 6, draw: 2, r: 2 },
+    tmuaxuan:   { n: 'Mưa xuân', g: 'c2_muaxuan', el: 'thuy', c: 1, heal: 5, ts: { heal: 3, regen: 1 }, r: 1 },
+    tbaotuyet:  { n: 'Bão tuyết', g: 'c2_baotuyet', el: 'thuy', c: 2, all: 1, d: 8, weakAll: 1, ts: { d: 4 }, r: 2 },
+    hcuikho:    { n: 'Củi khô bén lửa', g: 'c2_cuikho', el: 'hoa', c: 1, burn: 4, ts: { burn: 4 }, r: 1 },
+    hhoalong:   { n: 'Hỏa long xuất động', g: 'c2_hoalong', el: 'hoa', c: 3, d: 20, burn: 4, ts: { d: 6, burn: 3 }, r: 2 },
+    hdomlua:    { n: 'Đóm lửa đầu ngón', g: 'c2_domlua', el: 'hoa', c: 0, burn: 2, ts: { burn: 2 }, r: 1 },
+    hlodan:     { n: 'Lò luyện đan', g: 'c2_lodan', el: 'hoa', c: 1, str: 2, exh: 1, ts: { draw: 2 }, r: 2 },
+    ogachnung:  { n: 'Gạch nung', g: 'c2_gachnung', el: 'tho', c: 1, blk: 6, ts: { blk: 5 }, r: 1 },
+    othanhdat:  { n: 'Thành đất nung', g: 'c2_thanhdat', el: 'tho', c: 3, d: 14, blk: 8, ts: { d: 5, blk: 5 }, r: 1 },
+    ohangchan:  { n: 'Hang Chằn tinh', g: 'c2_hangchan', el: 'tho', c: 2, blk: 9, blind: 1, r: 1 },
+    otuongdat:  { n: 'Tượng đất', g: 'c2_tuongdat', el: 'tho', c: 2, blk: 11, ts: { thorns: 3 }, r: 1 },
+    othaison:   { n: 'Núi Thái Sơn', g: 'c2_thaison', el: 'tho', c: 4, blk: 24, thorns: 3, ts: { blk: 8 }, r: 2 },
+    vnguhanh:   { n: 'Ngũ hành quy nhất', g: 'c2_nguhanh', el: 'vo', c: 2, d: 6, perEl: 5, r: 1 },
+    vluuly:     { n: 'Ngũ sắc lưu ly', g: 'c2_luuly', el: 'vo', c: 1, blk: 3, blkEl: 3, r: 1 },
+    vbatquai:   { n: 'Trận Bát quái', g: 'c2_batquai', el: 'vo', c: 2, all: 1, d: 6, perEl: 4, r: 2 },
+    vanngu:     { n: 'Ấn ngũ hành', g: 'c2_anngu', el: 'vo', c: 0, d: 2, perEl: 3, r: 1 },
+    vluthong:   { n: 'Mưu Lý Thông', g: 'c2_luthong', el: 'vo', c: 1, weak: 2, vuln: 2, exh: 1, r: 1 },
+    vbuangu:    { n: 'Bùa ngũ sắc', g: 'c2_buangusac', el: 'vo', c: 1, immune: 1, blk: 2, blkEl: 2, r: 2 },
     drsuong:   { n: 'Sương sớm', g: 'dr_suong', el: 'thuy', c: 0, dr: { heal: 9 }, r: 1 },
     drlasen:   { n: 'Lá sen', g: 'dr_lasen', el: 'moc', c: 0, dr: { blk: 9 }, r: 1 },
     drset:     { n: 'Sét ngầm', g: 'dr_set', el: 'kim', c: 0, dr: { d: 5 }, r: 1 },
@@ -578,6 +607,8 @@
     if (u.dr) { u.dr = upDr(u.dr); return u; }
     if (u.me) { const m = Object.assign({}, u.me); if (m.blk) m.blk = up(m.blk); if (m.heal) m.heal = up(m.heal); ['thorns', 'draw', 'immune'].forEach(k => { if (m[k]) m[k] += 1; }); u.me = m; }
     if (u.aura) { u.aura = Object.assign({}, u.aura); for (const k in u.aura) u.aura[k] += 1; }
+    if (u.ts) { const t = Object.assign({}, u.ts); ['d', 'blk', 'heal', 'burn'].forEach(k => { if (t[k]) t[k] = Math.max(t[k] + 1, Math.ceil(t[k] * 1.3)); }); u.ts = t; }
+    if (u.perEl) u.perEl += 1; if (u.blkEl) u.blkEl += 1;
     if (u.d) u.d = u.hits ? u.d + Math.max(1, Math.round(u.d * (auxK ? .2 : .3))) : up(u.d); if (u.blk) u.blk = up(u.blk); if (u.heal) u.heal = up(u.heal);
     ['dmgBurn', 'perHand', 'blkHand', 'perFoe', 'blkFoe', 'tearR', 'tearP', 'healFoe', 'immune', 'gen', 'tutor'].forEach(k => { if (u[k]) u[k] += 1; });
     // hiệu ứng phụ nhỏ (lộ sơ hở, yếu đuối, rút bài, sức mạnh...): mỗi thẻ chỉ tăng +1 MỘT hiệu ứng (ưu tiên cái rẻ nhất), tránh tăng dồn nhiều chỗ cùng lúc
@@ -655,6 +686,7 @@
     if (c.bonusVuln) ex.push('+' + c.bonusVuln + ' nếu đang lộ sơ hở'); if (c.bonusCrit) ex.push('+' + c.bonusCrit + ' nếu đang có điểm yếu');
     if (c0.cc) { const pc = x => Math.round(x * 100) + '%'; ex.push((o && o.cc != null && o.cc !== c0.cc ? `<s class="old">${pc(o.cc)}</s> → <span class="upv">${pc(c0.cc)}</span>` : pc(c0.cc)) + ' bạo kích (×1,5 sát thương)'); }
     if (c.perPlay) ex.push('+' + c.perPlay + ' mỗi lá bạn đã đánh trong lượt này');
+    if (c.perEl) ex.push('+' + c.perEl + ' mỗi hành khác nhau bạn đã đánh trong lượt này');
     if (c.perGold) ex.push('+1 mỗi ' + c.perGold + ' vàng bạn có (tối đa +20)');
     if (c.perExh) ex.push('+' + c.perExh + ' mỗi lá đã bị xoá trong trận');
     if (c.lowHp) ex.push('+' + c.lowHp + ' nếu mục tiêu còn nửa máu hoặc ít hơn');
@@ -690,7 +722,7 @@
     if (c0.spread) E.push('lan bỏng sang mọi kẻ địch khác');
     if (c.tearR) S.push('xé ngẫu nhiên 1 lá khác trên tay'); if (c.tearP) S.push('chọn 1 lá khác trên tay để xé');
     if (c.leech) S.push('hồi máu bằng sát thương gây ra');
-    if (c.blk) S.push('nhận ' + xs(c.blk) + ' giáp' + (c.blkHand ? ', +' + c.blkHand + ' mỗi lá khác trên tay' : '') + (c.blkFoe ? ', +' + c.blkFoe + ' mỗi kẻ địch' : '') + (c.blkSolo ? ', +' + c.blkSolo + ' nếu chỉ còn 1 kẻ địch' : ''));
+    if (c.blk) S.push('nhận ' + xs(c.blk) + ' giáp' + (c.blkHand ? ', +' + c.blkHand + ' mỗi lá khác trên tay' : '') + (c.blkFoe ? ', +' + c.blkFoe + ' mỗi kẻ địch' : '') + (c.blkSolo ? ', +' + c.blkSolo + ' nếu chỉ còn 1 kẻ địch' : '') + (c.blkEl ? ', +' + c.blkEl + ' mỗi hành khác nhau bạn đã đánh trong lượt này' : ''));
     if (c.heal) S.push('hồi ' + xs(c.heal) + ' máu' + (c.healFoe ? ', +' + c.healFoe + ' mỗi kẻ địch' : ''));
     if (c.thorns) S.push('nhận phản đòn ' + c.thorns); if (c.armor) S.push('nhận giáp cứng ' + c.armor);
     if (c.regen) S.push('hồi ' + c.regen + ' máu đầu mỗi lượt');
@@ -725,6 +757,13 @@
     if (c0.keep) N.push('<span class="keepk">Ở lại</span>: giữ trên tay khi hết lượt.');
     if (c0.eth) N.push('<span class="xoa">Tan biến</span>: biến mất nếu còn trên tay khi hết lượt.');
     if (c0.xc) N.unshift('Tiêu hết năng lượng, X = số năng lượng' + (c0.xPlus ? ' +' + c0.xPlus : '') + '.');
+    if (c0.ts) {   // tương sinh: thêm chỉ số khi nối tiếp chuỗi
+      const T = c0.ts, To = o && o.ts, v = k => dvf(T[k], To && To[k]);
+      const tl = [T.d ? '+' + v('d') + ' sát thương' : '', T.blk ? '+' + v('blk') + ' giáp' : '', T.heal ? 'hồi thêm ' + v('heal') + ' máu' : '', T.burn ? 'thêm ' + v('burn') + ' bỏng' : '',
+        T.weak ? 'yếu đuối ' + v('weak') : '', T.weakAll ? 'mọi kẻ địch yếu đuối ' + v('weakAll') : '', T.vuln ? 'lộ sơ hở ' + v('vuln') : '', T.sap ? 'mục tiêu mất ' + v('sap') + ' sức mạnh' : '',
+        T.armor ? 'giáp cứng ' + v('armor') : '', T.thorns ? 'phản đòn ' + v('thorns') : '', T.regen ? 'hồi ' + v('regen') + ' máu đầu mỗi lượt' : '', T.draw ? 'rút thêm ' + v('draw') + ' lá' : '', T.str ? 'thêm ' + v('str') + ' sức mạnh' : ''].filter(Boolean);
+      N.push('<span class="sinhk">Tương sinh</span>: ' + joinC(tl) + '.');
+    }
     if (c0.grow) N.push('Mỗi lần dùng trong trận: ' + Object.keys(c0.grow).map(k => '+' + dvf(c0.grow[k], o && o.grow && o.grow[k]) + ' ' + ({ d: 'sát thương', blk: 'giáp', burn: 'bỏng', heal: 'máu' }[k])).join(', ') + '.');
     if (c0.aura) N.push('Khi lá này nằm trên tay: mỗi lá khác bạn đánh ' + [c0.aura.atk ? '+' + dvf(c0.aura.atk, o && o.aura && o.aura.atk) + ' sát thương' : '', c0.aura.blk ? '+' + dvf(c0.aura.blk, o && o.aura && o.aura.blk) + ' giáp' : ''].filter(Boolean).join(', ') + '.');
     if (c0.me && !o) N.push('<span class="who m">Hoặc cho bản thân:</span> ' + descOf(meOf(c0)));
@@ -1813,6 +1852,15 @@
   function fxIcon(x, y, n, col, val) { FX.push({ k: 'ico', x: x + rand(-8, 8), y, n, col, val, life: 1.1, t: 0 }); }
   function fxRise(x, y, col, n) { for (let i = 0; i < (n || 10); i++) FX.push({ k: 'p', x: x + rand(-30, 30), y: y + rand(-10, 20), vx: rand(-10, 10), vy: rand(-90, -40), g: 0, life: rand(.6, 1), t: 0, s: rand(2, 4), col }); }
   function fxShieldOn(x, y, col) { FX.push({ k: 'hex', x, y, col, life: .55, t: 0 }); }
+  // tia va chạm của đòn nặng
+  function fxImpact(x, y, col, r) { if (FX.some(e => e.k === 'imp' && e.t < .05)) return; FX.push({ k: 'imp', x, y, col, r, a: rand(0, TAU), life: .32, t: 0 }); }
+  // hồn quái bay lên khi bị hạ: đốm sáng uốn lượn theo màu hành
+  function fxSoul(x, y, col) { for (let i = 0; i < 9; i++) FX.push({ k: 'soul', x: x + rand(-22, 22), y: y + rand(-10, 18), ph: rand(0, TAU), vy: rand(-70, -40), life: rand(.9, 1.4), t: -i * .04, s: rand(3, 5.5), col }); }
+  // chuỗi tương sinh: vòng sáng lan theo số tầng, từ ×3 có ngôi sao ngũ hành xoay
+  function fxChain(p, el, n) {
+    for (let i = 0; i < Math.min(4, n); i++) FX.push({ k: 'ring', x: p.x, y: p.y, r: 50 + i * 22, col: EC[el], life: .5, t: -i * .08 });
+    if (n >= 3) { FX.push({ k: 'star', x: p.x, y: p.y, r: 46 + 8 * Math.min(4, n), life: .9, t: 0 }); FX.push({ k: 'flash', col: EC[el], a: .12, life: .3, t: 0 }); }
+  }
   // trì hoãn n hiệu ứng vừa tạo d giây (để rơi xuống rồi mới nổ)
   const fxDelay = (n, d) => { for (let i = Math.max(0, FX.length - n); i < FX.length; i++) FX[i].t = -d; };
   function fxLightning(x, y) {
@@ -1882,6 +1930,10 @@
       else if (e.k === 'imp') { c.translate(e.x, e.y); c.globalAlpha = 1 - k; const L = e.r * (.35 + .8 * Math.min(1, k * 2.2)); c.lineCap = 'round'; c.shadowColor = e.col; c.shadowBlur = 14; c.strokeStyle = e.col;
         for (let j = 0; j < 9; j++) { const a = j * TAU / 9 + e.a, l0 = L * .25, l1 = L * (j % 2 ? .75 : 1); c.lineWidth = (j % 2 ? 4 : 7) * (1 - k); c.beginPath(); c.moveTo(Math.cos(a) * l0, Math.sin(a) * l0); c.lineTo(Math.cos(a) * l1, Math.sin(a) * l1); c.stroke(); }
         c.fillStyle = e.col; c.globalAlpha = (1 - k) * .45; c.beginPath(); c.arc(0, 0, L * .3, 0, TAU); c.fill(); }
+      else if (e.k === 'soul') { e.y += e.vy * dt; const x = e.x + Math.sin(e.ph + e.t * 7) * 9; c.globalAlpha = (k < .2 ? k / .2 : 1 - (k - .2) / .8) * .9; c.fillStyle = e.col; c.shadowColor = e.col; c.shadowBlur = 14; c.beginPath(); c.arc(x, e.y, e.s * (1 - k * .5), 0, TAU); c.fill(); c.fillStyle = '#fff'; c.globalAlpha *= .8; c.beginPath(); c.arc(x, e.y, e.s * .4, 0, TAU); c.fill(); }
+      else if (e.k === 'star') { c.translate(e.x, e.y); c.rotate(k * 1.6); const sc = .6 + .5 * Math.min(1, k * 3); c.scale(sc, sc); c.globalAlpha = k < .6 ? 1 : (1 - k) / .4; c.lineWidth = 4; c.lineCap = 'round'; c.shadowBlur = 16;
+        const ord = ['moc', 'hoa', 'tho', 'kim', 'thuy'], pt = j => { const a = -Math.PI / 2 + j * TAU / 5; return [Math.cos(a) * e.r, Math.sin(a) * e.r]; };
+        for (let j = 0; j < 5; j++) { const a = pt(j), b = pt(j + 2), col = EC[ord[j]]; c.strokeStyle = col; c.shadowColor = col; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.fillStyle = col; c.beginPath(); c.arc(a[0], a[1], 6, 0, TAU); c.fill(); } }
       else if (e.k === 'flash') { c.globalAlpha = (1 - k) * (e.a || .4); c.fillStyle = e.col; c.fillRect(0, 0, innerWidth, innerHeight); }
       else if (e.k === 'rock') { const kk = Math.min(1, k / .7), y = e.y0 + (e.y1 - e.y0) * kk * kk; c.globalAlpha = k > .7 ? 0 : 1; c.translate(e.x, y); c.rotate(e.r + k * e.sp); c.fillStyle = e.col; c.strokeStyle = '#2a1608'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-e.s, -e.s * .4); c.lineTo(-e.s * .3, -e.s); c.lineTo(e.s, -e.s * .5); c.lineTo(e.s * .8, e.s * .7); c.lineTo(-e.s * .5, e.s); c.closePath(); c.fill(); c.stroke(); }
       else if (e.k === 'orb') { const kk = Math.min(1, k / .85), x = e.x0 + (e.x1 - e.x0) * kk, y = e.y0 + (e.y1 - e.y0) * kk - Math.sin(kk * Math.PI) * 30; c.globalAlpha = k > .85 ? 0 : 1; c.shadowColor = e.col; c.shadowBlur = 22;
@@ -2104,10 +2156,10 @@
   const foeTxt = ks => ks.map(k => FOES[k].n).join(', ');
   const NODE = {
     fight: n => ['fight', '#f2c14e', 'Trận đánh', foeTxt(n.foes) + '. Thưởng vàng và 1 lá bài.'],
-    elite: n => ['elite', '#ff6a4d', 'Tinh anh', foeTxt(n.foes) + ', rất mạnh. Thưởng báu vật.'],
+    elite: n => ['elite', '#ff6a4d', 'Tinh anh', foeTxt(n.foes) + ', rất mạnh. Thưởng cổ vật.'],
     boss: n => ['boss', '#ffe27a', 'Trùm', foeTxt(n.foes) + '. Thưởng lớn.'],
     rest: () => ['tent', '#ffb04a', 'Lửa trại', 'Hồi 30% máu hoặc nâng cấp 1 lá bài.'],
-    shop: () => ['bag', '#e8c870', 'Chợ phiên', 'Mua bài, báu vật hoặc bỏ bài yếu.'],
+    shop: () => ['bag', '#e8c870', 'Chợ phiên', 'Mua bài, cổ vật hoặc bỏ bài yếu.'],
     event: () => ['ask', '#c9a0ff', 'Kỳ ngộ', 'Một cuộc gặp gỡ bất ngờ trên đường.'],
     mshop: () => ['crystalball', '#c9a0ff', 'Cửa hàng bí ẩn', 'Bán cổ vật quý hiếm và bài Độc bản, có thể nâng cấp 1 cổ vật.'],
     shrine: () => ['mandala', '#ffe27a', 'Đền thiêng', 'Thần núi ban phước: nâng cấp cổ vật hoặc hồi đầy máu.'],
@@ -2149,7 +2201,7 @@
   function startBattle(node) {
     bgKind = node.t === 'boss' ? 'boss' : (R.stage % CYC) < 4 ? 'a' : 'b';
     C = { node, foes: node.foes.map(mkFoe), blk: rv('thuy', 8, 14), str: rv('sung', 2, 3), weak: 0, vuln: 0, crit: 0, immune: rv('ogiay', 1, 2), thorns: rv('aogai', 3, 6), armor: rv('giap', 1, 2), mirror: rv('guong', 1, 2),
-      energy: 4, draw: shuffle(R.deck.map(c => Object.assign({}, c, { src: c }))), hand: [], disc: [], exh: [], torn: [], target: 0, sel: -1, tearSel: null, over: false, turns: 0, last: null, chain: 0, freeDraw: false, played: 0, bombs: [], freeN: 0, lastCard: null };
+      energy: 4, draw: shuffle(R.deck.map(c => Object.assign({}, c, { src: c }))), hand: [], disc: [], exh: [], torn: [], target: 0, sel: -1, tearSel: null, over: false, turns: 0, last: null, chain: 0, freeDraw: false, played: 0, bombs: [], freeN: 0, lastCard: null, els: [] };
     if (hasR('goiluaa')) C.regen = (C.regen || 0) + rv('goiluaa', 2, 3);
     if (hasR('lenh') && node.t !== 'fight') C.foes.forEach(f => { if (!f.tr.ward) f.vuln += rv('lenh', 3, 5); });
     if (hasR('mo')) C.foes.forEach(f => { if (!f.tr.ward) f.weak += rv('mo', 1, 2); });
@@ -2205,7 +2257,7 @@
   }
   function startTurn(first) {
     C.discPrev = C.discCur || 0; C.discCur = C.disc.length;
-    C.energy = emax() + (first ? rv('trong', 2, 3) + rv('dinh', 0, 1) : 0); C.turns++; if (hasR('keoquan') && C.turns % rv('keoquan', 3, 2) === 0) { C.energy++; toast('Đèn Kéo Quân: +1 năng lượng'); } C.sel = -1; C.tearSel = null; C.last = null; C.chain = 0; C.freeDraw = rv('tui', 1, 2); C.drew = false; C.played = 0; C.freeN = 0; busy = false;
+    C.energy = emax() + (first ? rv('trong', 2, 3) + rv('dinh', 0, 1) : 0); C.turns++; if (hasR('keoquan') && C.turns % rv('keoquan', 3, 2) === 0) { C.energy++; toast('Đèn Kéo Quân: +1 năng lượng'); } C.sel = -1; C.tearSel = null; C.last = null; C.chain = 0; C.freeDraw = rv('tui', 1, 2); C.drew = false; C.played = 0; C.els = []; C.freeN = 0; busy = false;
     for (const f of C.foes) { f.evaded = false; f.raged = false; }
     if (hasR('mu')) C.blk += rv('mu', 2, 4);
     if (C.nextEn) { C.energy += C.nextEn; C.nextEn = 0; }
@@ -2228,6 +2280,10 @@
   const bonusPer = () => 3 + rv('phu', 2, 3);
   const elMul = (el, tgt) => el === 'vo' ? 1 : tgt.tr.resist === el ? 0 : KHAC[el] === FOES[tgt.k].el ? 1.5 : (KHAC[FOES[tgt.k].el] === el ? .75 : 1);
   const sinhBonus = c => (c.el !== 'vo' && C.last && SINH[C.last] === c.el) ? bonusPer() * (C.chain + 1) : 0;
+  // thẻ có ts: nối tiếp chuỗi tương sinh thì được cộng thêm các chỉ số trong ts
+  const tsOf = c => { if (!c.ts || !C || sinhBonus(c) <= 0) return c; const u = Object.assign({}, c); for (const k in c.ts) u[k] = (u[k] || 0) + c.ts[k]; delete u.ts; u.tsOn = 1; return u; };
+  // số hành khác nhau (trừ Vô) đã đánh trong lượt này
+  const elN = () => (C && C.els ? C.els.length : 0);
   const isAtkCard = c => !!(c.d || c.dmgBlock || c.dmgBurn || (c.rr && c.rr.d) || (c.rx && c.rx.some(isAtkCard)) || (c.luck && (isAtkCard(c.luck.hi) || isAtkCard(c.luck.lo))));
   const costOf = c => (C && C.freeN > 0 && !c.xc && !deadCard(c)) ? 0 : c.c;
   const needsTear = c => !!(c.tearR || c.tearP);
@@ -2241,6 +2297,7 @@
     if (c.perFoe) d += c.perFoe * alive().length;
     if (c.solo && alive().length === 1) d += c.solo;
     if (c.perPlay) d += c.perPlay * C.played;
+    if (c.perEl) d += c.perEl * elN();
     if (c.perGold) d += Math.min(20, Math.floor(R.gold / c.perGold));
     if (c.perExh) d += c.perExh * C.exh.length;
     if (c.lowHp && f.hp <= f.max / 2) d += c.lowHp;
@@ -2256,7 +2313,7 @@
     return d;
   }
   function blkVal(c, handN, bonus) {
-    return auraOf('blk') + rv('non', 2, 4) + c.blk + (c.blkHand || 0) * handN + (c.blkFoe || 0) * alive().length + (c.blkSolo && alive().length === 1 ? c.blkSolo : 0) + (hasR('maimu') && c.c === 2 ? rv('maimu', 2, 4) : 0) + (bonus || 0) + (c.el === 'tho' ? rv('tho', 2, 3) : 0);
+    return auraOf('blk') + rv('non', 2, 4) + c.blk + (c.blkHand || 0) * handN + (c.blkFoe || 0) * alive().length + (c.blkSolo && alive().length === 1 ? c.blkSolo : 0) + (c.blkEl || 0) * elN() + (hasR('maimu') && c.c === 2 ? rv('maimu', 2, 4) : 0) + (bonus || 0) + (c.el === 'tho' ? rv('tho', 2, 3) : 0);
   }
   const healVal = c => c.heal + (c.healFoe || 0) * alive().length + rv('holo', 3, 5);
   // THỨ TỰ TÍNH SÁT THƯƠNG LÊN ĐỊCH:
@@ -2275,7 +2332,7 @@
     if (u.d) u.hits = X; ['blk', 'heal', 'burn', 'burnAll', 'draw', 'self'].forEach(k => { if (u[k]) u[k] *= X; }); return u; };
   function previewOf(ci, tgt) {
     curCi = ci;
-    const c = xOf(stats(ci)); if (deadCard(c)) return null; const b = sinhBonus(c), t = tgt || curTarget();
+    const c = tsOf(xOf(stats(ci))); if (deadCard(c)) return null; const b = sinhBonus(c), t = tgt || curTarget();
     const arm = t && !c.pierce ? (t.tr.armor || 0) : 0, hn = Math.max(0, C.hand.length - 1);
     if (isAtkCard(c)) { if (!t) return null; return { v: Math.floor(Math.max(0, atkVal(c, rawDmg(c, t, hn), t, c.dmgBlock || c.dmgBurn ? 0 : b) - arm) * critMul(t)), base: atkVal(c, rawDmg(c, t, hn), t, c.dmgBlock || c.dmgBurn ? 0 : b), t: 'd', m: elMul(c.el, t), tear: needsTear(c) }; }
     if (c.blk) return { v: blkVal(c, hn, b), t: 'b' };
@@ -2303,7 +2360,9 @@
     if (f.chg > 0) { f.chgT = (f.chgT || 0) + dmg; if (f.chgT >= f.chg) { f.chg = 0; f.stag = true; SFX.khac(); fxText(p.x, p.y - 70, 'PHÁ THẾ!', '#7dff9a', true); fxRing(p.x, p.y, '#7dff9a', 90); } }
     if (f.tr.phase && f.ph !== 2 && f.hp > 0 && f.hp <= f.max / 2) { f.ph = 2; f.i = 0; f.str += 3; f.weak = 0; f.vuln = 0; f.crit = 0; f.burn = 0; SFX.roar(); fxText(p.x, p.y - 70, 'NỔI ĐIÊN!', '#ff6a4d', true); fxBurst(p.x, p.y, '#ff6a4d', 26, 300, 6); }
     fxSlash(p.x, p.y, el ? EC[el] : '#fff', 1); fxBurst(p.x, p.y, el ? EC[el] : '#fff', 10, 220, 4); if (real > 0) SFX.hit(el, real, critHit); else SFX.blk();
-    fxText(p.x, p.y - 30, dmg > 0 ? '-' + real + (real < dmg ? '' : '') : '0', real > 0 ? '#ffd25a' : '#9fd2ff', real >= 15);
+    fxText(p.x, p.y - 30, dmg > 0 ? '-' + real + (real < dmg ? '' : '') : '0', real > 0 ? (real >= 30 ? '#ff8a3c' : '#ffd25a') : '#9fd2ff', real >= 15);
+    // đòn nặng: tia va chạm, rung mạnh hơn và chớp nhẹ cả màn hình
+    if (real >= 30 || (critHit && real >= 12)) { fxImpact(p.x, p.y, el ? EC[el] : '#fff', 70 + Math.min(60, real)); flashCls($('field'), 'shake2'); FX.push({ k: 'flash', col: '#fff6d8', a: .22, life: .18, t: 0 }); buzz(30); }
     if (fe) flashCls(fe, 'recoil');
     if (real > 0 && f.tr.enrage && f.hp > 0 && !f.raged) { f.raged = true; f.str += f.tr.enrage; fxText(p.x + 30, p.y - 54, '+' + f.tr.enrage + ' sức', '#ff8a3c'); }
     if (f.tr.thorns && !noThorn) { hurtMe(f.tr.thorns, true); }
@@ -2317,7 +2376,7 @@
     if (hasR('vangtroi')) { R.gold += rv('vangtroi', 4, 8); }
     if (hasR('lenhco') && C && !C.over) { C.energy += 1; if (upR('lenhco')) drawCards(1); }
     if (hasR('nhan') && R.hp > 0) { const v = Math.min(rv('nhan', 3, 5), R.max - R.hp); if (v > 0) { R.hp += v; const q = center($('heroCv')); fxText(q.x, q.y - 40, '+' + v, '#7dff9a'); } }
-    fxBurst(p.x, p.y, EC[FOES[f.k].el], 26, 300, 6); fxRing(p.x, p.y, '#fff', 80); SFX.die();
+    fxBurst(p.x, p.y, EC[FOES[f.k].el], 26, 300, 6); fxRing(p.x, p.y, '#fff', 80); fxSoul(p.x, p.y, EC[FOES[f.k].el]); SFX.die();
     if (f.tr.explode) { fxBurst(p.x, p.y, '#ff6a2a', 30, 360, 7); SFX.boom(); hurtMe(f.tr.explode); }
     for (const o of alive()) if (o.tr.rally) { o.str += o.tr.rally; const fe = foeEl(o); if (fe) { const q = center(fe); fxText(q.x, q.y - 50, '+' + o.tr.rally + ' sức', '#ff8a3c'); } }
     if (f.tr.split) { fxText(p.x, p.y - 50, 'Phân thân!', '#ffe0a8'); spawn(f.tr.split, 2); }
@@ -2425,7 +2484,7 @@
     const { g } = cardGhost(el), mid = (n - 1) / 2, dx = rnd(120, 200) + (i - mid) * 18, dy = rnd(-230, -150), rot = rnd(140, 260) * (i % 2 ? 1 : -1);
     gdone(g.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.5)`, opacity: 0 }], { duration: 560, delay: i * 45, easing: 'cubic-bezier(.3,.1,.7,1)', fill: 'both' }), g);
   }
-  async function flyCard(i, tgtEl, kind) {
+  async function flyCard(i, tgtEl, kind, col?) {
     const el = $('hand').children[i]; if (!el || !tgtEl) return;
     const r = el.getBoundingClientRect(), q = tgtEl.getBoundingClientRect();
     const g = el.cloneNode(true); g.classList.remove('sel', 'sinh', 'deal'); g.classList.add('ghost'); g.style.left = r.left + 'px'; g.style.top = r.top + 'px'; g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
@@ -2437,6 +2496,8 @@
       kind === 'gone' ? fxShatterCard(g) : fxTearCard(g); g.remove(); return;
     }
     g.style.transform = `translate(${dx}px,${dy}px) scale(.35) rotate(${dx > 0 ? 25 : -25}deg)`; g.style.opacity = '.2';
+    // vệt sáng theo màu hành dọc đường bay của lá bài
+    if (col) { const x0 = r.left + r.width / 2, y0 = r.top + r.height / 2; for (let j = 0; j < 10; j++) { const f = j / 9; FX.push({ k: 'p', x: x0 + dx * f + rand(-6, 6), y: y0 + dy * f + rand(-6, 6), vx: rand(-20, 20), vy: rand(-30, 10), g: 0, life: rand(.3, .45), t: -f * .2, s: rand(2.5, 4.5), col }); } }
     await wait(220); g.remove();
   }
   async function playCard(i, tj?, mode?) {
@@ -2447,6 +2508,7 @@
     // ngẫu nhiên: rr = tung từng chỉ số trong khoảng [a, b]; rx = chọn đều một trong các hiệu ứng
     if (c.rr) { c = Object.assign({}, c); for (const k in c.rr) { const [a, b] = c.rr[k]; let rl = rint(b - a + 1); if (hasR('batquai')) for (let t = 1; t < rv('batquai', 2, 3); t++) rl = Math.max(rl, rint(b - a + 1)); c[k] = (c[k] || 0) + a + rl; } delete c.rr; }
     if (c.rx) { c = Object.assign({}, c, pick(c.rx)); delete c.rx; }
+    c = tsOf(c);
     const isAtk = isAtkCard(c);
     let torn = null;
     if (needsTear(c)) { const others = C.hand.filter(x => x !== ci); torn = c.tearP && tj != null && C.hand[tj] && C.hand[tj] !== ci ? C.hand[tj] : pick(others); }
@@ -2458,7 +2520,7 @@
       dcards = c.discAll ? others : c.discR ? shuffle(others.slice()).slice(0, c.discR) : (tj != null && C.hand[tj] && C.hand[tj] !== ci ? [C.hand[tj]] : [pick(others)]);
       dcards.forEach(x => { const el = $('hand').children[C.hand.indexOf(x)]; if (el) { const q = center(el); fxFlipToss(el); el.style.visibility = 'hidden'; fxText(q.x, q.y - 30, 'Bỏ bài', '#ff8a7a', true); } });
     }
-    await flyCard(i, isAtk ? (c.all ? $('foes') : (tgt ? foeSprite(tgt) : $('foes'))) : $('heroCv'), c.gone ? 'gone' : c.exh ? 'exh' : null);
+    await flyCard(i, isAtk ? (c.all ? $('foes') : (tgt ? foeSprite(tgt) : $('foes'))) : $('heroCv'), c.gone ? 'gone' : c.exh ? 'exh' : null, EC[c.el]);
     const payC = costOf(c); if (C.freeN > 0 && !c.xc) C.freeN--; C.energy -= payC; C.hand = C.hand.filter(x => x !== ci && x !== torn && !dcards.includes(x)); C.sel = -1; SFX.card();
     dcards.forEach(x => (x.tmp ? C.exh : C.disc).push(x));
     if (lk) { const q = center($('heroCv')), nm = lk.t === 'tt' ? (lk.win ? 'RẤT TỐT!' : 'Tốt') : (lk.win ? 'HÊN!' : 'Xui...'); fxText(q.x, q.y - 90, nm, lk.win ? '#ffe27a' : '#c9a0ff', true); if (lk.win) fxBurst(q.x, q.y, '#ffe27a', 18, 240, 4); }
@@ -2469,7 +2531,7 @@
     const tearAdd = (torn ? (c.tearR || c.tearP) * Math.min(4, CARDS[torn.k].curse ? 2 : stats(torn).c) : 0) + (c.dd || 0) * dn + (c.ddE || 0) * de;
     let bonus = 0;
     if (c.el !== 'vo') {
-      if (C.last && SINH[C.last] === c.el) { C.chain++; bonus = bonusPer() * C.chain; SFX.sinh(C.chain); const p = center($('wheel')); fxText(p.x, p.y - 26, 'Tương sinh ×' + C.chain, '#ffe27a', true); fxBurst(p.x, p.y, EC[c.el], 16, 200, 4); if (hasR('chuong')) { drawCards(1); C.blk += rv('chuong', 0, 3); } }
+      if (C.last && SINH[C.last] === c.el) { C.chain++; bonus = bonusPer() * C.chain; SFX.sinh(C.chain); const p = center($('wheel')); fxText(p.x, p.y - 26, 'Tương sinh ×' + C.chain, '#ffe27a', true); fxBurst(p.x, p.y, EC[c.el], 16 + 6 * Math.min(4, C.chain), 200 + 40 * Math.min(4, C.chain), 4); fxChain(p, c.el, C.chain); if (c.tsOn) { const q = center($('heroCv')); fxText(q.x, q.y - 110, 'Sinh lực ' + EN[c.el] + '!', EC[c.el], true); fxRing(q.x, q.y, EC[c.el], 80); } if (hasR('chuong')) { drawCards(1); C.blk += rv('chuong', 0, 3); } }
       else C.chain = 0;
       C.last = c.el;
     }
@@ -2526,7 +2588,7 @@
     if (c.blk) { const v = blkVal(c, hn, didDmg ? 0 : bonus); C.blk += v; SFX.blk(); fxShieldOn(hp.x, hp.y, '#7cc4ff'); fxText(hp.x, hp.y - 40, '+' + v + ' giáp', '#9fd2ff'); }
     if (c.en) { C.energy += c.en; const q = center($('orb')); fxBurst(q.x, q.y, '#ffe27a', 14, 180, 4); }
     if (c.heal) { const v = healVal(c) + (!didDmg && !c.blk ? bonus : 0); R.hp = Math.min(R.max, R.hp + v); SFX.heal(); fxRise(hp.x, hp.y, '#7dff9a', 14); fxText(hp.x, hp.y - 40, '+' + v, '#7dff9a'); }
-    if (c.str) { C.str += c.str + (bonus ? 1 : 0); fxRise(hp.x, hp.y, '#ffb04a', 10); fxText(hp.x, hp.y - 40, '+' + c.str + ' sức mạnh', '#ffb066'); }
+    if (c.str) { const sv = c.str + (bonus ? 1 : 0); C.str += sv; fxRise(hp.x, hp.y, '#ffb04a', 10); fxText(hp.x, hp.y - 40, '+' + sv + ' sức mạnh', '#ffb066'); }
     if (c.sap) onTgt(f => { f.str -= c.sap; const s = foeSprite(f); if (s) { const q = center(s); fxText(q.x, q.y - 50, '-' + c.sap + ' sức', '#9fd2ff'); } });
     if (c.sapAll) allT(f => { f.str -= c.sapAll; const s = foeSprite(f); if (s) { const q = center(s); fxText(q.x, q.y - 50, '-' + c.sapAll + ' sức', '#9fd2ff'); } });
     if (c.regen) { C.regen = (C.regen || 0) + c.regen; fxRise(hp.x, hp.y, '#7dff9a', 10); fxText(hp.x, hp.y - 60, 'Hồi ' + C.regen + '/lượt', '#7dff9a'); }
@@ -2562,7 +2624,7 @@
     if (c.gold) { R.gold += c.gold; SFX.buy(); fxText(hp.x, hp.y - 60, '+' + c.gold + ' vàng', '#ffe27a'); updateTop(); }
     if (c.gone) { const k = R.deck.indexOf(ci.src); if (k >= 0) R.deck.splice(k, 1); toast(c.n + ' đã bị loại bỏ vĩnh viễn'); updateTop(); }
     if (s0.grow) { ci.gb = (ci.gb || 0) + 1; const q = center($('heroCv')); fxText(q.x + 40, q.y - 70, s0.n + ' mạnh lên!', '#ffe27a'); }
-    curCi = null; C.played++; if (!CARDS[ci.k].curse) C.lastCard = ci;
+    curCi = null; C.played++; if (c.el && c.el !== 'vo' && !C.els.includes(c.el)) C.els.push(c.el); if (!CARDS[ci.k].curse) C.lastCard = ci;
     if (hasR('cohieu') && C.played === 3) { const v = rv('cohieu', 3, 6); C.blk += v; const q = center($('heroCv')); fxText(q.x, q.y - 60, '+' + v + ' giáp', '#9fd2ff'); }
     if (hasR('butlong') && c.c >= 3) drawCards(rv('butlong', 1, 2));
     let toExh = c.exh || c.gone || ci.tmp || (CARDS[ci.k].curse && !CARDS[ci.k].perm);
@@ -2714,7 +2776,7 @@
   function paintRelics(box) { box.querySelectorAll('.relicBtn').forEach(b => iconCanvas(b.querySelector('canvas'), RELICS[b.dataset.k].g, RELICS[b.dataset.k].col)); }
   function relicReward(n, done, rare) {
     const ks = relicChoices(n, rare); if (!ks.length) return done();
-    $('rwH').textContent = 'BÁU VẬT'; $('rwTxt').innerHTML = 'Chọn <b>một báu vật</b>, có tác dụng suốt hành trình.';
+    $('rwH').textContent = 'CỔ VẬT'; $('rwTxt').innerHTML = 'Chọn <b>một cổ vật</b>, có tác dụng suốt hành trình.';
     $('picks').innerHTML = ks.map(k => relicHTML(k)).join(''); show('reward'); $('bSkip').style.display = ''; paintRelics($('picks'));
     [...$('picks').children].forEach(b => b.onclick = () => { addRelic(b.dataset.k); done(); });
     $('bSkip').onclick = () => done();
@@ -2810,7 +2872,7 @@
     { g: 'drop', col: '#7cc4ff', h: 'GIẾNG ƯỚC', t: 'Một chiếc giếng cổ, đáy lấp lánh tiền xu.', o: [[() => 'Ném ' + gp(30) + ' vàng (60% nhận cổ vật)', () => { if (R.gold < gp(30)) return toast('Không đủ vàng'), false; R.gold -= gp(30); const k = relicChoices(1)[0]; if (k && Math.random() < .6) addRelic(k); else toast('Giếng im lặng...'); }], ['Đi tiếp', () => {}]] },
     { g: 'bowl', col: '#9fe8c8', h: 'THẦY LANG', t: 'Thầy lang bày thuốc bên vệ đường.', o: [[() => 'Trả ' + gp(25) + ' vàng, hồi 40% máu', () => { if (R.gold < gp(25)) return toast('Không đủ vàng'), false; R.gold -= gp(25); R.hp = Math.min(R.max, R.hp + Math.round(R.max * .4)); SFX.heal(); }], [() => 'Mua bùa: ' + gp(15) + ' vàng nhận lá Bùa hộ mệnh', () => { if (R.gold < gp(15)) return toast('Không đủ vàng'), false; R.gold -= gp(15); R.deck.push(inst('buaho')); SFX.buy(); }]] },
     { g: 'coin', col: '#ffe27a', h: 'LÃO ĂN MÀY', t: 'Ông lão rách rưới chìa tay xin chút tiền.', o: [[() => 'Cho ' + gp(20) + ' vàng (nhận 1 lá bài hiếm)', () => { if (R.gold < gp(20)) return toast('Không đủ vàng'), false; R.gold -= gp(20); const k = pick(POOL.filter(x => CARDS[x].r === 2)); R.deck.push(inst(k)); toast('Ông lão tặng ' + CARDS[k].n); }], ['Lờ đi', () => {}]] },
-    { g: 'drum', col: '#c9a0ff', h: 'ĐỀN HOANG', t: 'Trên bệ thờ phủ bụi có một báu vật sáng lấp lánh.', o: [['Lấy báu vật (nhận 1 lá Mê hoặc vĩnh viễn)', () => { const k = relicChoices(1)[0]; if (k) addRelic(k); R.deck.push(inst('mehoac')); }], ['Thắp hương rồi đi (hồi 10 máu)', () => { R.hp = Math.min(R.max, R.hp + 10); SFX.heal(); }]] },
+    { g: 'drum', col: '#c9a0ff', h: 'ĐỀN HOANG', t: 'Trên bệ thờ phủ bụi có một cổ vật sáng lấp lánh.', o: [['Lấy cổ vật (nhận 1 lá Mê hoặc vĩnh viễn)', () => { const k = relicChoices(1)[0]; if (k) addRelic(k); R.deck.push(inst('mehoac')); }], ['Thắp hương rồi đi (hồi 10 máu)', () => { R.hp = Math.min(R.max, R.hp + 10); SFX.heal(); }]] },
     { g: 'mushroom', col: '#ff9a7a', h: 'CÂY QUẢ LẠ', t: 'Một cây lạ trĩu quả đỏ mọng.', o: [['Ăn thử (50%: +8 máu tối đa, 50%: mất 8 máu)', () => { if (Math.random() < .5) { R.max += 8; R.hp += 8; toast('Ngon! +8 máu tối đa'); } else { R.hp = Math.max(1, R.hp - 8); toast('Đau bụng! -8 máu'); } }], ['Bỏ qua', () => {}]] },
     { g: 'bow', col: '#e8c870', h: 'THỢ SĂN', t: 'Người thợ săn muốn mua lại một lá bài của bạn.', o: [['Bán 1 lá bài lấy 40 vàng', 'sell'], ['Từ chối', () => {}]] },
     { g: 'fist', col: '#ffb04a', h: 'VÕ ĐƯỜNG', t: 'Một lão võ sư mời bạn vào luyện tập.', o: [['Luyện tập: nâng cấp 2 lá ngẫu nhiên (mất 6 máu)', () => { const ok = shuffle(R.deck.filter(c => !c.up && !CARDS[c.k].curse)).slice(0, 2); ok.forEach(c => c.up = true); R.hp = Math.max(1, R.hp - 6); toast(ok.length ? 'Đã nâng cấp ' + ok.map(c => CARDS[c.k].n).join(', ') : 'Không còn lá để nâng cấp'); }], ['Học riêng: chọn 1 lá nâng cấp (35 vàng)', 'upgpay']] },
@@ -2822,11 +2884,11 @@
     { g: 'coin', col: '#ffe27a', h: 'MỎ VÀNG BỎ HOANG', t: 'Hầm mỏ tối om, vàng còn vương vãi nhưng không khí nặng nề.', o: [['Đào vàng: +80 vàng, nhận lá nguyền Gánh nặng', () => { R.gold += 80; R.deck.push(inst('ganhnang')); SFX.buy(); toast('Nhận Gánh nặng'); }], ['Rời đi', () => {}]] },
     { g: 'spring', col: '#9fd2ff', h: 'SUỐI MA', t: 'Dòng suối lạnh buốt, uống vào thấy khỏe hẳn nhưng người rã rời.', o: [['Uống nước: +12 máu tối đa, nhận lá nguyền Suy kiệt', () => { R.max += 12; R.hp += 12; R.deck.push(inst('suykiet')); SFX.heal(); toast('Nhận Suy kiệt'); }], ['Rửa mặt: hồi 8 máu', () => { R.hp = Math.min(R.max, R.hp + 8); }]] },
     { g: 'sword', col: '#e8dcc0', h: 'KIẾM CẮM TRONG ĐÁ', t: 'Thanh kiếm cổ cắm sâu trong đá, quanh đó đầy bùa chú.', o: [['Rút kiếm: nhận 1 lá hiếm đã nâng cấp và lá Gánh nặng', () => { const k = pick(POOL.filter(x => CARDS[x].r === 2)); R.deck.push(inst(k, true)); R.deck.push(inst('ganhnang')); toast('Nhận ' + CARDS[k].n + '+ và Gánh nặng'); }], ['Bỏ qua', () => {}]] },
-    { g: 'ask', col: '#c9a0ff', h: 'THẦN CỜ', t: 'Thần cờ mời bạn đánh một ván: thắng được báu vật, thua thì mang nguyền.', o: [['Đánh cờ (50%: nhận cổ vật, 50%: nhận Suy kiệt)', () => { const k = relicChoices(1)[0]; if (k && Math.random() < .5) addRelic(k); else { R.deck.push(inst('suykiet')); toast('Thua! Nhận Suy kiệt'); } }], ['Từ chối', () => {}]] },
+    { g: 'ask', col: '#c9a0ff', h: 'THẦN CỜ', t: 'Thần cờ mời bạn đánh một ván: thắng được cổ vật, thua thì mang nguyền.', o: [['Đánh cờ (50%: nhận cổ vật, 50%: nhận Suy kiệt)', () => { const k = relicChoices(1)[0]; if (k && Math.random() < .5) addRelic(k); else { R.deck.push(inst('suykiet')); toast('Thua! Nhận Suy kiệt'); } }], ['Từ chối', () => {}]] },
     { g: 'lotus', col: '#fff2b0', h: 'THẦY PHÁP', t: 'Thầy pháp đi ngang, nhìn bộ bài của bạn mà lắc đầu.', o: [[() => 'Giải nguyền: bỏ hết lá nguyền (' + gp(40) + ' vàng)', () => { const n = R.deck.filter(c => CARDS[c.k].curse).length; if (!n) return toast('Bộ bài không có lá nguyền'), false; if (R.gold < gp(40)) return toast('Không đủ vàng'), false; R.gold -= gp(40); R.deck = R.deck.filter(c => !CARDS[c.k].curse); toast('Đã bỏ ' + n + ' lá nguyền'); }], ['Xin bùa: nhận lá Bùa trừ tà', () => { R.deck.push(inst('buatruta')); }]] },
     { g: 'bag', col: '#ffd25a', h: 'HANG BÁU BÍ MẬT', t: 'Sau thác nước có một hang kín ánh vàng, nhưng lối vào đầy chông.', o: [['Vào hang (mất 12 máu, nhận 1 lá Độc bản)', () => { if (R.hp <= 12) return toast('Máu quá thấp'), false; R.hp -= 12; giveSp(); }], ['Bỏ đi', () => {}]] },
     { g: 'lotus', col: '#ffe9a0', h: 'TIÊN ÔNG GIÁNG TRẦN', t: 'Một tiên ông chống gậy mỉm cười nhìn bộ bài của bạn.', o: [[() => 'Dâng ' + gp(70) + ' vàng (nhận 1 lá Độc bản)', () => { if (R.gold < gp(70)) return toast('Không đủ vàng'), false; R.gold -= gp(70); giveSp(); }], ['Cúi chào rồi đi', () => {}]] },
-    { g: 'ask', col: '#c9a0ff', h: 'LỮ KHÁCH ĐỔI BÀI', t: 'Lữ khách bí ẩn muốn đổi một lá bài của bạn lấy một báu vật bài.', o: [['Đổi: bỏ 1 lá, nhận 1 lá Độc bản', 'swapsp'], ['Từ chối', () => {}]] },
+    { g: 'ask', col: '#c9a0ff', h: 'LỮ KHÁCH ĐỔI BÀI', t: 'Lữ khách bí ẩn muốn đổi một lá bài của bạn lấy một lá bài độc bản.', o: [['Đổi: bỏ 1 lá, nhận 1 lá Độc bản', 'swapsp'], ['Từ chối', () => {}]] },
     { g: 'tree', col: '#7dff9a', h: 'GỐC ĐA NGHÌN NĂM', t: 'Thần cây cho bạn chọn một món quà.', o: [['Nhận 1 lá bài hiếm ngẫu nhiên', () => { const k = pick(POOL.filter(x => CARDS[x].r === 2)); R.deck.push(inst(k)); toast('Nhận ' + CARDS[k].n); }], ['Hồi 12 máu', () => { R.hp = Math.min(R.max, R.hp + 12); }]] },
   ];
   function openEvent(n) {
@@ -2895,7 +2957,7 @@
       [['d', 'swd'], ['blk', 'shd'], ['heal', 'hrt']].forEach(([k, i]) => { const v = val(k); if (v !== '') t.push(`<span class="tg">${v}${ic(i, 'fl')}</span>`); });
       return t.length ? `<span class="tags">${t.join('')}</span>` : '';
     }
-    const qa = !!(c.perHand || c.perFoe || c.solo || c.tearR || c.tearP || c.dd || c.ddE || c.perPlay || c.perGold || c.perExh || c.lowHp || c.fin || c.eatVuln), qb = !!(c.blkHand || c.blkFoe || c.blkSolo || c.db), qh = !!(c.healFoe || c.dh);
+    const qa = !!(c.perHand || c.perFoe || c.solo || c.tearR || c.tearP || c.dd || c.ddE || c.perPlay || c.perEl || c.perGold || c.perExh || c.lowHp || c.fin || c.eatVuln), qb = !!(c.blkHand || c.blkFoe || c.blkSolo || c.blkEl || c.db), qh = !!(c.healFoe || c.dh);
     if (isAtkCard(c)) { const v = qa ? '?' : pv && pv.t === 'd' ? (c.d ? c.d + (C ? C.str || 0 : 0) : pv.v) : (c.d || 0), m = pv && pv.t === 'd' ? pv.m : 1;
       if (qa || v || c.d) t.push(`<span class="tg${!qa && m > 1 ? ' up' : !qa && m < 1 ? ' dn' : ''}">${v}${c.xc ? '×X' : c.hits ? '×' + c.hits : ''}${!qa && pv && pv.tear ? '+' : ''}${ic('swd', 'fl')}</span>`); }
     if (c.blk) t.push(`<span class="tg">${qb ? '?' : c.xc ? c.blk + '×X' : pv && pv.bv != null ? pv.bv : c.blk}${ic('shd', 'fl')}</span>`);
@@ -3097,13 +3159,30 @@
 
   // ================= VÒNG LẶP VẼ =================
   let lastT = performance.now();
+  // trạng thái trên thân quái: đóng băng phủ lớp băng xanh, đang bỏng thì tàn lửa bốc lên
+  function drawStatus(cv, f, t) {
+    if (!f.frozen && !(f.burn > 0)) return;
+    const px = cv.width; if (!px) return; const c = cv.getContext('2d'); c.save(); c.setTransform(px / 200, 0, 0, px / 200, 0, 0); c.filter = 'none';
+    if (f.frozen) {
+      c.globalCompositeOperation = 'source-atop'; c.globalAlpha = .38 + .06 * Math.sin(t * 3); c.fillStyle = '#9fe4ff'; c.fillRect(0, 0, 200, 200);
+      c.globalCompositeOperation = 'source-over'; c.globalAlpha = .9; c.fillStyle = '#e6fbff'; c.strokeStyle = '#3a9ccc'; c.lineWidth = 2;
+      for (let i = 0; i < 5; i++) { const x = 52 + i * 24, h = 14 + (i * 7) % 12; c.beginPath(); c.moveTo(x - 7, 190); c.lineTo(x, 190 - h); c.lineTo(x + 7, 190); c.closePath(); c.fill(); c.stroke(); }
+      const sp = (t * 1.4) % 1; c.globalAlpha = 1 - sp; c.fillStyle = '#fff'; c.beginPath(); c.arc(70 + 60 * Math.sin(t * .9), 60 + 70 * sp, 2.4, 0, TAU); c.fill();
+    }
+    if (f.burn > 0) {
+      c.globalCompositeOperation = 'source-over'; const n = Math.min(10, 3 + Math.floor(f.burn / 3));
+      for (let i = 0; i < n; i++) { const k = (t * (.55 + i % 3 * .15) + i / n) % 1, x = 60 + ((i * 37) % 80) + Math.sin(t * 3 + i) * 6, y = 185 - k * 120;
+        c.globalAlpha = (1 - k) * .9; c.fillStyle = i % 3 ? '#ff8a2a' : '#ffe27a'; c.shadowColor = '#ff6a1a'; c.shadowBlur = 8; c.beginPath(); c.arc(x, y, 3.2 * (1 - k * .6), 0, TAU); c.fill(); }
+    }
+    c.restore();
+  }
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; const t = now / 1000;
     if ($('menu').classList.contains('show')) drawMenu(t);
     else {
       drawBg(t); drawOrb(t); drawSprite($('heroCv'), 'hero', t, 0);
-      if (C) for (const f of C.foes) { const s = foeSprite(f); if (s && !(f.dead && f.hit <= 0)) { drawSprite(s, FOES[f.k].a, t + f.id * 1.7, f.hit, FOES[f.k].hue); f.hit = Math.max(0, f.hit - dt * 5); } }
+      if (C) for (const f of C.foes) { const s = foeSprite(f); if (s && !(f.dead && f.hit <= 0)) { drawSprite(s, FOES[f.k].a, t + f.id * 1.7, f.hit, FOES[f.k].hue); if (!f.dead) drawStatus(s, f, t + f.id * 1.7); f.hit = Math.max(0, f.hit - dt * 5); } }
       drawBack($('draw1Cv'), t);
     }
     if ($('rest').classList.contains('show')) drawCamp($('restArt'), t);
