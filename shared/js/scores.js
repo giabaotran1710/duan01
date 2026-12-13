@@ -32,7 +32,7 @@
   const GAMES = [
     { id: 'nedan', name: 'Né đạn' },
     { id: 'neonreflex', name: 'Neon Reflex' },
-    { id: 'cachepvuotthac', name: 'Cá Chép Vượt Thác', fmt: v => v.toLocaleString('vi-VN') + ' điểm' },
+    { id: 'cachepvuotthac', name: 'Cá chép vượt thác', fmt: v => v.toLocaleString('vi-VN') + ' điểm' },
     { id: 'dapquai', name: 'Đập chuột chũi' },
     { id: 'comet', name: 'Trốn khỏi thiên thạch' },
     { id: 'ganangdong', name: 'Gà năng động' },
@@ -77,7 +77,7 @@
     { id: 'thongthai', name: 'Thông thái trắc nghiệm', fmt: v => v.toLocaleString('vi-VN') + ' điểm' },
     { id: 'nhaccong', name: 'Nhạc công', fmt: v => v.toLocaleString('vi-VN') + ' điểm' },
     { id: 'luavit', name: 'Lùa vịt về chuồng', fmt: v => v.toLocaleString('vi-VN') + ' điểm' },
-    { id: 'loira', name: 'Lối Ra', fmt: v => v.toLocaleString('vi-VN') + ' ★' },
+    { id: 'loira', name: 'Lối ra', fmt: v => v.toLocaleString('vi-VN') + ' ★' },
   ];
   const gameInfo = id => GAMES.find(g => g.id === id);
 
