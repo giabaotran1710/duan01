@@ -1495,7 +1495,7 @@
             <div class="h-actions" id="hActions">
             </div>
         </header>
-        <nav class="h-chips" aria-label="Lọc theo thể loại"></nav>
+        <nav class="h-chips" aria-label="Đi tới thể loại"></nav>
     </div>
 
     <!-- ===== DANH SÁCH GAME ===== -->
@@ -1868,7 +1868,6 @@
             clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800);
         }
 
-        let currentGenre = 'all';
         // Game trượt vào khi cuộn tới: mỗi ô hiện một lần, các ô cùng hàng lần lượt từ trái sang
         const revealIO = 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? new IntersectionObserver(es => {
             es.forEach(e => {
@@ -1889,21 +1888,19 @@
                 t.classList.add('h-rv'); revealIO.observe(t);
             });
         }
-        function renderGames(genre) {
+        function genreList(k) { return k === 'sieukho' ? playable.filter(g => HARD_IDS.includes(g.id)) : playable.filter(g => homeKey(g) === k); }
+        function renderGames() {
             let html = '';
-            if (genre === 'all') {
-                html += sectionHTML('fav', 'Yêu thích', favList());
-                html += sectionHTML('recent', 'Chơi tiếp', recentList());
-                html += sectionHTML('moi', 'Mới ra mắt', NEW_IDS.map(id => games.find(g => g.id === id)).filter(Boolean));
-                genreOrder.forEach(k => { html += sectionHTML(k, genreNames[k], k === 'sieukho' ? playable.filter(g => HARD_IDS.includes(g.id)) : playable.filter(g => homeKey(g) === k)); });
-                html += sectionHTML('sap', 'Sắp ra mắt', games.filter(g => g.status));
-            } else {
-                html += sectionHTML(genre, genreNames[genre] || genre, genre === 'sieukho' ? playable.filter(g => HARD_IDS.includes(g.id)) : playable.filter(g => g.genre.includes(genre)));
-            }
+            html += sectionHTML('fav', 'Yêu thích', favList());
+            html += sectionHTML('recent', 'Chơi tiếp', recentList());
+            html += sectionHTML('moi', 'Mới ra mắt', NEW_IDS.map(id => games.find(g => g.id === id)).filter(Boolean));
+            genreOrder.forEach(k => { html += sectionHTML(k, genreNames[k], genreList(k)); });
+            html += sectionHTML('sap', 'Sắp ra mắt', games.filter(g => g.status));
             feed.innerHTML = html;
             revealTiles();
             watchTiles();
-            renderHero(genre);
+            renderHero();
+            if (typeof spyUpdate === 'function') spyUpdate();
         }
 
         // ========== BĂNG RÔN GAME MỚI (đầu trang, tự chuyển, vuốt được) ==========
@@ -1928,8 +1925,8 @@
             clearInterval(heroT); heroT = null;
             if (heroN > 1 && !hero.hidden && !document.hidden && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) heroT = setInterval(() => heroGo(heroI + 1), 5000);
         }
-        function renderHero(genre) {
-            const list = genre === 'all' ? NEW_IDS.map(gameById).filter(g => g && !maintenanceOff(g.id)).slice(0, 5) : [];
+        function renderHero() {
+            const list = NEW_IDS.map(gameById).filter(g => g && !maintenanceOff(g.id)).slice(0, 5);
             heroN = list.length; hero.hidden = !heroN;
             if (!heroN) { clearInterval(heroT); hero.innerHTML = ''; return; }
             if (heroI >= heroN) heroI = 0;
@@ -1968,28 +1965,50 @@
         }
         setInterval(() => { const e = caucaEnergy(); document.querySelectorAll('.h-en').forEach(el => { el.classList.toggle('low', e.low); const b = el.querySelector('b'); if (b.textContent !== e.v) b.textContent = e.v; }); }, 20000);
 
-        // ========== CHIP LỌC THỂ LOẠI ==========
-        chipBar.innerHTML = '<button class="h-chip active" data-genre="all">Tất cả</button>' +
-            genreOrder.map(k => {
-                const n = k === 'sieukho' ? HARD_IDS.length : playable.filter(g => g.genre.includes(k)).length;
-                return n ? '<button class="h-chip' + (k === 'sieukho' ? ' hot' : '') + '" data-genre="' + k + '">' + genreNames[k] +
-                    ' <small>' + n + '</small></button>' : '';
-            }).join('');
+        // ========== CHIP THỂ LOẠI: bấm để cuộn tới mục, chip sáng theo mục đang xem ==========
+        chipBar.innerHTML = genreOrder.map(k => {
+            const n = genreList(k).length;
+            return n ? '<button class="h-chip' + (k === 'sieukho' ? ' hot' : '') + '" data-genre="' + k + '">' + genreNames[k] +
+                ' <small>' + n + '</small></button>' : '';
+        }).join('');
+
+        let spyKey = null, spyLock = 0, spyLockT = null;
+        function spyOffset() { return document.querySelector('.h-top').offsetHeight + 12; }
+        function spySet(k) {
+            if (k === spyKey) return;
+            spyKey = k;
+            let on = null;
+            chipBar.querySelectorAll('.h-chip').forEach(b => { const a = b.dataset.genre === k; b.classList.toggle('active', a); if (a) on = b; });
+            // giữ chip đang sáng nằm giữa thanh chip (chỉ cuộn ngang thanh chip, không đụng cuộn trang)
+            if (on) chipBar.scrollTo({ left: chipBar.scrollLeft + on.getBoundingClientRect().left - chipBar.getBoundingClientRect().left - (chipBar.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
+        }
+        function spyUpdate() {
+            if (spyLock) return;
+            const line = spyOffset() + 40;
+            let k = null;
+            feed.querySelectorAll('.h-sec').forEach(sec => {
+                if (genreOrder.includes(sec.dataset.key) && sec.getBoundingClientRect().top <= line) k = sec.dataset.key;
+            });
+            spySet(k);
+        }
+        let spyRaf = 0;
+        window.addEventListener('scroll', () => {
+            if (spyLock) { clearTimeout(spyLockT); spyLockT = setTimeout(() => { spyLock = 0; spyUpdate(); }, 160); return; }
+            if (!spyRaf) spyRaf = requestAnimationFrame(() => { spyRaf = 0; spyUpdate(); });
+        }, { passive: true });
+        window.addEventListener('resize', spyUpdate);
 
         chipBar.addEventListener('click', (e) => {
             const btn = e.target.closest('.h-chip');
-            if (!btn || btn.dataset.genre === currentGenre) return;
-            chipBar.querySelectorAll('.h-chip').forEach(b => b.classList.toggle('active', b === btn));
-            currentGenre = btn.dataset.genre;
-            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-            feed.classList.add('is-switching');
-            clearTimeout(feed._t);
-            feed._t = setTimeout(() => {
-                renderGames(currentGenre);
-                feed.classList.remove('is-switching');
-                const top = document.querySelector('.h-main').offsetTop - document.querySelector('.h-top').offsetHeight;
-                if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-            }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 140);
+            if (!btn) return;
+            const sec = feed.querySelector('.h-sec[data-key="' + btn.dataset.genre + '"]');
+            if (!sec) return;
+            spyKey = null; spySet(btn.dataset.genre);
+            const top = Math.max(0, Math.round(sec.getBoundingClientRect().top + window.scrollY - spyOffset()));
+            if (Math.abs(window.scrollY - top) < 2) return;
+            // khoá theo dõi trong lúc cuộn tự động để chip bấm không bị nhảy qua các chip khác
+            spyLock = 1; clearTimeout(spyLockT); spyLockT = setTimeout(() => { spyLock = 0; }, 1200);
+            window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         });
 
         // ========== MỞ GAME ==========
@@ -2004,7 +2023,7 @@
         function pinTile(tile) {
             if (!tile || tile.classList.contains('is-soon') || tile.classList.contains('is-off')) return;
             toggleFav(tile.dataset.id); justPinned = true; setTimeout(() => { justPinned = false; }, 400);
-            renderGames(currentGenre); renderFind();
+            renderGames(); renderFind();
         }
         feed.addEventListener('pointerdown', (e) => {
             const t = e.target.closest('.h-tile'); if (!t || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -2073,7 +2092,7 @@
         function closeFind() { find.classList.remove('open'); document.body.classList.remove('h-find-open'); setTimeout(() => { if (!find.classList.contains('open')) find.hidden = true; }, 260); if (findRet && findRet.focus) findRet.focus(); }
         findBtn.addEventListener('click', openFind);
         find.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) { closeFind(); return; }
-            const st = e.target.closest('.h-fr-star'); if (st) { toggleFav(st.parentNode.dataset.id); renderFind(); renderGames(currentGenre); return; }
+            const st = e.target.closest('.h-fr-star'); if (st) { toggleFav(st.parentNode.dataset.id); renderFind(); renderGames(); return; }
             const mn = e.target.closest('.h-fr-main'); if (mn) { const id = mn.parentNode.dataset.id; const g = games.find(x => x.id === id); if (g && routes[id] && !maintenanceOff(id)) { pushRecent(id); navigateToGame(routes[id], g.name); } } });
         findIn.addEventListener('input', renderFind);
         findIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const f = findList.querySelector('.h-fr-main:not([aria-disabled])'); if (f) f.click(); } });
@@ -2087,15 +2106,15 @@
         function chipFade() { const m = chipBar.scrollWidth - chipBar.clientWidth; chipBar.style.setProperty('--fl', chipBar.scrollLeft > 4 ? '28px' : '0px'); chipBar.style.setProperty('--fr', m - chipBar.scrollLeft > 4 ? '28px' : '0px'); }
         chipBar.addEventListener('scroll', chipFade, { passive: true }); window.addEventListener('resize', chipFade); setTimeout(chipFade, 0); setTimeout(chipFade, 600);
 
-        renderGames('all');
+        renderGames();
 
         // Bảo trì: đọc maintenance.json rồi vẽ lại nếu có game đang bảo trì
         if (window.gameMaintenance) {
             window.gameMaintenance.ready.then(() => {
-                if (games.some(g => maintenanceOff(g.id))) renderGames(currentGenre);
+                if (games.some(g => maintenanceOff(g.id))) renderGames();
             });
             // maintenance.json được đọc lại định kỳ: bật/tắt bảo trì thì thẻ game đổi ngay, không cần tải lại trang
-            if (window.gameMaintenance.onChange) window.gameMaintenance.onChange(() => renderGames(currentGenre));
+            if (window.gameMaintenance.onChange) window.gameMaintenance.onChange(() => renderGames());
         }
     });
     </script>
