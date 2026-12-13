@@ -71,7 +71,13 @@
     { id: 'duong_den',  name: 'Đường đen',  cat: 'vi',   kind: 'liquid', color: '#5c2c16', amt: 1.4, cost: 0 },
     { id: 'hat_sen',    name: 'Hạt sen',    cat: 'them', kind: 'bottom', color: '#f5e8c7', cost: 0 },
     { id: 'banh_flan',  name: 'Bánh flan',  cat: 'them', kind: 'top',    color: '#f2c652', cost: 0 },
-    { id: 'oreo',       name: 'Vụn Oreo',   cat: 'them', kind: 'top',    color: '#2b2726', cost: 0 }
+    { id: 'oreo',       name: 'Vụn Oreo',   cat: 'them', kind: 'top',    color: '#2b2726', cost: 0 },
+    { id: 'milo',       name: 'Milo',       cat: 'nen',  kind: 'liquid', color: '#5a3222', amt: 2.6, cost: 0 },
+    { id: 'dua_luoi',   name: 'Dưa lưới',   cat: 'qua',  kind: 'liquid', color: '#9be070', amt: 2,   cost: 0 },
+    { id: 'mang_cut',   name: 'Măng cụt',   cat: 'qua',  kind: 'bottom', color: '#f6f2ea', cost: 0 },
+    { id: 'hoa_cuc',    name: 'Hoa cúc',    cat: 'qua',  kind: 'garnish', color: '#f5d142', cost: 0 },
+    { id: 'nep_cam',    name: 'Nếp cẩm',    cat: 'them', kind: 'bottom', color: '#4b1d3f', cost: 0 },
+    { id: 'tau_hu',     name: 'Tàu hũ',     cat: 'them', kind: 'bottom', color: '#faf6eb', cost: 0 }
   ];
   var CATS = [['nen', 'Nền'], ['ga', 'Có ga'], ['qua', 'Quả & lá'], ['vi', 'Vị'], ['them', 'Thêm']];
   var BY = {};
@@ -91,7 +97,9 @@
     cheese: 'dairy cream', vai: 'fruit', que: 'herb warm spice', ot: 'spicy savory', sting: 'fizzy caffeine sweet',
     soda: 'fizzy', cola: 'fizzy caffeine sweet', xi_muoi: 'salty acid',
     tra_olong: 'tea caffeine', sua_dau_nanh: 'soy creamy', thanh_long: 'fruit tropical', oi: 'fruit tropical',
-    mit: 'fruit tropical starchy', duong_den: 'sweet', hat_sen: 'topping starchy', banh_flan: 'topping egg sweet', oreo: 'topping chocolate'
+    mit: 'fruit tropical starchy', duong_den: 'sweet', hat_sen: 'topping starchy', banh_flan: 'topping egg sweet', oreo: 'topping chocolate',
+    milo: 'chocolate milk sweet', dua_luoi: 'fruit cooling', mang_cut: 'fruit tropical', hoa_cuc: 'floral herbal cooling',
+    nep_cam: 'topping starchy chewy', tau_hu: 'topping soy creamy'
   };
   ING.forEach(function (g) { g.tags = (TAGS[g.id] || '').split(' ').filter(Boolean); });
   function withTag(t) { return ING.filter(function (g) { return g.tags.indexOf(t) >= 0; }).map(function (g) { return g.id; }); }
@@ -317,7 +325,23 @@
     R('tra_cam_que_mo', 'Trà cam quế mật ong', ['tra_den', 'nuoc_cam', 'que', 'mat_ong'], 'Hồng trà ấm chua ngọt vị cam, thoảng mùi quế và mật ong.'),
     R('tra_dao_cam_sa_nong', 'Trà đào cam sả nóng', ['tra_den', 'dao', 'nuoc_cam', 'sa'], 'Trà ấm thơm nức mùi sả và cam, có thêm miếng đào.'),
     R('tra_tac_mo_nong', 'Trà tắc mật ong ấm', ['tra_xanh', 'tac', 'mat_ong'], 'Trà xanh ấm dịu cổ họng, chua thơm vị tắc và mật ong.'),
-    R('olong_gung_mo', 'Ô long gừng mật ong', ['tra_olong', 'gung', 'mat_ong'], 'Trà rang ấm bụng, cay nhẹ vị gừng, ngọt dịu mật ong.')
+    R('olong_gung_mo', 'Ô long gừng mật ong', ['tra_olong', 'gung', 'mat_ong'], 'Trà rang ấm bụng, cay nhẹ vị gừng, ngọt dịu mật ong.'),
+    R('ca_phe_soda', 'Cà phê soda', ['ca_phe', 'soda', 'duong', 'da'], 'Nước đen sủi tăm mát lạnh, vừa có ga vừa đắng thơm cà phê.'),
+    R('ca_phe_cam_sa', 'Cà phê cam sả', ['ca_phe', 'nuoc_cam', 'sa', 'da'], 'Cà phê đen thanh mát quyện vị cam ngọt và hương sả.'),
+    R('olong_nuong', 'Trà sữa ô long nướng', ['tra_olong', 'sua_tuoi', 'duong_den', 'da'], 'Trà sữa vị rang đậm, quyện siro nâu sẫm thơm mùi đường thắng.'),
+    R('chanh_tuyet', 'Chanh tuyết', ['nuoc_chanh', 'sua_dac', 'sua_tuoi', 'da'], 'Ly trắng mịn như tuyết, chua dịu mùi chanh, ngọt béo vị sữa.'),
+    R('sua_chua_nep_cam', 'Sữa chua nếp cẩm', ['sua_chua', 'nep_cam', 'sua_dac', 'da'], 'Sữa chua đánh đá chua béo, đáy ly có lớp hạt tím dẻo thơm.'),
+    R('sua_tuoi_nep_cam', 'Sữa tươi nếp cẩm', ['sua_tuoi', 'nep_cam', 'sua_dac', 'da'], 'Sữa trắng ngọt dịu, hòa cùng hạt nếp tím dẻo bùi.'),
+    R('milo_dam', 'Milo dầm', ['milo', 'sua_dac', 'tran_chau', 'da'], 'Ca cao lúa mạch nâu đậm, ngọt béo, đầy hạt dai dai.'),
+    R('milo_cheese', 'Milo kem phô mai', ['milo', 'sua_tuoi', 'cheese', 'da'], 'Ly lúa mạch sô-cô-la mát lạnh, trên phủ kem mằn mặn.'),
+    R('milo_flan', 'Milo bánh flan', ['milo', 'sua_tuoi', 'banh_flan', 'da'], 'Ca cao lúa mạch mát lạnh, trên mặt có miếng bánh trứng mềm.'),
+    R('matcha_tau_hu', 'Matcha tàu hũ', ['matcha', 'sua_tuoi', 'tau_hu', 'duong', 'da'], 'Trà xanh sữa mát lạnh, đáy có miếng đậu hũ trắng mềm tan.'),
+    R('tra_sua_tau_hu', 'Trà sữa tàu hũ đường đen', ['tra_den', 'sua_tuoi', 'tau_hu', 'duong_den', 'da'], 'Trà sữa thơm mùi đường thắng, hút cùng đậu hũ non núng nính.'),
+    R('tra_mang_cut', 'Trà măng cụt', ['tra_xanh', 'mang_cut', 'duong', 'da'], 'Trà xanh thanh mát, có múi quả trắng muốt chua ngọt dịu.'),
+    R('soda_mang_cut', 'Soda măng cụt', ['soda', 'mang_cut', 'duong', 'da'], 'Nước có ga sủi tăm, thơm ngọt vị múi quả trắng hình cánh hoa.'),
+    R('tra_dua_luoi', 'Trà dưa lưới', ['tra_xanh', 'dua_luoi', 'duong', 'da'], 'Trà xanh vàng dịu, ngọt thanh, thơm mát mùi dưa lưới.'),
+    R('sua_chua_dua_luoi', 'Sữa chua dưa lưới', ['sua_chua', 'dua_luoi', 'sua_dac', 'da'], 'Sữa chua đánh đá chua béo, quyện hương dưa lưới ngọt dịu.'),
+    R('tra_hoa_cuc', 'Trà hoa cúc mật ong', ['tra_xanh', 'hoa_cuc', 'mat_ong', 'da'], 'Trà thanh nhiệt thơm dịu mùi hoa vàng, ngọt nhẹ mật ong.')
   ];
   var RBY = {};
   RECIPES.forEach(function (r) { RBY[r.id] = r; });
@@ -408,7 +432,7 @@
   var CLASH_PEN = [0, 15, 30, 50, 90];
   var CLASH_TEXT = ['', 'Vị hơi kỳ kỳ.', 'Kết cấu ly không ổn.', 'Uống vào dễ đau bụng.', 'Thức uống thảm họa!'];
   var CLASH = [
-    [4, function (h) { return h(['hanh_la'], ['ca_phe', 'ca_cao', 'sau_rieng', 'mit', 'dau', 'xoai', 'yakult', 'sua_chua', 'trung', 'mat_ong', 'cola', 'sting', 'banh_flan', 'oreo']); }, 'Hành lá đi với món này thành mùi hăng khó chịu.'],
+    [4, function (h) { return h(['hanh_la'], ['ca_phe', 'ca_cao', 'sau_rieng', 'mit', 'dau', 'xoai', 'yakult', 'sua_chua', 'trung', 'mat_ong', 'cola', 'sting', 'banh_flan', 'oreo', 'milo', 'dua_luoi', 'mang_cut', 'tau_hu']); }, 'Hành lá đi với món này thành mùi hăng khó chịu.'],
     [4, function (h) { return h(['hanh_la'], ['ot'], 'salty'); }, 'Hành, ớt và muối biến ly nước thành nước chấm.'],
     [4, function (h, n) { return n >= 4 && h(['muoi', 'ot', 'hanh_la'], ['sua_tuoi', 'trung', 'cheese'], ['nuoc_chanh', 'me', 'xi_muoi'], ['cola', 'sting']); }, 'Thập cẩm đối nghịch, không ai uống nổi.'],
     [3, function (h) { return h(['sua_tuoi', 'sua_chua', 'yakult'], ['nuoc_chanh', 'tac', 'me', 'dua', 'man'], 'fizzy'); }, 'Sữa, đồ chua và nước có ga cùng lúc dễ đầy bụng.'],
@@ -434,7 +458,7 @@
     [3, function (h) { return h(['gung', 'sa'], ['ot'], ['sua_tuoi', 'cola', 'sting']); }, 'Cay nóng với sữa hay ga làm xót dạ dày.'],
     [3, function (h) { return h(['sau_rieng'], ['dua', 'me', 'chanh_day', 'nuoc_chanh', 'tac']); }, 'Sầu riêng với đồ chua dễ ợ chua, khó tiêu.'],
     [2, function (h) { return h(['bo'], ['nuoc_chanh', 'tac', 'me', 'xi_muoi', 'chanh_day', 'dua', 'tra_xanh', 'tra_den', 'nuoc_loc', 'nuoc_dua']); }, 'Bơ không tan vào nước trong, bị tách dầu lợn cợn.'],
-    [2, function (h, n, cnt, has, liq) { return cnt(['dau_xanh', 'khoai_mon', 'bo', 'sau_rieng', 'tran_chau', 'thach', 'suong_sao', 'com', 'nha_dam', 'hat_chia', 'xi_muoi', 'mit', 'hat_sen']) >= 3 && liq <= 1; }, 'Ly đặc quánh như chè, không hút được.'],
+    [2, function (h, n, cnt, has, liq) { return cnt(['dau_xanh', 'khoai_mon', 'bo', 'sau_rieng', 'tran_chau', 'thach', 'suong_sao', 'com', 'nha_dam', 'hat_chia', 'xi_muoi', 'mit', 'hat_sen', 'nep_cam', 'tau_hu']) >= 3 && liq <= 1; }, 'Ly đặc quánh như chè, không hút được.'],
     [2, function (h, n, cnt, has) { return h(['suong_sao', 'nha_dam', 'thach', 'hat_chia']) && (has('trung') || (has('ca_phe') && !has('da'))); }, 'Thạch trơn trong kem trứng hay cà phê nóng khó nuốt.'],
     [2, function (h) { return h(['khoai_mon'], ['nuoc_chanh', 'tac', 'me', 'chanh_day', 'xi_muoi']); }, 'Khoai môn gặp đồ chua bị sượng và lợ.'],
     [1, function (h) { return h(['bac_ha'], ['ca_phe', 'bo', 'dau_xanh', 'khoai_mon', 'sau_rieng', 'trung']); }, 'Bạc hà với món này ra mùi kem đánh răng.'],
