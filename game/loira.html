@@ -164,8 +164,8 @@ button:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
 /* xe */
 .car{position:absolute;left:0;top:0;z-index:3;will-change:transform;touch-action:none;cursor:grab}
 .car .body{position:absolute;inset:4%;}
-.car svg{position:absolute;left:50%;top:50%;overflow:visible;filter:drop-shadow(0 3px 2px #000b);transition:filter .2s}
-.car .beam{opacity:0;transition:opacity .25s}
+.car svg{position:absolute;left:50%;top:50%;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 2px #000b);transition:filter .2s}
+.car .beam{pointer-events:none;opacity:0;transition:opacity .25s}
 .car.lift{z-index:5;cursor:grabbing}
 .car.lift svg{filter:drop-shadow(0 10px 8px #000a)}
 .car.lift .beam,.car.hl .beam{opacity:1}
@@ -562,8 +562,12 @@ function gate() {
 /* ---------- kéo xe ---------- */
 var drag = null;
 lane.addEventListener('pointerdown', function (ev) {
-  var e = ev.target.closest('.car'); if (!e || busy || drag) return;
-  var i = +e.dataset.i, v = LV.cars[i], g = LR.grid(LV.cars, pos, LV.walls), rg = LR.range(LV.cars, pos, g, i);
+  if (busy || drag || !LV) return;
+  /* chọn xe theo ô dưới ngón tay (không theo phần tử bị chạm), để đèn pha hay bóng của xe bên cạnh không "cướp" cú chạm */
+  var lr = lane.getBoundingClientRect(), cc = Math.floor((ev.clientX - lr.left) / cell), rr = Math.floor((ev.clientY - lr.top) / cell);
+  var g = LR.grid(LV.cars, pos, LV.walls), i = cc >= 0 && cc < 6 && rr >= 0 && rr < 6 ? g[rr * 6 + cc] : -1;
+  if (i < 0 || i >= 99) { var t0 = ev.target.closest('.car'); if (!t0) return; i = +t0.dataset.i; }
+  var e = els[i], v = LV.cars[i], rg = LR.range(LV.cars, pos, g, i);
   ev.preventDefault();
   try { e.setPointerCapture(ev.pointerId); } catch (x) {}
   var out = i === 0 && pos[0] + rg[1] === 4;
