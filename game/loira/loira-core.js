@@ -5,6 +5,8 @@
 (function (root) {
   'use strict';
   var N = 6, EXIT_ROW = 2;
+  /* Đổi cỡ bãi: 6 (màn 1-300, cửa ra hàng 2) hoặc 7 (từ màn 301, cửa ra hàng 3 ở giữa) */
+  function use(s) { N = s; EXIT_ROW = s === 7 ? 3 : 2; }
 
   function rngOf(seed) {
     var s = seed >>> 0;
@@ -25,7 +27,7 @@
 
   /* pos[i] = cột (xe ngang) hoặc hàng (xe dọc) của xe i */
   function posOf(cars) { return cars.map(function (v) { return v.h ? v.c : v.r; }); }
-  function keyOf(pos) { var k = 0; for (var i = 0; i < pos.length; i++) k = k * 6 + pos[i]; return k; }
+  function keyOf(pos) { var k = 0; for (var i = 0; i < pos.length; i++) k = k * N + pos[i]; return k; }
   function grid(cars, pos, walls) {
     var g = new Int8Array(N * N).fill(-1);
     for (var w = 0; w < walls.length; w++) g[walls[w][0] * N + walls[w][1]] = 99;
@@ -83,10 +85,10 @@
     return null;
   }
 
-  /* Đọc chuỗi 36 ký tự (theo hàng): 'A' xe mình, chữ khác là xe, 'o' trống, 'x' cột bê tông */
+  /* Đọc chuỗi N*N ký tự (theo hàng): 'A' xe mình, chữ khác là xe, 'o' trống, 'x' cột bê tông */
   function parse(str) {
     var cars = [], walls = [], seen = {};
-    for (var i = 0; i < 36; i++) {
+    for (var i = 0; i < N * N; i++) {
       var ch = str[i], r = (i / N) | 0, c = i % N;
       if (ch === 'o' || ch === '.') continue;
       if (ch === 'x') { walls.push([r, c]); continue; }
@@ -97,7 +99,7 @@
     return { cars: cars.map(function (v) { return { r: v.r, c: v.c, len: v.len, h: v.h }; }), walls: walls };
   }
   function encode(cars, walls) {
-    var a = new Array(36).fill('o'), L = 'ABCDEFGHIJKLMNOPQRSTUVWZ';
+    var a = new Array(N * N).fill('o'), L = 'ABCDEFGHIJKLMNOPQRSTUVWZ';
     walls.forEach(function (w) { a[w[0] * N + w[1]] = 'x'; });
     cars.forEach(function (v, i) { for (var k = 0; k < v.len; k++) a[v.h ? v.r * N + v.c + k : (v.r + k) * N + v.c] = L[i]; });
     return a.join('');
@@ -124,8 +126,31 @@
     }
     return orderCache[d];
   }
+  /* Bãi 7x7 từ màn 301: bắt đầu ở mức vừa phải cho người chơi quen bãi rộng rồi khó dần */
+  var BIG = 300, MAXT7 = 45;
+  function target7(n) {
+    var k = n - BIG, r = rngOf(hash(n, 7));
+    if (k <= 3) return 14 + k * 2;
+    var t = Math.round(20 + (MAXT7 - 20) * (1 - Math.exp(-(k - 3) / 140)) + (r() * 2 - 1) * 2);
+    if (n % 10 === 0) t += 3;
+    return Math.max(12, Math.min(MAXT7, t));
+  }
+  var order7 = {}, t7 = {};
+  function level7(n, pool) {
+    use(7);
+    pool = pool || root.LR_POOL7;
+    var fit = function (d) { while (d > 1 && !(pool[d] && pool[d].length)) d--; return d; };
+    var d = fit(target7(n)), k = 0;
+    for (var m = BIG + 1; m < n; m++) { if (t7[m] === undefined) t7[m] = fit(target7(m)); if (t7[m] === d) k++; }
+    if (!order7[d]) { var r0 = rngOf(hash(d, 77)), a = []; for (var i = 0; i < pool[d].length; i++) a.push(i); for (i = a.length - 1; i > 0; i--) { var j = Math.floor(r0() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } order7[d] = a; }
+    var str = pool[d][order7[d][k % pool[d].length]], lv = parse(str), r = rngOf(hash(n, 55));
+    lv.n = n; lv.min = d; lv.str = str; lv.tint = Math.floor(r() * 1e6); lv.size = 7; lv.er = 3;
+    return lv;
+  }
   var tCache = [0];
   function level(n, pool) {
+    if (n > BIG) return level7(n, pool && pool.big);
+    use(6);
     pool = pool || root.LR_POOL;
     var d = target(n);
     while (d > 1 && !(pool[d] && pool[d].length)) d--;
@@ -137,11 +162,11 @@
     }
     var list = pool[d], ord = order(d, list.length), str = list[ord[k % list.length]];
     var lv = parse(str), r = rngOf(hash(n, 55));
-    lv.n = n; lv.min = d; lv.str = str; lv.tint = Math.floor(r() * 1e6);
+    lv.n = n; lv.min = d; lv.str = str; lv.tint = Math.floor(r() * 1e6); lv.size = 6; lv.er = 2;
     return lv;
   }
 
-  var api = { N: N, EXIT_ROW: EXIT_ROW, posOf: posOf, keyOf: keyOf, grid: grid, range: range, neighbors: neighbors,
+  var api = { use: use, size: function () { return N; }, exitRow: function () { return EXIT_ROW; }, BIG: BIG, target7: target7, posOf: posOf, keyOf: keyOf, grid: grid, range: range, neighbors: neighbors,
     solved: solved, solve: solve, parse: parse, encode: encode, target: target, level: level, rngOf: rngOf, hash: hash, MAXT: MAXT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LR = api;

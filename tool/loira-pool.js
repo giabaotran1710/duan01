@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Sinh kho đề cho Lối Ra (game/loira/loira-pool.js).
-//   node tool/loira-pool.js run <giây> <tệp-ra.json>   : leo đồi tìm đề, gom theo số nước tối thiểu
+//   [SIZE=7] node tool/loira-pool.js run <giây> <tệp-ra.json>   : leo đồi tìm đề, gom theo số nước tối thiểu (SIZE=7: bãi 7x7 cho màn từ 301)
 //   node tool/loira-pool.js merge <a.json> <b.json> ...  : gộp, kiểm lại bằng máy giải, ghi game/loira/loira-pool.js
 // Kho đề chỉ là dữ liệu tĩnh; màn n được chọn tất định trong loira-core.js (LR.level).
 'use strict';
 const fs = require('fs'), path = require('path');
 const L = require('../game/loira/loira-core.js');
-const N = 6, ER = L.EXIT_ROW, PER = 90;
+const SIZE = +(process.env.SIZE || 6); L.use(SIZE);
+const N = SIZE, ER = L.exitRow(), PER = 90, CAP = SIZE === 7 ? 250000 : 80000;
 
 function analyse(cars, walls, cap) {
   const p0 = L.posOf(cars), idx = new Map([[L.keyOf(p0), 0]]), list = [p0], adj = [];
@@ -43,11 +44,11 @@ function addCar(cars, walls, truckP) {
   return false;
 }
 function randomBoard() {
-  const cars = [{ r: ER, c: (R() * 3) | 0, len: 2, h: true }], walls = [];
+  const cars = [{ r: ER, c: (R() * (N - 3)) | 0, len: 2, h: true }], walls = [];
   const nw = R() < .7 ? 0 : R() < .7 ? 1 : 2;
   const g0 = occ(cars, walls);
   for (let w = 0; w < nw; w++) { const r = (R() * N) | 0, c = (R() * N) | 0; if (r !== ER && g0[r * N + c] < 0) { walls.push([r, c]); g0[r * N + c] = 99; } }
-  const want = 4 + ((R() * 10) | 0), tp = .15 + R() * .3;
+  const want = (N === 7 ? 7 : 4) + ((R() * (N === 7 ? 13 : 10)) | 0), tp = .15 + R() * .3;
   for (let i = 0; i < want; i++) addCar(cars, walls, tp);
   return { cars, walls, tp };
 }
@@ -71,7 +72,7 @@ function run(sec, out) {
   const end = Date.now() + sec * 1000;
   let saves = 0;
   while (Date.now() < end) {
-    let b = randomBoard(), A = analyse(b.cars, b.walls, 80000);
+    let b = randomBoard(), A = analyse(b.cars, b.walls, CAP);
     if (!A) continue;
     harvest(b, A);
     let stall = 0;
@@ -82,7 +83,7 @@ function run(sec, out) {
       const op = R();
       if (op < .5 && cars.length > 2) cars.splice(1 + ((R() * (cars.length - 1)) | 0), 1);
       if (op >= .3) addCar(cars, b.walls, b.tp);
-      const nb = { cars, walls: b.walls, tp: b.tp }, nA = analyse(cars, b.walls, 80000);
+      const nb = { cars, walls: b.walls, tp: b.tp }, nA = analyse(cars, b.walls, CAP);
       if (!nA) { stall++; continue; }
       if (nA.max >= A.max) { if (nA.max > A.max) { stall = 0; harvest(nb, nA); } else stall++; b = nb; A = nA; }
       else stall++;
@@ -102,7 +103,7 @@ function merge(files) {
   for (const f of files) { const o = JSON.parse(fs.readFileSync(f, 'utf8')); for (const d in o) (all[d] = all[d] || new Set()) && o[d].forEach(s => all[d].add(s)); }
   const pool = {}; let tot = 0;
   for (const d of Object.keys(all).map(Number).sort((a, b) => a - b)) {
-    if (d > L.MAXT) continue;
+    if (SIZE === 7 ? (d < 12 || d > 45) : d > L.MAXT) continue;
     const ok = [];
     for (const s of all[d]) {
       const lv = L.parse(s), sol = L.solve(lv.cars, lv.walls, L.posOf(lv.cars), 2e6);
@@ -113,11 +114,13 @@ function merge(files) {
     pool[d] = ok.slice(0, 80); tot += pool[d].length;
     console.log('mức', d, ':', pool[d].length, 'đề');
   }
-  const body = '/* Kho đề Lối Ra, sinh bằng tool/loira-pool.js. LR_POOL[d] = các bãi xe cần đúng d nước (đã kiểm bằng máy giải).\n' +
-    '   Chuỗi 36 ký tự theo hàng: A xe mình, chữ khác là xe, o trống, x cột bê tông. */\nself.LR_POOL={\n' +
+  const VAR = SIZE === 7 ? 'LR_POOL7' : 'LR_POOL';
+  const body = '/* Kho đề Lối Ra ' + SIZE + 'x' + SIZE + ', sinh bằng tool/loira-pool.js. ' + VAR + '[d] = các bãi xe cần đúng d nước (đã kiểm bằng máy giải).\n' +
+    '   Chuỗi ' + (SIZE * SIZE) + ' ký tự theo hàng: A xe mình, chữ khác là xe, o trống, x cột bê tông. */\nself.' + VAR + '={\n' +
     Object.keys(pool).map(d => d + ':"' + pool[d].join(',') + '".split(",")').join(',\n') + '\n};\n';
-  fs.writeFileSync(path.join(__dirname, '../game/loira/loira-pool.js'), body);
-  console.log(tot, 'đề ->game/loira/loira-pool.js');
+  const out = path.join(__dirname, '../game/loira/' + (SIZE === 7 ? 'loira-pool7.js' : 'loira-pool.js'));
+  fs.writeFileSync(out, body);
+  console.log(tot, 'đề ->', out);
 }
 
 const [cmd, ...args] = process.argv.slice(2);
