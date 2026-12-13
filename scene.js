@@ -71,6 +71,7 @@
     dogdoku: ['blinds', '#422006', '#b45309', '#fef3c7'],
     phagach: ['iris', '#1c1917', '#b91c1c', '#fde68a'],
     truytimso: ['blinds', '#1a2b22', '#2f4a3c', '#ffe17a'],
+    cachepvuotthac: ['iris', '#0b2a3a', '#0d6b8e', '#ffd064'],
     vetcatvohinh: ['diagonal', '#070a14', '#1d2658', '#7df9ff'],
     conganh: ['curtain', '#3b1d0a', '#a16207', '#fde68a'],
     thadieu: ['diagonal', '#1f5fae', '#5d9fe0', '#ffe39a'],
