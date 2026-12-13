@@ -2,13 +2,13 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<script src="../../maintenance.js?v=20261123a" data-game="bidaBtn"></script>
-<script src="../../sfx.js?v=20261125a" data-bank="bida"></script>
-<script src="../../scene.js" data-game="bidaBtn"></script>
-<script src="../../bgm.js?v=20261114" data-src="../../audio/bida.mp3" data-volume="0.35"></script>
-<link rel="stylesheet" href="../../rotate-lock.css?v=20261128b">
-<script src="../../rotate-lock.js?v=20261128b" data-mode="none"></script>
-<script src="../../landscape.js?v=20261128b"></script>
+<script src="../../shared/js/maintenance.js?v=20261213a" data-game="bidaBtn"></script>
+<script src="../../shared/js/sfx.js?v=20261125a" data-bank="bida"></script>
+<script src="../../shared/js/scene.js" data-game="bidaBtn"></script>
+<script src="../../shared/js/bgm.js?v=20261114" data-src="../../audio/bida.mp3" data-volume="0.35"></script>
+<link rel="stylesheet" href="../../shared/css/rotate-lock.css?v=20261128b">
+<script src="../../shared/js/rotate-lock.js?v=20261128b" data-mode="none"></script>
+<script src="../../shared/js/landscape.js?v=20261128b"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1950,7 +1950,7 @@ canvas{
 #message{background:linear-gradient(180deg,rgba(74,44,27,.94),rgba(43,23,14,.94)) !important;border:1.5px solid #e9b949 !important;color:#fff3cf !important;
   box-shadow:0 3px 0 #140a05,0 8px 16px rgba(0,0,0,.45) !important}
 </style>
-<link rel="stylesheet" href="../../footer.css?v=20261027174003">
+<link rel="stylesheet" href="../../shared/css/footer.css?v=20261027174003">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 
@@ -3780,6 +3780,19 @@ const squash = clamp(0.30 + visibleDepth * 0.70, 0.30, 1);
   Vẽ ở độ phân giải gấp ~1,5 lần điểm ảnh thật rồi thu nhỏ nên vẫn nét. Dựng lại khi đổi kích thước/chất lượng.
 */
 let ballSprites = null;
+
+// Ảnh dựng bằng Blender (tool/blender/bida_table.py): phòng + bàn (nỉ, khung gỗ, kim cương) và lớp ánh sáng cho bi.
+// Chưa tải xong thì vẫn vẽ bằng code như cũ; tải xong thì dựng lại lớp tĩnh / sprite bi.
+function loadArt(src, onReady){
+  const im = new Image();
+  im.onload = onReady;
+  im.src = src;
+  return im;
+}
+function artReady(im){ return !!(im && im.complete && im.naturalWidth); }
+const TABLE_IMG = loadArt("table.webp?v=20261207", () => { staticKey = ""; });
+const BALL_SHADE_IMG = loadArt("ballshade.webp?v=20261207", () => { ballSprites = null; });
+function tableArtReady(){ return artReady(TABLE_IMG); }
 const BALL_BADGE_R = BALL_R * 0.52;
 
 function ballSpriteSS(){
@@ -3804,6 +3817,14 @@ function getBallSprites(){
   g.translate(size / 2, size / 2);
   g.scale(ss, ss);
 
+  if(artReady(BALL_SHADE_IMG)){
+    g.drawImage(BALL_SHADE_IMG, -half, -half, half * 2, half * 2);
+    g.strokeStyle = "rgba(0,0,0,.35)";
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.arc(0, 0, BALL_R, 0, Math.PI * 2);
+    g.stroke();
+  }else{
   g.save();
   g.beginPath();
   g.arc(0, 0, BALL_R, 0, Math.PI * 2);
@@ -3828,6 +3849,7 @@ function getBallSprites(){
   g.beginPath();
   g.arc(0, 0, BALL_R, 0, Math.PI * 2);
   g.stroke();
+  }
 
   ballSprites.overlay = { canvas: c, size: size / ss };
 
@@ -6324,9 +6346,32 @@ function drawBackground(){
   ctx.fillStyle = vg;
   ctx.fillRect(0,0,VW,VH);
   ctx.globalAlpha = 1;
+
+  // Bàn dựng sẵn (kèm bóng đổ xuống sàn)
+  if(tableArtReady()) ctx.drawImage(TABLE_IMG, 0, 0, VW, VH);
 }
 
 function drawTable(){
+  if(!tableArtReady()) drawTableBase();
+
+if(GAME_MODE === "carom"){
+  // Bida phăng: băng liền, không lỗ, vạch vùng góc và chấm đặt bi
+  drawCaromTableParts();
+  return;
+}
+
+// Mép bao cao su quanh bàn
+drawCushionRails();
+
+// Kim cương ngắm trên băng (ảnh bàn đã có sẵn kim cương).
+if(!tableArtReady()) drawDiamonds();
+
+// Vẽ lòng lỗ
+drawRealPockets();
+}
+
+// Bàn vẽ bằng code (dùng khi ảnh bàn chưa tải xong)
+function drawTableBase(){
   // Bóng bàn.
   ctx.shadowColor = "rgba(0,0,0,.7)";
   ctx.shadowBlur = 30;
@@ -6366,24 +6411,6 @@ function drawTable(){
   }
   ctx.restore();
   ctx.globalAlpha = 1;
-
-if(GAME_MODE === "carom"){
-  // Bida phăng: băng liền, không lỗ, vạch vùng góc và chấm đặt bi
-  drawCaromTableParts();
-  return;
-}
-
-// Mép bao cao su quanh bàn
-drawCushionRails();
-
-// Kim cương ngắm trên băng.
-drawDiamonds();
-    
-    // Bo lại 2 mép nhọn ở lỗ giữa
-
-
-// Vẽ lòng lỗ
-drawRealPockets();
 }
 
 function drawDiamonds(){
@@ -9165,14 +9192,14 @@ function loop(){
 fsRefresh();
 loop();
 </script>
-<script src="carom.js?v=20261020"></script>
+<script src="carom.js?v=20261207"></script>
 <script src="aiengine.js?v=20261022"></script>
 <script src="aicarom.js?v=20261021"></script>
 <script src="menu.js?v=20261027"></script>
 <script src="replay.js?v=20261023"></script>
 <script src="bida-online.js?v=20261027"></script>
-<script src="../../activity.js?v=20261103ban" defer></script>
+<script src="../../shared/js/activity.js?v=20261103ban" defer></script>
 <footer class="tbFooter">Version: D20261101231000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
-<script src="../../home-btn.js?v=20261130d" defer data-pos="tl" data-shape="leaf" data-color="#052e16e6" data-ink="#fef3c7"></script>
+<script src="../../shared/js/home-btn.js?v=20261130d" defer data-pos="tl" data-shape="leaf" data-color="#052e16e6" data-ink="#fef3c7"></script>
 </body>
 </html>

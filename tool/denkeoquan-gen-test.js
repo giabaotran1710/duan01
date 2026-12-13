@@ -1,8 +1,8 @@
 // Thử bộ sinh màn Đèn kéo quân: sinh nhiều màn mỗi mức, kiểm lời giải bằng mô phỏng, đo thời gian và số lần thử.
 // Chạy: node tool/denkeoquan-gen-test.js [số màn mỗi mức, mặc định 100]
 'use strict';
-const C = require('../game/denkeoquan-core.js');
-const G = require('../game/denkeoquan-gen.js');
+const C = require('../game/denkeoquan/denkeoquan-core.js');
+const G = require('../game/denkeoquan/denkeoquan-gen.js');
 const n = +process.argv[2] || 100;
 let bad = 0;
 for (const key of Object.keys(G.DIFF)) {

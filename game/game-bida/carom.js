@@ -442,6 +442,7 @@ function drawCaromCushions(){
 }
 
 function drawCaromDiamonds(){
+  if(typeof tableArtReady === "function" && tableArtReady()) return;   // ảnh bàn đã có kim cương
   ctx.fillStyle = "rgba(255,234,160,.75)";
 
   const nose = CUSHION_THICKNESS;

@@ -1,8 +1,8 @@
 // Thử máy sinh màn Tia số: mỗi độ khó sinh N màn, kiểm có lời giải, đo thời gian.
 // Chạy: node tool/tiaso-gen-test.js [N]
 'use strict';
-const G = require('../game/tiaso-gen.js');
-const C = require('../game/tiaso-core.js');
+const G = require('../game/tiaso/tiaso-gen.js');
+const C = require('../game/tiaso/tiaso-core.js');
 const N = +process.argv[2] || 30;
 let bad = 0;
 for (const d of ['vua', 'kho', 'rkho', 'skho']) {

@@ -1,6 +1,6 @@
 # Tia số - Hoạt ảnh
 
-Làm bằng bộ `animation-studio`: `anim-css-ui` (bảng, chữ báo lỗi, dấu ✓), `anim-juice-fx` (`fx.js`), `anim-scene-transition` (chuỗi lúc thắng). Không đổi luật, điểm hay thời gian: thắng vẫn mở bảng sau 700 ms như cũ.
+Làm bằng bộ `animation-studio`: `anim-css-ui` (bảng, chữ báo lỗi, dấu ✓), `anim-juice-fx` (`shared/js/fx.js`), `anim-scene-transition` (chuỗi lúc thắng). Không đổi luật, điểm hay thời gian: thắng vẫn mở bảng sau 700 ms như cũ.
 
 | Sự kiện | Mục đích | Hình | Thời lượng / easing | Âm thanh | Giảm chuyển động |
 |---|---|---|---|---|---|
@@ -12,10 +12,10 @@ Làm bằng bộ `animation-studio`: `anim-css-ui` (bảng, chữ báo lỗi, d�
 | Dấu ✓ ở bảng thắng | Thưởng | vòng tròn nảy rồi nét ✓ được vẽ dần | 450 ms + 380 ms | - | ✓ hiện ngay |
 
 ## Ngân sách hiệu năng
-- Không thêm vòng `requestAnimationFrame` riêng: hạt do `fx.js` (một canvas phủ màn, tối đa 150 hạt trên điện thoại, chỉ chạy khi còn hạt). Phần còn lại là CSS (`transform`, `opacity`).
+- Không thêm vòng `requestAnimationFrame` riêng: hạt do `shared/js/fx.js` (một canvas phủ màn, tối đa 150 hạt trên điện thoại, chỉ chạy khi còn hạt). Phần còn lại là CSS (`transform`, `opacity`).
 - Hiệu ứng "khung loé" dùng lớp `::after` đổi `opacity`, không đổi `box-shadow` mỗi khung.
 
 ## Kiểm chứng
 - Chơi thật màn 1 bằng Playwright: đặt ô đúng, chờ khung có lớp `lit`, chụp ở +250 ms (khung sáng, vòng sóng và hạt quanh đích) và sau khi bảng mở (✓ đã vẽ xong).
 - Chạy lại với `reducedMotion: reduce`: không có canvas hiệu ứng, bảng thắng vẫn mở, ✓ hiện đủ.
-- `tiaso` không dùng `requestAnimationFrame` nên `motion-probe.js` báo "chưa đo được" là đúng; hiệu năng do `fx.js` quyết định.
+- `tiaso` không dùng `requestAnimationFrame` nên `motion-probe.js` báo "chưa đo được" là đúng; hiệu năng do `shared/js/fx.js` quyết định.

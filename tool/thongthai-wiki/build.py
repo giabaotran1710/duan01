@@ -1,5 +1,5 @@
 """Suy ra câu hỏi trắc nghiệm từ dữ liệu Wikidata đã tải (fetch.py) và ghi ra
-game/thongthai-wiki.js theo định dạng ngân hàng: mức|chủ đề|câu|ĐÚNG|sai|sai|sai
+game/thongthai/thongthai-wiki.js theo định dạng ngân hàng: mức|chủ đề|câu|ĐÚNG|sai|sai|sai
 
 Nguyên tắc:
 - Chỉ dùng thực thể có bài trên Wikipedia tiếng Việt và nhãn tiếng Việt.

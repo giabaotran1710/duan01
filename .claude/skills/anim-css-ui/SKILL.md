@@ -45,7 +45,7 @@ function pop(el){
 }
 ```
 
-**Đếm số điểm**: `FX.count(el, từ, đến, ms, fmt)` nếu game đã nạp `fx.js`; nếu không, tween `Anim.tween` với `onUpdate`.
+**Đếm số điểm**: `FX.count(el, từ, đến, ms, fmt)` nếu game đã nạp `shared/js/fx.js`; nếu không, tween `Anim.tween` với `onUpdate`.
 
 **Banner cột mốc**: trượt vào 450 ms, giữ 1,6 s, ra 500 ms; tổng không quá 3 s, tự gỡ khỏi DOM khi xong (`animationend` hoặc `finished`).
 
