@@ -302,7 +302,22 @@
     R('cacao_oreo', 'Ca cao Oreo', ['ca_cao', 'sua_tuoi', 'oreo', 'da'], 'Sô-cô-la sữa mát lạnh, trên rắc đầy vụn bánh quy đen.'),
     R('sua_flan_duong_den', 'Sữa tươi bánh flan đường đen', ['sua_tuoi', 'duong_den', 'banh_flan', 'da'], 'Sữa trắng có vệt siro nâu sẫm, trên đặt miếng bánh trứng mềm mịn.'),
     R('sua_com', 'Sữa tươi cốm', ['sua_tuoi', 'com', 'duong', 'da'], 'Sữa trắng mát lạnh thoảng hương lúa non, đáy có hạt xanh dẻo.'),
-    R('soda_me', 'Soda me', ['soda', 'me', 'duong', 'da'], 'Nước có ga sủi bọt màu nâu nhạt, chua ngọt đậm đà.')
+    R('soda_me', 'Soda me', ['soda', 'me', 'duong', 'da'], 'Nước có ga sủi bọt màu nâu nhạt, chua ngọt đậm đà.'),
+    R('americano_nong', 'Americano nóng', ['ca_phe', 'nuoc_loc'], 'Cà phê đen pha loãng cho dịu, uống ấm không đá.'),
+    R('bac_xiu_nong', 'Bạc xỉu nóng', ['ca_phe', 'sua_dac', 'sua_tuoi'], 'Ly sữa nóng thơm béo, chỉ phảng phất chút cà phê.'),
+    R('mocha_nong', 'Mocha nóng', ['ca_phe', 'ca_cao', 'sua_tuoi', 'duong'], 'Ly nâu nóng vừa đắng thơm cà phê vừa ngậy sô-cô-la.'),
+    R('cacao_sua_dac_nong', 'Ca cao sữa đặc nóng', ['ca_cao', 'sua_dac'], 'Ca cao đặc quánh ngọt béo, uống nóng.'),
+    R('tra_sua_nong', 'Trà sữa nóng', ['tra_den', 'sua_tuoi', 'duong'], 'Trà màu hổ phách pha sữa ấm, ngọt vừa, không đá.'),
+    R('tra_sua_tc_nong', 'Trà sữa trân châu nóng', ['tra_den', 'sua_tuoi', 'duong', 'tran_chau'], 'Trà sữa ấm bụng, đáy ly vẫn có hạt đen dai.'),
+    R('sua_dau_nanh_nong', 'Sữa đậu nành nóng', ['sua_dau_nanh', 'duong'], 'Sữa hạt trắng ngà nóng hổi, ngọt thanh cho buổi sáng.'),
+    R('sua_dau_nanh_sen_nong', 'Sữa đậu nành hạt sen nóng', ['sua_dau_nanh', 'hat_sen', 'duong'], 'Sữa hạt ấm nóng thanh đạm, đáy có hạt trắng ngà bùi bùi.'),
+    R('sua_tuoi_sen_nong', 'Sữa tươi hạt sen nóng', ['sua_tuoi', 'hat_sen', 'duong'], 'Sữa trắng ấm áp, có những hạt tròn bùi bùi.'),
+    R('sua_khoai_nong', 'Sữa khoai môn nóng', ['sua_tuoi', 'khoai_mon', 'duong'], 'Ly sữa tim tím ấm nóng, thơm bùi vị củ.'),
+    R('sua_dx_nong', 'Sữa đậu xanh nóng', ['dau_xanh', 'sua_tuoi', 'duong'], 'Sữa ấm sánh mịn, béo ngọt bùi vị đậu vàng.'),
+    R('tra_cam_que_mo', 'Trà cam quế mật ong', ['tra_den', 'nuoc_cam', 'que', 'mat_ong'], 'Hồng trà ấm chua ngọt vị cam, thoảng mùi quế và mật ong.'),
+    R('tra_dao_cam_sa_nong', 'Trà đào cam sả nóng', ['tra_den', 'dao', 'nuoc_cam', 'sa'], 'Trà ấm thơm nức mùi sả và cam, có thêm miếng đào.'),
+    R('tra_tac_mo_nong', 'Trà tắc mật ong ấm', ['tra_xanh', 'tac', 'mat_ong'], 'Trà xanh ấm dịu cổ họng, chua thơm vị tắc và mật ong.'),
+    R('olong_gung_mo', 'Ô long gừng mật ong', ['tra_olong', 'gung', 'mat_ong'], 'Trà rang ấm bụng, cay nhẹ vị gừng, ngọt dịu mật ong.')
   ];
   var RBY = {};
   RECIPES.forEach(function (r) { RBY[r.id] = r; });
