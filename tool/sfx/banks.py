@@ -347,3 +347,17 @@ BANKS = {
     'coin':  [jw('STEEL09')], 'level': [jw('STEEL07')], 'win': [jw('STEEL01')],
   },
 }
+
+# Lối Ra (13/12): tiếng xe thật từ tiengdong.com (td/loira/, link ở NGUON.txt); tên âm không có ở đây dùng bộ chung
+TDL = 'td/loira/'
+BANKS['loira'] = {
+    'crash': [(TDL+'tai_nan.mp3', {'off': 5.66, 'len': 1.1, 'mix': [(TDL+'va_cham.mp3', {'off': .34, 'len': .6, 'db': -4})]}),
+              (TDL+'tai_nan.mp3', {'off': 8.6, 'len': 1.1, 'mix': [(TDL+'va_cham.mp3', {'off': 4.3, 'len': .6, 'db': -4})]})],
+    'bump':  [(TDL+'va_cham.mp3', {'off': .34, 'len': .3, 'db': -9, 'af': 'lowpass=f=2500'})],
+    'clack': [(TDL+'dong_cua.mp3', {'len': .3, 'db': -8, 'af': 'lowpass=f=3500'})],
+    'rev':   [(TDL+'tang_toc.mp3', {'off': 1.5, 'len': 1.7})],
+    'gate':  [(TDL+'khoa_xe.mp3', {'off': .12, 'len': .55, 'db': -6})],
+    'horn':  [(TDL+'coi.mp3', {'off': .05, 'len': .32, 'db': -6})],
+    'blink': [(TDL+'xi_nhan.mp3', {'off': 2.85, 'len': 1.0, 'db': -4})],
+    'brake': [(TDL+'phanh.mp3', {'off': .35, 'len': .45, 'db': -8})],
+}
