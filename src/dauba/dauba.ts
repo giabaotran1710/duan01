@@ -58,6 +58,9 @@
     swd: '<path d="M21.5 2.5c.3 7.6-4.6 13-11.4 14.6L7 14c4.2-3 9.3-6.6 14.5-11.5z"/><path d="M4.6 12.4l1.5-1.5 7 7-1.5 1.5z"/><path d="M6.8 16.3l1.7 1.7-4.3 4.3a1.2 1.2 0 0 1-1.7-1.7z"/>',
     shd: '<path d="M12 2.5l8 3.2v6.1c0 5-3.4 8.4-8 10.2-4.6-1.8-8-5.2-8-10.2V5.7z"/>',
     hrt: '<path d="M12 21.5s-9-5.6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.4-9 12-9 12z"/>' });
+  // nội lực: ngọn khí xoáy (không dùng hình tròn, hình vuông)
+  const NLP = '<path d="M12 2.5c1.6 3.6 6 5.8 6 10.9a6 6 0 0 1-12 0c0-3.2 2.2-4.8 3-7.2 1 1.8 1.7 2.5 2.3 2.9.1-2.3 0-4.4.7-6.6z"/><path d="M12 17.2a2.6 2.6 0 1 1 2.1-4.1c.4.7 0 1.6-1 1.6a1 1 0 0 1-.8-1.7"/>';
+  Object.assign(IP, { nl: NLP, nlx: NLP + '<path d="M3.5 3.5l17 17"/>', nld: NLP + '<path d="M20.5 2.5v6M18 6l2.5 2.5L23 6"/>' });
   const ic = (n, cls?) => `<svg class="ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24">${IP[n] || ''}</svg>`;
 
   // ================= NGŨ HÀNH =================
@@ -536,6 +539,14 @@
     vanngu:     { n: 'Ấn ngũ hành', g: 'c2_anngu', el: 'vo', c: 0, d: 2, perEl: 3, r: 1 },
     vluthong:   { n: 'Mưu Lý Thông', g: 'c2_luthong', el: 'vo', c: 1, weak: 2, vuln: 2, exh: 1, r: 1 },
     vbuangu:    { n: 'Bùa ngũ sắc', g: 'c2_buangusac', el: 'vo', c: 1, immune: 1, blk: 2, blkEl: 2, r: 2 },
+    // --- bài nội lực 13/12/2026: nl = nhận thêm nội lực ---
+    vdieutuc:   { n: 'Điều tức', g: 'c3_dieutuc', el: 'vo', c: 0, nl: 5, r: 1 },
+    knoikhi:    { n: 'Kiếm khí', g: 'c3_kiemkhi', el: 'kim', c: 1, d: 6, nl: 4, r: 1 },
+    mthonap:    { n: 'Thổ nạp', g: 'c3_thonap', el: 'moc', c: 1, heal: 3, nl: 5, r: 1 },
+    ttinhtam:   { n: 'Tĩnh tâm', g: 'c3_tinhtam', el: 'thuy', c: 1, blk: 5, nl: 5, r: 1 },
+    hkhihoa:    { n: 'Khí hỏa công', g: 'c3_khihoa', el: 'hoa', c: 2, d: 10, burn: 2, nl: 4, r: 1 },
+    otramkhi:   { n: 'Trầm khí', g: 'c3_tramkhi', el: 'tho', c: 1, blk: 7, nl: 3, r: 1 },
+    vnhapdinh:  { n: 'Nhập định', g: 'c3_nhapdinh', el: 'vo', c: 1, nl: 12, draw: 1, exh: 1, r: 2 },
     drsuong:   { n: 'Sương sớm', g: 'dr_suong', el: 'thuy', c: 0, dr: { heal: 9 }, r: 1 },
     drlasen:   { n: 'Lá sen', g: 'dr_lasen', el: 'moc', c: 0, dr: { blk: 9 }, r: 1 },
     drset:     { n: 'Sét ngầm', g: 'dr_set', el: 'kim', c: 0, dr: { d: 5 }, r: 1 },
@@ -608,7 +619,7 @@
     if (u.me) { const m = Object.assign({}, u.me); if (m.blk) m.blk = up(m.blk); if (m.heal) m.heal = up(m.heal); ['thorns', 'draw', 'immune'].forEach(k => { if (m[k]) m[k] += 1; }); u.me = m; }
     if (u.aura) { u.aura = Object.assign({}, u.aura); for (const k in u.aura) u.aura[k] += 1; }
     if (u.ts) { const t = Object.assign({}, u.ts); ['d', 'blk', 'heal', 'burn'].forEach(k => { if (t[k]) t[k] = Math.max(t[k] + 1, Math.ceil(t[k] * 1.3)); }); u.ts = t; }
-    if (u.perEl) u.perEl += 1; if (u.blkEl) u.blkEl += 1;
+    if (u.perEl) u.perEl += 1; if (u.blkEl) u.blkEl += 1; if (u.nl) u.nl += 3;
     if (u.d) u.d = u.hits ? u.d + Math.max(1, Math.round(u.d * (auxK ? .2 : .3))) : up(u.d); if (u.blk) u.blk = up(u.blk); if (u.heal) u.heal = up(u.heal);
     ['dmgBurn', 'perHand', 'blkHand', 'perFoe', 'blkFoe', 'tearR', 'tearP', 'healFoe', 'immune', 'gen', 'tutor'].forEach(k => { if (u[k]) u[k] += 1; });
     // hiệu ứng phụ nhỏ (lộ sơ hở, yếu đuối, rút bài, sức mạnh...): mỗi thẻ chỉ tăng +1 MỘT hiệu ứng (ưu tiên cái rẻ nhất), tránh tăng dồn nhiều chỗ cùng lúc
@@ -726,7 +737,7 @@
     if (c.heal) S.push('hồi ' + xs(c.heal) + ' máu' + (c.healFoe ? ', +' + c.healFoe + ' mỗi kẻ địch' : ''));
     if (c.thorns) S.push('nhận phản đòn ' + c.thorns); if (c.armor) S.push('nhận giáp cứng ' + c.armor);
     if (c.regen) S.push('hồi ' + c.regen + ' máu đầu mỗi lượt');
-    if (c.str) S.push('nhận ' + c.str + ' sức mạnh'); if (c.draw) S.push('rút ' + (c0.xc ? 'X' : c.draw) + ' lá'); if (c.en) S.push('nhận ' + c.en + ' năng lượng');
+    if (c.str) S.push('nhận ' + c.str + ' sức mạnh'); if (c.draw) S.push('rút ' + (c0.xc ? 'X' : c.draw) + ' lá'); if (c.en) S.push('nhận ' + c.en + ' năng lượng'); if (c.nl) S.push('nhận ' + c.nl + ' nội lực');
     if (c.nextEn) S.push('lượt sau nhận thêm ' + c.nextEn + ' năng lượng');
     if (c.maxhp) S.push('tăng ' + c.maxhp + ' máu tối đa'); if (c.gold) S.push('nhận ' + c.gold + ' vàng');
     if (c0.self) S.push('mất ' + xs(c.self) + ' máu');
@@ -847,6 +858,9 @@
     danthan: { n: 'Đàn Long Cung', g: 'rl_danthan', col: '#ffd86a', r: 2, d: 'Đầu mỗi trận, mọi kẻ địch bị Yếu đuối 1. Kẻ địch thường còn dưới 20% máu sẽ bỏ chạy (tính như bị hạ).', u: 'Đầu mỗi trận, mọi kẻ địch bị Yếu đuối 2. Kẻ địch thường còn dưới 25% máu sẽ bỏ chạy (tính như bị hạ).' },
     nieucom: { n: 'Niêu Cơm Thần', g: 'rl_nieucom', col: '#e8c898', r: 1, d: 'Thắng trận: hồi 4 máu. Ở lửa trại hồi thêm 10% máu, kể cả khi chọn nâng cấp.', u: 'Thắng trận: hồi 6 máu. Ở lửa trại hồi thêm 15% máu, kể cả khi chọn nâng cấp.' },
     cungvang:{ n: 'Cung Vàng', g: 'rl_cungvang', col: '#ffd25a', r: 1, d: 'Lá bài tấn công đầu tiên mỗi trận gây gấp đôi sát thương.', u: 'Hai lá bài tấn công đầu tiên mỗi trận gây gấp đôi sát thương.' },
+    // --- cổ vật nội lực 12/2026 ---
+    dantien: { n: 'Đan Điền Ngọc', g: 'rl_dantien', col: '#b48cff', r: 1, d: 'Mỗi lượt hồi 5 nội lực (thay vì 2).', u: 'Mỗi lượt hồi 7 nội lực (thay vì 2).' },
+    kinhmach:{ n: 'Kinh Mạch Đồ', g: 'rl_kinhmach', col: '#9fd8ff', r: 0, d: 'Nội lực tối đa và ban đầu mỗi trận là 35 (thay vì 30).', u: 'Nội lực tối đa và ban đầu mỗi trận là 40 (thay vì 30).' },
     xuco:    { n: 'Đồng Xu Cổ', g: 'oldcoin', col: '#ffe27a', r: 1, d: 'Bài May rủi +10% tỉ lệ may.', u: 'Bài May rủi +20% tỉ lệ may.' },
   };
   const hasR = k => R && R.relics.includes(k);
@@ -870,13 +884,13 @@
     bangd:  { n: 'Đại bàng',       a: 'eagle',    el: 'kim',  hp: 46, mv: [{ k: 'blk', v: 8 }, { k: 'atk', v: 13 }, { k: 'atk', v: 8, hits: 2 }] },
     trau:   { n: 'Trâu điên',      a: 'buffalo',  el: 'tho',  hp: 52, tr: { enrage: 2 },  mv: [{ k: 'atk', v: 10 }, { k: 'blk', v: 6 }, { k: 'atk', v: 14 }] },
     cayma:  { n: 'Cây ma',         a: 'tree',     el: 'moc',  hp: 43, tr: { regen: 5 },   mv: [{ k: 'atk', v: 8 }, { k: 'blk', v: 10 }, { k: 'atk', v: 12 }] },
-    doi:    { n: 'Dơi quỷ',        a: 'bat',      el: 'thuy', hp: 32, tr: { leech: 1, evade: 1 }, mv: [{ k: 'atk', v: 6, hits: 2 }, { k: 'atk', v: 11 }] },
-    tuongda:{ n: 'Tướng đá',       a: 'golem',    el: 'tho',  hp: 54, tr: { armor: 4, shell: 6 }, mv: [{ k: 'atk', v: 12 }, { k: 'atk', v: 16 }] },
+    doi:    { n: 'Dơi quỷ',        a: 'bat',      el: 'thuy', hp: 32, tr: { leech: 1, evade: 1, hutkhi: 3 }, mv: [{ k: 'atk', v: 6, hits: 2 }, { k: 'atk', v: 11 }] },
+    tuongda:{ n: 'Tướng đá',       a: 'golem',    el: 'tho',  hp: 54, tr: { armor: 4, shell: 6, khoamach: 1 }, mv: [{ k: 'atk', v: 12 }, { k: 'atk', v: 16 }] },
     coc:    { n: 'Cóc lửa',        a: 'toad',     el: 'hoa',  hp: 24, tr: { resist: 'hoa' }, mv: [{ k: 'atk', v: 6 }, { k: 'blk', v: 6 }, { k: 'atk', v: 8 }] },
     qua:    { n: 'Quạ đen',        a: 'crow',     el: 'kim',  hp: 14, tr: { rally: 2 },   mv: [{ k: 'atk', v: 4, hits: 2 }, { k: 'atk', v: 5 }] },
     bun:    { n: 'Bùn ma',         a: 'slime',    el: 'tho',  hp: 30, tr: { split: 'bunnho' }, mv: [{ k: 'atk', v: 7 }, { k: 'deb', weak: 1 }, { k: 'atk', v: 8 }] },
     bunnho: { n: 'Bùn con',        a: 'slimelet', el: 'tho',  hp: 10, mv: [{ k: 'atk', v: 4 }, { k: 'atk', v: 5 }] },
-    nghe:   { n: 'Nghê đá',        a: 'lion',     el: 'kim',  hp: 48, tr: { resist: 'thuy', ward: 1 }, mv: [{ k: 'atk', v: 10 }, { k: 'blk', v: 10 }, { k: 'atk', v: 13 }] },
+    nghe:   { n: 'Nghê đá',        a: 'lion',     el: 'kim',  hp: 48, tr: { resist: 'thuy', ward: 1, khoamach: 1 }, mv: [{ k: 'atk', v: 10 }, { k: 'blk', v: 10 }, { k: 'atk', v: 13 }] },
     luong:  { n: 'Thuồng luồng',   a: 'loong',    el: 'thuy', hp: 52, tr: { resist: 'thuy', regen: 3 }, mv: [{ k: 'atk', v: 9 }, { k: 'atk', v: 6, hits: 2 }, { k: 'blk', v: 10 }] },
     cop:    { n: 'Hổ dữ',          a: 'tiger',    el: 'kim',  hp: 40, tr: { grow: 1 },    mv: [{ k: 'atk', v: 7 }, { k: 'atk', v: 10 }, { k: 'atk', v: 5, hits: 2 }] },
     quy:    { n: 'Quỷ lửa',        a: 'demon',    el: 'hoa',  hp: 40, tr: { resist: 'hoa', thorns: 2 }, mv: [{ k: 'atk', v: 9 }, { k: 'deb', vuln: 2 }, { k: 'atk', v: 12 }] },
@@ -888,24 +902,24 @@
     casau:  { n: 'Cá sấu',         a: 'croc',     el: 'thuy', hp: 64, tr: { armor: 2 }, mv: [{ k: 'atk', v: 11 }, { k: 'atk', v: 7, hits: 2 }, { k: 'blk', v: 8 }] },
     khidot: { n: 'Khỉ đột',        a: 'ape',      el: 'tho',  hp: 50, tr: { enrage: 2 }, mv: [{ k: 'atk', v: 7 }, { k: 'atk', v: 7 }, { k: 'buff', str: 2 }] },
     cumeo:  { n: 'Cú mèo',         a: 'owl',      el: 'kim',  hp: 26, tr: { evade: 1 }, mv: [{ k: 'deb', weak: 2, vuln: 1 }, { k: 'atk', v: 8 }] },
-    malai:  { n: 'Ma lai',         a: 'lai',      el: 'hoa',  hp: 34, tr: { breaker: 1 }, mv: [{ k: 'atk', v: 9 }, { k: 'atk', v: 6, hits: 2 }] },
+    malai:  { n: 'Ma lai',         a: 'lai',      el: 'hoa',  hp: 34, tr: { breaker: 1, hutkhi: 3 }, mv: [{ k: 'atk', v: 9 }, { k: 'atk', v: 6, hits: 2 }] },
     gau:    { n: 'Gấu ngựa',       a: 'bear',     el: 'moc',  hp: 70, mv: [{ k: 'atk', v: 14 }, { k: 'blk', v: 8 }, { k: 'atk', v: 16 }] },
     moctinh:{ n: 'Mộc tinh',       a: 'sprout',   el: 'moc',  hp: 32, tr: { mend: 6 }, mv: [{ k: 'atk', v: 5 }, { k: 'blk', v: 8 }] },
     haba:   { n: 'Hà bá',          a: 'haba',     el: 'thuy', hp: 110, elite: 1, tr: { shell: 4 }, mv: [{ k: 'atk', v: 9 }, { k: 'summon', u: 'ong' }, { k: 'atk', v: 6, hits: 2 }, { k: 'blk', v: 10 }] },
     ranhoa: { n: 'Rắn lửa',        a: 'snake',    hue: -100, el: 'hoa',  hp: 34, tr: { resist: 'hoa' }, mv: [{ k: 'atk', v: 6 }, { k: 'deb', vuln: 1 }, { k: 'atk', v: 11 }] },
     soibang:{ n: 'Sói tuyết',      a: 'wolf',     hue: 170,  el: 'thuy', hp: 36, tr: { evade: 1 }, mv: [{ k: 'atk', v: 6 }, { k: 'atk', v: 4, hits: 2 }, { k: 'atk', v: 9 }] },
-    ruavang:{ n: 'Rùa vàng',      a: 'turtle',   hue: 50,   el: 'kim',  hp: 62, tr: { armor: 2, shell: 4 }, mv: [{ k: 'blk', v: 8 }, { k: 'atk', v: 8 }, { k: 'atk', v: 10 }] },
+    ruavang:{ n: 'Rùa vàng',      a: 'turtle',   hue: 50,   el: 'kim',  hp: 62, tr: { armor: 2, shell: 4, khoamach: 1 }, mv: [{ k: 'blk', v: 8 }, { k: 'atk', v: 8 }, { k: 'atk', v: 10 }] },
     hotrang:{ n: 'Hổ trắng',      a: 'tiger',    hue: 190,  el: 'thuy', hp: 48, tr: { grow: 1 }, mv: [{ k: 'atk', v: 8 }, { k: 'atk', v: 5, hits: 2 }, { k: 'atk', v: 12 }] },
     quylam: { n: 'Quỷ lam',        a: 'demon',    hue: 190,  el: 'thuy', hp: 41, tr: { resist: 'thuy', thorns: 2 }, mv: [{ k: 'atk', v: 8 }, { k: 'deb', weak: 1, vuln: 1 }, { k: 'atk', v: 11 }] },
     ongchua:{ n: 'Ong chúa',      a: 'wasp',     hue: -20,  el: 'moc',  hp: 27, tr: { rally: 2 }, mv: [{ k: 'summon', u: 'ong' }, { k: 'atk', v: 4, hits: 3 }] },
     cutinh: { n: 'Cú tinh',        a: 'owl',      hue: 250,  el: 'thuy', hp: 74, elite: 1, tr: { evade: 1, mend: 4 }, mv: [{ k: 'deb', weak: 2, vuln: 2 }, { k: 'atk', v: 12 }, { k: 'atk', v: 6, hits: 2 }] },
-    hovang: { n: 'Hổ vàng tinh',   a: 'tiger',    hue: 25,   el: 'kim',  hp: 90, elite: 1, tr: { grow: 1, armor: 1 }, mv: [{ k: 'atk', v: 10 }, { k: 'atk', v: 6, hits: 2 }, { k: 'atk', v: 14 }] },
+    hovang: { n: 'Hổ vàng tinh',   a: 'tiger',    hue: 25,   el: 'kim',  hp: 90, elite: 1, tr: { grow: 1, armor: 1, khoamach: 1 }, mv: [{ k: 'atk', v: 10 }, { k: 'atk', v: 6, hits: 2 }, { k: 'atk', v: 14 }] },
     chan:   { n: 'Chằn tinh',      a: 'ogre',     el: 'tho',  hp: 74, elite: 1, tr: { enrage: 1 }, mv: [{ k: 'atk', v: 11 }, { k: 'buff', str: 2 }, { k: 'atk', v: 14 }] },
     thuyq:  { n: 'Thủy quái',      a: 'octo',     el: 'thuy', hp: 68, elite: 1, tr: { regen: 4 }, mv: [{ k: 'atk', v: 10 }, { k: 'blk', v: 12 }, { k: 'atk', v: 17 }] },
     phap:   { n: 'Phù thủy',       a: 'mage',     el: 'hoa',  hp: 52, elite: 1, mv: [{ k: 'summon', u: 'madoi' }, { k: 'atk', v: 7, curse: 1 }, { k: 'atk', v: 12 }, { k: 'summon', u: 'bolua' }] },
     nhen:   { n: 'Nhện tinh',      a: 'spider',   el: 'moc',  hp: 62, elite: 1, tr: { thorns: 3 }, mv: [{ k: 'deb', weak: 2 }, { k: 'atk', v: 8, hits: 2 }, { k: 'atk', v: 15 }] },
     dieuhau:{ n: 'Diều hâu săn',   a: 'eagle',    hue: -60,  el: 'moc',  hp: 40, mv: [{ k: 'atk', v: 7 }, { k: 'deb', crit: 1 }, { k: 'atk', v: 5, hits: 2 }] },
-    phapbong:{ n: 'Pháp sư bóng',  a: 'mage',     hue: 160,  el: 'thuy', hp: 70, elite: 1, mv: [{ k: 'deb', crit: 2, weak: 1 }, { k: 'atk', v: 8, hits: 2 }, { k: 'blk', v: 12 }, { k: 'atk', v: 14 }] },
+    phapbong:{ n: 'Pháp sư bóng',  a: 'mage',     hue: 160,  el: 'thuy', hp: 70, elite: 1, tr: { hutkhi: 5 }, mv: [{ k: 'deb', crit: 2, weak: 1 }, { k: 'atk', v: 8, hits: 2 }, { k: 'blk', v: 12 }, { k: 'atk', v: 14 }] },
     // --- quái mới 12/2026: theo truyện Thạch Sanh ---
     lythong:{ n: 'Lý Thông',       a: 'lythong',  el: 'kim',  hp: 70, elite: 1, tr: { evade: 1 }, mv: [{ k: 'deb', curse: 2 }, { k: 'atk', v: 12 }, { k: 'blk', v: 10 }, { k: 'atk', v: 7, hits: 2 }] },
     melythong:{ n: 'Mẹ Lý Thông',  a: 'ghost',    hue: 300,  el: 'tho',  hp: 32, tr: { mend: 6 }, mv: [{ k: 'blk', v: 8 }, { k: 'atk', v: 5 }, { k: 'deb', weak: 1 }] },
@@ -913,10 +927,10 @@
     honchan:{ n: 'Hồn Chằn tinh',  a: 'ogre',     hue: 80,   el: 'tho',  hp: 36, tr: { evade: 1 }, mv: [{ k: 'atk', v: 10 }, { k: 'deb', weak: 1 }, { k: 'atk', v: 6, hits: 2 }] },
     hondb:  { n: 'Hồn Đại bàng',   a: 'eagle',    hue: 150,  el: 'kim',  hp: 30, tr: { evade: 1 }, mv: [{ k: 'atk', v: 5, hits: 2 }, { k: 'atk', v: 9 }] },
     // trùm có cơ chế riêng
-    quythach:{ n: 'Quy thạch',     a: 'turtle',   hue: 30,   el: 'tho',  hp: 110, boss: 1, tr: { bulwark: 15 }, mv: [{ k: 'atk', v: 0 }] },
+    quythach:{ n: 'Quy thạch',     a: 'turtle',   hue: 30,   el: 'tho',  hp: 110, boss: 1, tr: { bulwark: 15, khoamach: 1 }, mv: [{ k: 'atk', v: 0 }] },
     nguuma: { n: 'Ngưu ma vương',  a: 'buffalo',  hue: -35,  el: 'hoa',  hp: 140, boss: 1, tr: { phase: 1 }, mv: [{ k: 'atk', v: 10 }, { k: 'blk', v: 14 }, { k: 'atk', v: 7, hits: 2 }],
       mv2: [{ k: 'atk', v: 6, hits: 3 }, { k: 'buff', str: 3 }, { k: 'atk', v: 22 }] },
-    bachcot:{ n: 'Bạch cốt tinh',  a: 'lai',      hue: 180,  el: 'kim',  hp: 100, boss: 1, tr: { revive: 1 }, mv: [{ k: 'deb', crit: 2 }, { k: 'atk', v: 8, hits: 2 }, { k: 'atk', v: 6, weak: 1 }, { k: 'blk', v: 12 }, { k: 'atk', v: 18 }] },
+    bachcot:{ n: 'Bạch cốt tinh',  a: 'lai',      hue: 180,  el: 'kim',  hp: 100, boss: 1, tr: { revive: 1, hutkhi: 4 }, mv: [{ k: 'deb', crit: 2 }, { k: 'atk', v: 8, hits: 2 }, { k: 'atk', v: 6, weak: 1 }, { k: 'blk', v: 12 }, { k: 'atk', v: 18 }] },
     thuytinh:{ n: 'Thủy Tinh',     a: 'loong',    hue: -50,  el: 'thuy', hp: 125, boss: 1, tr: { charge: 26 }, mv: [{ k: 'atk', v: 8, hits: 2 }, { k: 'charge' }, { k: 'atk', v: 30, big: 1 }, { k: 'blk', v: 14 }, { k: 'atk', v: 10 }, { k: 'charge' }, { k: 'atk', v: 30, big: 1 }] },
     chua:   { n: 'Chằn tinh chúa', a: 'ogreking', el: 'tho',  hp: 115, boss: 1, tr: { armor: 1, enrage: 1 }, mv: [{ k: 'atk', v: 9 }, { k: 'blk', v: 12 }, { k: 'atk', v: 6, hits: 2 }, { k: 'atk', v: 15 }] },
     daibangtinh:{ n: 'Đại bàng tinh', a: 'eagle', hue: 200, el: 'kim', hp: 120, boss: 1, tr: { evade: 1 }, mv: [{ k: 'atk', v: 5, hits: 3 }, { k: 'summon', u: 'qua' }, { k: 'deb', vuln: 1 }, { k: 'atk', v: 18 }] },
@@ -941,6 +955,8 @@
     bulwark: v => ['shell', 'Khiên đá', 'Đòn đánh mạnh bằng số giáp đang có. Vỡ giáp thì nghỉ 1 lượt, lượt sau dựng lại giáp dày hơn.'],
     phase: () => ['rage', 'Hai pha', 'Dưới nửa máu thì nổi điên: xóa hiệu ứng có hại, +3 sức mạnh, đổi chiêu.'],
     revive: () => ['skull', 'Bất tử', 'Lần đầu chết sẽ sống lại với nửa máu và +2 sức mạnh.'],
+    khoamach: () => ['nlx', 'Khoá mạch', 'Đòn đánh của nó không cho bạn nội lực.'],
+    hutkhi: v => ['nld', 'Hút nội lực ' + v, 'Mỗi đòn đánh trúng bạn rút đi ' + v + ' nội lực, và không cho bạn nội lực.'],
     charge: v => ['bomb', 'Tụ lực', 'Tụ lực một lượt rồi tung đòn rất mạnh. Trong lượt nó tụ lực, gây đủ số sát thương ghi cạnh biểu tượng bom để phá thế.'],
   };
   const FIGHTS_A = [['soi'], ['madoi', 'madoi'], ['cao', 'ran'], ['nhim', 'madoi'], ['bolua', 'bolua'], ['matroi', 'ran'], ['bun'], ['coc', 'qua'],
@@ -2212,12 +2228,30 @@
     if (hasR('daomuc')) R.hp = Math.min(R.max, R.hp + rv('daomuc', 4, 8));
     if (hasR('vongbac')) C.foes.forEach(f => { if (!f.tr.ward) f.vuln += rv('vongbac', 1, 2); });
     if (hasR('longchim')) C.mirror = Math.min(MIRROR_MAX, (C.mirror || 0) + rv('longchim', 1, 2));
+    C.nlMax = nlMax(); C.nl = C.nlMax;
     C.floor = { str: C.str, regen: C.regen || 0, thorns: C.thorns, armor: C.armor };   // phần có sẵn đầu trận (cổ vật) không bị suy giảm
     if (hasR('tram') && node.t === 'boss') { R.hp = R.max; C.blk += rv('tram', 0, 15); toast('Lư Trầm: hồi đầy máu'); }
     C.target = C.foes[0].id; mode = 'battle'; show(null); lastHandKey = ''; startTurn(true);
   }
   const HMAX = 5;
   const emax = () => 4 + (hasR('ngoc') ? 1 : 0) + (hasR('dinh') ? 1 : 0);   // năng lượng tối đa mỗi lượt
+  // ---------- Nội lực ----------
+  // đầu trận đầy 30 (cổ vật Kinh Mạch Đồ: 35/40). Lá 3 năng lượng tốn 5 (Xoá 3, Loại bỏ 1), lá 4 năng lượng trở lên tốn 10 (Xoá 7, Loại bỏ 4), lá 0-2 năng lượng không tốn.
+  // Nhận lại: mỗi đòn bị đánh +3, mỗi lượt +2 (Đan Điền Ngọc: 5/7), mỗi lá rút từ thẻ có Rút +2, thẻ có nội lực.
+  const NL0 = 30, NL_HIT = 3, NL_DRAW = 2;
+  const nlMax = () => NL0 + rv('kinhmach', 5, 10);
+  const nlRegen = () => hasR('dantien') ? rv('dantien', 5, 7) : 2;
+  const nlNeed = (c, e?) => { if (!c || c.dr || c.xc || (c.curse && !c.use)) return 0; const v = e == null ? c.c : e; return v >= 4 ? (c.gone ? 4 : c.exh ? 7 : 10) : v === 3 ? (c.gone ? 1 : c.exh ? 3 : 5) : 0; };
+  const nlCostOf = c => nlNeed(c, costOf(c));
+  const nlInit = () => { if (C && C.nl == null) { C.nlMax = nlMax(); C.nl = C.nlMax; } };
+  function nlFx(v) {
+    const b = $('nlBox'); if (!b) return; const q = center(b);
+    fxText(q.x, q.y - 22, (v > 0 ? '+' : '') + v, v > 0 ? '#d8c4ff' : '#ff9ad8');
+    if (v > 0) fxBurst(q.x, q.y, '#b48cff', 8, 120, 3);
+    b.classList.remove('gain', 'lose'); void b.offsetWidth; b.classList.add(v > 0 ? 'gain' : 'lose');
+  }
+  function gainNl(v) { if (!C || v <= 0) return 0; nlInit(); const g = Math.min(v, C.nlMax - C.nl); if (g <= 0) return 0; C.nl += g; nlFx(g); return g; }
+  function loseNl(v) { if (!C || v <= 0) return 0; nlInit(); const l = Math.min(v, C.nl); if (l <= 0) return 0; C.nl -= l; nlFx(-l); return l; }
   function drawCards(n) {
     let got = 0;
     for (let i = 0; i < n; i++) { if (C.hand.length >= HMAX) break; if (!C.draw.length) { if (!C.disc.length) break; const m = Math.min(C.discPrev || 0, C.disc.length); C.draw = shuffle(C.disc.slice(m)).concat(shuffle(C.disc.slice(0, m))); C.disc = []; C.discPrev = 0; C.discCur = 0; if (hasR('xaobai')) { const v = Math.min(rv('xaobai', 5, 9), R.max - R.hp); if (v > 0) { R.hp += v; const q = center($('heroCv')); fxText(q.x, q.y - 40, '+' + v, '#7dff9a'); } } } const ci = C.draw.pop(); C.hand.push(ci); got++;
@@ -2260,6 +2294,7 @@
     C.energy = emax() + (first ? rv('trong', 2, 3) + rv('dinh', 0, 1) : 0); C.turns++; if (hasR('keoquan') && C.turns % rv('keoquan', 3, 2) === 0) { C.energy++; toast('Đèn Kéo Quân: +1 năng lượng'); } C.sel = -1; C.tearSel = null; C.last = null; C.chain = 0; C.freeDraw = rv('tui', 1, 2); C.drew = false; C.played = 0; C.els = []; C.freeN = 0; busy = false;
     for (const f of C.foes) { f.evaded = false; f.raged = false; }
     if (hasR('mu')) C.blk += rv('mu', 2, 4);
+    if (!first) gainNl(nlRegen());
     if (C.nextEn) { C.energy += C.nextEn; C.nextEn = 0; }
     if (C.regen && !first && R.hp < R.max) { const v = Math.min(C.regen, R.max - R.hp); R.hp += v; const hp = center($('heroCv')); fxRise(hp.x, hp.y, '#7dff9a', 8); fxText(hp.x, hp.y - 40, '+' + v, '#7dff9a'); }
     // Sức mạnh, Hồi dần, Phản đòn, Giáp cứng do thẻ cộng giảm 1 mỗi lượt (phần có sẵn từ cổ vật đầu trận giữ nguyên)
@@ -2399,6 +2434,8 @@
   }
   function hurtMe(dmg, quiet?, attacker?) {
     const p = center($('heroCv'));
+    // nội lực: mỗi đòn bị đánh +3; quái Khoá mạch không cho, quái Hút nội lực rút đi
+    if (attacker && !quiet) { if (attacker.tr.hutkhi) loseNl(attacker.tr.hutkhi); else if (!attacker.tr.khoamach) gainNl(NL_HIT); }
     if (C.armor && !quiet) dmg = Math.max(0, dmg - C.armor);
     if (C.mirror > 0 && !quiet && dmg > 0) { C.mirror--; SFX.blk(); fxText(p.x, p.y - 30, 'Gương đồng!', '#ffe27a'); fxShieldOn(p.x, p.y, '#ffe27a'); return 0; }
     const ab = attacker && attacker.tr.breaker ? 0 : Math.min(C.blk, dmg); C.blk -= ab; const real = dmg - ab; R.hp -= real;
@@ -2428,6 +2465,7 @@
     if (c.curse && !c.use) { toast('Lá bài bị nguyền, không đánh được'); return; }
     if (costOf(c) > C.energy) { toast('Không đủ năng lượng'); return; }
     if (c.xc && C.energy < 1) { toast('Cần ít nhất 1 năng lượng'); return; }
+    nlInit(); if (nlCostOf(c) > C.nl) { toast('Không đủ nội lực (cần ' + nlCostOf(c) + ')'); return; }
     if ((needsTear(c) || needsDisc(c)) && C.hand.length < 2) { toast('Cần thêm một lá khác trên tay để ' + (needsDisc(c) ? 'bỏ' : 'xé')); return; }
     if (c.tearP || c.disc) { C.tearSel = i; lastHandKey = ''; render(); return; }
     return playCard(i);
@@ -2521,6 +2559,7 @@
       dcards.forEach(x => { const el = $('hand').children[C.hand.indexOf(x)]; if (el) { const q = center(el); fxFlipToss(el); el.style.visibility = 'hidden'; fxText(q.x, q.y - 30, 'Bỏ bài', '#ff8a7a', true); } });
     }
     await flyCard(i, isAtk ? (c.all ? $('foes') : (tgt ? foeSprite(tgt) : $('foes'))) : $('heroCv'), c.gone ? 'gone' : c.exh ? 'exh' : null, EC[c.el]);
+    nlInit(); const nlP = Math.min(C.nl, nlCostOf(s0)); if (nlP > 0) loseNl(nlP);
     const payC = costOf(c); if (C.freeN > 0 && !c.xc) C.freeN--; C.energy -= payC; C.hand = C.hand.filter(x => x !== ci && x !== torn && !dcards.includes(x)); C.sel = -1; SFX.card();
     dcards.forEach(x => (x.tmp ? C.exh : C.disc).push(x));
     if (lk) { const q = center($('heroCv')), nm = lk.t === 'tt' ? (lk.win ? 'RẤT TỐT!' : 'Tốt') : (lk.win ? 'HÊN!' : 'Xui...'); fxText(q.x, q.y - 90, nm, lk.win ? '#ffe27a' : '#c9a0ff', true); if (lk.win) fxBurst(q.x, q.y, '#ffe27a', 18, 240, 4); }
@@ -2587,6 +2626,7 @@
     const hp = center($('heroCv'));
     if (c.blk) { const v = blkVal(c, hn, didDmg ? 0 : bonus); C.blk += v; SFX.blk(); fxShieldOn(hp.x, hp.y, '#7cc4ff'); fxText(hp.x, hp.y - 40, '+' + v + ' giáp', '#9fd2ff'); }
     if (c.en) { C.energy += c.en; const q = center($('orb')); fxBurst(q.x, q.y, '#ffe27a', 14, 180, 4); }
+    if (c.nl) { gainNl(c.nl); const q = center($('heroCv')); fxRise(q.x, q.y, '#b48cff', 12); }
     if (c.heal) { const v = healVal(c) + (!didDmg && !c.blk ? bonus : 0); R.hp = Math.min(R.max, R.hp + v); SFX.heal(); fxRise(hp.x, hp.y, '#7dff9a', 14); fxText(hp.x, hp.y - 40, '+' + v, '#7dff9a'); }
     if (c.str) { const sv = c.str + (bonus ? 1 : 0); C.str += sv; fxRise(hp.x, hp.y, '#ffb04a', 10); fxText(hp.x, hp.y - 40, '+' + sv + ' sức mạnh', '#ffb066'); }
     if (c.sap) onTgt(f => { f.str -= c.sap; const s = foeSprite(f); if (s) { const q = center(s); fxText(q.x, q.y - 50, '-' + c.sap + ' sức', '#9fd2ff'); } });
@@ -2608,7 +2648,7 @@
       if (c.dBurn) onTgt(f => { f.burn += c.dBurn * dn + burnAdd; const sp = foeSprite(f); if (sp) { const q = center(sp); fxFlames(q.x, q.y); } });
       if (c.dVuln) onTgt(f => { f.vuln += c.dVuln * dn; });
       if (c.dRef && de) { const g = Math.min(c.dRef, de); C.energy += g; const q = center($('orb')); fxBurst(q.x, q.y, '#ffe27a', 14, 180, 4); fxText(q.x, q.y - 40, '+' + g + ' năng lượng', '#ffe27a'); }
-      if (c.dDraw) { drawCards(c.dDraw * dn); SFX.draw(); }
+      if (c.dDraw) { gainNl(NL_DRAW * drawCards(c.dDraw * dn)); SFX.draw(); }
     }
     if (c.immune) { C.immune = Math.max(C.immune, c.immune); C.weak = 0; C.vuln = 0; C.crit = 0; fxShieldOn(hp.x, hp.y, '#fff2b0'); fxRing(hp.x, hp.y, '#fff2b0', 80); fxText(hp.x, hp.y - 60, 'Miễn nhiễm ' + C.immune + ' lượt', '#fff2b0'); }
     if (c.free) { C.freeN += c.free; const q = center($('orb')); fxText(q.x, q.y - 40, 'Lá kế tiếp miễn phí', '#ffe27a'); }
@@ -2619,7 +2659,7 @@
     if (c.redraw) { const n = C.hand.length; if (n) { C.hand.forEach(x => (x.tmp ? C.exh : C.disc).push(x)); C.hand = []; } drawCards(n + c.redraw); SFX.draw(); fxText(hp.x, hp.y - 70, 'Xáo bài', '#d8d0c4'); }
     if (c.gen) genCards(c, ci);
     if (c.tutor) await tutor(c.tutor);
-    if (c.draw) { drawCards(c.draw + (bonus && !c.d && !c.blk ? 1 : 0)); SFX.draw(); }
+    if (c.draw) { gainNl(NL_DRAW * drawCards(c.draw + (bonus && !c.d && !c.blk ? 1 : 0))); SFX.draw(); }
     if (c.maxhp) { R.max += c.maxhp; R.hp += c.maxhp; fxText(hp.x, hp.y - 60, '+' + c.maxhp + ' máu tối đa', '#7dff9a'); }
     if (c.gold) { R.gold += c.gold; SFX.buy(); fxText(hp.x, hp.y - 60, '+' + c.gold + ' vàng', '#ffe27a'); updateTop(); }
     if (c.gone) { const k = R.deck.indexOf(ci.src); if (k >= 0) R.deck.splice(k, 1); toast(c.n + ' đã bị loại bỏ vĩnh viễn'); updateTop(); }
@@ -2918,8 +2958,8 @@
       const ci = list[i];
       b.onclick = () => {
         const s = stats(ci), u = upg && !ci.up ? stats({ k: ci.k, up: true }) : null;
-        const cs = v => s.dr ? ' · Kích hoạt khi rút' : s.curse && !s.use ? '' : ' · ' + (s.xc ? 'X' : v) + ' năng lượng';
-        const info = u ? `<b>${s.n}</b> → <b class="upv">${u.n}</b> · ${EN[s.el]} · ${u.c !== s.c ? `<s class="old">${s.c}</s> → <span class="upv">${u.c}</span>` : s.xc ? 'X' : s.c} năng lượng<br>${descUp(ci)}` : `<b>${s.n}</b> · ${s.curse ? 'Bài nguyền' : EN[s.el]}${cs(s.c)}<br>${desc(ci)}`;
+        const cs = v => s.dr ? ' · Kích hoạt khi rút' : s.curse && !s.use ? '' : ' · ' + (s.xc ? 'X' : v) + ' năng lượng' + (nlNeed(s) ? ' · ' + nlNeed(s) + ' nội lực' : '');
+        const info = u ? `<b>${s.n}</b> → <b class="upv">${u.n}</b> · ${EN[s.el]} · ${u.c !== s.c ? `<s class="old">${s.c}</s> → <span class="upv">${u.c}</span>` : s.xc ? 'X' : s.c} năng lượng${nlNeed(u) !== nlNeed(s) ? ` · <s class="old">${nlNeed(s)}</s> → <span class="upv">${nlNeed(u)}</span> nội lực` : nlNeed(s) ? ' · ' + nlNeed(s) + ' nội lực' : ''}<br>${descUp(ci)}` : `<b>${s.n}</b> · ${s.curse ? 'Bài nguyền' : EN[s.el]}${cs(s.c)}<br>${desc(ci)}`;
         if (!onPick) { $('lcap').innerHTML = info; return; }
         if (!filter(ci)) { toast('Không chọn được lá này'); return; }
         if (b.classList.contains('pk')) { onPick(ci); return; }
@@ -2931,11 +2971,13 @@
   }
 
   // ================= HIỂN THỊ =================
+  const NLI = '<svg class="nli" viewBox="0 0 24 24"><use href="#nlSym"/></svg>';
   function cardHTML(ci, o) {
     o = o || {}; const c = stats(ci);
     const dead = c.curse && !c.use, cost = c.dr ? '✦' : dead ? '✕' : c.xc ? 'X' : (o.hand && C && C.freeN > 0 ? 0 : c.c);
+    const nlc = o.hand && C ? nlCostOf(c) : nlNeed(c);
     return `<button class="card ${c.curse ? 'curse' : c.el}${c.dr ? ' dr' : ''}${c.sp ? ' sp' : ''}${ci.tmp ? ' tmp' : ''}${o.off ? ' off' : ''}${o.cls || ''}" data-k="${ci.k}" data-up="${ci.up ? 1 : 0}"${o.style ? ` style="${o.style}"` : ''}>
-      <span class="cost ${c.dr ? 'cdr' : 'c' + (dead ? 0 : c.c)}">${cost}</span>${dead ? '' : tagsOf(c, o.pv)}<img class="art" src="${cardArt(c.g, c.el)}" alt="">
+      <span class="cost ${c.dr ? 'cdr' : 'c' + (dead ? 0 : c.c)}">${cost}</span>${nlc ? `<span class="nlc" title="Nội lực">${NLI}<b>${nlc}</b></span>` : ''}${dead ? '' : tagsOf(c, o.pv)}<img class="art" src="${cardArt(c.g, c.el)}" alt="">
       <span class="nm">${c.n}</span>${o.big ? `<span class="ds">${desc(ci)}</span>` : ''}${o.price != null ? `<span class="pr">${typeof o.price === 'number' ? ic('coin') + ' ' + o.price : o.price}</span>` : ''}</button>`;
   }
   // nhãn đen chữ trắng: chỉ cho tấn công, phòng thủ, hồi máu
@@ -3048,6 +3090,7 @@
     $('pBlk').innerHTML = C.blk > 0 ? ic('blk') + ' ' + C.blk : ''; $('pBlk').classList.toggle('on', C.blk > 0);
     $('pSt').innerHTML = chips({ str: C.str, weak: C.weak, vuln: C.vuln, crit: C.crit, immune: C.immune, thorns: C.thorns, armor: C.armor, regen: C.regen, nextEn: C.nextEn, mirror: C.mirror }, true);
     $('wheel').innerHTML = wheelHTML();
+    nlInit(); $('nlV').textContent = C.nl; $('nlM').textContent = '/' + C.nlMax; $('nlBox').classList.toggle('low', C.nl < 5); $('nlBox').classList.toggle('full', C.nl >= C.nlMax);
     { const bi = $('bombInd'), bh = C.bombs.map(b => `<span class="bm" title="Bom hẹn giờ">${ic('bomb')}${b.t} lượt · ${b.d}${b.all ? ' mọi địch' : ''}</span>`).join(''); if (bi.dataset.h !== bh) { bi.dataset.h = bh; bi.innerHTML = bh; } }
     $('draw1').disabled = busy || C.over || (C.energy < (C.freeDraw > 0 ? 0 : 1)) || C.hand.length >= HMAX; $('draw1').classList.toggle('used', !!C.drew);
     $('draw1').querySelector('.cost').textContent = C.freeDraw > 0 ? '0' : '1';
@@ -3062,17 +3105,17 @@
       if (tgt && (c.d || c.dmgBlock || c.dmgBurn)) { const m = elMul(c.el, tgt); if (m > 1) x += ' <span class="k">Khắc ×1,5</span>'; else if (m < 1) x += ' <span class="x">Bị khắc ×0,75</span>'; if (tgt.tr.armor && !c.pierce) x += ` <span class="x">-${tgt.tr.armor} giáp cứng</span>`; if (m === 0) x += ` <span class="x">Địch kháng ${EN[c.el]}!</span>`; if (tgt.tr.thorns) x += ` <span class="x">bị phản ${tgt.tr.thorns}</span>`; }
       if (c.me) x += ' <span class="g">(chạm Thạch Sanh để dùng cho bản thân)</span>';
       if (c.dr) x += ' Không đánh được, chiếm một chỗ trên tay đến hết lượt.';
-      setInfo(`<div><b>${c.n}</b> · ${c.dr ? EN[c.el] + ' · Kích hoạt khi rút' : c.curse ? 'Bài nguyền' + (c.use ? ' · ' + c.c + ' năng lượng' : '') : EN[c.el] + ' · ' + (c.xc ? 'X' : c.c) + ' năng lượng'}<br>${desc(ci)}${x}</div>`);
+      setInfo(`<div><b>${c.n}</b> · ${c.dr ? EN[c.el] + ' · Kích hoạt khi rút' : c.curse ? 'Bài nguyền' + (c.use ? ' · ' + c.c + ' năng lượng' : '') : EN[c.el] + ' · ' + (c.xc ? 'X' : c.c) + ' năng lượng' + (nlCostOf(c) ? ' · ' + nlCostOf(c) + ' nội lực' + (nlCostOf(c) > C.nl ? ' <span class="x">(không đủ)</span>' : '') : '')}<br>${desc(ci)}${x}</div>`);
     } else if (!$('info').dataset.foe) setInfo(C.last ? `Vừa đánh <b>${EN[C.last]}</b>, đánh tiếp <b>${EN[SINH[C.last]]}</b> để tương sinh.` : 'Chạm bài để xem, chạm lần nữa để đánh. Chạm quái để xem đặc tính.');
     if (C.sel >= 0) delete $('info').dataset.foe;
     // tay bài
-    const key = C.hand.map(h => h.k + (h.up ? '+' : '') + (h.gb || '')).join(',') + '|' + C.sel + '|' + C.tearSel + '|' + C.foes.length + '|' + R.hp + '|' + C.energy + '|' + C.freeN + '|' + C.last + '|' + C.chain + '|' + C.target + '|' + C.foes.map(f => f.hp + ':' + f.vuln + ':' + f.burn + ':' + f.crit + ':' + f.blk + ':' + f.dead).join('/') + '|' + C.blk + '|' + C.str + '|' + C.weak;
+    const key = C.hand.map(h => h.k + (h.up ? '+' : '') + (h.gb || '')).join(',') + '|' + C.sel + '|' + C.tearSel + '|' + C.foes.length + '|' + R.hp + '|' + C.energy + '|' + C.nl + '|' + C.freeN + '|' + C.last + '|' + C.chain + '|' + C.target + '|' + C.foes.map(f => f.hp + ':' + f.vuln + ':' + f.burn + ':' + f.crit + ':' + f.blk + ':' + f.dead).join('/') + '|' + C.blk + '|' + C.str + '|' + C.weak;
     { const r = $('draw1').getBoundingClientRect(); if (r.width) drawRect = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
     if (key !== lastHandKey || deal) {
       lastHandKey = key;
       $('hand').innerHTML = C.hand.map((ci, i) => { const c = stats(ci), pv = previewOf(ci, tgt);
         const hv = pv || {}; if (c.blk && !c.curse && !c.xc) (hv as any).bv = blkVal(c, Math.max(0, C.hand.length - 1), isAtkCard(c) ? 0 : sinhBonus(c));
-        return cardHTML(ci, { pv: hv, hand: 1, cls: (C.sel === i || C.tearSel === i ? ' sel' : '') + (C.tearSel != null && C.tearSel !== i ? ' tearing' : '') + (c.gone ? ' gone' : '') + (!deadCard(c) && (costOf(c) > C.energy || (c.xc && C.energy < 1)) ? ' no' : '') + (!c.curse && !c.dr && sinhBonus(c) && costOf(c) <= C.energy ? ' sinh' : '') }); }).join('');
+        return cardHTML(ci, { pv: hv, hand: 1, cls: (C.sel === i || C.tearSel === i ? ' sel' : '') + (C.tearSel != null && C.tearSel !== i ? ' tearing' : '') + (c.gone ? ' gone' : '') + (!deadCard(c) && (costOf(c) > C.energy || (c.xc && C.energy < 1)) ? ' no' : '') + (!deadCard(c) && nlCostOf(c) > C.nl ? ' nonl' : '') + (!c.curse && !c.dr && sinhBonus(c) && costOf(c) <= C.energy && nlCostOf(c) <= C.nl ? ' sinh' : '') }); }).join('');
       let nn = 0;
       [...$('hand').children].forEach((el, i) => {
         el.onclick = () => tapCard(i);
@@ -3138,7 +3181,7 @@
   };
   $('bRelicClose').onclick = () => { if (relicBack === 'battle') { mode = 'battle'; show(null); } };
   $('draw1').onclick = drawOne;
-  $('hero').onclick = () => { if (busy || mode !== 'battle' || !C || C.over || C.sel < 0) return; const ci = C.hand[C.sel]; if (!ci) return; const c = stats(ci); if (!c.me) return; if (c.c > C.energy) return toast('Không đủ năng lượng'); playCard(C.sel, null, 'me'); };
+  $('hero').onclick = () => { if (busy || mode !== 'battle' || !C || C.over || C.sel < 0) return; const ci = C.hand[C.sel]; if (!ci) return; const c = stats(ci); if (!c.me) return; if (c.c > C.energy) return toast('Không đủ năng lượng'); nlInit(); if (nlCostOf(c) > C.nl) return toast('Không đủ nội lực (cần ' + nlCostOf(c) + ')'); playCard(C.sel, null, 'me'); };
   $('bPlay').onclick = () => { audio(); if (loadRun() && !confirm('Bắt đầu hành trình mới? Tiến độ đang lưu sẽ bị xóa.')) return; newRun(); };
   $('bCont').onclick = () => { audio(); resumeRun(); };
   function toMenu() {
@@ -3194,7 +3237,7 @@
   if (window.visualViewport) visualViewport.addEventListener('resize', fit);
   window.addEventListener('resize', fit);
 
-  window.DB = { get R() { return R; }, get C() { return C; }, cardArt, CARDS, FOES, RELICS, POOL, STARTER, stats, previewOf, sinhBonus, tapCard, endTurn, playCard, drawOne,
+  window.DB = { get R() { return R; }, get C() { return C; }, cardArt, CARDS, FOES, RELICS, POOL, STARTER, stats, previewOf, sinhBonus, nlCostOf, tapCard, endTurn, playCard, drawOne,
     startBattle, newRun, openMap, enterNode, get mode() { return mode; }, get busy() { return busy; }, victory, curTarget, setTarget: id => { C.target = id; }, alive, drawCards, render,
     get nodes() { return curNodes; }, stageDone, addRelic, inst, hasR, upgradeRelic, hurtMe, emax, ART, drawSprite, autoPick: false, moveOf, desc, descUp, cardHTML };
   syncSnd(); fit(); toMenu(); preloadArt(); requestAnimationFrame(frame);
