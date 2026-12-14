@@ -1,6 +1,7 @@
 // Nhật ký hoạt động chơi game.
 // - Trong trang game: ghi 1 dòng mỗi lần vào game và mỗi lần bấm chơi lại / ván mới.
-// - Trên trang chủ: nút cờ lê (chỉ tài khoản admin thấy) mở danh sách hoạt động hôm nay của người chơi khác.
+// - Trên trang chủ: nút cờ lê (chỉ tài khoản admin thấy) mở danh sách hoạt động hôm nay của người chơi khác,
+//   và tab Bảo trì: mọi game kèm nút bật / tắt / hẹn giờ bảo trì (ghi Firebase /maint, xem buildMaint bên dưới).
 // Dữ liệu: /activity/{ngày theo giờ VN, YYYYMMDD}/{id} = { u, n, g, t }. Danh sách tự đổi sang ngày mới lúc 0:00.
 (function () {
   'use strict';
@@ -305,7 +306,47 @@
     #admList div{white-space:nowrap;padding:0 14px}
     #admList div:nth-child(odd){background:rgba(255,255,255,.025)}
     #admList b{color:#7ee0c8;font-weight:700}#admList em{font-style:normal;color:#ffd35a}#admList span{color:#8f9bd0}
-    #admList .msg{color:#8f9bd0;text-align:center;padding:24px 14px;white-space:normal}`;
+    #admList .msg{color:#8f9bd0;text-align:center;padding:24px 14px;white-space:normal}
+    #admTabs{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid #1b2347}
+    #admTabs button{flex:1;min-height:38px;border-radius:10px;border:1px solid #2c3762;background:#141b3a;color:#9aa6d8;font:700 13px system-ui,sans-serif;cursor:pointer}
+    #admTabs button.on{background:#24306a;border-color:#6d7cff;color:#fff}
+    #admTabs .n{display:inline-block;min-width:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:#d6294a;color:#fff;font-size:11px;line-height:18px}
+    #admMaint{flex:1;display:none;flex-direction:column;min-height:0}
+    #admCard.mt #admList{display:none}
+    #admCard.mt #admMaint{display:flex}
+    #mtTools{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid #1b2347}
+    #mtSearch,#mtKey{flex:1;min-width:0;background:#141b3a;border:1px solid #2c3762;border-radius:10px;color:#e8ecff;padding:9px 12px;font:14px system-ui,sans-serif;outline:none}
+    #mtSearch:focus,#mtKey:focus{border-color:#6d7cff}
+    #mtKeyBtn{background:none;border:0;color:#9aa6d8;font-size:16px;cursor:pointer;padding:6px 8px;min-width:36px;min-height:36px}
+    #mtKeyRow{display:none;gap:6px;padding:8px 10px;background:#1a1530;border-bottom:1px solid #3a2a5a;align-items:center}
+    #mtKeyRow.show{display:flex}
+    #mtKeyRow span{font-size:12px;color:#d9b8ff;flex:none}
+    #mtKeySave{flex:none;border:0;border-radius:10px;padding:9px 14px;background:#7c5cff;color:#fff;font-weight:700;cursor:pointer;min-height:38px}
+    #mtLegend{padding:6px 12px;font-size:12px;color:#8f9bd0;border-bottom:1px solid #1b2347;display:flex;gap:12px;flex-wrap:wrap}
+    #mtLegend i{width:14px;text-align:center}
+    #mtList{flex:1;overflow:auto;padding:2px 0}
+    #mtList .g{padding:7px 10px 7px 14px}
+    #mtList .g:nth-child(odd){background:rgba(255,255,255,.025)}
+    #mtList .g.off{background:rgba(214,41,74,.08)}
+    #mtList .row{display:flex;align-items:center;gap:6px;min-height:40px}
+    #mtList .info{flex:1;min-width:0}
+    #mtList .nm{font-weight:700;font-size:14px;color:#e8ecff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #mtList .st{font-size:12px;color:#7ee0a8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #mtList .g.off .st{color:#ff8a98}
+    #mtList .st.wait{color:#ffd35a}
+    #mtList .ac{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid #2c3762;background:#141b3a;color:#9aa6d8;font-size:15px;cursor:pointer}
+    #mtList .ac.on{color:#fff;border-color:#ff6b7d;background:#5a1828}
+    #mtList .ac.off.on{border-color:#3ac27a;background:#11402a}
+    #mtList .ac.sc.on{border-color:#e0b43a;background:#4a3a10}
+    #mtList .ac:disabled{opacity:.45;cursor:default}
+    #mtList .sched{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;padding:8px;border-radius:10px;background:#141b3a;border:1px solid #2c3762;font-size:12px;color:#9aa6d8}
+    #mtList .sched label{display:flex;align-items:center;gap:5px;flex:1 1 150px}
+    #mtList .sched input{flex:1;min-width:0;background:#0d1226;border:1px solid #2c3762;border-radius:8px;color:#e8ecff;padding:7px 8px;font:13px system-ui,sans-serif;color-scheme:dark}
+    #mtList .sched button{min-height:36px;min-width:44px;border-radius:9px;border:1px solid #2c3762;background:#0d1226;color:#e8ecff;font-weight:700;cursor:pointer}
+    #mtList .sched button.ok{background:#7c5cff;border-color:#7c5cff;color:#fff}
+    #mtList .msg{color:#8f9bd0;text-align:center;padding:26px 14px;font-size:14px}
+    #mtToast{padding:8px 14px;font-size:13px;color:#ffd35a;border-top:1px solid #222c52;min-height:34px}
+    #mtToast.err{color:#ff8a98}`;
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
     const btn = document.createElement('button');
@@ -315,9 +356,22 @@
     const modal = document.createElement('div');
     modal.id = 'admModal';
     modal.innerHTML = '<div id="admCard"><div id="admHead"><i class="fa-solid fa-wrench"></i> Hoạt động hôm nay<span class="sub" id="admSub"></span>' +
-      '<button id="admX" type="button" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></div><div id="admList"></div></div>';
+      '<button id="admX" type="button" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></div>' +
+      '<div id="admTabs"><button type="button" class="on" data-t="log">Lượt chơi</button><button type="button" data-t="mt">Bảo trì<span class="n" id="mtCount" hidden></span></button></div>' +
+      '<div id="admList"></div><div id="admMaint"></div></div>';
     document.body.appendChild(modal);
     const list = modal.querySelector('#admList'), sub = modal.querySelector('#admSub'), badge = btn.querySelector('.admN');
+    const card = modal.querySelector('#admCard');
+    const maint = buildMaint(modal.querySelector('#admMaint'), modal.querySelector('#mtCount'));
+    let tab = 'log';
+    modal.querySelector('#admTabs').addEventListener('click', e => {
+      const b = e.target.closest('button[data-t]'); if (!b) return;
+      tab = b.getAttribute('data-t');
+      modal.querySelectorAll('#admTabs button').forEach(x => x.classList.toggle('on', x === b));
+      card.classList.toggle('mt', tab === 'mt');
+      if (tab === 'mt') maint.open(); else { maint.close(); render(); }
+    });
+    ['keydown', 'keyup', 'keypress'].forEach(t => modal.addEventListener(t, e => { if (e.key !== 'Escape') e.stopPropagation(); }));
 
     let rows = {}, day = '', es = null, seen = 0;
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -328,7 +382,7 @@
     }
     function render() {
       const v = visible();
-      sub.textContent = v.length + ' lượt';
+      sub.textContent = tab === 'mt' ? maint.summary() : v.length + ' lượt';
       const unseen = v.filter(r => r.t > seen).length;
       badge.style.display = unseen && !modal.classList.contains('show') ? 'block' : 'none';
       badge.textContent = unseen > 99 ? '99+' : unseen;
@@ -365,12 +419,177 @@
     setInterval(() => { if (dayKey(Date.now()) !== day) connect(); }, 15000);
     connect();
 
-    const open = () => { modal.classList.add('show'); seen = Date.now() + 60000; render(); list.scrollTop = 0; };
-    const close = () => { modal.classList.remove('show'); seen = Date.now(); render(); };
+    maint.onSummary(() => { if (tab === 'mt') sub.textContent = maint.summary(); });
+    const open = () => { modal.classList.add('show'); seen = Date.now() + 60000; render(); list.scrollTop = 0; if (tab === 'mt') maint.open(); };
+    const close = () => { modal.classList.remove('show'); seen = Date.now(); maint.close(); render(); };
     btn.onclick = open;
     modal.querySelector('#admX').onclick = close;
     modal.addEventListener('click', e => { if (e.target === modal) close(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('show')) close(); });
+  }
+
+  // ================= Tab Bảo trì: mọi game + nút bật / tắt / hẹn giờ =================
+  // Ghi /maint = { k, s: { {id game}: { on, from?, to?, t } } }, cùng cách với nút cấm người chơi: luật Firebase chỉ nhận
+  // khi k bắt đầu bằng "{admin/key}:" và khác giá trị cũ; dùng chung mã quản trị đã lưu trên máy (localStorage adm_key).
+  // /maint/s ai cũng đọc được (maintenance.js trong mọi game đọc lại mỗi 3 giây), còn k thì không ai đọc được.
+  // on:true không giờ = bảo trì ngay đến khi tắt; on:true + from/to = chỉ bảo trì trong khoảng đó (giờ máy chủ);
+  // on:false = mở (kể cả khi maintenance.json đang bật cho game đó). Game chưa từng chỉnh ở đây vẫn theo maintenance.json.
+  function buildMaint(box, countEl) {
+    box.innerHTML = '<div id="mtTools"><input id="mtSearch" type="search" placeholder="Tìm game..." autocomplete="off" spellcheck="false">' +
+      '<button id="mtKeyBtn" type="button" title="Mã quản trị" aria-label="Mã quản trị"><i class="fa-solid fa-key"></i></button></div>' +
+      '<div id="mtKeyRow"><span>Mã quản trị</span><input id="mtKey" type="password" autocomplete="off" placeholder="giá trị admin/key trong Firebase"><button id="mtKeySave" type="button">Lưu</button></div>' +
+      '<div id="mtLegend"><span><i class="fa-solid fa-screwdriver-wrench"></i> Bật bảo trì</span><span><i class="fa-solid fa-play"></i> Tắt bảo trì</span><span><i class="fa-solid fa-clock"></i> Hẹn giờ</span></div>' +
+      '<div id="mtList"></div><div id="mtToast"></div>';
+    const $ = id => box.querySelector('#' + id);
+    const mtList = $('mtList'), toast = $('mtToast'), search = $('mtSearch'), keyRow = $('mtKeyRow'), keyIn = $('mtKey');
+    const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const say = (t, err) => { toast.textContent = t || ''; toast.className = err ? 'err' : ''; };
+    const GM = () => window.gameMaintenance;
+    const now = () => (GM() && GM().serverNow ? GM().serverNow() : Date.now());
+    let busy = {}, editing = null, isOpen = false, summaryFn = null, panelOk = null;
+
+    // Danh sách game: theo thứ tự trang chủ, chỉ những game có trong maintenance.json (cùng mã với data-game trong file game)
+    function gameList() {
+      const json = (GM() && GM().jsonGames && GM().jsonGames()) || {};
+      const home = Array.isArray(window.HOME_GAMES) ? window.HOME_GAMES : [];
+      const out = home.filter(g => g && json[g.id]).map(g => ({ id: g.id, name: g.name || json[g.id].name || g.id }));
+      Object.keys(json).forEach(id => { if (!out.some(g => g.id === id)) out.push({ id, name: json[id].name || id }); });
+      return out;
+    }
+    // "22:30" hôm nay, "22:30 15/12" ngày khác (giờ Việt Nam)
+    function hm(ms) {
+      const p = vnParts(ms), n = vnParts(now());
+      const t = pad(p.h) + ':' + pad(p.mi);
+      return p.y === n.y && p.m === n.m && p.d === n.d ? t : t + ' ' + p.d + '/' + p.m;
+    }
+    // ô chọn ngày giờ (datetime-local) luôn hiểu theo giờ Việt Nam, không phụ thuộc múi giờ của máy
+    const toInput = ms => { const p = vnParts(ms); return p.y + '-' + pad(p.m) + '-' + pad(p.d) + 'T' + pad(p.h) + ':' + pad(p.mi); };
+    function fromInput(v) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v || '');
+      return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - TZ_MS : NaN;
+    }
+    function info(id) {
+      const s = (GM() && GM().state) ? GM().state(id) : { off: false, by: null, panel: null, json: false };
+      const p = s.panel, t = now();
+      let text = 'Đang mở', cls = '', mode = 'open';
+      if (p && p.on === true && typeof p.to === 'number' && t >= p.to) { text = 'Đang mở (lịch hẹn đã xong lúc ' + hm(p.to) + ')'; }
+      else if (p && p.on === true && typeof p.from === 'number' && t < p.from) { text = 'Hẹn bảo trì ' + hm(p.from) + (typeof p.to === 'number' ? ' → ' + hm(p.to) : ''); cls = 'wait'; mode = 'sched'; }
+      if (s.by === 'panel') {
+        mode = typeof p.from === 'number' || typeof p.to === 'number' ? 'sched' : 'on';
+        text = typeof p.to === 'number' ? 'Đang bảo trì đến ' + hm(p.to) : 'Đang bảo trì';
+      } else if (s.by === 'json') { mode = 'on'; text = 'Đang bảo trì (theo maintenance.json)'; }
+      else if (s.by === 'all') { text = 'Đang bảo trì toàn bộ (khoá "all" trong maintenance.json)'; }
+      else if (s.by === 'daily') { text = 'Bảo trì định kỳ mỗi ngày'; }
+      return { off: s.off, text, cls, mode };
+    }
+    function summary() {
+      const g = gameList(), n = g.filter(x => info(x.id).off).length, w = g.filter(x => info(x.id).mode === 'sched' && !info(x.id).off).length;
+      return g.length + ' game · ' + n + ' đang bảo trì' + (w ? ' · ' + w + ' hẹn giờ' : '');
+    }
+    function updateCount() {
+      const n = gameList().filter(x => info(x.id).off).length;
+      countEl.hidden = !n; countEl.textContent = n;
+      if (summaryFn) summaryFn();
+    }
+    function render() {
+      updateCount();
+      if (!isOpen) return;
+      const q = search.value.trim().toLowerCase();
+      const rows = gameList().filter(g => !q || g.name.toLowerCase().includes(q) || g.id.toLowerCase().includes(q));
+      if (!rows.length) { mtList.innerHTML = '<div class="msg">Không có game nào khớp.</div>'; return; }
+      const top = mtList.scrollTop;
+      mtList.innerHTML = rows.map(g => {
+        const f = info(g.id), b = !!busy[g.id], dis = b ? ' disabled' : '';
+        let html = '<div class="g' + (f.off ? ' off' : '') + '" data-id="' + esc(g.id) + '"><div class="row"><div class="info"><div class="nm">' + esc(g.name) + '</div>' +
+          '<div class="st ' + f.cls + '">' + (b ? 'Đang lưu...' : esc(f.text)) + '</div></div>' +
+          '<button type="button" class="ac' + (f.mode === 'on' ? ' on' : '') + '" data-a="on" title="Bật bảo trì" aria-label="Bật bảo trì ' + esc(g.name) + '"' + dis + '><i class="fa-solid fa-screwdriver-wrench"></i></button>' +
+          '<button type="button" class="ac off' + (f.mode === 'open' && !f.off ? ' on' : '') + '" data-a="off" title="Tắt bảo trì" aria-label="Tắt bảo trì ' + esc(g.name) + '"' + dis + '><i class="fa-solid fa-play"></i></button>' +
+          '<button type="button" class="ac sc' + (f.mode === 'sched' ? ' on' : '') + '" data-a="sc" title="Hẹn giờ bảo trì" aria-label="Hẹn giờ bảo trì ' + esc(g.name) + '"' + dis + '><i class="fa-solid fa-clock"></i></button></div>';
+        if (editing === g.id) {
+          const st = GM() && GM().state ? GM().state(g.id).panel : null;
+          const from = st && st.on === true && typeof st.from === 'number' && st.from > now() ? st.from : Math.ceil((now() + 5 * 60000) / 300000) * 300000;
+          const to = st && st.on === true && typeof st.to === 'number' && st.to > from ? st.to : from + 3600000;
+          html += '<div class="sched"><label>Từ <input type="datetime-local" class="sf" value="' + toInput(from) + '"></label>' +
+            '<label>Đến <input type="datetime-local" class="st2" value="' + toInput(to) + '"></label>' +
+            '<button type="button" class="ok" data-a="save" title="Lưu lịch" aria-label="Lưu lịch"><i class="fa-solid fa-check"></i></button>' +
+            '<button type="button" data-a="cancel" title="Huỷ" aria-label="Huỷ"><i class="fa-solid fa-xmark"></i></button></div>';
+        }
+        return html + '</div>';
+      }).join('');
+      mtList.scrollTop = top;
+    }
+
+    function showKeyRow(on) { keyRow.classList.toggle('show', on); if (on) setTimeout(() => keyIn.focus(), 30); }
+    async function readPanel() {
+      const r = await fetch(FIREBASE_URL + '/maint/s.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) { const e = new Error('http ' + r.status); e.status = r.status; throw e; }
+      return (await r.json()) || {};
+    }
+    const RULES_MSG = 'Firebase chưa có luật cho bảng bảo trì. Hãy dán database.rules.json mới vào Firebase Console → Realtime Database → Rules rồi nhấn Xuất bản.';
+    async function refresh() {
+      try { const p = await readPanel(); panelOk = true; if (GM() && GM().setPanel) GM().setPanel(p); }
+      catch (e) { if (e.status === 401 || e.status === 403) { panelOk = false; say(RULES_MSG, true); } }
+      render();
+    }
+    // Ghi trạng thái một game: đọc bảng mới nhất trên máy chủ, sửa đúng game đó rồi ghi lại cả bảng kèm mã quản trị
+    async function setGame(g, entry, okText) {
+      const key = safeGet('adm_key');
+      if (!key) { showKeyRow(true); say('Hãy nhập mã quản trị trước.', true); return; }
+      busy[g.id] = true; editing = null; render(); say('Đang lưu ' + g.name + '...');
+      try {
+        let cur;
+        try { cur = await readPanel(); }
+        catch (e) { if (e.status === 401 || e.status === 403) { say(RULES_MSG, true); return; } throw e; }
+        cur[g.id] = Object.assign({}, entry, { t: { '.sv': 'timestamp' } });
+        const nonce = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        const r = await fetch(FIREBASE_URL + '/maint.json', { method: 'PUT', body: JSON.stringify({ k: key + ':' + nonce, s: cur }) });
+        if (r.ok) {
+          const saved = await r.json().catch(() => null);
+          if (GM() && GM().setPanel) GM().setPanel(saved && saved.s ? saved.s : cur);
+          say(okText);
+          refresh();
+        } else if (r.status === 401 || r.status === 403) {
+          say('Bị từ chối. Kiểm tra: (1) đã Xuất bản luật Firebase mới nhất chưa; (2) admin/key trên Firebase khớp từng ký tự với mã đã lưu.', true); showKeyRow(true);
+        } else say('Lỗi máy chủ (' + r.status + '). Thử lại sau.', true);
+      } catch (e) { say('Không kết nối được máy chủ.', true); }
+      finally { delete busy[g.id]; render(); }
+    }
+
+    mtList.addEventListener('click', e => {
+      const b = e.target.closest('button[data-a]'); if (!b || b.disabled) return;
+      const id = b.closest('.g').getAttribute('data-id'), g = gameList().find(x => x.id === id); if (!g) return;
+      const a = b.getAttribute('data-a');
+      if (a === 'on') setGame(g, { on: true }, 'Đã bật bảo trì ' + g.name + '.');
+      else if (a === 'off') setGame(g, { on: false }, 'Đã tắt bảo trì ' + g.name + '.');
+      else if (a === 'sc') { editing = editing === id ? null : id; render(); }
+      else if (a === 'cancel') { editing = null; render(); }
+      else if (a === 'save') {
+        const box2 = b.closest('.sched');
+        const from = fromInput(box2.querySelector('.sf').value), to = fromInput(box2.querySelector('.st2').value);
+        if (isNaN(from) || isNaN(to)) { say('Hãy chọn đủ giờ bắt đầu và giờ kết thúc.', true); return; }
+        if (to <= from) { say('Giờ kết thúc phải sau giờ bắt đầu.', true); return; }
+        if (to <= now()) { say('Giờ kết thúc đã qua rồi.', true); return; }
+        setGame(g, { on: true, from, to }, 'Đã hẹn bảo trì ' + g.name + ' từ ' + hm(from) + ' đến ' + hm(to) + '.');
+      }
+    });
+    search.addEventListener('input', render);
+    $('mtKeyBtn').onclick = () => showKeyRow(!keyRow.classList.contains('show'));
+    $('mtKeySave').onclick = () => {
+      const v = keyIn.value.trim();
+      if (v.length < 16) { say('Mã quản trị tối thiểu 16 ký tự.', true); return; }
+      try { localStorage.setItem('adm_key', v); } catch (e) {}
+      keyIn.value = ''; showKeyRow(false); say('Đã lưu mã quản trị trên máy này.');
+    };
+    // trạng thái đổi (đọc lại mỗi 3 giây trong maintenance.js) hoặc tới giờ hẹn thì vẽ lại
+    if (GM() && GM().onChange) GM().onChange(render);
+    setInterval(() => { if (isOpen && document.visibilityState !== 'hidden' && !editing) render(); else updateCount(); }, 10000);
+    if (GM() && GM().ready) GM().ready.then(updateCount);
+    return {
+      open() { isOpen = true; showKeyRow(!safeGet('adm_key')); if (panelOk !== false) say(''); render(); refresh(); },
+      close() { isOpen = false; editing = null; },
+      summary,
+      onSummary(fn) { summaryFn = fn; }
+    };
   }
 })();
 
