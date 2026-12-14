@@ -65,7 +65,7 @@
     mtReady.then(() => { if (!inMaintenance()) log(); });
     const REPLAY = /^(chơi lại|choi lai|ván mới|van moi|ván tiếp|chơi tiếp|chơi ván mới|thử lại|làm lại|bắt đầu lại|chơi lượt mới|màn sau|màn tiếp|qua màn|restart|replay|play again|retry|new game|try again|next)/i;
     const REPLAY_ID = /(restart|reset|again|retry|replay|newgame|new-game|btnnew|playagain|nextlevel|nextbtn)/i;
-    const START = /^(chơi|bắt đầu|play|start|vào chơi|chơi ngay|với máy|hai người|người vs|1 người|2 người|đấu|solo)/i;
+    const START = /^(chơi|bắt đầu|play|start|vào chơi|vào trận|chơi ngay|với máy|hai người|người vs|1 người|2 người|đấu|solo)/i;
     const NOT_PLAY = /(trang chủ|menu|thoát|quay lại|về |home|back|exit|xem lại|bảng xếp hạng|luật|cài đặt|âm thanh|tạm dừng|pause|đóng|close)/i;
     // game vừa kết thúc (có gửi điểm): lần chạm kế tiếp (không phải nút thoát) là bắt đầu ván mới, kể cả game chạm màn hình để chơi lại
     let ended = 0;
