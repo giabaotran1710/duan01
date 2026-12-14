@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Kiểm Lối Ra: màn 1..N lấy từ kho đề phải giải được đúng số nước ghi, và tất định (gọi lại cho cùng kết quả).
+// Kiểm Rời bãi đỗ xe: màn 1..N lấy từ kho đề phải giải được đúng số nước ghi, và tất định (gọi lại cho cùng kết quả).
 //   node tool/loira-check.js [N=400]   (từ màn 301 là bãi 7x7)
 'use strict';
 global.self = global;

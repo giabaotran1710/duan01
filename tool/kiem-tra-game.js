@@ -49,6 +49,8 @@ function serve() {
 
   for (const r of routes) {
     if (!fs.existsSync(path.join(ROOT, r.file))) { problems.push([r.id, '-', 'THIẾU FILE ' + r.file]); fatal++; continue; }
+    // mọi game phải gắn shared/js/activity.js để ghi log lượt chơi (nút cờ lê của admin trên trang chủ)
+    if (!/shared\/js\/activity\.js/.test(fs.readFileSync(path.join(ROOT, r.file), 'utf8'))) { problems.push([r.id, '-', 'THIẾU LOG LƯỢT CHƠI: chưa gắn shared/js/activity.js']); fatal++; }
     for (const v of VIEWS) {
       const ctx = await browser.newContext({ viewport: { width: v.width, height: v.height }, isMobile: true, hasTouch: true });
       const page = await ctx.newPage();

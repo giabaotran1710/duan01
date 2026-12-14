@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<script src="../shared/js/maintenance.js?v=20261213a" data-game="cotulenh"></script>
+<script src="../shared/js/maintenance.js?v=20261214m" data-game="cotulenh"></script>
 <script src="../shared/js/scene.js" data-game="cotulenh"></script>
 <link rel="stylesheet" href="../shared/css/rotate-lock.css?v=20261128b">
 <script src="../shared/js/rotate-lock.js?v=20261128b"></script>
@@ -14,11 +14,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap">
 <style>
 /* Cờ Tư Lệnh: bàn cờ bản đồ quân sự, quân cờ là hình điểm ảnh "Tiny Battle" của Kenney (CC0, xem cotulenh/NGUON.txt).
-   Bàn cờ, sông, biển vẽ bằng canvas. Luật và máy chơi ở cotulenh/cotulenh-core.js. */
+   Bàn cờ, biển, sông, hiệu ứng nổ, đạn, khói đều vẽ bằng canvas. Luật và máy chơi ở cotulenh/cotulenh-core.js. */
 :root{
   --bg:#141a12; --bg2:#1c2419; --surf:#232d1f; --surf2:#2d3a28; --line:rgba(255,255,255,.09);
   --text:#eef0e2; --muted:#a3ad92; --gold:#f2c14e; --khaki:#c9b27a;
-  --blue:#3b82f6; --red:#ef4444;
+  --blue:#3b82f6; --red:#ef4444; --green:#4ade80;
   --head:'Black Ops One','Be Vietnam Pro',sans-serif; --body:'Be Vietnam Pro',system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -31,84 +31,149 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .app{width:100%;max-width:560px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;position:relative}
 .screen{display:none;flex-direction:column;flex:1 0 auto}
-.screen.on{display:flex}
+.screen.on{display:flex;animation:scrIn .35s ease-out}
+@keyframes scrIn{from{opacity:0;transform:translateY(8px)}}
 
 /* ===== màn bắt đầu ===== */
-#menu{align-items:center;justify-content:center;gap:14px;padding:calc(56px + env(safe-area-inset-top,0px)) 18px 36px}
-.logoBox{text-align:center}
+#menu{align-items:center;justify-content:center;gap:14px;padding:calc(56px + env(safe-area-inset-top,0px)) 18px 36px;position:relative;overflow:hidden}
+.radar{position:absolute;left:50%;top:150px;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;opacity:.5;
+  background:repeating-radial-gradient(circle,rgba(201,178,122,.10) 0 1px,transparent 1px 52px);
+  -webkit-mask:radial-gradient(circle,#000 40%,transparent 70%);mask:radial-gradient(circle,#000 40%,transparent 70%)}
+.radar::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(201,178,122,.28),transparent 18%,transparent);animation:sweep 5s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.plane{position:absolute;width:40px;height:40px;image-rendering:pixelated;pointer-events:none;opacity:.55;animation:flyBy 14s linear infinite}
+.plane.p2{animation-name:flyBack;animation-duration:19s;animation-delay:-7s;top:62%;opacity:.35}
+@keyframes flyBy{from{left:-60px}to{left:calc(100% + 60px)}}
+@keyframes flyBack{from{left:calc(100% + 60px)}to{left:-60px}}
+.logoBox{text-align:center;position:relative}
 .logoArt{display:flex;justify-content:center;gap:6px;margin-bottom:8px}
-.logoArt canvas{width:48px;height:48px;image-rendering:pixelated;animation:bob 2.4s ease-in-out infinite}
+.logoArt canvas{width:48px;height:48px;image-rendering:pixelated;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}
 .logoArt canvas:nth-child(2){animation-delay:-.8s}.logoArt canvas:nth-child(3){animation-delay:-1.6s}
-@keyframes bob{50%{transform:translateY(-4px)}}
-h1{margin:0;font:400 44px/1.05 var(--head);color:var(--khaki);letter-spacing:1px;text-shadow:0 3px 0 #3d4a2a,0 8px 18px rgba(0,0,0,.5)}
+@keyframes bob{50%{transform:translateY(-5px)}}
+h1{margin:0;font:400 46px/1.05 var(--head);letter-spacing:1px;color:var(--khaki);
+  background:linear-gradient(100deg,#c9b27a 0 40%,#fff3c9 50%,#c9b27a 60% 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px 0 #3d4a2a) drop-shadow(0 8px 14px rgba(0,0,0,.5));animation:glint 4.5s ease-in-out infinite}
+@keyframes glint{0%,60%{background-position:100% 0}100%{background-position:-50% 0}}
 .sub{margin:6px 0 0;color:var(--muted);font-size:13px}
-.card{width:100%;max-width:400px;background:var(--surf);border-radius:14px;padding:14px;box-shadow:inset 0 0 0 1px var(--line),0 10px 26px rgba(0,0,0,.35)}
+.card{width:100%;max-width:400px;background:var(--surf);border-radius:14px;padding:14px;box-shadow:inset 0 0 0 1px var(--line),0 10px 26px rgba(0,0,0,.35);position:relative}
 .row{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .row:last-child{margin-bottom:0}
 .lbl{font:700 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
-.seg button{padding:10px 6px;border-radius:10px;background:var(--surf2);font-weight:700;font-size:13.5px;box-shadow:inset 0 0 0 1px var(--line);transition:background .15s,transform .1s}
+.seg button{padding:10px 6px;border-radius:10px;background:var(--surf2);font-weight:700;font-size:13.5px;box-shadow:inset 0 0 0 1px var(--line);transition:background .15s,transform .1s,color .15s}
 .seg button:active{transform:scale(.97)}
-.seg button.on{background:var(--khaki);color:#1d1a0f;box-shadow:none}
+.seg button.on{background:var(--khaki);color:#1d1a0f;box-shadow:0 2px 0 #6b5a2c}
 .seg button small{display:block;font-weight:600;font-size:11px;opacity:.75;margin-top:2px}
-.big{width:100%;max-width:400px;padding:14px;border-radius:12px;background:linear-gradient(#d9c58f,#b89b5a);color:#1d1a0f;font:800 17px/1 var(--body);box-shadow:0 4px 0 #6b5a2c,0 10px 22px rgba(0,0,0,.35);transition:transform .1s}
+.big{width:100%;max-width:400px;padding:14px;border-radius:12px;background:linear-gradient(#d9c58f,#b89b5a);color:#1d1a0f;font:800 17px/1 var(--body);
+  box-shadow:0 4px 0 #6b5a2c,0 10px 22px rgba(0,0,0,.35);transition:transform .1s;position:relative;overflow:hidden}
+.big::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
 .big:active{transform:translateY(2px);box-shadow:0 2px 0 #6b5a2c}
 .big.alt{background:var(--surf2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+.big.alt::after{display:none}
 .links{display:flex;gap:16px;justify-content:center;color:var(--muted);font-size:13px}
 .links button{text-decoration:underline;text-underline-offset:3px}
 .stats{color:var(--muted);font-size:12.5px;text-align:center}
 .credit{color:#7d8670;font-size:11px;text-align:center;max-width:360px}
 
 /* ===== màn chơi ===== */
-#play{padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(10px + env(safe-area-inset-bottom,0px));gap:6px;align-items:center}
+#play{padding:calc(8px + env(safe-area-inset-top,0px)) 6px calc(10px + env(safe-area-inset-bottom,0px));gap:5px;align-items:center}
 .bar{width:100%;display:flex;align-items:center;gap:8px;min-height:44px;padding-left:52px}
 .turn{flex:1;display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;min-width:0}
-.turn i{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.turn i{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.12);transition:background .3s}
+.turn.think i{animation:blink 1s ease-in-out infinite}
+@keyframes blink{50%{box-shadow:0 0 0 6px rgba(255,255,255,.05)}}
 .turn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.turn.think span::after{content:'';display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(4) infinite}
-@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.turn.alert span{color:#ffb4a8}
 .tag{font:700 11px/1 var(--body);padding:6px 8px;border-radius:8px;background:var(--surf2);color:var(--muted);white-space:nowrap}
-.lost{width:100%;display:flex;align-items:center;gap:4px;min-height:24px;font-size:12px;color:var(--muted);flex-wrap:wrap}
-.lost b{font-weight:700;margin-right:4px}
-.lost canvas{width:20px;height:20px;image-rendering:pixelated;opacity:.85}
+.tray{width:100%;display:flex;align-items:center;gap:6px;min-height:26px;font-size:12px;color:var(--muted)}
+.tray b{font-weight:700;white-space:nowrap}
+.tray .ic{display:flex;align-items:center;gap:3px;flex-wrap:wrap;flex:1;min-width:0}
+.tray .ic span{display:inline-flex;align-items:center;font-weight:700;font-size:11px;color:var(--text);margin-right:3px}
+.tray canvas{width:20px;height:20px;image-rendering:pixelated}
+.tray .pts{font:400 14px/1 var(--head);color:var(--gold);white-space:nowrap}
+.tray.pop .pts{animation:ptsPop .5s ease-out}
+@keyframes ptsPop{30%{transform:scale(1.35)}}
 .boardWrap{position:relative;touch-action:none}
 #board{display:block;border-radius:10px;box-shadow:0 0 0 2px #0c100a,0 14px 30px rgba(0,0,0,.45)}
 .banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;
-  padding:10px 18px;border-radius:12px;background:rgba(20,10,8,.85);color:#ffd2c8;font:400 22px/1 var(--head);letter-spacing:1px;
+  padding:10px 18px;border-radius:12px;background:rgba(20,10,8,.88);color:#ffd2c8;font:400 22px/1 var(--head);letter-spacing:1px;
   box-shadow:0 0 0 2px var(--red),0 10px 30px rgba(0,0,0,.5);white-space:nowrap}
-.banner.show{animation:ban 1.3s ease-out}
+.banner.show{animation:ban 1.4s ease-out}
 .banner.gold{color:#2a1d05;background:var(--gold);box-shadow:0 0 0 2px #fff6,0 10px 30px rgba(0,0,0,.5)}
+.banner.calm{color:#e6f0d8;background:rgba(28,36,25,.9);box-shadow:0 0 0 2px var(--khaki),0 10px 30px rgba(0,0,0,.5);font-size:18px}
 @keyframes ban{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
-.info{width:100%;min-height:44px;padding:8px 10px;border-radius:10px;background:var(--surf);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:center}
-.info canvas{width:32px;height:32px;image-rendering:pixelated;flex:none}
+.info{width:100%;min-height:52px;padding:8px 10px;border-radius:10px;background:var(--surf);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:flex-start}
+.info.flash{animation:infoIn .25s ease-out}
+@keyframes infoIn{from{opacity:.3;transform:translateY(3px)}}
+.info>canvas{width:34px;height:34px;image-rendering:pixelated;flex:none}
+.info .txt{flex:1;min-width:0}
 .info b{color:var(--text)}
 .info .hero{color:var(--gold);font-weight:700}
+.info .warn{color:#ffb4a8}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chips button{display:flex;align-items:center;gap:4px;padding:4px 8px 4px 4px;border-radius:999px;background:var(--surf2);font-size:12px;font-weight:700;box-shadow:inset 0 0 0 1px var(--line);transition:background .15s}
+.chips button canvas{width:20px;height:20px;image-rendering:pixelated}
+.chips button.on{background:var(--khaki);color:#1d1a0f}
+.chips button:disabled{opacity:.4}
+.combo{width:100%;display:none;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,rgba(242,193,78,.18),rgba(242,193,78,.05));box-shadow:inset 0 0 0 1px rgba(242,193,78,.45);font-size:12.5px;color:#f3e3b3}
+.combo.on{display:flex;animation:infoIn .3s ease-out}
+.combo span{flex:1}
+.combo button{padding:9px 12px;border-radius:9px;background:var(--gold);color:#2a1d05;font-weight:800;font-size:13px;box-shadow:0 3px 0 #8a6a1c;white-space:nowrap}
+.combo button:active{transform:translateY(2px);box-shadow:0 1px 0 #8a6a1c}
 .tools{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.tools button{padding:10px 4px;border-radius:10px;background:var(--surf2);font-weight:700;font-size:13px;box-shadow:inset 0 0 0 1px var(--line)}
+.tools button{padding:10px 4px;border-radius:10px;background:var(--surf2);font-weight:700;font-size:13px;box-shadow:inset 0 0 0 1px var(--line);transition:transform .1s,opacity .2s}
+.tools button:active{transform:scale(.96)}
 .tools button:disabled{opacity:.4}
 
 /* ===== lớp phủ ===== */
 .ov{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(6,8,5,.72);backdrop-filter:blur(3px)}
 .ov.on{display:flex;animation:fade .2s ease-out}
+.ov.on .panel{animation:panIn .3s cubic-bezier(.2,1.3,.4,1)}
 @keyframes fade{from{opacity:0}}
-.panel{width:100%;max-width:460px;max-height:88vh;max-height:88dvh;overflow:auto;background:var(--bg2);border-radius:16px;padding:18px;box-shadow:inset 0 0 0 1px var(--line),0 20px 50px rgba(0,0,0,.6)}
+@keyframes panIn{from{transform:translateY(16px) scale(.96);opacity:0}}
+.panel{width:100%;max-width:460px;max-height:88vh;max-height:88dvh;overflow:auto;background:var(--bg2);border-radius:16px;padding:18px;box-shadow:inset 0 0 0 1px var(--line),0 20px 50px rgba(0,0,0,.6);position:relative}
 .panel h2{margin:0 0 10px;font:400 26px/1.1 var(--head);color:var(--khaki)}
-.panel h3{margin:14px 0 6px;font-size:14px;color:var(--text)}
+.panel h3{margin:16px 0 6px;font-size:14px;color:var(--gold)}
 .panel p,.panel li{color:#cfd5c0;font-size:13.5px;margin:4px 0}
 .panel ul{padding-left:0;margin:0;list-style:none}
-.panel li{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--line)}
-.panel li canvas{width:28px;height:28px;image-rendering:pixelated;flex:none}
+.panel li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.panel li canvas{width:30px;height:30px;image-rendering:pixelated;flex:none}
+.panel table{width:100%;border-collapse:collapse;font-size:12.5px;color:#cfd5c0;margin:4px 0}
+.panel td,.panel th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.panel th{color:var(--muted);font-weight:700;font-size:11.5px}
 .panel .note{font-size:12px;color:var(--muted)}
 .panel .big{margin-top:14px}
-.res{text-align:center}
-.res .medal{font:400 54px/1 var(--head);color:var(--gold);margin:4px 0 6px}
-.res .why{color:var(--muted);margin-bottom:6px}
+#ovChoice .panel{max-width:360px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.opts button{display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border-radius:12px;background:var(--surf2);box-shadow:inset 0 0 0 1px var(--line);font-weight:700;font-size:14px}
+.opts button:active{transform:scale(.98)}
+.opts button i{font-style:normal;font-size:20px;width:26px;text-align:center}
+.opts button small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+.res{text-align:center;overflow:hidden}
+.res .medal{font:400 54px/1 var(--head);color:var(--gold);margin:4px 0 6px;display:inline-block;position:relative}
+.ov.on .res .medal{animation:medal .7s cubic-bezier(.2,1.6,.4,1) both .1s}
+@keyframes medal{from{transform:scale(.2) rotate(-12deg);opacity:0}}
+.res .rays{position:absolute;left:50%;top:60px;width:320px;height:320px;margin:-160px 0 0 -160px;pointer-events:none;opacity:.35;
+  background:repeating-conic-gradient(rgba(242,193,78,.5) 0 10deg,transparent 10deg 30deg);border-radius:50%;
+  -webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%);animation:sweep 18s linear infinite}
+.res.lose .rays{display:none}
+.res .why{color:var(--muted);margin-bottom:6px;position:relative}
+.res .score{display:flex;justify-content:center;gap:18px;margin:8px 0;position:relative}
+.res .score div{font-size:12px;color:var(--muted)}
+.res .score b{display:block;font:400 26px/1 var(--head);color:var(--text)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
   <section class="screen on" id="menu">
+    <div class="radar"></div>
+    <canvas class="plane" id="plane1" width="32" height="32" style="top:14%"></canvas>
+    <canvas class="plane p2" id="plane2" width="32" height="32"></canvas>
     <div class="logoBox">
       <div class="logoArt" id="logoArt"></div>
       <h1>Cờ Tư Lệnh</h1>
@@ -134,9 +199,10 @@ h1{margin:0;font:400 44px/1.05 var(--head);color:var(--khaki);letter-spacing:1px
       <div class="turn" id="turn"><i></i><span></span></div>
       <span class="tag" id="tag"></span>
     </div>
-    <div class="lost" id="lostFoe"></div>
+    <div class="tray" id="trayTop"></div>
     <div class="boardWrap" id="wrap"><canvas id="board"></canvas><div class="banner" id="banner"></div></div>
-    <div class="lost" id="lostMe"></div>
+    <div class="tray" id="trayBot"></div>
+    <div class="combo" id="combo"><span id="comboTxt"></span><button id="btnPass">Kết thúc lượt</button></div>
     <div class="info" id="info"></div>
     <div class="tools">
       <button id="btnUndo">Đi lại</button>
@@ -149,37 +215,69 @@ h1{margin:0;font:400 44px/1.05 var(--head);color:var(--khaki);letter-spacing:1px
 
 <div class="ov" id="ovRules"><div class="panel">
   <h2>Luật chơi</h2>
-  <p>Hai phe Xanh và Đỏ, mỗi phe 19 quân đứng trên giao điểm. Bên trái là <b>biển</b>, giữa bàn là <b>sông</b> có hai <b>chỗ cạn</b> (cầu gỗ). Xanh đi trước.</p>
+  <p>Hai phe Xanh và Đỏ, mỗi phe 19 quân đứng trên giao điểm. Bên trái là <b>biển</b>, đường dọc thứ ba là <b>bờ biển</b>. Giữa bàn là <b>sông</b> có hai <b>ngầm cạn</b> (cầu gỗ) và một <b>cửa sông</b> sát biển. Xanh đi trước.</p>
   <h3>Thắng thua</h3>
-  <p><b>Tổng lực:</b> ăn được Tư lệnh địch (kể cả khi Tư lệnh trốn trong Sở chỉ huy và Sở chỉ huy bị phá) là thắng. Tư lệnh hết đường thoát cũng thua.</p>
+  <p><b>Tổng lực:</b> ăn được Tư lệnh địch là thắng, kể cả khi Tư lệnh đang ngồi trên xe, máy bay, tàu hay trong Sở chỉ huy (ăn cả chồng). Bên nào hết nước đi hợp lệ thì thua.</p>
   <p><b>Chiến trận:</b> như Tổng lực, thêm ba cách thắng sớm: diệt cả 2 tàu chiến, bắn rơi cả 2 máy bay, hoặc diệt 2 xe tăng, 2 pháo binh và 2 bộ binh.</p>
+  <p>120 nước liền không ai ăn quân thì hoà.</p>
   <h3>Các quân</h3>
   <ul id="rulePieces"></ul>
-  <h3>Luật riêng</h3>
-  <p><b>Ăn tại chỗ:</b> quân trên bờ bắn được tàu dưới biển mà không phải xuống nước; tàu bắn được quân trên bờ tại chỗ.</p>
-  <p><b>Phòng không:</b> cao xạ và tàu che 1 ô quanh mình, tên lửa che 2 ô thẳng và 1 ô chéo. Máy bay không được bay qua vùng đó. Máy bay có thể lao vào cao xạ hoặc tên lửa địch, cả hai cùng mất.</p>
-  <p><b>Qua sông:</b> pháo binh, cao xạ và tên lửa chỉ qua sông ở hai chỗ cạn, theo đường thẳng dọc. Các quân khác qua sông chỗ nào cũng được.</p>
-  <p><b>Anh hùng:</b> quân chiếu được Tư lệnh địch thành anh hùng: thêm 1 ô tầm đi và ăn, đi chéo được. Máy bay anh hùng không sợ phòng không.</p>
-  <p><b>Chiếu:</b> không được đi nước để Tư lệnh của mình bị ăn ngay.</p>
-  <p class="note">Luật theo bài Cờ tư lệnh (Wikipedia tiếng Việt) và trang luật của Board Game Arena. Bản này chưa có luật cõng và chở quân. 120 nước liền không ai ăn quân thì hoà.</p>
+  <h3>Chở quân và cõng quân</h3>
+  <table>
+    <tr><th>Quân chở</th><th>Chở được</th></tr>
+    <tr><td>Xe tăng</td><td>1 quân: Tư lệnh, bộ binh, dân quân</td></tr>
+    <tr><td>Máy bay</td><td>1 quân: Tư lệnh, bộ binh, dân quân, xe tăng</td></tr>
+    <tr><td>Tàu chiến</td><td>2 quân: Tư lệnh, bộ binh, dân quân, xe tăng, máy bay</td></tr>
+    <tr><td>Công binh</td><td>Cõng 1 quân nặng: pháo binh, cao xạ, tên lửa</td></tr>
+    <tr><td>Sở chỉ huy</td><td>Chứa Tư lệnh</td></tr>
+  </table>
+  <p>Đi vào ô có quân chở của mình là lên xe; quân chở đi vào ô quân mình là đón quân đó lên. Lên xe tốn một nước. Quân chở đi thì cả chồng đi theo. Chồng quân bị ăn thì mất cả chồng.</p>
+  <h3>Nước tổ hợp</h3>
+  <p>Đến lượt mà một chồng có từ 2 quân trở lên, mỗi quân trong chồng được đi hoặc đánh một lần trong cùng lượt: quân chở chở cả chồng đi, quân trên lưng thì tách ra đi hoặc bắn từ chỗ đang đứng. Lúc nào cũng có thể bấm <b>Kết thúc lượt</b>. Lên xe, đón quân hay lao vào phòng không thì hết lượt luôn.</p>
+  <h3>Bắn tại chỗ và ném bom</h3>
+  <p>Quân không đứng được ở ô mục tiêu thì bắn tại chỗ: quân trên bờ bắn tàu ngoài khơi, tàu bắn quân trên bờ. Máy bay ăn quân xong được chọn đậu lại ô đó hoặc <b>ném bom rồi bay về</b> (ăn máy bay địch thì phải đậu lại).</p>
+  <h3>Phòng không</h3>
+  <p>Cao xạ và tàu chiến che 1 ô quanh mình, tên lửa che 2 ô thẳng và 1 ô chéo (ô tô đỏ khi bạn chọn máy bay). Máy bay không được bay vào hay bay qua vùng đó. Máy bay có thể <b>lao vào</b> quân phòng không địch ở ngay rìa vùng: cả hai cùng mất.</p>
+  <h3>Sông và biển</h3>
+  <p>Pháo binh, cao xạ, tên lửa tự qua sông chỉ ở hai ngầm cạn, theo đường thẳng dọc; muốn qua chỗ khác phải để công binh cõng. Khi ăn quân thì bắn qua sông chỗ nào cũng được. Các quân khác qua sông chỗ nào cũng được. Tàu chạy trên biển, bờ biển và vào được cửa sông.</p>
+  <h3>Tư lệnh</h3>
+  <p><b>Lộ mặt:</b> hai Tư lệnh đứng trơ trên cùng một đường thẳng (dọc hoặc ngang), không quân nào chắn giữa, thì bên đến lượt ăn được Tư lệnh kia ngay. Tư lệnh ngồi trong xe, máy bay, tàu hay Sở chỉ huy thì không lộ mặt.</p>
+  <p><b>Vùng kiểm soát:</b> Tư lệnh không được đi xuyên qua ô mà quân địch đang khống chế, và không bên nào được đi nước làm Tư lệnh của mình bị ăn ngay.</p>
+  <h3>Anh hùng</h3>
+  <p>Quân chiếu được Tư lệnh địch thành anh hùng: thêm 1 ô tầm đi và ăn, đi chéo được. Máy bay anh hùng không sợ phòng không. Quân cuối cùng còn lại bên cạnh Tư lệnh cũng thành anh hùng.</p>
+  <h3>Điểm</h3>
+  <p>Tư lệnh 100, tàu chiến 80, máy bay 40, pháo binh 30, xe tăng và tên lửa 20, các quân khác 10. Hạ anh hùng được thêm 10.</p>
+  <h3>Cách bấm</h3>
+  <p>Chạm quân để xem nước đi. Chạm lại chồng quân (hoặc bấm các nút tròn dưới bàn cờ) để đổi quân trong chồng. Chấm là ô đi được, góc đỏ là ô ăn được, ô ngắm là bắn tại chỗ, vòng xanh lá là lên xe, vòng cam là lao vào phòng không. Ô có nhiều cách đánh thì game hỏi bạn chọn.</p>
+  <p class="note">Luật theo trang luật Cờ Tư Lệnh của Board Game Arena và bản luật gốc của tác giả. Những chỗ luật để ngỏ (lộ mặt cả hàng ngang, Tư lệnh trong xe không lộ mặt, hết nước đi là thua, 120 nước hoà) là cách bản này chọn.</p>
   <button class="big" data-close>Đã hiểu</button>
 </div></div>
 
-<div class="ov" id="ovEnd"><div class="panel res">
+<div class="ov" id="ovChoice"><div class="panel">
+  <h2>Chọn cách đánh</h2>
+  <div class="opts" id="choiceList"></div>
+  <button class="big alt" id="btnChoiceX" style="margin-top:12px">Thôi</button>
+</div></div>
+
+<div class="ov" id="ovEnd"><div class="panel res" id="endPanel">
+  <div class="rays"></div>
   <div class="medal" id="endTitle"></div>
   <div class="why" id="endWhy"></div>
+  <div class="score" id="endScore"></div>
   <div class="stats" id="endStats"></div>
   <button class="big" id="btnAgain">Ván mới</button>
   <button class="big alt" id="btnReview" style="margin-top:8px">Xem lại bàn cờ</button>
 </div></div>
 
-<script src="cotulenh/cotulenh-core.js?v=20261214a"></script>
+<script src="cotulenh/cotulenh-core.js?v=20261214b"></script>
 <script>
 (function () {
 'use strict';
 var C = window.CTL, W = C.W, H = C.H, TY = C.TYPES;
 var $ = function (id) { return document.getElementById(id); };
-var sfx = function (n, o) { try { window.SFX && SFX.play(n, o); } catch (e) {} };
+var sfx = function (n, o) { try { if (window.SFX) SFX.play(n, o); } catch (e) {} };
+var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+var now = function () { return performance.now(); };
 
 // ===== hình quân: ô 16px trong tiny-battle.png (Kenney, CC0) =====
 // [cột, hàng phe Xanh, hàng phe Đỏ]
@@ -188,13 +286,13 @@ var SPR = { I: [16, 7, 8], M: [17, 7, 8], E: [6, 7, 8], T: [8, 7, 8], A: [9, 7, 
 var sheet = new Image(), sheetOk = false;
 sheet.onload = function () { sheetOk = true; drawIcons(); draw(); };
 sheet.src = 'cotulenh/tiny-battle.png';
-function spriteTo(ctx, t, s, x, y, size, flip) {
+function spriteTo(g, t, s, x, y, size, flip) {
   if (!sheetOk) return;
   var sp = SPR[t], sx = sp[0] * 16, sy = sp[s ? 2 : 1] * 16;
-  ctx.save(); ctx.imageSmoothingEnabled = false;
-  if (flip) { ctx.translate(x + size / 2, 0); ctx.scale(-1, 1); ctx.translate(-(x + size / 2), 0); }
-  ctx.drawImage(sheet, sx, sy, 16, 16, x, y, size, size);
-  ctx.restore();
+  g.save(); g.imageSmoothingEnabled = false;
+  if (flip) { g.translate(x + size / 2, 0); g.scale(-1, 1); g.translate(-(x + size / 2), 0); }
+  g.drawImage(sheet, sx, sy, 16, 16, x, y, size, size);
+  g.restore();
 }
 function iconCanvas(t, s, px) {
   var c = document.createElement('canvas'); c.width = c.height = px || 32; c.dataset.t = t; c.dataset.s = s;
@@ -208,17 +306,17 @@ function drawIcons() {
 }
 
 var DESC = {
-  C: 'Đi thẳng bao xa cũng được khi đường trống, chỉ ăn quân sát bên. Trốn được vào Sở chỉ huy của mình.',
-  H: 'Đứng yên, che chở Tư lệnh. Chỉ công binh, xe tăng, pháo binh và máy bay phá được.',
+  C: 'Đi thẳng trên đất liền bao xa cũng được khi đường trống, chỉ ăn quân sát bên. Lộ mặt với Tư lệnh địch thì ăn được ngay. Không đi xuyên vùng địch khống chế.',
+  H: 'Đứng yên, chứa Tư lệnh để che chở. Chỉ công binh, xe tăng, pháo binh, máy bay và tàu chiến phá được. Thành anh hùng thì đi như bộ binh anh hùng.',
   I: 'Đi và ăn 1 ô theo đường thẳng.',
   M: 'Đi và ăn 1 ô, thẳng hoặc chéo.',
-  E: 'Đi và ăn 1 ô theo đường thẳng. Phá được Sở chỉ huy.',
-  T: 'Đi và ăn 1 đến 2 ô theo đường thẳng.',
-  A: 'Đi và bắn 1 đến 3 ô, thẳng hoặc chéo, vượt qua quân chắn. Qua sông ở chỗ cạn.',
-  G: 'Đi và ăn 1 ô thẳng. Bắn rơi máy bay địch bay vào 1 ô quanh mình.',
-  S: 'Đi và ăn 2 ô thẳng, 1 ô chéo. Vùng phòng không 2 ô.',
-  F: 'Bay 1 đến 4 ô, thẳng hoặc chéo, vượt quân chắn. Không bay vào vùng phòng không địch.',
-  N: 'Chạy trên biển 1 đến 4 ô. Bắn tàu tới 4 ô, bắn quân trên bờ tới 3 ô.'
+  E: 'Đi và ăn 1 ô thẳng. Cõng 1 quân nặng (pháo binh, cao xạ, tên lửa) qua sông. Phá được Sở chỉ huy.',
+  T: 'Đi và ăn 1 đến 2 ô thẳng. Chở 1 Tư lệnh, bộ binh hoặc dân quân.',
+  A: 'Đi và bắn 1 đến 3 ô, thẳng hoặc chéo, vượt qua quân chắn. Tự qua sông chỉ ở ngầm cạn.',
+  G: 'Đi và ăn 1 ô thẳng. Phòng không 1 ô quanh mình. Tự qua sông chỉ ở ngầm cạn.',
+  S: 'Đi và ăn 2 ô thẳng, 1 ô chéo. Phòng không 2 ô thẳng, 1 ô chéo. Tự qua sông chỉ ở ngầm cạn.',
+  F: 'Bay 1 đến 4 ô, thẳng hoặc chéo, vượt quân chắn, không vào vùng phòng không địch. Ăn rồi đậu lại hoặc ném bom rồi bay về. Chở 1 quân bộ hoặc xe tăng.',
+  N: 'Chạy trên biển và cửa sông 1 đến 4 ô, thẳng hoặc chéo. Bắn tàu tới 4 ô, bắn quân trên bờ tới 3 ô. Phòng không 1 ô. Chở 2 quân, kể cả máy bay.'
 };
 var ORDER = ['C', 'H', 'I', 'M', 'E', 'T', 'A', 'G', 'S', 'F', 'N'];
 (function fillRules() {
@@ -228,6 +326,7 @@ var ORDER = ['C', 'H', 'I', 'M', 'E', 'T', 'A', 'G', 'S', 'F', 'N'];
     var d = document.createElement('div'); d.innerHTML = '<b>' + TY[t].name + '</b>: ' + DESC[t]; li.appendChild(d); ul.appendChild(li);
   });
   ['T', 'C', 'F'].forEach(function (t, k) { $('logoArt').appendChild(iconCanvas(t, k === 2 ? 1 : 0, 48)); });
+  ['plane1', 'plane2'].forEach(function (id, k) { var c = $(id); c.dataset.t = 'F'; c.dataset.s = String(k); });
 })();
 
 // ===== cài đặt và thống kê =====
@@ -235,6 +334,7 @@ var cfg = { level: 1, mode: 'full', side: 0 };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('ctl_cfg') || '{}')); } catch (e) {}
 var stats = { w: [0, 0, 0], l: [0, 0, 0] };
 try { Object.assign(stats, JSON.parse(localStorage.getItem('ctl_stats') || '{}')); } catch (e) {}
+try { localStorage.removeItem('ctl_save'); } catch (e) {} // ván lưu của bản trước (luật cũ) không chơi tiếp được
 var LVN = ['Dễ', 'Vừa', 'Khó'];
 function saveCfg() { try { localStorage.setItem('ctl_cfg', JSON.stringify(cfg)); } catch (e) {} }
 function showStats() {
@@ -255,359 +355,806 @@ document.querySelectorAll('.seg').forEach(function (seg) {
 showStats();
 
 // ===== trạng thái ván =====
-var st = null, human = 0, level = 1, legal = [], sel = -1, selMoves = [], lastMove = null, busy = false, review = false;
-var anim = null, fx = [], zonesShown = null, checkSq = -1;
+var st = null, human = 0, level = 1, legal = [], busy = false, gameId = 0;
+var sel = -1, actorId = -1, actorList = [], selMoves = [], zonesShown = null;
+var lastMove = null, checkSqs = [], anim = null, fx = [], parts = [], shake = null;
 
+var SAVE = 'ctl_save2';
 function saveGame() {
   try {
-    if (!st || st.over) { localStorage.removeItem('ctl_save'); return; }
-    localStorage.setItem('ctl_save', JSON.stringify({ b: st.b, turn: st.turn, quiet: st.quiet, ply: st.ply, mode: st.mode, lost: st.lost, human: human, level: level }));
+    if (!st || st.over) { localStorage.removeItem(SAVE); return; }
+    localStorage.setItem(SAVE, JSON.stringify({ b: st.b, turn: st.turn, quiet: st.quiet, ply: st.ply, mode: st.mode, lost: st.lost, pts: st.pts,
+      combo: st.combo, human: human, level: level }));
   } catch (e) {}
 }
-function loadSave() { try { return JSON.parse(localStorage.getItem('ctl_save') || 'null'); } catch (e) { return null; } }
+function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE) || 'null'); } catch (e) { return null; } }
 function refreshResume() { $('btnResume').hidden = !loadSave(); }
 refreshResume();
 
 function startGame(saved) {
+  gameId++;
   if (saved) {
-    st = C.newGame(saved.mode); st.b = saved.b; st.turn = saved.turn; st.quiet = saved.quiet; st.ply = saved.ply; st.lost = saved.lost;
+    st = C.newGame(saved.mode);
+    st.b = saved.b; st.turn = saved.turn; st.quiet = saved.quiet; st.ply = saved.ply; st.lost = saved.lost;
+    st.pts = saved.pts || [0, 0]; st.combo = saved.combo || null;
     human = saved.human; level = saved.level;
   } else {
     st = C.newGame(cfg.mode); human = cfg.side; level = cfg.level;
   }
-  sel = -1; selMoves = []; lastMove = null; busy = false; review = false; fx = []; anim = null;
+  deselect(); lastMove = null; busy = false; fx = []; parts = []; anim = null; shake = null;
+  closeOv('ovEnd'); closeOv('ovChoice');
   legal = C.legalMoves(st);
   $('tag').textContent = LVN[level] + ' · ' + (st.mode === 'battle' ? 'Chiến trận' : 'Tổng lực');
-  show('play'); layout(); updateCheck(); updateUI(); saveGame();
-  if (st.turn !== human) aiTurn();
+  show('play'); updateCheck(); updateUI(); saveGame();
+  if (!saved) { banner('Vào trận!', 'calm'); sfx('level'); }
+  var myGame = gameId;
+  if (st.turn !== human) setTimeout(function () { if (myGame === gameId) aiTurn(); }, saved ? 300 : 900);
+  else autoCombo();
 }
 function show(id) {
   document.querySelectorAll('.screen').forEach(function (s) { s.classList.toggle('on', s.id === id); });
   if (id === 'play') layout();
 }
 
-// ===== vẽ bàn cờ =====
-var cv = $('board'), ctx = cv.getContext('2d'), S = 30, M = 22, DPR = 1;
+// ===== kích thước và nền bàn cờ (vẽ sẵn một lần) =====
+var cv = $('board'), ctx = cv.getContext('2d'), S = 30, M = 22, DPR = 1, BW = 0, BH = 0;
+var bg = null;
 function layout() {
-  var wrapW = Math.min(document.querySelector('.app').clientWidth - 16, 544);
-  var avH = window.innerHeight - 250;
-  S = Math.max(22, Math.min(wrapW / 11.3, avH / 12.3));
-  M = S * 0.65;
+  var app = document.querySelector('.app');
+  var wrapW = Math.min((app ? app.clientWidth : 390) - 12, 548);
+  var avH = window.innerHeight - 280;
+  S = Math.max(22, Math.min(wrapW / 11.4, avH / 12.4));
+  M = S * 0.7;
   DPR = Math.min(window.devicePixelRatio || 1, 3);
-  var w = Math.round(M * 2 + S * (W - 1)), h = Math.round(M * 2 + S * (H - 1));
-  cv.style.width = w + 'px'; cv.style.height = h + 'px';
-  cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR);
+  BW = Math.round(M * 2 + S * (W - 1)); BH = Math.round(M * 2 + S * (H - 1));
+  cv.style.width = BW + 'px'; cv.style.height = BH + 'px';
+  cv.width = Math.round(BW * DPR); cv.height = Math.round(BH * DPR);
+  bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height;
+  var g = bg.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  paintTerrain(g);
   draw();
 }
 window.addEventListener('resize', function () { if ($('play').classList.contains('on')) layout(); });
 function px(x) { return M + x * S; }
 function py(y) { var vy = human === 1 ? y : H - 1 - y; return M + vy * S; }
 function center(i) { return [px(C.X(i)), py(C.Y(i))]; }
+function rnd32(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function riverBand() { var ya = py(5), yb = py(6), top = Math.min(ya, yb); return [top + S * 0.18, S * 0.64]; }
 
-function drawTerrain() {
-  var w = cv.width / DPR, h = cv.height / DPR;
-  // đất liền
-  var g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#7c9653'); g.addColorStop(.5, '#88a35c'); g.addColorStop(1, '#7c9653');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-  // đốm cỏ
-  ctx.fillStyle = 'rgba(40,60,20,.10)';
-  for (var k = 0; k < 70; k++) { var rx = ((k * 97) % 100) / 100 * w, ry = ((k * 61) % 100) / 100 * h; ctx.beginPath(); ctx.arc(rx, ry, S * 0.18, 0, 7); ctx.fill(); }
-  // biển (từ mép trái tới bờ x = 2)
-  var sea = px(2);
-  var gs = ctx.createLinearGradient(0, 0, sea, 0); gs.addColorStop(0, '#2c5f93'); gs.addColorStop(1, '#3f7fb8');
-  ctx.fillStyle = gs; ctx.fillRect(0, 0, sea, h);
-  ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1.2;
-  for (var wy = S * 0.3; wy < h; wy += S * 0.9) {
-    ctx.beginPath();
-    for (var wx = 4; wx < sea - 4; wx += S * 0.5) { ctx.moveTo(wx, wy + ((wx / S) % 2) * 3); ctx.quadraticCurveTo(wx + S * 0.12, wy - 3, wx + S * 0.25, wy + ((wx / S) % 2) * 3); }
-    ctx.stroke();
+function paintTerrain(g) {
+  var w = BW, h = BH, R = rnd32(7), sea = px(2), rb = riverBand();
+  // đất liền: nền cỏ, mảng đậm nhạt, bụi cây
+  var gl = g.createLinearGradient(0, 0, w, h); gl.addColorStop(0, '#7a9550'); gl.addColorStop(.5, '#8aa55e'); gl.addColorStop(1, '#748f4b');
+  g.fillStyle = gl; g.fillRect(0, 0, w, h);
+  for (var k = 0; k < 90; k++) {
+    var rx = R() * w, ry = R() * h, rr = S * (0.3 + R() * 0.9);
+    g.fillStyle = R() < .5 ? 'rgba(48,70,24,.10)' : 'rgba(200,210,140,.07)';
+    g.beginPath(); g.ellipse(rx, ry, rr, rr * 0.6, R() * 3, 0, 7); g.fill();
   }
+  for (var cx = 3; cx < W - 1; cx++) for (var cy = 0; cy < H - 1; cy++) {
+    if (cy === 5 || R() > 0.22) continue;
+    var bx = (px(cx) + px(cx + 1)) / 2 + (R() - .5) * S * .3, by = (py(cy) + py(cy + 1)) / 2 + (R() - .5) * S * .3;
+    g.fillStyle = 'rgba(30,50,15,.35)'; g.beginPath(); g.ellipse(bx + 2, by + 3, S * .16, S * .07, 0, 0, 7); g.fill();
+    g.fillStyle = R() < .5 ? '#4f6d2c' : '#5d7c35';
+    for (var b = 0; b < 3; b++) { g.beginPath(); g.arc(bx + (b - 1) * S * .08, by - (b === 1 ? S * .05 : 0), S * .09, 0, 7); g.fill(); }
+  }
+  // biển: sâu dần ra ngoài
+  var gs = g.createLinearGradient(0, 0, sea, 0); gs.addColorStop(0, '#214f7e'); gs.addColorStop(.7, '#3577ad'); gs.addColorStop(1, '#4b93c4');
+  g.fillStyle = gs; g.fillRect(0, 0, sea + S * 0.05, h);
+  // cửa sông và sông
+  var mouthR = px(4) + S * 0.42, top0 = rb[0], bot0 = rb[0] + rb[1];
+  g.fillStyle = '#3d82b8';
+  g.beginPath(); g.moveTo(sea - 2, top0 - S * 0.42); g.quadraticCurveTo(px(3), top0 - S * 0.42, mouthR, top0 - S * 0.06);
+  g.lineTo(w, top0); g.lineTo(w, bot0); g.lineTo(mouthR, bot0 + S * 0.06);
+  g.quadraticCurveTo(px(3), bot0 + S * 0.42, sea - 2, bot0 + S * 0.42); g.closePath(); g.fill();
+  var gr = g.createLinearGradient(0, top0, 0, bot0); gr.addColorStop(0, 'rgba(255,255,255,.10)'); gr.addColorStop(.5, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,20,40,.18)');
+  g.fillStyle = gr; g.fillRect(mouthR - 4, top0, w, rb[1]);
   // bờ cát
-  ctx.fillStyle = '#d8c68e'; ctx.fillRect(sea - S * 0.12, 0, S * 0.24, h);
-  // sông giữa y = 5 và y = 6
-  var ya = py(5), yb = py(6), top = Math.min(ya, yb), bh = Math.abs(ya - yb);
-  var rTop = top + bh * 0.2, rH = bh * 0.6;
-  ctx.fillStyle = '#3f7fb8'; ctx.fillRect(sea, rTop, w - sea, rH);
-  ctx.fillStyle = 'rgba(255,255,255,.16)';
-  for (var rx2 = sea + 6; rx2 < w; rx2 += S * 0.7) ctx.fillRect(rx2, rTop + rH * 0.45, S * 0.3, 1.5);
-  ctx.fillStyle = '#d8c68e'; ctx.fillRect(sea, rTop - 2, w - sea, 2); ctx.fillRect(sea, rTop + rH, w - sea, 2);
-  // chỗ cạn: cầu gỗ
+  g.strokeStyle = '#dccb92'; g.lineWidth = S * 0.12; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(sea, 0); g.lineTo(sea, top0 - S * 0.42); g.quadraticCurveTo(px(3), top0 - S * 0.42, mouthR, top0 - S * 0.06); g.lineTo(w + 5, top0 - 1); g.stroke();
+  g.beginPath(); g.moveTo(w + 5, bot0 + 1); g.lineTo(mouthR, bot0 + S * 0.06); g.quadraticCurveTo(px(3), bot0 + S * 0.42, sea, bot0 + S * 0.42); g.lineTo(sea, h); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.2; g.setLineDash([S * .18, S * .14]);
+  g.beginPath(); g.moveTo(sea - S * .12, 0); g.lineTo(sea - S * .12, h); g.stroke(); g.setLineDash([]);
+  // ngầm cạn: cầu gỗ
   C.FORDS.forEach(function (fx0) {
-    var x0 = px(fx0) - S * 0.22;
-    ctx.fillStyle = '#9b7444'; ctx.fillRect(x0, rTop - 3, S * 0.44, rH + 6);
-    ctx.fillStyle = '#c69b62';
-    for (var p = 0; p < 4; p++) ctx.fillRect(x0 + 1, rTop - 1 + p * (rH + 2) / 4, S * 0.44 - 2, (rH + 2) / 4 - 2);
+    var x0 = px(fx0) - S * 0.24, top = top0 - S * 0.08, len = rb[1] + S * 0.16;
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x0 + 3, top + 3, S * 0.48, len);
+    g.fillStyle = '#7d5a30'; g.fillRect(x0, top, S * 0.48, len);
+    for (var p = 0; p < 5; p++) {
+      g.fillStyle = p % 2 ? '#c69b62' : '#b88a52';
+      g.fillRect(x0 + 1.5, top + 1.5 + p * (len - 3) / 5, S * 0.48 - 3, (len - 3) / 5 - 1.5);
+    }
   });
-}
-function drawGrid() {
-  ctx.lineCap = 'round';
+  // lưới: đường trên biển sáng, trên đất tối
+  g.lineCap = 'round';
   for (var x = 0; x < W; x++) {
-    ctx.strokeStyle = x < 2 ? 'rgba(220,236,255,.38)' : 'rgba(30,45,18,.55)'; ctx.lineWidth = x === 2 ? 2 : 1.2;
-    ctx.beginPath(); ctx.moveTo(px(x), py(0)); ctx.lineTo(px(x), py(H - 1)); ctx.stroke();
+    g.strokeStyle = x < 2 ? 'rgba(220,236,255,.34)' : (x === 2 ? 'rgba(40,40,20,.6)' : 'rgba(30,45,18,.5)'); g.lineWidth = x === 2 ? 1.8 : 1.1;
+    g.beginPath(); g.moveTo(px(x), py(0)); g.lineTo(px(x), py(H - 1)); g.stroke();
   }
   for (var y = 0; y < H; y++) {
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = 'rgba(220,236,255,.38)'; ctx.beginPath(); ctx.moveTo(px(0), py(y)); ctx.lineTo(px(2), py(y)); ctx.stroke();
-    ctx.strokeStyle = 'rgba(30,45,18,.55)'; ctx.beginPath(); ctx.moveTo(px(2), py(y)); ctx.lineTo(px(W - 1), py(y)); ctx.stroke();
+    g.lineWidth = 1.1;
+    g.strokeStyle = 'rgba(220,236,255,.34)'; g.beginPath(); g.moveTo(px(0), py(y)); g.lineTo(px(2), py(y)); g.stroke();
+    g.strokeStyle = 'rgba(30,45,18,.5)'; g.beginPath(); g.moveTo(px(2), py(y)); g.lineTo(px(W - 1), py(y)); g.stroke();
   }
-  // giao điểm
-  ctx.fillStyle = 'rgba(25,35,15,.5)';
-  for (var i = 0; i < C.N; i++) { var c = center(i); if (C.X(i) >= 2) { ctx.beginPath(); ctx.arc(c[0], c[1], 1.8, 0, 7); ctx.fill(); } }
+  for (var i = 0; i < C.N; i++) {
+    var c = center(i);
+    g.fillStyle = C.water(C.X(i), C.Y(i)) ? 'rgba(220,236,255,.55)' : 'rgba(25,35,15,.55)';
+    g.beginPath(); g.arc(c[0], c[1], 1.8, 0, 7); g.fill();
+  }
+  // toạ độ
+  g.font = '700 ' + Math.max(9, Math.round(S * 0.28)) + 'px "Be Vietnam Pro",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(255,255,255,.55)';
+  for (var lx = 0; lx < W; lx++) g.fillText('abcdefghijk'[lx], px(lx), h - M * 0.32);
+  for (var ly = 0; ly < H; ly++) g.fillText(String(ly + 1), M * 0.3, py(ly));
+  // viền tối
+  var vg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.32)');
+  g.fillStyle = vg; g.fillRect(0, 0, w, h);
 }
-function drawPiece(p, x, y, alpha, lift) {
-  var r = S * 0.44;
-  ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha;
-  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, y + r * 0.78 + (lift || 0) * 0.3, r * 0.85, r * 0.3, 0, 0, 7); ctx.fill();
-  y -= lift || 0;
-  ctx.fillStyle = p.s ? '#fde3df' : '#dfeafe';
-  ctx.strokeStyle = p.s ? '#c81e1e' : '#1d4fd8'; ctx.lineWidth = Math.max(2, S * 0.08);
-  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
-  if (p.h) { ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = Math.max(2, S * 0.07); ctx.beginPath(); ctx.arc(x, y, r + S * 0.06, 0, 7); ctx.stroke(); }
-  var sz = S * 0.74;
-  spriteTo(ctx, p.t, p.s, x - sz / 2, y - sz / 2, sz, p.s === 1);
-  if (p.h) star(x + r * 0.72, y - r * 0.72, S * 0.16, '#f2c14e');
-  if (p.inn) { // Tư lệnh đang trốn trong Sở chỉ huy
-    var fs = S * 0.42;
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - r * 0.72, y - r * 0.72, fs * 0.55, 0, 7); ctx.fill();
-    spriteTo(ctx, 'C', p.s, x - r * 0.72 - fs / 2, y - r * 0.72 - fs / 2, fs, p.s === 1);
+// sóng nước chuyển động (vẽ mỗi khung hình)
+function paintWater(t) {
+  if (RM) return;
+  var sea = px(2), rb = riverBand();
+  ctx.save(); ctx.lineCap = 'round';
+  for (var r = 0; r < 14; r++) {
+    var y = (r + 0.5) * BH / 14, ph = (t / 2600 + r * 0.37) % 1, x = ph * (sea + S) - S * 0.5;
+    ctx.strokeStyle = 'rgba(255,255,255,' + (0.22 * Math.sin(ph * Math.PI)) + ')'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + S * 0.15, y - 3, x + S * 0.3, y); ctx.stroke();
+  }
+  for (var q = 0; q < 6; q++) {
+    var ph2 = (t / 3400 + q * 0.21) % 1, x2 = px(3) + ph2 * (BW - px(3)), y2 = rb[0] + rb[1] * (0.25 + (q % 3) * 0.25);
+    ctx.strokeStyle = 'rgba(255,255,255,' + (0.25 * Math.sin(ph2 * Math.PI)) + ')'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 + S * 0.35, y2); ctx.stroke();
   }
   ctx.restore();
+}
+
+// ===== vẽ quân =====
+function token(p, x, y, r, opt) {
+  opt = opt || {};
+  var g = ctx, lift = opt.lift || 0;
+  g.save(); g.globalAlpha = opt.alpha == null ? 1 : opt.alpha;
+  if (!opt.noShadow) {
+    var sh = Math.min(1, lift / S);
+    g.fillStyle = 'rgba(0,0,0,' + (0.3 - 0.15 * sh) + ')';
+    g.beginPath(); g.ellipse(x + lift * 0.25, y + r * 0.8, r * (0.86 - 0.25 * sh), r * 0.3, 0, 0, 7); g.fill();
+  }
+  y -= lift;
+  var gr = g.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
+  gr.addColorStop(0, p.s ? '#fff4f1' : '#f3f8ff'); gr.addColorStop(1, p.s ? '#f2c3bb' : '#bfd3f5');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  g.lineWidth = Math.max(1.6, r * 0.17); g.strokeStyle = p.s ? '#c81e1e' : '#1d4fd8'; g.stroke();
+  g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(x, y, r * 0.78, Math.PI * 1.1, Math.PI * 1.7); g.stroke();
+  if (p.h) { g.strokeStyle = '#f2c14e'; g.lineWidth = Math.max(1.6, r * 0.14); g.beginPath(); g.arc(x, y, r + r * 0.16, 0, 7); g.stroke(); }
+  var sz = r * 1.68;
+  spriteTo(g, p.t, p.s, x - sz / 2, y - sz / 2, sz, p.s === 1);
+  if (p.h) star(x + r * 0.74, y - r * 0.74, r * 0.36, '#f2c14e');
+  if (opt.ring) { g.strokeStyle = opt.ring; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r + 3, 0, 7); g.stroke(); }
+  g.restore();
+}
+// vẽ một chồng quân: quân trên cùng to, quân được chở nhỏ ở góc dưới phải
+function stack(top, x, y, opt) {
+  opt = opt || {};
+  var r = S * 0.44, lift = opt.lift || 0;
+  token(top, x, y, r, { lift: lift, alpha: opt.alpha, ring: opt.ringId === top.id ? opt.ringCol : null });
+  for (var k = 0; k < top.c.length; k++) {
+    var q = top.c[k], rr = r * 0.5;
+    token(q, x + r * 0.72 - k * rr * 1.5, y + r * 0.62 - lift, rr, { alpha: opt.alpha, noShadow: true, ring: opt.ringId === q.id ? opt.ringCol : null });
+  }
 }
 function star(x, y, r, col) {
   ctx.fillStyle = col; ctx.strokeStyle = '#5a3d00'; ctx.lineWidth = 1; ctx.beginPath();
   for (var k = 0; k < 10; k++) { var a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
   ctx.closePath(); ctx.fill(); ctx.stroke();
 }
+function arrow(a, b, col, dashed) {
+  var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 1) return;
+  var ux = dx / L, uy = dy / L, sx = a[0] + ux * S * 0.3, sy = a[1] + uy * S * 0.3, ex = b[0] - ux * S * 0.42, ey = b[1] - uy * S * 0.42;
+  ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = S * 0.11; ctx.lineCap = 'round';
+  if (dashed) ctx.setLineDash([S * 0.16, S * 0.14]);
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex - ux * S * 0.12, ey - uy * S * 0.12); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(ex + ux * S * 0.1, ey + uy * S * 0.1); ctx.lineTo(ex - ux * S * 0.18 - uy * S * 0.16, ey - uy * S * 0.18 + ux * S * 0.16);
+  ctx.lineTo(ex - ux * S * 0.18 + uy * S * 0.16, ey - uy * S * 0.18 - ux * S * 0.16); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+// ===== vòng vẽ =====
+var looping = false, lastFrame = 0;
+function loop() { if (looping) return; looping = true; requestAnimationFrame(function () { looping = false; draw(); }); }
 function draw() {
-  if (!st) return;
+  if (!st || !bg || !$('play').classList.contains('on')) return;
+  var t = now(), dt = Math.min(0.05, Math.max(0, (t - (lastFrame || t)) / 1000)); lastFrame = t;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  drawTerrain(); drawGrid();
-  var now = performance.now();
+  var sx = 0, sy = 0;
+  if (shake) {
+    var k = (t - shake.t0) / shake.dur;
+    if (k >= 1) shake = null; else { var a = shake.amp * (1 - k); sx = (Math.random() - .5) * a; sy = (Math.random() - .5) * a; }
+  }
+  ctx.clearRect(0, 0, BW, BH);
+  ctx.translate(sx, sy);
+  ctx.drawImage(bg, 0, 0, BW, BH);
+  paintWater(t);
   // vùng phòng không địch khi chọn máy bay
   if (zonesShown) {
-    ctx.fillStyle = 'rgba(239,68,68,.22)';
-    for (var z = 0; z < C.N; z++) if (zonesShown[z]) { var cz = center(z); ctx.fillRect(cz[0] - S / 2, cz[1] - S / 2, S, S); }
+    for (var z = 0; z < C.N; z++) if (zonesShown[z]) {
+      var cz = center(z); ctx.fillStyle = 'rgba(239,68,68,.20)'; ctx.fillRect(cz[0] - S / 2, cz[1] - S / 2, S, S);
+      ctx.strokeStyle = 'rgba(239,68,68,.35)'; ctx.lineWidth = 1; ctx.strokeRect(cz[0] - S / 2 + .5, cz[1] - S / 2 + .5, S - 1, S - 1);
+    }
   }
   // nước vừa đi
-  if (lastMove) {
-    [lastMove.f, lastMove.t].forEach(function (i) { var c = center(i); ctx.fillStyle = 'rgba(255,240,150,.30)'; ctx.beginPath(); ctx.arc(c[0], c[1], S * 0.5, 0, 7); ctx.fill(); });
+  if (lastMove && !anim) {
+    [lastMove.f, lastMove.t].forEach(function (i) { var c = center(i); ctx.fillStyle = 'rgba(255,240,150,.22)'; ctx.beginPath(); ctx.arc(c[0], c[1], S * 0.5, 0, 7); ctx.fill(); });
+    arrow(center(lastMove.f), center(lastMove.t), 'rgba(255,236,140,.55)', lastMove.stay);
   }
-  if (checkSq >= 0) {
-    var cc = center(checkSq), pul = 0.5 + 0.5 * Math.sin(now / 160);
-    ctx.fillStyle = 'rgba(239,68,68,' + (0.25 + 0.3 * pul) + ')'; ctx.beginPath(); ctx.arc(cc[0], cc[1], S * 0.62, 0, 7); ctx.fill();
-  }
-  if (sel >= 0) { var cs = center(sel); ctx.strokeStyle = '#fff6c2'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cs[0], cs[1], S * 0.54, 0, 7); ctx.stroke(); }
-  // quân
-  for (var i = 0; i < C.N; i++) {
-    var p = st.b[i]; if (!p) continue;
-    if (anim && anim.hide === i) continue;
-    var c = center(i);
-    drawPiece(p, c[0], c[1], 1, sel === i ? S * 0.08 : 0);
-  }
-  if (anim) {
-    var t = Math.min(1, (now - anim.t0) / anim.dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-    var ax = anim.x1 + (anim.x2 - anim.x1) * e, ay = anim.y1 + (anim.y2 - anim.y1) * e, lift = Math.sin(t * Math.PI) * S * (anim.fly ? 0.5 : 0.15);
-    drawPiece(anim.p, ax, ay, 1, lift);
-  }
-  // nước đi được
-  selMoves.forEach(function (m) {
-    var c = center(m.t);
-    if (!m.cap) { ctx.fillStyle = m.hq ? 'rgba(242,193,78,.9)' : 'rgba(20,30,10,.45)'; ctx.beginPath(); ctx.arc(c[0], c[1], S * 0.16, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5; ctx.stroke(); }
-    else if (m.stay) { ctx.strokeStyle = '#ff5a3c'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(c[0], c[1], S * 0.36, 0, 7);
-      ctx.moveTo(c[0] - S * 0.5, c[1]); ctx.lineTo(c[0] + S * 0.5, c[1]); ctx.moveTo(c[0], c[1] - S * 0.5); ctx.lineTo(c[0], c[1] + S * 0.5); ctx.stroke(); }
-    else { ctx.strokeStyle = m.kam ? '#ff9f1a' : '#ff3b30'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(c[0], c[1], S * 0.5, 0, 7); ctx.stroke(); }
+  // Tư lệnh bị chiếu
+  checkSqs.forEach(function (sq) {
+    var cc = center(sq), pul = 0.5 + 0.5 * Math.sin(t / 150);
+    var gch = ctx.createRadialGradient(cc[0], cc[1], S * 0.2, cc[0], cc[1], S * (0.6 + 0.12 * pul));
+    gch.addColorStop(0, 'rgba(239,68,68,.65)'); gch.addColorStop(1, 'rgba(239,68,68,0)');
+    ctx.fillStyle = gch; ctx.beginPath(); ctx.arc(cc[0], cc[1], S * 0.75, 0, 7); ctx.fill();
   });
-  // hiệu ứng
-  fx = fx.filter(function (f) {
-    var t = (now - f.t0) / f.dur; if (t >= 1) return false;
-    if (f.k === 'tracer') {
-      ctx.strokeStyle = 'rgba(255,230,120,' + (1 - t) + ')'; ctx.lineWidth = 3; ctx.beginPath();
-      var hx = f.x1 + (f.x2 - f.x1) * Math.min(1, t * 2.2), hy = f.y1 + (f.y2 - f.y1) * Math.min(1, t * 2.2);
-      ctx.moveTo(f.x1 + (hx - f.x1) * Math.max(0, t * 2 - 1), f.y1 + (hy - f.y1) * Math.max(0, t * 2 - 1)); ctx.lineTo(hx, hy); ctx.stroke();
-    } else if (f.k === 'boom') {
-      var rr = S * (0.25 + t * 0.7);
-      ctx.fillStyle = 'rgba(255,' + Math.round(200 - 150 * t) + ',60,' + (1 - t) + ')'; ctx.beginPath(); ctx.arc(f.x, f.y, rr, 0, 7); ctx.fill();
-      ctx.fillStyle = 'rgba(80,70,60,' + (0.6 * (1 - t)) + ')';
-      for (var k = 0; k < 8; k++) { var a = k * 0.785 + f.seed, d = S * (0.2 + t * 0.9); ctx.beginPath(); ctx.arc(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, S * 0.09 * (1 - t), 0, 7); ctx.fill(); }
-    } else if (f.k === 'text') {
-      ctx.save(); ctx.globalAlpha = Math.min(1, (1 - t) * 2); ctx.font = '800 ' + Math.round(S * 0.42) + 'px "Be Vietnam Pro",sans-serif'; ctx.textAlign = 'center';
-      ctx.lineWidth = 4; ctx.strokeStyle = '#2a1d05'; ctx.strokeText(f.text, f.x, f.y - t * S); ctx.fillStyle = '#f2c14e'; ctx.fillText(f.text, f.x, f.y - t * S); ctx.restore();
+  // quân còn đánh được trong lượt tổ hợp
+  if (st.combo && st.turn === human && !anim) {
+    st.combo.ids.forEach(function (id) {
+      var w0 = C.whereId(st.b, id); if (w0 < 0) return;
+      var cw = center(w0); ctx.strokeStyle = 'rgba(242,193,78,' + (0.55 + 0.35 * Math.sin(t / 220)) + ')'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cw[0], cw[1], S * 0.56, 0, 7); ctx.stroke();
+    });
+  }
+  // ô đang chọn
+  if (sel >= 0 && !anim) {
+    var cs = center(sel); ctx.save(); ctx.strokeStyle = '#fff6c2'; ctx.lineWidth = 2.5; ctx.setLineDash([S * 0.2, S * 0.12]);
+    ctx.lineDashOffset = -t / 40; ctx.beginPath(); ctx.arc(cs[0], cs[1], S * 0.58, 0, 7); ctx.stroke(); ctx.restore();
+  }
+  // quân trên bàn (khi đang diễn hoạt cảnh thì vẽ bàn tạm)
+  var board = anim ? anim.disp : st.b;
+  for (var i = 0; i < C.N; i++) {
+    var p = board[i]; if (!p) continue;
+    var c = center(i), isSel = i === sel && !anim;
+    stack(p, c[0], c[1], { lift: isSel ? S * 0.08 : 0, ringId: isSel ? actorId : -1, ringCol: '#f2c14e' });
+  }
+  if (!anim) drawMarkers(t);
+  else stepAnim(t);
+  drawParts(dt);
+  drawFx(t);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (anim || fx.length || parts.length || shake || checkSqs.length || sel >= 0 || (st.combo && st.turn === human)) loop();
+}
+// sóng nước: vẽ lại chậm khi bàn cờ đứng yên
+setInterval(function () { if (!looping && !RM && !document.hidden) draw(); }, 90);
+
+function drawMarkers(t) {
+  var byT = {};
+  selMoves.forEach(function (m) { (byT[m.t] = byT[m.t] || []).push(m); });
+  Object.keys(byT).forEach(function (k) {
+    var ms = byT[k], c = center(+k), pul = 0.5 + 0.5 * Math.sin(t / 260);
+    var kam = ms.some(function (m) { return m.kam; });
+    var onto = ms.some(function (m) { return m.cap && !m.stay && !m.kam; }), shot = ms.some(function (m) { return m.cap && m.stay; });
+    var join = ms.some(function (m) { return m.join; });
+    ctx.save();
+    if (kam) {
+      ctx.strokeStyle = '#ff9f1a'; ctx.lineWidth = 3; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.arc(c[0], c[1], S * (0.48 + 0.04 * pul), 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#ff9f1a'; ctx.font = '800 ' + Math.round(S * 0.36) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('✸', c[0] + S * 0.34, c[1] - S * 0.34);
+    } else if (onto) {
+      var R0 = S * (0.5 + 0.03 * pul), L = S * 0.18;
+      ctx.strokeStyle = '#ff3b30'; ctx.lineWidth = 3;
+      for (var q = 0; q < 4; q++) {
+        var ax = q & 1 ? 1 : -1, ay = q & 2 ? 1 : -1;
+        ctx.beginPath(); ctx.moveTo(c[0] + ax * R0, c[1] + ay * (R0 - L)); ctx.lineTo(c[0] + ax * R0, c[1] + ay * R0); ctx.lineTo(c[0] + ax * (R0 - L), c[1] + ay * R0); ctx.stroke();
+      }
+      if (shot) bombBadge(c);
+    } else if (shot) {
+      ctx.strokeStyle = '#ff5a3c'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(c[0], c[1], S * (0.34 + 0.03 * pul), 0, 7);
+      ctx.moveTo(c[0] - S * 0.52, c[1]); ctx.lineTo(c[0] - S * 0.16, c[1]); ctx.moveTo(c[0] + S * 0.16, c[1]); ctx.lineTo(c[0] + S * 0.52, c[1]);
+      ctx.moveTo(c[0], c[1] - S * 0.52); ctx.lineTo(c[0], c[1] - S * 0.16); ctx.moveTo(c[0], c[1] + S * 0.16); ctx.lineTo(c[0], c[1] + S * 0.52); ctx.stroke();
+    } else if (join) {
+      ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3; ctx.setLineDash([S * 0.14, S * 0.09]); ctx.lineDashOffset = -t / 50;
+      ctx.beginPath(); ctx.arc(c[0], c[1], S * 0.52, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(c[0] + S * 0.36, c[1] - S * 0.36, S * 0.15, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.moveTo(c[0] + S * 0.28, c[1] - S * 0.36); ctx.lineTo(c[0] + S * 0.44, c[1] - S * 0.36); ctx.moveTo(c[0] + S * 0.36, c[1] - S * 0.44); ctx.lineTo(c[0] + S * 0.36, c[1] - S * 0.28); ctx.stroke();
+    } else {
+      ctx.fillStyle = 'rgba(20,30,10,.5)'; ctx.beginPath(); ctx.arc(c[0], c[1], S * (0.15 + 0.02 * pul), 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.5; ctx.stroke();
     }
+    ctx.restore();
+  });
+}
+function bombBadge(c) {
+  ctx.fillStyle = '#2a2a2a'; ctx.beginPath(); ctx.arc(c[0] + S * 0.36, c[1] - S * 0.36, S * 0.13, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#ffb020'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(c[0] + S * 0.44, c[1] - S * 0.46); ctx.lineTo(c[0] + S * 0.52, c[1] - S * 0.55); ctx.stroke();
+}
+
+// ===== hạt (khói, lửa, tia lửa, mảnh vỡ, sóng tàu, bụi) =====
+function part(o) { if (!RM && parts.length < 420) { o.age = 0; parts.push(o); } }
+function drawParts(dt) {
+  parts = parts.filter(function (p) {
+    p.age += dt; if (p.age >= p.life) return false;
+    p.vx += (p.ax || 0) * dt; p.vy += (p.ay || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    var k = p.age / p.life, a = 1 - k;
+    ctx.save();
+    if (p.k === 'spark') {
+      ctx.strokeStyle = 'rgba(255,' + Math.round(230 - 120 * k) + ',80,' + a + ')'; ctx.lineWidth = p.size; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.04, p.y - p.vy * 0.04); ctx.stroke();
+    } else if (p.k === 'fire') {
+      ctx.fillStyle = 'rgba(255,' + Math.round(180 - 140 * k) + ',40,' + (a * 0.9) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (1 - k * 0.5), 0, 7); ctx.fill();
+    } else if (p.k === 'smoke') {
+      ctx.fillStyle = 'rgba(' + p.c + ',' + (a * (p.o || 0.45)) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (0.6 + k * 1.2), 0, 7); ctx.fill();
+    } else if (p.k === 'debris') {
+      p.rot = (p.rot || 0) + dt * 10; ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = 'rgba(60,45,30,' + a + ')'; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+    } else if (p.k === 'wake') {
+      ctx.strokeStyle = 'rgba(255,255,255,' + (a * 0.6) + ')'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (0.4 + k * 1.4), 0, 7); ctx.stroke();
+    }
+    ctx.restore();
     return true;
   });
-  if (anim || fx.length || checkSq >= 0) loop();
 }
-var looping = false;
-function loop() { if (looping) return; looping = true; requestAnimationFrame(function () { looping = false; draw(); }); }
+function boom(x, y, big) {
+  var n = big ? 1.6 : 1, t0 = now();
+  fx.push({ k: 'flash', x: x, y: y, r: S * 0.8 * n, t0: t0, dur: 260 });
+  fx.push({ k: 'ring', x: x, y: y, r: S * 1.1 * n, t0: t0, dur: 420, col: '255,230,170' });
+  if (big) fx.push({ k: 'ring', x: x, y: y, r: S * 1.8, t0: t0 + 80, dur: 600, col: '255,160,80' });
+  for (var i = 0; i < 14 * n; i++) { var a = Math.random() * 6.283, v = S * (3 + Math.random() * 5) * n; part({ k: 'spark', x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ay: S * 6, life: 0.35 + Math.random() * 0.3, size: 2 }); }
+  for (var j = 0; j < 7 * n; j++) { var b = Math.random() * 6.283, w = S * (0.6 + Math.random() * 1.4); part({ k: 'fire', x: x, y: y, vx: Math.cos(b) * w, vy: Math.sin(b) * w - S * 0.5, life: 0.35 + Math.random() * 0.25, size: S * (0.14 + Math.random() * 0.14) * n }); }
+  for (var k = 0; k < 8 * n; k++) { var c = Math.random() * 6.283, u = S * (0.3 + Math.random() * 0.8); part({ k: 'smoke', c: '70,64,58', x: x + Math.cos(c) * S * 0.15, y: y + Math.sin(c) * S * 0.15, vx: Math.cos(c) * u, vy: -S * (0.5 + Math.random() * 0.7), life: 0.9 + Math.random() * 0.8, size: S * (0.14 + Math.random() * 0.12) }); }
+  for (var d = 0; d < 6 * n; d++) { var e = Math.random() * 6.283, v2 = S * (2 + Math.random() * 3); part({ k: 'debris', x: x, y: y, vx: Math.cos(e) * v2, vy: Math.sin(e) * v2 - S * 2, ay: S * 9, life: 0.6 + Math.random() * 0.3, size: 2 + Math.random() * 3 }); }
+  if (!RM) shake = { t0: t0, dur: big ? 420 : 240, amp: big ? S * 0.28 : S * 0.12 };
+  loop();
+}
+function dust(x, y, n) {
+  for (var i = 0; i < (n || 6); i++) { var a = Math.random() * 6.283, v = S * (0.4 + Math.random() * 0.6); part({ k: 'smoke', c: '205,190,140', o: 0.5, x: x, y: y + S * 0.3, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.4 - S * 0.2, life: 0.5 + Math.random() * 0.3, size: S * 0.08 }); }
+}
+function drawFx(t) {
+  fx = fx.filter(function (f) {
+    var k = (t - f.t0) / f.dur; if (k < 0) return true; if (k >= 1) return false;
+    ctx.save();
+    if (f.k === 'flash') {
+      var g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+      g.addColorStop(0, 'rgba(255,255,230,' + (1 - k) + ')'); g.addColorStop(.4, 'rgba(255,200,90,' + (0.8 * (1 - k)) + ')'); g.addColorStop(1, 'rgba(255,120,40,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill();
+    } else if (f.k === 'ring') {
+      ctx.strokeStyle = 'rgba(' + f.col + ',' + (0.8 * (1 - k)) + ')'; ctx.lineWidth = 3 * (1 - k) + 1;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.2 + 0.8 * Math.sqrt(k)), 0, 7); ctx.stroke();
+    } else if (f.k === 'text') {
+      ctx.globalAlpha = Math.min(1, (1 - k) * 2.5) * Math.min(1, k * 8);
+      ctx.font = '800 ' + Math.round(S * (f.size || 0.42)) + 'px "Be Vietnam Pro",sans-serif'; ctx.textAlign = 'center';
+      var yy = f.y - Math.sqrt(k) * S * 0.8;
+      ctx.lineWidth = 4; ctx.strokeStyle = f.dark || '#2a1d05'; ctx.strokeText(f.text, f.x, yy); ctx.fillStyle = f.col || '#f2c14e'; ctx.fillText(f.text, f.x, yy);
+    } else if (f.k === 'hero') {
+      ctx.translate(f.x, f.y);
+      ctx.save(); ctx.rotate(k * 1.5);
+      ctx.fillStyle = 'rgba(242,193,78,' + (0.45 * (1 - k)) + ')';
+      for (var r = 0; r < 12; r++) { ctx.rotate(Math.PI / 6); ctx.beginPath(); ctx.moveTo(0, -S * 0.15); ctx.lineTo(S * 0.08, -S * (0.5 + k * 0.9)); ctx.lineTo(-S * 0.08, -S * (0.5 + k * 0.9)); ctx.fill(); }
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(255,240,180,' + (1 - k) + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, S * (0.4 + k * 0.8), 0, 7); ctx.stroke();
+    } else if (f.k === 'line') {
+      ctx.strokeStyle = 'rgba(239,68,68,' + (0.85 * (1 - k)) + ')'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.lineDashOffset = -k * 60;
+      ctx.beginPath(); ctx.moveTo(f.a[0], f.a[1]); ctx.lineTo(f.b[0], f.b[1]); ctx.stroke();
+    } else if (f.k === 'muzzle') {
+      ctx.fillStyle = 'rgba(255,230,140,' + (1 - k) + ')'; ctx.beginPath(); ctx.arc(f.x, f.y, S * 0.22 * (1 - k * 0.5), 0, 7); ctx.fill();
+    }
+    ctx.restore();
+    return true;
+  });
+}
+
+// ===== hoạt cảnh nước đi =====
+// anim: { disp (bàn tạm để vẽ), kind, actor (chồng quân đang di chuyển), a, b (toạ độ đầu, cuối), t0, dur, imp (lúc trúng 0..1), hit, onHit, done }
+function ease(k) { return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
+function lerp(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
+function stepAnim(t) {
+  var A = anim, k = Math.min(1, (t - A.t0) / A.dur), dist = Math.hypot(A.b[0] - A.a[0], A.b[1] - A.a[1]);
+  if (!A.hit && k >= A.imp) { A.hit = true; A.onHit(); }
+  var pos, lift = 0;
+  if (A.kind === 'move') {
+    pos = lerp(A.a, A.b, ease(k));
+    if (A.air) {
+      lift = Math.sin(k * Math.PI) * Math.min(S * 1.1, dist * 0.35 + S * 0.3);
+      if (Math.random() < .7) part({ k: 'smoke', c: '255,255,255', o: 0.5, x: pos[0], y: pos[1] - lift, vx: 0, vy: 0, life: 0.5, size: S * 0.07 });
+    } else if (A.sea) {
+      if (Math.random() < .6) part({ k: 'wake', x: pos[0], y: pos[1] + S * 0.2, vx: 0, vy: 0, life: 0.7, size: S * 0.3 });
+      lift = Math.sin(k * Math.PI) * S * 0.05;
+    } else lift = Math.abs(Math.sin(k * Math.PI * Math.max(1, Math.round(dist / S)))) * S * 0.12;
+    stack(A.actor, pos[0], pos[1], { lift: lift });
+  } else if (A.kind === 'kam') {
+    // bay lên, chúc mũi lao xuống mục tiêu
+    pos = lerp(A.a, A.b, k < 0.8 ? ease(k / 0.8) : 1);
+    lift = k < 0.55 ? Math.sin(k / 0.55 * Math.PI / 2) * S * 1.1 : S * 1.1 * Math.max(0, 1 - (k - 0.55) / 0.25);
+    if (!A.hit) {
+      stack(A.actor, pos[0], pos[1], { lift: lift });
+      part({ k: 'smoke', c: '90,80,70', o: 0.55, x: pos[0], y: pos[1] - lift, vx: 0, vy: -S * 0.2, life: 0.6, size: S * 0.09 });
+    }
+  } else if (A.kind === 'bomb') {
+    // bay tới, thả bom, quay về
+    var out = k < 0.5, e3 = ease(out ? k / 0.5 : (k - 0.5) / 0.5);
+    pos = out ? lerp(A.a, A.b, e3) : lerp(A.b, A.a, e3);
+    lift = S * 0.9 * Math.sin(Math.min(1, (out ? e3 : 1 - e3) * 1.6) * Math.PI / 2);
+    if (Math.random() < .6) part({ k: 'smoke', c: '255,255,255', o: 0.45, x: pos[0], y: pos[1] - lift, vx: 0, vy: 0, life: 0.45, size: S * 0.06 });
+    if (k > 0.42 && k < A.imp) {
+      var bk = (k - 0.42) / (A.imp - 0.42), by = A.b[1] - S * 0.9 * (1 - bk * bk);
+      ctx.fillStyle = '#1f1f1f'; ctx.beginPath(); ctx.ellipse(A.b[0], by, S * 0.07, S * 0.11, 0, 0, 7); ctx.fill();
+    }
+    stack(A.actor, pos[0], pos[1], { lift: lift });
+  } else if (A.kind === 'shot' && k < A.imp) {
+    var kk = k / A.imp;
+    if (A.proj === 'shell') {
+      // đạn pháo bay vòng cung
+      var p1 = lerp(A.a, A.b, kk), arc = Math.sin(kk * Math.PI) * Math.min(S * 2.2, dist * 0.4 + S * 0.4), gx = p1[0], gy = p1[1] - arc;
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(p1[0], p1[1], S * 0.08, S * 0.04, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(gx, gy, S * 0.09, 0, 7); ctx.fill();
+      ctx.fillStyle = '#5b4a2f'; ctx.beginPath(); ctx.arc(gx, gy, S * 0.06, 0, 7); ctx.fill();
+      part({ k: 'smoke', c: '200,200,200', o: 0.35, x: gx, y: gy, vx: 0, vy: 0, life: 0.4, size: S * 0.05 });
+    } else if (A.proj === 'missile') {
+      // tên lửa tăng tốc, kéo vệt khói
+      var p2 = lerp(A.a, A.b, kk * kk), ang = Math.atan2(A.b[1] - A.a[1], A.b[0] - A.a[0]);
+      ctx.save(); ctx.translate(p2[0], p2[1]); ctx.rotate(ang);
+      ctx.fillStyle = '#e8e8e0'; ctx.fillRect(-S * 0.18, -S * 0.045, S * 0.3, S * 0.09);
+      ctx.fillStyle = '#c81e1e'; ctx.beginPath(); ctx.moveTo(S * 0.12, -S * 0.045); ctx.lineTo(S * 0.2, 0); ctx.lineTo(S * 0.12, S * 0.045); ctx.fill();
+      ctx.fillStyle = 'rgba(255,170,40,.9)'; ctx.beginPath(); ctx.moveTo(-S * 0.18, -S * 0.04); ctx.lineTo(-S * (0.3 + Math.random() * 0.1), 0); ctx.lineTo(-S * 0.18, S * 0.04); ctx.fill();
+      ctx.restore();
+      part({ k: 'smoke', c: '220,220,215', o: 0.55, x: p2[0], y: p2[1], vx: (Math.random() - .5) * S * 0.3, vy: -S * 0.15, life: 0.8, size: S * 0.07 });
+    } else {
+      // đạn bắn thẳng: vệt sáng
+      var head = lerp(A.a, A.b, kk), tail = lerp(A.a, A.b, Math.max(0, kk - 0.35));
+      ctx.strokeStyle = 'rgba(255,236,150,.95)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(tail[0], tail[1]); ctx.lineTo(head[0], head[1]); ctx.stroke();
+    }
+  }
+  if (k >= 1 && !A.ended) { A.ended = true; setTimeout(function () { if (anim === A) { anim = null; A.done(); } }, 0); }
+}
+
+// Diễn một nước đi rồi gọi cb khi xong
+function animateMove(m, pre, actor, cb) {
+  var a = center(m.f), b = center(m.t), dist = Math.hypot(b[0] - a[0], b[1] - a[1]), t = actor.t;
+  if (RM) { // giảm chuyển động: chỉ phát tiếng
+    sfx(m.cap ? (m.kam || m.stay ? 'boom' : 'capture') : 'move');
+    cb(); return;
+  }
+  var disp = JSON.parse(JSON.stringify(pre));
+  var hideActor = function () {
+    var top = disp[m.f]; if (!top) return;
+    if (m.sub) top.c = top.c.filter(function (p) { return p.id !== actor.id; }); else disp[m.f] = null;
+  };
+  var A = { disp: disp, actor: actor, a: a, b: b, t0: now(), hit: false, imp: 1, done: cb };
+  if (m.kam) {
+    hideActor(); A.kind = 'kam'; A.dur = 520 + dist * 1.2; A.imp = 0.82;
+    A.onHit = function () { disp[m.t] = null; boom(b[0], b[1], true); sfx('boom'); };
+    sfx('whoosh');
+  } else if (m.stay && t === 'F') {
+    hideActor(); A.kind = 'bomb'; A.dur = 900 + dist * 2.2; A.imp = 0.6;
+    A.onHit = function () { disp[m.t] = null; boom(b[0], b[1], false); sfx('boom'); };
+    sfx('whoosh');
+  } else if (m.stay) {
+    A.kind = 'shot';
+    A.proj = t === 'A' || t === 'N' ? 'shell' : (t === 'S' ? 'missile' : 'tracer');
+    A.dur = (A.proj === 'tracer' ? 200 + dist * 0.5 : 380 + dist * 1.3) + 350; A.imp = (A.dur - 350) / A.dur;
+    A.onHit = function () { disp[m.t] = null; boom(b[0], b[1], t === 'A' || t === 'N'); sfx('boom'); };
+    fx.push({ k: 'muzzle', x: a[0], y: a[1], t0: now(), dur: 180 });
+    if (t === 'C') fx.push({ k: 'text', text: 'Lộ mặt!', x: a[0], y: a[1] - S * 0.4, t0: now(), dur: 1100, col: '#ffd2c8', dark: '#4a0d06' });
+    sfx('shoot');
+  } else {
+    hideActor(); A.kind = 'move'; A.air = t === 'F'; A.sea = t === 'N';
+    A.dur = Math.min(A.air ? 760 : 560, (A.air ? 330 : 200) + dist * (A.air ? 2.4 : 1.6)); A.imp = m.cap ? 0.97 : 2;
+    A.onHit = function () { disp[m.t] = null; boom(b[0], b[1], false); sfx('capture'); };
+    if (!A.air && !A.sea) dust(a[0], a[1], 5);
+    sfx(A.air ? 'whoosh' : (A.sea ? 'splash' : 'move'));
+    A.done = function () {
+      if (!A.air && !A.sea) dust(b[0], b[1], 6);
+      if (m.join) { fx.push({ k: 'ring', x: b[0], y: b[1], r: S * 0.7, t0: now(), dur: 380, col: '120,240,160' }); sfx('clack'); }
+      cb();
+    };
+  }
+  anim = A; loop();
+}
 
 // ===== chạm bàn cờ =====
 cv.addEventListener('pointerdown', function (ev) {
-  if (!st || busy || anim) return;
-  if (review) { review = false; return; }
+  if (!st || anim) return;
   var r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
   var gx = Math.round((x - M) / S), gyv = Math.round((y - M) / S);
   if (gx < 0 || gx >= W || gyv < 0 || gyv >= H) return;
-  var gy = human === 1 ? gyv : H - 1 - gyv, i = C.idx(gx, gy);
-  if (st.over || st.turn !== human) return;
-  var m = selMoves.filter(function (mm) { return mm.t === i; })[0];
-  if (sel >= 0 && m) { doMove(m); return; }
-  var p = st.b[i];
-  if (p && p.s === human) {
-    if (sel === i) { deselect(); draw(); return; }
-    sel = i; selMoves = legal.filter(function (mm) { return mm.f === i; });
-    var mover = p.t === 'H' && p.inn ? p.inn : p;
-    zonesShown = mover.t === 'F' && !mover.h ? C.airZones(st.b, 1 - human) : null;
-    sfx('select'); showInfo(mover, selMoves.length); draw();
-  } else { deselect(); updateUI(); draw(); }
+  tapSquare(C.idx(gx, human === 1 ? gyv : H - 1 - gyv));
 });
-function deselect() { sel = -1; selMoves = []; zonesShown = null; }
+function tapSquare(i) {
+  var p = st.b[i];
+  var myTurn = !busy && !st.over && st.turn === human;
+  if (myTurn && sel >= 0) {
+    var ms = selMoves.filter(function (m) { return m.t === i; });
+    if (ms.length === 1) { doMove(ms[0]); return; }
+    if (ms.length > 1) { askChoice(ms); return; }
+    if (i === sel) {
+      if (actorList.length > 1) { pickActor(actorList[(actorList.indexOf(actorId) + 1) % actorList.length]); sfx('pick'); return; }
+      deselect(); updateUI(); draw(); return;
+    }
+  }
+  if (p && p.s === human && myTurn) { select(i); sfx('select'); return; }
+  deselect();
+  if (p) showPiece(p, null); else updateUI();
+  draw();
+}
+function select(i) {
+  sel = i;
+  var top = st.b[i];
+  actorList = C.members(top).filter(function (q) { return legal.some(function (m) { return m.f === i && m.a === q.id; }); }).map(function (q) { return q.id; });
+  pickActor(actorList.length ? actorList[0] : top.id);
+}
+function pickActor(id) {
+  actorId = id;
+  selMoves = legal.filter(function (m) { return m.f === sel && m.a === id; });
+  var p = C.byId(st.b, id);
+  zonesShown = p && p.t === 'F' && !p.h ? C.airZones(st.b, 1 - human) : null;
+  showPiece(st.b[sel], p);
+  draw();
+}
+function deselect() { sel = -1; actorId = -1; actorList = []; selMoves = []; zonesShown = null; }
 
-function showInfo(p, nMoves) {
-  var el = $('info'); el.innerHTML = '';
-  el.appendChild(iconCanvas(p.t, p.s, 32)); drawIcons();
-  var d = document.createElement('div');
-  var extra = p.h ? ' <span class="hero">Anh hùng: thêm 1 ô, đi chéo được' + (p.t === 'F' ? ', không sợ phòng không' : '') + '.</span>' : '';
-  var stuck = nMoves === 0 ? ' Quân này chưa đi được.' : '';
-  d.innerHTML = '<b>' + TY[p.t].name + '</b>: ' + DESC[p.t] + extra + stuck;
-  el.appendChild(d);
+// bảng thông tin quân đang chọn (actor: quân trong chồng đang chọn để đi)
+function showPiece(top, actor) {
+  var el = $('info'), p = actor || top;
+  el.innerHTML = ''; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  el.appendChild(iconCanvas(p.t, p.s, 34));
+  var d = document.createElement('div'); d.className = 'txt';
+  var mine = p.s === human;
+  var html = '<b>' + TY[p.t].name + (mine ? '' : ' (địch)') + '</b>' + (p.h ? ' <span class="hero">★</span>' : '') + ': ' + DESC[p.t];
+  if (p.h) html += ' <span class="hero">Anh hùng: thêm 1 ô, đi chéo được' + (p.t === 'F' ? ', không sợ phòng không' : '') + '.</span>';
+  if (top.c.length) html += ' Chồng quân: ' + C.members(top).map(function (q) { return TY[q.t].name; }).join(', ') + '.';
+  if (actor && mine && !st.over) {
+    if (st.combo && st.combo.ids.indexOf(p.id) < 0) html += ' <span class="warn">Quân này đã đánh trong lượt này.</span>';
+    else if (!selMoves.length) html += ' <span class="warn">Quân này chưa đi được.</span>';
+  }
+  d.innerHTML = html;
+  if (actor && mine && top.c.length) {
+    var ch = document.createElement('div'); ch.className = 'chips';
+    C.members(top).forEach(function (q) {
+      var b = document.createElement('button'); b.appendChild(iconCanvas(q.t, q.s, 20));
+      b.appendChild(document.createTextNode(TY[q.t].name));
+      if (q.id === actorId) b.classList.add('on');
+      b.disabled = actorList.indexOf(q.id) < 0;
+      b.onclick = function () { if (busy || anim) return; pickActor(q.id); sfx('pick'); };
+      ch.appendChild(b);
+    });
+    d.appendChild(ch);
+  }
+  el.appendChild(d); drawIcons();
+}
+
+// hỏi khi một ô có nhiều cách đánh
+function optLabel(m) {
+  var a = C.actorOf(st, m), tg = st.b[m.t];
+  if (m.kam) return ['✸', 'Lao vào trận địa phòng không', 'Máy bay và quân địch cùng mất.'];
+  if (m.stay && a.t === 'F') return ['💣', 'Ném bom rồi bay về', 'Diệt quân địch, máy bay quay về chỗ cũ.'];
+  if (m.stay) return ['◎', 'Bắn tại chỗ', 'Diệt quân địch, quân bắn đứng yên.'];
+  if (m.cap) return ['⚔', a.t === 'F' ? 'Đánh rồi đậu lại' : 'Ăn và chiếm ô', 'Diệt quân địch rồi đứng vào ô đó.'];
+  if (m.join === 'in') return ['⬆', 'Lên ' + TY[tg.t].name, 'Hết lượt sau nước này.'];
+  if (m.join === 'up') return ['⬇', 'Đón ' + C.members(tg).map(function (q) { return TY[q.t].name; }).join(', '), 'Hết lượt sau nước này.'];
+  return ['•', 'Đi tới ô này', ''];
+}
+function askChoice(ms) {
+  var list = $('choiceList'); list.innerHTML = '';
+  ms.forEach(function (m) {
+    var L = optLabel(m), b = document.createElement('button');
+    b.innerHTML = '<i>' + L[0] + '</i><span>' + L[1] + (L[2] ? '<small>' + L[2] + '</small>' : '') + '</span>';
+    b.onclick = function () { closeOv('ovChoice'); doMove(m); };
+    list.appendChild(b);
+  });
+  openOv('ovChoice'); sfx('tap');
 }
 
 // ===== đi quân =====
 function doMove(m) {
-  var from = center(m.f), to = center(m.t);
-  var piece = st.b[m.f], mover = piece.t === 'H' ? piece.inn : piece;
-  var moverCopy = { t: mover.t, s: mover.s, h: mover.h, inn: null };
-  var info = C.play(st, m);
-  lastMove = { f: m.f, t: m.t }; deselect();
-  var now = performance.now();
-  if (m.stay) {
-    fx.push({ k: 'tracer', x1: from[0], y1: from[1], x2: to[0], y2: to[1], t0: now, dur: 380 });
-    fx.push({ k: 'boom', x: to[0], y: to[1], t0: now + 160, dur: 600, seed: Math.random() * 6 });
-    sfx('shoot'); setTimeout(function () { sfx('boom'); }, 160);
-    after(560);
-  } else {
-    anim = { p: moverCopy, x1: from[0], y1: from[1], x2: to[0], y2: to[1], t0: now, dur: 260, hide: m.kam ? -1 : m.t, fly: mover.t === 'F' };
-    if (m.hq) anim.hide = -2;
-    sfx(mover.t === 'F' ? 'whoosh' : 'move');
-    if (m.cap) {
-      fx.push({ k: 'boom', x: to[0], y: to[1], t0: now + 240, dur: 600, seed: Math.random() * 6 });
-      setTimeout(function () { sfx(m.kam ? 'boom' : 'capture'); }, 240);
-    }
-    setTimeout(function () { anim = null; draw(); }, 270);
-    after(m.cap ? 600 : 300);
-  }
-  if (info.heroes.length) {
-    setTimeout(function () {
-      info.heroes.forEach(function (i) { var c = center(i); fx.push({ k: 'text', text: 'Anh hùng!', x: c[0], y: c[1] - S * 0.4, t0: performance.now(), dur: 1200 }); });
-      sfx('level'); draw();
-    }, 320);
-  }
-  legal = st.over ? [] : C.legalMoves(st);
-  updateCheck();
-  if (info.check && !st.over) setTimeout(function () { banner('Chiếu Tư lệnh!'); sfx('warn'); }, 300);
-  updateUI(); saveGame(); draw();
-}
-function after(ms) {
+  if (busy || anim || !st || st.over) return;
+  var myGame = gameId, side = st.turn;
   busy = true;
-  setTimeout(function () {
-    busy = false;
-    if (st.over) { endGame(); return; }
-    if (st.turn !== human) aiTurn(); else updateUI();
-  }, ms);
+  var pre = JSON.parse(JSON.stringify(st.b));
+  var act = m.pass ? null : JSON.parse(JSON.stringify(C.actorOf(st, m)));
+  if (act && m.sub) act.c = [];
+  var info = C.play(st, m);
+  if (!m.pass) lastMove = { f: m.f, t: m.t, stay: !!m.stay };
+  deselect(); closeOv('ovChoice');
+  legal = st.over ? [] : C.legalMoves(st);
+  saveGame(); updateUI();
+  var after = function () {
+    if (myGame !== gameId) return;
+    afterEffects(info, side);
+    updateCheck(); updateUI(); draw();
+    var wait = RM ? 60 : (info.check || info.heroes.length ? 650 : 120);
+    setTimeout(function () {
+      if (myGame !== gameId) return;
+      busy = false;
+      if (st.over) { endGame(); return; }
+      if (st.turn !== human) aiTurn();
+      else { updateUI(); autoCombo(); }
+    }, wait);
+  };
+  if (m.pass) {
+    banner(side === human ? 'Kết thúc lượt' : 'Máy kết thúc lượt', 'calm'); sfx('tap');
+    setTimeout(after, 250); return;
+  }
+  animateMove(m, pre, act, after);
 }
-function updateCheck() { checkSq = (!st.over && C.inCheck(st, st.turn)) ? C.commanderAt(st.b, st.turn) : -1; }
-function banner(t, gold) { var b = $('banner'); b.textContent = t; b.classList.toggle('gold', !!gold); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
+function afterEffects(info, side) {
+  var t0 = now();
+  if (info.victims.length) {
+    var tr = side === human ? $('trayTop') : $('trayBot');
+    tr.classList.remove('pop'); void tr.offsetWidth; tr.classList.add('pop');
+    if (lastMove && info.victims.some(function (v) { return v.h; })) {
+      var lm = center(lastMove.t);
+      fx.push({ k: 'text', text: '+10 anh hùng', x: lm[0], y: lm[1] - S * 0.2, t0: t0 + 200, dur: 1000, size: 0.32 });
+    }
+  }
+  info.heroes.forEach(function (id) {
+    var w0 = C.whereId(st.b, id); if (w0 < 0) return;
+    var c = center(w0);
+    fx.push({ k: 'hero', x: c[0], y: c[1], t0: t0, dur: 900 });
+    fx.push({ k: 'text', text: 'Anh hùng!', x: c[0], y: c[1] - S * 0.45, t0: t0 + 100, dur: 1300 });
+  });
+  if (info.heroes.length) sfx('level');
+  if (info.check && !st.over) {
+    var foe = 1 - side, csq = C.commanderAt(st.b, foe);
+    if (csq >= 0) C.attackers(st, foe).forEach(function (id) {
+      var w1 = C.whereId(st.b, id); if (w1 >= 0) fx.push({ k: 'line', a: center(w1), b: center(csq), t0: t0, dur: 1300 });
+    });
+    banner(foe === human ? 'Tư lệnh bị chiếu!' : 'Chiếu Tư lệnh!'); sfx('warn');
+  }
+  loop();
+}
+function autoCombo() {
+  // trong lượt tổ hợp: chọn sẵn chồng quân còn đánh tiếp
+  if (!st || st.over || st.turn !== human || !st.combo) return;
+  for (var k = 0; k < st.combo.ids.length; k++) {
+    var w0 = C.whereId(st.b, st.combo.ids[k]);
+    if (w0 >= 0 && legal.some(function (m) { return m.f === w0 && !m.pass; })) { select(w0); return; }
+  }
+}
+function updateCheck() {
+  checkSqs = [];
+  if (st.over) return;
+  for (var s = 0; s < 2; s++) if (C.inCheck(st, s)) { var c = C.commanderAt(st.b, s); if (c >= 0) checkSqs.push(c); }
+}
+function banner(t, kind) {
+  var b = $('banner'); b.textContent = t; b.classList.toggle('gold', kind === 'gold'); b.classList.toggle('calm', kind === 'calm');
+  b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+}
 
 // ===== máy chơi (chạy trong Worker nếu được, không thì chạy thẳng) =====
-var worker = null, workerOk = false, pending = null;
+var CORE_V = '20261214b';
+var worker = null, pending = null;
 try {
-  var coreUrl = new URL('cotulenh/cotulenh-core.js?v=20261214a', location.href).href;
-  var src = "importScripts(" + JSON.stringify(coreUrl) + ");onmessage=function(e){var d=e.data,st=CTL.newGame(d.mode);st.b=d.b;st.turn=d.turn;st.quiet=d.quiet;st.ply=d.ply;st.lost=d.lost;var m=CTL.think(st,d.level);postMessage(m?{f:m.f,t:m.t,stay:m.stay||0}:null);};";
+  var coreUrl = new URL('cotulenh/cotulenh-core.js?v=' + CORE_V, location.href).href;
+  var src = "importScripts(" + JSON.stringify(coreUrl) + ");onmessage=function(e){var d=e.data,st=CTL.newGame(d.mode);" +
+    "st.b=d.b;st.turn=d.turn;st.quiet=d.quiet;st.ply=d.ply;st.lost=d.lost;st.pts=d.pts;st.combo=d.combo;" +
+    "var m=CTL.think(st,d.level);postMessage(m?{f:m.f,t:m.t,a:m.a,sub:m.sub,cap:m.cap,stay:m.stay,kam:m.kam,join:m.join,pass:m.pass}:null);};";
   worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
-  worker.onmessage = function (e) { workerOk = true; if (pending) { var cb = pending; pending = null; cb(e.data); } };
-  worker.onerror = function () { worker = null; if (pending) { var cb = pending; pending = null; cb(thinkHere()); } };
+  worker.onmessage = function (e) { if (pending) { var cb = pending; pending = null; cb(e.data); } };
+  worker.onerror = function () { worker = null; if (pending) { var cb = pending; pending = null; cb(C.think(st, level)); } };
 } catch (e) { worker = null; }
-function thinkHere() { var m = C.think(st, level); return m ? { f: m.f, t: m.t, stay: m.stay || 0 } : null; }
 function aiTurn() {
+  if (!st || st.over || st.turn === human) return;
   busy = true; updateUI();
-  var t0 = Date.now(), myGame = st;
+  var t0 = Date.now(), myGame = gameId;
   var done = function (r) {
-    if (st !== myGame) return;
-    var wait = Math.max(0, 450 - (Date.now() - t0));
+    if (myGame !== gameId) return;
+    var wait = Math.max(0, (st.combo ? 380 : 520) - (Date.now() - t0));
     setTimeout(function () {
-      if (st !== myGame) return;
+      if (myGame !== gameId) return;
       busy = false;
-      var m = r && legal.filter(function (x) { return x.f === r.f && x.t === r.t && (x.stay || 0) === r.stay; })[0];
+      var m = r && legal.filter(function (x) { return C.sameMove(x, r); })[0];
       if (!m) m = legal[0];
-      if (m) doMove(m); else { checkEndNow(); }
+      if (m) doMove(m); else if (st.over) endGame();
     }, wait);
   };
   if (worker) {
     pending = done;
-    worker.postMessage({ b: st.b, turn: st.turn, quiet: st.quiet, ply: st.ply, mode: st.mode, lost: st.lost, level: level });
-  } else setTimeout(function () { done(thinkHere()); }, 30);
+    worker.postMessage({ b: st.b, turn: st.turn, quiet: st.quiet, ply: st.ply, mode: st.mode, lost: st.lost, pts: st.pts, combo: st.combo, level: level });
+  } else setTimeout(function () { done(C.think(st, level)); }, 30);
 }
-function checkEndNow() { if (st.over) endGame(); }
 
 // ===== giao diện =====
 function updateUI() {
   var t = $('turn'), dot = t.querySelector('i'), sp = t.querySelector('span');
   dot.style.background = st.turn ? 'var(--red)' : 'var(--blue)';
+  var meChecked = !st.over && st.turn === human && checkSqs.indexOf(C.commanderAt(st.b, human)) >= 0;
   t.classList.toggle('think', busy && st.turn !== human && !st.over);
+  t.classList.toggle('alert', meChecked);
   if (st.over) sp.textContent = 'Ván đã xong';
-  else if (st.turn === human) sp.textContent = checkSq >= 0 ? 'Tư lệnh bị chiếu!' : 'Lượt của bạn';
-  else sp.textContent = 'Máy đang nghĩ';
-  $('btnUndo').disabled = busy || st.hist.length < 1 || st.turn !== human && !st.over;
-  if (sel < 0) {
-    var el = $('info');
-    el.innerHTML = st.turn === human && !st.over ? 'Chạm vào một quân của bạn để xem nước đi.' : (st.over ? 'Ván đã kết thúc.' : 'Máy đang chọn nước đi.');
+  else if (st.turn === human) sp.textContent = meChecked ? 'Tư lệnh bị chiếu!' : (st.combo ? 'Đánh tiếp trong chồng quân' : 'Lượt của bạn');
+  else sp.textContent = st.combo ? 'Máy đánh tiếp' : 'Máy đang nghĩ';
+  $('btnUndo').disabled = busy || !st.hist.length || (st.turn !== human && !st.over);
+  var comboOn = !!st.combo && st.turn === human && !st.over && !busy;
+  $('combo').classList.toggle('on', comboOn);
+  if (comboOn) {
+    var names = st.combo.ids.map(function (id) { var p = C.byId(st.b, id); return p ? TY[p.t].name : ''; }).filter(Boolean);
+    $('comboTxt').textContent = 'Lượt tổ hợp: ' + names.join(', ') + ' còn đánh được.';
   }
-  lostRow($('lostFoe'), 1 - human, 'Bạn đã hạ:');
-  lostRow($('lostMe'), human, 'Máy đã hạ:');
+  if (sel < 0) {
+    $('info').innerHTML = '<div class="txt">' + (st.over ? 'Ván đã kết thúc.' : (st.turn === human
+      ? (st.combo ? 'Quân viền vàng còn đánh được trong lượt này. Bấm Kết thúc lượt nếu muốn dừng.' : 'Chạm vào một quân của bạn để xem nước đi.')
+      : 'Máy đang chọn nước đi.')) + '</div>';
+  }
+  tray($('trayTop'), 1 - human, 'Bạn đã hạ');
+  tray($('trayBot'), human, 'Máy đã hạ');
 }
-function lostRow(el, s, label) { // s: phe có quân bị hạ
-  var L = st.lost[s];
-  el.innerHTML = '<b>' + label + '</b>';
-  var any = false;
-  ORDER.forEach(function (t) { for (var k = 0; k < (L[t] || 0); k++) { el.appendChild(iconCanvas(t, s, 20)); any = true; } });
-  if (!any) el.insertAdjacentHTML('beforeend', '<span>chưa có</span>');
+function tray(el, s, label) { // s: phe có quân bị hạ
+  var L = st.lost[s], any = false;
+  el.innerHTML = '';
+  var b = document.createElement('b'); b.textContent = label + ':'; el.appendChild(b);
+  var ic = document.createElement('span'); ic.className = 'ic';
+  ORDER.forEach(function (t) {
+    var n = L[t] || 0; if (!n) return; any = true;
+    var w = document.createElement('span'); w.appendChild(iconCanvas(t, s, 20));
+    if (n > 1) w.appendChild(document.createTextNode('×' + n));
+    ic.appendChild(w);
+  });
+  if (!any) ic.appendChild(document.createTextNode('chưa có'));
+  el.appendChild(ic);
+  var pt = document.createElement('span'); pt.className = 'pts'; pt.textContent = st.pts[1 - s] + ' điểm'; el.appendChild(pt);
   drawIcons();
 }
 
-var WHY = { tl: 'Bắt được Tư lệnh', het: 'Tư lệnh hết đường thoát', hai: 'Diệt cả hai tàu chiến', khong: 'Bắn rơi cả hai máy bay', bo: 'Thắng trận trên bộ', hoa: '120 nước liền không ai ăn quân' };
+var WHY = { tl: 'Bắt được Tư lệnh', het: 'Hết nước đi hợp lệ', hai: 'Diệt cả hai tàu chiến', khong: 'Bắn rơi cả hai máy bay', bo: 'Thắng trận trên bộ', hoa: '120 nước liền không ai ăn quân' };
 function endGame() {
   var o = st.over, win = o.win === human, draw0 = o.win === -1;
+  deselect(); updateCheck();
   if (!draw0) { (win ? stats.w : stats.l)[level]++; try { localStorage.setItem('ctl_stats', JSON.stringify(stats)); } catch (e) {} }
   $('endTitle').textContent = draw0 ? 'Hoà' : (win ? 'Chiến thắng!' : 'Thất bại');
   $('endWhy').textContent = WHY[o.why] || '';
+  $('endPanel').classList.toggle('lose', !win);
+  $('endScore').innerHTML = '<div>Bạn<b>' + st.pts[human] + '</b></div><div>Máy<b>' + st.pts[1 - human] + '</b></div>';
   $('endStats').textContent = 'Thắng–thua: ' + showStats();
-  saveGame(); refreshResume(); updateCheck(); updateUI(); draw();
+  saveGame(); refreshResume(); updateUI(); draw();
   sfx(draw0 ? 'ok' : (win ? 'win' : 'lose'));
-  if (win) banner('Chiến thắng!', true);
-  setTimeout(function () { $('ovEnd').classList.add('on'); }, 900);
+  banner(draw0 ? 'Hoà' : (win ? 'Chiến thắng!' : 'Thất bại'), win ? 'gold' : 'calm');
+  var myGame = gameId;
+  setTimeout(function () { if (myGame === gameId && st.over) { openOv('ovEnd'); if (win) confetti(); } }, 1100);
 }
+function confetti() {
+  if (RM) return;
+  var box = document.createElement('div'); box.className = 'confetti';
+  var cols = ['#f2c14e', '#3b82f6', '#ef4444', '#4ade80', '#fff'];
+  for (var k = 0; k < 40; k++) {
+    var i = document.createElement('i');
+    i.style.left = (Math.random() * 100) + '%'; i.style.background = cols[k % cols.length];
+    i.style.animationDuration = (1.8 + Math.random() * 1.6) + 's'; i.style.animationDelay = (Math.random() * 0.6) + 's';
+    box.appendChild(i);
+  }
+  document.body.appendChild(box);
+  setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 4200);
+}
+function openOv(id) { $(id).classList.add('on'); }
+function closeOv(id) { $(id).classList.remove('on'); }
 
 // ===== nút =====
 $('btnStart').onclick = function () { startGame(null); };
 $('btnResume').onclick = function () { var s = loadSave(); if (s) startGame(s); };
-$('btnNew').onclick = function () { if (busy && st && st.turn !== human) pending = null; startGame(null); };
-$('btnAgain').onclick = function () { $('ovEnd').classList.remove('on'); startGame(null); };
-$('btnReview').onclick = function () { $('ovEnd').classList.remove('on'); review = true; };
-$('btnMenu').onclick = function () { pending = null; busy = false; deselect(); refreshResume(); showStats(); show('menu'); };
-$('btnUndo').onclick = function () {
-  if (busy) return;
-  if (st.over) { $('ovEnd').classList.remove('on'); }
-  // lùi về lượt gần nhất của người chơi
-  var n = 0;
-  while (st.hist.length && (n === 0 || st.turn !== human)) { C.undo(st); n++; }
-  st.over = null; deselect(); lastMove = null; legal = C.legalMoves(st); updateCheck(); updateUI(); saveGame(); refreshResume(); sfx('undo'); draw();
+$('btnNew').onclick = function () { pending = null; startGame(null); };
+$('btnAgain').onclick = function () { closeOv('ovEnd'); startGame(null); };
+$('btnReview').onclick = function () { closeOv('ovEnd'); };
+$('btnMenu').onclick = function () { gameId++; pending = null; busy = false; anim = null; deselect(); refreshResume(); showStats(); show('menu'); };
+$('btnPass').onclick = function () {
+  if (busy || anim || !st.combo || st.turn !== human) return;
+  var m = legal.filter(function (x) { return x.pass; })[0];
+  if (m) doMove(m);
 };
-function openRules() { $('ovRules').classList.add('on'); drawIcons(); sfx('tap'); }
+$('btnChoiceX').onclick = function () { closeOv('ovChoice'); sfx('tap'); };
+$('btnUndo').onclick = function () {
+  if (busy || anim) return;
+  closeOv('ovEnd');
+  // lùi về đầu lượt gần nhất của người chơi
+  var n = 0;
+  while (st.hist.length && (n === 0 || st.turn !== human || st.combo)) { C.undo(st); n++; }
+  gameId++; deselect(); lastMove = null; fx = []; parts = [];
+  legal = C.legalMoves(st); updateCheck(); updateUI(); saveGame(); refreshResume(); sfx('undo'); draw();
+  if (st.turn !== human) aiTurn(); else autoCombo();
+};
+function openRules() { openOv('ovRules'); drawIcons(); sfx('tap'); }
 $('btnRules1').onclick = openRules; $('btnRules2').onclick = openRules;
 document.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = function () { b.closest('.ov').classList.remove('on'); }; });
-$('ovRules').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('on'); });
+['ovRules', 'ovChoice'].forEach(function (id) { $(id).addEventListener('click', function (e) { if (e.target === this) this.classList.remove('on'); }); });
 })();
 </script>
 <script src="../shared/js/home-btn.js?v=20261201a" defer data-pos="tl" data-shape="round" data-color="#232d1fe6" data-ink="#c9b27a"></script>
+<script src="../shared/js/activity.js?v=20261103ban" defer></script>
 </body>
 </html>
