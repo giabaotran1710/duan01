@@ -9,7 +9,11 @@
  * (ví dụ {"on":false} hoặc {"from":"02:00","to":"03:30","message":"..."}).
  * Mỗi lần đọc (kể cả đọc lại) đều thêm ?t= để ép ra một URL mới và dùng cache:'no-store', vì Safari/iOS có lỗi
  * hay trả thẳng bản đã lưu trong bộ nhớ đệm cho cùng một URL bất kể tuỳ chọn cache — nếu không ép, bật "on": true
- * giữa chừng có thể không bao giờ tới được các máy iPhone/iPad đang mở sẵn trang. File rất nhỏ nên không đáng kể. */
+ * giữa chừng có thể không bao giờ tới được các máy iPhone/iPad đang mở sẵn trang. File rất nhỏ nên không đáng kể.
+ * Bảng bảo trì của admin (trang chủ → nút cờ lê → tab Bảo trì) ghi vào Firebase /maint/s/{id} = { on, from?, to?, t }.
+ * Game nào đã có dòng ở đó thì dòng đó quyết định (bật / tắt / hẹn giờ từ from đến to, giờ máy chủ); game chưa từng
+ * chỉnh trên bảng thì vẫn theo maintenance.json như cũ. Khoá "all" và bảo trì định kỳ 00:00 - 00:10 vẫn áp cho mọi game.
+ * Đọc Firebase lỗi (mất mạng, chưa dán luật mới) => giữ trạng thái đang có, lần đầu thì chỉ theo maintenance.json. */
 (function () {
   'use strict';
   var DEFAULT_MSG = 'Trò chơi đang được bảo trì. Vui lòng trở lại sau.';
@@ -27,6 +31,8 @@
   var serverSkew = 0;                                 // giờ máy chủ - giờ máy chơi (ms), lấy từ header Date
   var FETCH_TIMEOUT_MS = 8000;
   var jsonUrl = new URL('../../maintenance.json', src).href;
+  var FB_URL = (window.SCORE_FIREBASE_URL || 'https://giabao-f4854-default-rtdb.firebaseio.com').replace(/\/+$/, '');
+  var panel = {};                                     // trạng thái đặt từ bảng bảo trì của admin (Firebase /maint/s)
   // Giữ bản gốc của hàm hẹn giờ: khi bảo trì, game bị chặn setTimeout/rAF nhưng việc kiểm tra lại vẫn phải chạy.
   var nSetTimeout = window.setTimeout.bind(window);
   var nClearTimeout = window.clearTimeout.bind(window);
@@ -49,19 +55,50 @@
   function entry(id) {
     return cfg && cfg.games && id && cfg.games[id] ? cfg.games[id] : null;
   }
+  function serverNow() { return Date.now() + serverSkew; }
+  function panelEntry(id) {
+    var p = id && Object.prototype.hasOwnProperty.call(panel, id) ? panel[id] : null;
+    return p && typeof p === 'object' ? p : null;
+  }
+  // Dòng của bảng bảo trì đang có hiệu lực? on:true không giờ = bảo trì luôn; có from/to = chỉ trong khoảng đó.
+  function panelActive(p) {
+    if (!p || p.on !== true) return false;
+    var t = serverNow();
+    if (typeof p.from === 'number' && t < p.from) return false;
+    if (typeof p.to === 'number' && t >= p.to) return false;
+    return true;
+  }
+  function allOn() { return !!(cfg && cfg.all && cfg.all.on === true); }
   function isOff(id) {
-    if (scheduled()) return true;
-    if (!cfg) return false;
-    if (cfg.all && cfg.all.on === true) return true;
+    if (scheduled() || allOn()) return true;
+    var p = panelEntry(id);
+    if (p) return panelActive(p);
     var e = entry(id);
     return !!(e && e.on === true);
   }
+  // Giờ Việt Nam dạng "22:30", thêm "ngày 15/12" nếu không phải hôm nay
+  function vnTime(ms) {
+    var d = new Date(ms + VN_OFFSET_MS), n = new Date(serverNow() + VN_OFFSET_MS);
+    var hm = ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2);
+    var same = d.getUTCFullYear() === n.getUTCFullYear() && d.getUTCMonth() === n.getUTCMonth() && d.getUTCDate() === n.getUTCDate();
+    return same ? hm : hm + ' ngày ' + d.getUTCDate() + '/' + (d.getUTCMonth() + 1);
+  }
   function message(id) {
-    var e = entry(id);
-    if (e && e.on === true && e.message) return String(e.message);
-    if (cfg && cfg.all && cfg.all.on === true && cfg.all.message) return String(cfg.all.message);
+    var p = panelEntry(id), e = entry(id);
+    if (panelActive(p)) {
+      if (typeof p.to === 'number') return 'Trò chơi đang được bảo trì đến ' + vnTime(p.to) + '. Vui lòng trở lại sau.';
+      return String((e && e.message) || DEFAULT_MSG);
+    }
+    if (!p && e && e.on === true && e.message) return String(e.message);
+    if (allOn() && cfg.all.message) return String(cfg.all.message);
     if (scheduled()) return String((cfg && cfg.schedule && cfg.schedule.message) || SCHED_MSG);
     return DEFAULT_MSG;
+  }
+  // Trạng thái chi tiết cho bảng bảo trì: vì sao game đang dừng (hoặc sắp dừng)
+  function state(id) {
+    var p = panelEntry(id), e = entry(id);
+    var by = scheduled() ? 'daily' : allOn() ? 'all' : p ? (panelActive(p) ? 'panel' : null) : (e && e.on === true ? 'json' : null);
+    return { off: !!by, by: by, panel: p, json: !!(e && e.on === true) };
   }
 
   // Đọc maintenance.json. Luôn thêm ?t= (kể cả các lần đọc lại) và cache:'no-store': Safari/iOS có lỗi lâu năm
@@ -69,30 +106,46 @@
   // không đổi URL thì trên iPhone/iPad có thể không bao giờ biết maintenance.json vừa được bật — game vẫn chơi
   // được dù đã bật bảo trì. Thêm ?t= ép mỗi lần đọc lại thành một URL khác nên luôn phải hỏi lại máy chủ.
   // Có giới hạn thời gian để một yêu cầu bị treo không làm dừng việc theo dõi. Lỗi thì giữ nguyên trạng thái đang có.
-  function load() {
+  function getJson(url, withDate) {
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = ctl ? nSetTimeout(function () { ctl.abort(); }, FETCH_TIMEOUT_MS) : 0;
     var opts = { cache: 'no-store' };
     if (ctl) opts.signal = ctl.signal;
-    return fetch(jsonUrl + '?t=' + Date.now(), opts)
+    return fetch(url + '?t=' + Date.now(), opts)
       .then(function (r) {
         if (!r.ok) throw new Error('http ' + r.status);
-        var dt = Date.parse(r.headers.get('Date') || '');   // giờ máy chủ, không tin đồng hồ máy chơi
-        if (dt) serverSkew = dt - Date.now();
+        if (withDate) {
+          var dt = Date.parse(r.headers.get('Date') || '');   // giờ máy chủ, không tin đồng hồ máy chơi
+          if (dt) serverSkew = dt - Date.now();
+        }
         return r.json();
       })
-      .then(function (j) { if (j && typeof j === 'object') cfg = j; })
-      .then(function () { nClearTimeout(timer); }, function (e) { nClearTimeout(timer); throw e; });
+      .then(function (j) { nClearTimeout(timer); return j; }, function (e) { nClearTimeout(timer); throw e; });
+  }
+  // Đọc cùng lúc maintenance.json và bảng bảo trì trên Firebase. Chỉ lỗi maintenance.json mới làm load() báo lỗi
+  // (giữ cách cũ); lỗi Firebase thì giữ nguyên trạng thái bảng đang có.
+  // Trong game chỉ đọc dòng của chính game đó (vài chục byte), trang chủ đọc cả bảng.
+  function loadPanel() {
+    var url = FB_URL + '/maint/s' + (gameId ? '/' + encodeURIComponent(gameId) : '') + '.json';
+    return getJson(url, false).then(function (j) {
+      var o = j && typeof j === 'object' ? j : null, p = {};
+      if (gameId) { if (o) p[gameId] = o; } else if (o) p = o;
+      panel = p;
+    }, function () {});
+  }
+  function load() {
+    var p = loadPanel();
+    var j = getJson(jsonUrl, true).then(function (x) { if (x && typeof x === 'object') cfg = x; });
+    return Promise.all([j.catch(function () {}), p]).then(function () { return j; });
   }
   var ready = load().catch(function () { cfg = null; });   // lần đầu lỗi => chơi bình thường
 
   // Danh sách game đang bảo trì (để biết trạng thái có đổi hay không)
+  // (gồm cả các game hẹn giờ vừa tới giờ bắt đầu / kết thúc, vì mỗi lần kiểm tra lại đều tính theo giờ hiện tại)
   function offSig() {
-    if (scheduled()) return '*';
-    if (!cfg) return '';
-    if (cfg.all && cfg.all.on === true) return '*';
-    var g = cfg.games || {};
-    return Object.keys(g).filter(function (k) { return g[k] && g[k].on === true; }).sort().join(',');
+    if (scheduled() || allOn()) return '*';
+    var ids = Object.keys(panel).concat(Object.keys((cfg && cfg.games) || {}));
+    return ids.filter(function (k, i) { return ids.indexOf(k) === i && isOff(k); }).sort().join(',');
   }
 
   // ---- Kiểm tra lại định kỳ ----
@@ -125,14 +178,22 @@
     message: message,
     pollMs: POLL_MS,
     onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); },   // gọi lại khi danh sách bảo trì đổi
-    check: check
+    check: check,
+    // cho bảng bảo trì của admin (shared/js/activity.js)
+    state: state,
+    serverNow: serverNow,
+    jsonGames: function () { return (cfg && cfg.games) || {}; },
+    setPanel: function (p) {   // vừa ghi xong lên Firebase: cập nhật ngay, không chờ lần đọc lại
+      panel = p && typeof p === 'object' ? p : {};
+      var s = offSig();
+      if (s !== lastSig) { lastSig = s; notify(); }
+    }
   };
 
   // ---- Cấm tài khoản ----
   // Quản trị viên đặt lệnh cấm ở Firebase: /bans/{uid}/b = { on, n, t }. Người bị cấm không vào được mọi trò chơi (và
   // scores.js không cho đổi tên). Kết quả được nhớ trong localStorage (lb_banned) để chặn ngay cả khi mất mạng; chỉ khi
   // máy chủ trả lời "không bị cấm" thì mới gỡ. Lỗi mạng => giữ nguyên trạng thái đang có.
-  var FB_URL = (window.SCORE_FIREBASE_URL || 'https://giabao-f4854-default-rtdb.firebaseio.com').replace(/\/+$/, '');
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   var banShown = false, banHost = null;
