@@ -8,7 +8,7 @@
 <script src="../shared/js/bgm.js?v=20261115"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d1430">
-<title>Lối ra</title>
+<title>Rời bãi đỗ xe</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap">
 <style>
@@ -57,7 +57,7 @@ body[data-th="mua"] #lane{background:linear-gradient(115deg,transparent 30%,#9fc
 
 /* ===== MENU ===== */
 #menu{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3.2vh,26px)}
-.neon{font:400 clamp(54px,17vw,92px)/1 var(--sign);letter-spacing:.04em;color:#eafff5;margin:0;text-align:center;
+.neon{font:400 clamp(42px,13vw,74px)/1.08 var(--sign);letter-spacing:.04em;color:#eafff5;margin:0;text-align:center;
  text-shadow:0 0 4px #fff,0 0 12px var(--neon),0 0 28px var(--neon),0 0 52px #1fd38a;animation:neonOn 1.6s steps(1) both}
 .neon b{font-weight:400;color:#ffe9e7;text-shadow:0 0 4px #fff,0 0 12px var(--hero),0 0 30px var(--hero),0 0 52px #c4180e;animation:flick 7s 2s infinite}
 @keyframes neonOn{0%{opacity:.1}8%{opacity:1}12%{opacity:.2}20%{opacity:1}24%{opacity:.4}30%,100%{opacity:1}}
@@ -215,6 +215,8 @@ body[data-th="mua"] #lane{background:linear-gradient(115deg,transparent 30%,#9fc
 .lamp.lit span{color:#fff}
 .l-red{--lc:#ff3b30;--lc2:#ff8a80}.l-amb{--lc:#ffa400;--lc2:#ffd780}.l-grn{--lc:#16d97a;--lc2:#8dffc4}
 .lamp:disabled{cursor:default}.lamp:disabled .lens{opacity:.25}
+.l-grn:disabled .lens{opacity:.9;background:radial-gradient(circle at 40% 35%,#5a6072,#2c3140 60%,#000 130%);box-shadow:inset 0 0 0 3px #0006}
+.l-grn:disabled .lens svg{stroke:#8a90a3;filter:none}.l-grn:disabled span{color:#5f6578}
 
 /* cột đồng hồ đỗ xe */
 #meter{position:relative;width:86px;display:flex;flex-direction:column;align-items:center;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
@@ -310,7 +312,7 @@ body[data-th="mua"] #lane{background:linear-gradient(115deg,transparent 30%,#9fc
 
 <!-- MENU -->
 <section id="menu" class="scr">
-  <h1 class="neon">LỐI <b>RA</b></h1>
+  <h1 class="neon">RỜI BÃI<br><b>ĐỖ XE</b></h1>
   <p class="tag">Đẩy xe dọc theo làn, mở đường rồi chạm xe đỏ cho nó lao khỏi bãi.</p>
   <div id="gateArt" aria-hidden="true"></div>
   <div class="mbtns">
@@ -339,7 +341,7 @@ body[data-th="mua"] #lane{background:linear-gradient(115deg,transparent 30%,#9fc
       <div id="lane"><svg id="paint" aria-hidden="true"></svg></div>
       <div id="exit"></div>
       <div id="gate"><div class="arm"></div><div class="post"></div><div class="lamp"></div></div>
-      <div id="exitSign">LỐI RA ➜</div>
+      <div id="exitSign">RỜI BÃI ➜</div>
     </div>
   </div>
   <div id="ctrl">
@@ -379,7 +381,7 @@ body[data-th="mua"] #lane{background:linear-gradient(115deg,transparent 30%,#9fc
 <div id="toast"></div>
 <canvas id="fx"></canvas>
 
-<script src="../shared/js/scores.js?v=20261213a"></script>
+<script src="../shared/js/scores.js?v=20261214a"></script>
 <script src="loira/loira-core.js?v=20261213a"></script>
 <script src="loira/loira-pool.js?v=20261213a"></script>
 <script>
@@ -547,7 +549,7 @@ function build(n) {
   LV = LR.level(n); NB = LV.size; ER = LV.er;
   document.documentElement.style.setProperty('--nb', NB); document.documentElement.style.setProperty('--er', ER);
   $('lot').classList.toggle('big', NB === 7);
-  pos = LR.posOf(LV.cars); hist = []; hintUsed = false; busy = false; sel = -1;
+  pos = LR.posOf(LV.cars); hist = []; hintUsed = false; $('bHint').disabled = false; busy = false; sel = -1;
   lane.querySelectorAll('.car,.wall,.ghost,.hand,.skid,.speed').forEach(function (e) { e.remove(); });
   ghostEl = handEl = null; els = [];
   var r = LR.rngOf(LV.tint), pal = PAL.slice();
@@ -593,10 +595,8 @@ function needBig(n, cb) {
 function start(n) { needBig(n, function () { theme(n); show('play'); $('res').hidden = true; build(n); sfx('level'); if (n === LR.BIG + 1) setTimeout(function () { say('Chào mừng tới BÃI LỚN 7x7! Cửa ra nằm ở hàng giữa.'); }, 900); }); }
 
 function starsFor(mv) {
-  if (hintUsed && LV.n > 2) return 1;
-  if (mv <= LV.min) return 3;
-  if (mv <= LV.min + Math.max(2, Math.ceil(LV.min * .5))) return 2;
-  return 1;
+  var st = mv <= LV.min ? 3 : mv <= LV.min + Math.max(2, Math.ceil(LV.min * .5)) ? 2 : 1;
+  return hintUsed ? Math.max(1, st - 1) : st; /* gợi ý trừ 1 sao, qua màn vẫn giữ tối thiểu 1 sao */
 }
 var lastMv = -1;
 function ticket(roll) {
@@ -785,14 +785,15 @@ function showMove(mv, hand) {
 }
 function tutor() { if (!LV || LV.n !== 1 || hist.length || $('play').hidden) return; var s = LR.solve(LV.cars, LV.walls, pos); if (s && s.length) { showMove(s[0], true); say('Kéo xe theo chiều dài của nó. Đường thông thì chạm xe đỏ!'); } }
 $('bHint').onclick = function () {
-  if (busy || drag) return;
+  if (busy || drag || hintUsed) return;
   flash('bHint'); sfx('blink', { vol: .7 });
   setTimeout(function () {
     var s = LR.solve(LV.cars, LV.walls, pos, 600000);
     if (!s) { say('Bãi kẹt quá, thử làm lại nhé.'); return; }
     if (!s.length) return;
-    if (!hintUsed && LV.n > 2) say('Đã dùng gợi ý: màn này tối đa 1 sao.');
-    hintUsed = true; ticket(false);
+    if (hintUsed) return;
+    hintUsed = true; $('bHint').disabled = true; ticket(true);
+    say('Đã dùng gợi ý: trừ 1 sao màn này.');
     showMove(s[0], LV.n <= 2);
   }, 30);
 };
@@ -831,7 +832,7 @@ function result(mv, st, prev) {
   $('rcSub').textContent = 'MÀN ' + n;
   $('rcH').textContent = st === 3 ? 'RA BÃI HOÀN HẢO' : 'ĐÃ RA BÃI';
   $('rcMv').textContent = mv; $('rcMin').textContent = LV.min;
-  var note = st === 3 ? (mv === LV.min ? 'Đúng số nước ít nhất. Tuyệt!' : '') : hintUsed && n > 2 ? 'Có dùng gợi ý nên được 1 sao.' : 'Thử lại để đạt ' + LV.min + ' nước, được 3 sao.';
+  var note = st === 3 ? (mv === LV.min ? 'Đúng số nước ít nhất. Tuyệt!' : '') : hintUsed ? 'Có dùng gợi ý nên bị trừ 1 sao.' : 'Thử lại để đạt ' + LV.min + ' nước, được 3 sao.';
   if (st > prev && prev) note = 'Kỷ lục mới cho màn này! ' + note;
   $('rcNote').textContent = note;
   var is = $('rcStars').children;
@@ -932,7 +933,7 @@ $('bMap').onclick = function () { sfx('tap'); openMap(maxFloor()); };
 $('gateArt').innerHTML = '<svg viewBox="0 0 380 150">' +
   '<rect x="0" y="96" width="380" height="54" rx="6" fill="#2a2f3d"/><path d="M0 123H380" stroke="#ffd23f66" stroke-width="3" stroke-dasharray="16 12"/>' +
   '<rect x="250" y="40" width="30" height="58" rx="5" fill="#1d2233" stroke="#4b5064" stroke-width="3"/><circle class="ga-lamp" cx="265" cy="56" r="6"/>' +
-  '<rect x="292" y="20" width="76" height="26" rx="5" fill="#062a1b" stroke="#3dffa8" stroke-width="2"/><text x="330" y="38" text-anchor="middle" font-family="Bungee,sans-serif" font-size="12" fill="#3dffa8">LỐI RA ➜</text>' +
+  '<rect x="292" y="20" width="76" height="26" rx="5" fill="#062a1b" stroke="#3dffa8" stroke-width="2"/><text x="330" y="38" text-anchor="middle" font-family="Bungee,sans-serif" font-size="12" fill="#3dffa8">RỜI BÃI ➜</text>' +
   '<g class="ga-car"><g transform="translate(0 100) scale(.44)">' + carSVG(2, '#ff3b30', 'hero').replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g></g>' +
   '<g class="ga-arm"><rect x="234" y="88" width="120" height="8" rx="4" fill="#fff"/><path d="M246 88h12v8h-12zM270 88h12v8h-12zM294 88h12v8h-12zM318 88h12v8h-12zM342 88h10v8h-10z" fill="#ff3b30"/></g>' +
   '<circle cx="238" cy="92" r="7" fill="#1d2233" stroke="#4b5064" stroke-width="2"/></svg>';

@@ -1,4 +1,4 @@
-/* Lối Ra: luật, máy giải và cách chọn màn tất định theo số màn.
+/* Rời bãi đỗ xe: luật, máy giải và cách chọn màn tất định theo số màn.
    Dùng chung cho game và tool/loira-pool.js, tool/loira-check.js (Node).
    Bàn 6x6, cửa ra ở mép phải hàng 2. Xe: {r,c,len,h} (h = nằm ngang). Xe 0 là xe của mình (ngang, hàng 2).
    Cột bê tông: walls = [[r,c],...]. Một nước = trượt một xe đi bao nhiêu ô cũng được. */

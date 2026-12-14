@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Sinh kho đề cho Lối Ra (game/loira/loira-pool.js).
+// Sinh kho đề cho Rời bãi đỗ xe (game/loira/loira-pool.js).
 //   [SIZE=7] node tool/loira-pool.js run <giây> <tệp-ra.json>   : leo đồi tìm đề, gom theo số nước tối thiểu (SIZE=7: bãi 7x7 cho màn từ 301)
 //   node tool/loira-pool.js merge <a.json> <b.json> ...  : gộp, kiểm lại bằng máy giải, ghi game/loira/loira-pool.js
 // Kho đề chỉ là dữ liệu tĩnh; màn n được chọn tất định trong loira-core.js (LR.level).
@@ -115,7 +115,7 @@ function merge(files) {
     console.log('mức', d, ':', pool[d].length, 'đề');
   }
   const VAR = SIZE === 7 ? 'LR_POOL7' : 'LR_POOL';
-  const body = '/* Kho đề Lối Ra ' + SIZE + 'x' + SIZE + ', sinh bằng tool/loira-pool.js. ' + VAR + '[d] = các bãi xe cần đúng d nước (đã kiểm bằng máy giải).\n' +
+  const body = '/* Kho đề Rời bãi đỗ xe ' + SIZE + 'x' + SIZE + ', sinh bằng tool/loira-pool.js. ' + VAR + '[d] = các bãi xe cần đúng d nước (đã kiểm bằng máy giải).\n' +
     '   Chuỗi ' + (SIZE * SIZE) + ' ký tự theo hàng: A xe mình, chữ khác là xe, o trống, x cột bê tông. */\nself.' + VAR + '={\n' +
     Object.keys(pool).map(d => d + ':"' + pool[d].join(',') + '".split(",")').join(',\n') + '\n};\n';
   const out = path.join(__dirname, '../game/loira/' + (SIZE === 7 ? 'loira-pool7.js' : 'loira-pool.js'));

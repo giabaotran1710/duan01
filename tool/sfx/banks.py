@@ -348,7 +348,7 @@ BANKS = {
   },
 }
 
-# Lối Ra (13/12): tiếng xe thật từ tiengdong.com (td/loira/, link ở NGUON.txt); tên âm không có ở đây dùng bộ chung
+# Rời bãi đỗ xe (13/12): tiếng xe thật từ tiengdong.com (td/loira/, link ở NGUON.txt); tên âm không có ở đây dùng bộ chung
 TDL = 'td/loira/'
 BANKS['loira'] = {
     'crash': [(TDL+'tai_nan.mp3', {'off': 5.66, 'len': 1.1, 'mix': [(TDL+'va_cham.mp3', {'off': .34, 'len': .6, 'db': -4})]}),
