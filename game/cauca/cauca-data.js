@@ -352,7 +352,7 @@
     N('thieungoc', 'Cá thiểu ngọc', 'hongoc', '', [10, 25], 1.2, { s: 'fish', h: .26, c: ['#7ab8b0', '#f0faf6', '#5a9a90'], tail: 'fork', dor: 'tall', pat: 'stripe', pc: 'rgba(30,90,80,.5)' }),
     N('ronghuyet', 'Cá rồng huyết', 'hongoc', 'toi', [40, 90], 0.8, { s: 'fish', h: .22, c: ['#c83a2a', '#f8c8a8', '#e0503a'], tail: 'round', dor: 'long', anal: 1, pat: 'scales', snout: 'up' }, 'Lượn sát mặt hồ lúc đèn hoa đăng vừa thả.'),
     N('ruangoc', 'Rùa ngọc', 'hongoc', 'suong', [15, 40], 4.0, { s: 'turtle', c: ['#3a9a7a', '#c8f0d8', '#2a6a54'] }, 'Bò lên phiến đá khi sương phủ mặt hồ.'),
-    N('thantien', 'Cá thần tiên lam', 'hongoc', 'NGAY', [8, 20], 2.8, { s: 'fish', h: .62, c: ['#3a7ac8', '#d8ecff', '#2a5aa8'], tail: 'fan', dor: 'sail', anal: 1, pat: 'bars', pc: 'rgba(20,30,60,.5)' }, 'Ra chỗ nắng chiếu xuống lòng hồ.'),
+    N('thantienlam', 'Cá thần tiên lam', 'hongoc', 'NGAY', [8, 20], 2.8, { s: 'fish', h: .62, c: ['#3a7ac8', '#d8ecff', '#2a5aa8'], tail: 'fan', dor: 'sail', anal: 1, pat: 'bars', pc: 'rgba(20,30,60,.5)' }, 'Ra chỗ nắng chiếu xuống lòng hồ.'),
     N('luonngoc', 'Lươn ngọc', 'hongoc', 'DEM', [30, 70], 0.35, { s: 'eel', c: ['#3a8a6a', '#c8ecd8', '#2a6a50'] }, 'Trườn khỏi hang khi trời tối hẳn.'),
     N('tuyetngoc', 'Cá tuyết ngọc', 'hongoc', 'mua', [20, 50], 1.4, { s: 'fish', h: .3, c: ['#a8c8d8', '#ffffff', '#8ab0c8'], tail: 'fork', dor: 'tall', glass: 1 }, 'Mưa rơi là trồi lên đớp bọt nước.'),
     N('chephoarong', 'Cá chép hóa rồng', 'hongoc', 'binhminh suong', [60, 140], 1.5, { s: 'fish', h: .32, c: ['#e8b03a', '#fff0b0', '#e05a2a'], tail: 'fork', dor: 'long', pat: 'scales', bar: 1, glow: 1 }, 'Vượt sương lúc rạng đông, vảy ánh như rồng.'),

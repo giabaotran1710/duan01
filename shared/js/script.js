@@ -84,13 +84,13 @@ document.addEventListener('DOMContentLoaded', function () {
     //    (bảng xếp hạng, patch note, nhật ký và quản trị tự tạo nút riêng; đưa chúng về cùng một hàng)
     // ============================================================
     if (actions) {
-        const ORDER = ['mgrBtn', 'admBtn', 'lbBtn', 'pn-btn'];
+        const ORDER = ['mgrBtn', 'admBtn', 'lbBtn', 'ol-btn', 'pn-btn'];
         const adopt = () => {
             ORDER.forEach(id => {
                 const b = document.getElementById(id);
                 if (b && b.parentElement !== actions) { b.classList.add('h-act'); actions.appendChild(b); }
             });
-            // giữ thứ tự cố định: quản trị, nhật ký, bảng xếp hạng, patch note
+            // giữ thứ tự cố định: quản trị, nhật ký, bảng xếp hạng, tải offline, patch note
             ORDER.forEach(id => { const b = document.getElementById(id); if (b && b.parentElement === actions) actions.appendChild(b); });
         };
         adopt();

@@ -33,3 +33,10 @@ Trang web không có đăng nhập, danh tính người chơi là một mã ng�
 trình duyệt sẽ có mã mới và vào lại được (với một tên mới). Muốn chặn triệt để cần có tài khoản đăng nhập thật.
 
 <!-- Lần kiểm tra deploy: 2026-11-08 -->
+
+
+## Chơi offline (nút Tải xuống ở trang chủ)
+- Danh sách tệp để tải nằm ở `offline-manifest.json`. Mỗi khi thêm/xoá/đổi tên tệp game, âm thanh, hình: chạy `node tool/tao-offline.js` rồi đưa tệp này vào cùng lần cập nhật. `node tool/tao-offline.js --kiem` cho biết danh sách còn mới hay đã cũ.
+- Tệp chưa có trong danh sách vẫn được lưu dần khi người chơi mở game lúc có mạng.
+- `sw.js` chỉ đăng ký sau khi người chơi bấm Tải xuống; bấm `Xoá khỏi máy` thì gỡ cả bộ nhớ đệm lẫn service worker.
+- Đổi cách lưu (đổi tên bộ nhớ đệm) thì sửa `CACHE` ở cả `sw.js` và `shared/js/offline.js`.

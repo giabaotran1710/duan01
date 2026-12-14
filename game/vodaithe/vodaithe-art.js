@@ -236,6 +236,14 @@ nhanchim:
 const f=(c)=>'fill="'+c+'" '+S;
 const POI='#8fe04a',POIS='#3f8f2a',STONE='#a49d90',STONEM='#857e72',STONES='#5f594f';
 Object.assign(A.FG,{
+// Ly gián: bức thư bị xé đôi giữa hai lá cờ, tờ rơi ra một nửa
+ligian:
+ `<path d="M10 24h40l6 10-8 10 8 12-6 10H10z" ${f(P.cloth)}/>`+
+ `<path d="M18 36h24M18 46h20M18 56h22" stroke="${P.ink}" stroke-width="2" opacity=".6"/>`+
+ `<path d="M60 30l26 8-6 14 10 10-22 14-8-12 8-10z" ${f(P.cloth)} transform="rotate(8 70 50)"/>`+
+ `<path d="M68 46l14 3M66 56l16 4" stroke="${P.ink}" stroke-width="2" opacity=".6"/>`+
+ `<path d="M54 8l-6 14 8 6-6 12" fill="none" stroke="${P.red}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+
+ `<circle cx="30" cy="76" r="6" ${f(P.red)}/><path d="M30 70V84" stroke="${P.woodS}" stroke-width="2"/>`,
 // Bày binh: bản đồ trận trải ra, có sông, núi và quân cờ hai màu
 baybinh:
  `<path d="M10 42 88 34 94 84 6 90z" ${f(P.cloth)}/>`+
@@ -248,16 +256,6 @@ baybinh:
  `<circle cx="74" cy="66" r="6" ${f(P.blue)}/><circle cx="74" cy="66" r="3" fill="${P.blueS}"/>`+
  `<circle cx="56" cy="46" r="6" ${f(P.blue)}/><circle cx="56" cy="46" r="3" fill="${P.blueS}"/>`+
  `<path d="M80 10l4 22" stroke="${P.woodS}" stroke-width="2.2"/><path d="M84 10h12l-4 5 4 5H85z" ${f(P.red)}/>`,
-// Dò la: một cái tai lớn bên vách tre, sóng âm đi xuyên vách
-dola:
- `<rect x="4" y="10" width="10" height="84" rx="3" ${f(P.wood)}/><rect x="15" y="10" width="10" height="84" rx="3" ${f(P.woodS)}/>`+
- `<path d="M4 34h21M4 64h21" stroke="${P.ink}" stroke-width="1.4"/>`+
- `<path d="M34 34Q26 50 34 66M42 28Q30 50 42 72" fill="none" stroke="${P.white}" stroke-width="3" opacity=".9"/>`+
- `<path d="M60 18C80 12 94 28 90 48 88 62 78 64 76 76 74 90 60 94 52 84 47 78 50 70 56 68 62 66 64 62 62 56" ${f(P.skin)}/>`+
- `<path d="M60 18C52 22 48 30 50 40" fill="none" stroke="${P.ink}" stroke-width="1.6"/>`+
- `<path d="M60 32C72 28 80 38 76 48 74 54 66 54 66 60" fill="none" stroke="${P.skinS}" stroke-width="4" stroke-linecap="round"/>`+
- `<path d="M60 32C72 28 80 38 76 48" fill="none" stroke="${P.ink}" stroke-width="1.4"/>`+
- `<path d="M62 44c4 0 6 4 4 8" fill="none" stroke="${P.ink}" stroke-width="1.6"/>`,
 // Phá kế: thanh kiếm chém đứt đôi cuộn thư
 phake:
  `<path d="M10 52h28l3 4-3 4 3 4-3 4H10z" ${f(P.cloth)}/><rect x="5" y="49" width="8" height="22" rx="3" ${f(P.wood)}/>`+
@@ -421,16 +419,6 @@ kybinh:
  `<path d="M42 26c0-7 4-10 8-10s8 3 8 10z" fill="${P.metal}" ${S}/><path d="M50 16c1-6 5-8 8-8-2 3-4 6-6 8z" fill="${P.red}" ${S}/>`+
  L('M30 64L92 8',P.woodS,2.4)+`<path d="M92 8l-8 2 4 4z" fill="${P.metal}" ${S}/><path d="M84 14l-9 1 4 6z" fill="${P.red}" ${S}/>`+
  L('M54 40l6 6',P.skin,4),
-// Thám báo: khuôn mặt ló sau bụi lau sậy, mắt áp ống nhòm đồng
-thambao:
- `<circle cx="34" cy="46" r="14" fill="${P.skin}" ${S}/>`+
- `<path d="M20 42c4-10 22-12 28-2" fill="${P.dark}" ${S}/><path d="M20 42l-8 4 8 1" fill="${P.dark}" ${S}/>`+
- `<path d="M28 54c3 2 7 2 9 0" fill="none" stroke="${P.skinS}" stroke-width="1.8"/>`+
- `<path d="M40 40l46-12 3 12-47 10z" fill="${P.gold}" ${S}/><path d="M56 36l1 11M70 32l2 11" stroke="${P.goldS}" stroke-width="2"/>`+
- `<path d="M84 26l8-2 3 16-8 2z" fill="${P.goldS}" ${S}/><ellipse cx="93" cy="32" rx="1.6" ry="6" fill="${P.foam}" transform="rotate(-14 93 32)"/>`+
- `<circle cx="41" cy="46" r="5" fill="${P.goldS}" ${S}/>`+
- [8,18,28,40,52,64,76,88].map((x,i)=>`<path d="M${x} 100c${i%2?2:-2}-14 ${i%2?-3:4}-26 ${i%2?6:-4}-${38+(i%3)*8}c${i%2?-1:2} 12 ${i%2?1:-1} 26 ${i%2?3:-1} 38z" fill="${i%2?P.leaf:P.leafS}" ${S}/>`).join('')+
- L('M48 100V52',P.leafS,1.8)+`<ellipse cx="48" cy="48" rx="2.8" ry="7" fill="${P.woodS}" ${S}/>`+L('M84 100V48',P.leafS,1.8)+`<ellipse cx="84" cy="44" rx="2.8" ry="7" fill="${P.woodS}" ${S}/>`,
 // Tượng binh: voi chiến xám quay trái, vòi cong, ngà trắng, lưng mang bành có mái
 tuongbinh:
  `<path d="M34 60c0-14 14-24 32-24s26 10 26 24v26h-9V72h-8v14h-9V72H52v14h-9V72h-6c-2-4-3-8-3-12z" fill="${GRAY}" ${S}/>`+
@@ -896,7 +884,7 @@ quansu:
  `<path d="M24 62c-8 0-16-2-20-6 0 6 8 10 20 10zM52 62c8 0 16-2 20-6 0 6-8 10-20 10z" ${f(P.dark)}/>`+
  `<path d="M22 72h32" stroke="${P.gold}" stroke-width="2.6"/><circle cx="38" cy="72" r="2.6" ${f(P.gold)}/>`+
  `<path d="M74 96l-6-34" stroke="${P.ink}" stroke-width="5" stroke-linecap="round"/><path d="M74 96l-6-34" stroke="${BAMBOO}" stroke-width="3" stroke-linecap="round"/>`+
- `<rect x="54" y="20" width="36" height="36" rx="3" ${f('#c9a46a')} stroke="${P.ink}" stroke-width="1.6"/>`+
+ `<rect x="54" y="20" width="36" height="36" rx="3" ${f('#c9a46a')}/>`+
  `<path d="M54 38h36M72 20v36" stroke="${P.ink}" stroke-width="1.2"/>`+
  `<circle cx="63" cy="29" r="4.5" ${f(P.red)}/><circle cx="81" cy="29" r="4.5" ${f(P.ink)}/>`+
  `<circle cx="63" cy="47" r="4.5" ${f(P.ink)}/><circle cx="81" cy="47" r="4.5" ${f(P.red)}/>`+
@@ -949,3 +937,451 @@ truongthuong:
  L('M6 70H96',P.woodS,3.6)+
  [20,42,64,86].map(x=>`<path d="M${x-3} 66l6 8M${x+3} 66l-6 8" stroke="${P.cloth}" stroke-width="2"/>`).join('')
 });})();
+
+// ---- Đợt 6: 27 thẻ mới giá 1–11 (lính rẻ, tướng lớn và át chủ bài) ----
+(function(){const A=window.VDTART,P=A.P,S=A.S;const f=c=>'fill="'+c+'" '+S;
+const L=(d,c,w)=>`<path d="${d}" fill="none" stroke="${P.ink}" stroke-width="${w+2.6}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const GRAY='#9aa3ad',GRAYS='#6b747e',IRON='#5f6b76',IRONS='#3d464f',BAMBOO='#a9c25e',STRAW='#e0c06a',STRAWS='#a8873a',IVORY='#e9e1cf',IVORYS='#b9ad94',JADE='#4fb39a',JADES='#2a7a66',STONE='#8d8577',STONES='#5f584d',HORSE='#8b4a2b',HORSES='#5a2c17';
+// đầu người: mặt + tóc/mũ tuỳ kiểu
+const head=(x,y,r,hat)=>`<circle cx="${x}" cy="${y}" r="${r}" ${f(P.skin)}/>`+
+ (hat==='non'?`<path d="M${x-r-9} ${y-r*.35}L${x} ${y-r-10}L${x+r+9} ${y-r*.35}z" ${f(STRAW)}/><path d="M${x-r-4} ${y-r*.5}h${2*r+8}" stroke="${STRAWS}" stroke-width="1.4"/>`:
+  hat==='mu'?`<path d="M${x-r} ${y-2}c0-${r} ${r*.5}-${r+3} ${r}-${r+3}s${r} 3 ${r} ${r+3}z" ${f(P.metal)}/><path d="M${x} ${y-r-3}v-7" stroke="${P.ink}" stroke-width="1.6"/><path d="M${x} ${y-r-10}c-5-3 1-7 4-1z" ${f(P.red)}/>`:
+  hat==='khan'?`<path d="M${x-r} ${y-2}c0-${r+2} ${2*r}-${r+2} ${2*r} 0c-4-4-${2*r-4}-4-${2*r} 0z" ${f(P.red)}/>`:
+  hat==='toc'?`<path d="M${x-r} ${y}c0-${r+2} ${2*r}-${r+2} ${2*r} 0c-4-5-${2*r-4}-5-${2*r} 0z" ${f(P.dark)}/><circle cx="${x}" cy="${y-r-2}" r="3.6" ${f(P.dark)}/>`:'')+
+ `<path d="M${x-r*.45} ${y+1}h1.4M${x+r*.35} ${y+1}h1.4" stroke="${P.ink}" stroke-width="2" stroke-linecap="round"/>`;
+// ngựa nhìn ngang (đầu quay phải)
+const horse=(c,cs)=>`<path d="M16 66c0-12 10-18 26-18h22l10-14c4-6 12-6 16-2l4 8-6 4-6-2-6 14c0 8-2 14-8 16H30c-8 0-14-2-14-6z" ${f(c)}/>`+
+ `<path d="M76 34c-2-6 0-10 4-12l2 8z" ${f(cs)}/><path d="M66 36c4-6 8-10 14-10" fill="none" stroke="${cs}" stroke-width="3"/>`+
+ L('M26 74l-4 22',c,4)+L('M38 76l2 20',c,4)+L('M58 76l-2 20',c,4)+L('M68 72l6 22',c,4)+
+ `<path d="M16 64c-8 2-12 10-10 18 4-4 6-10 10-12z" ${f(cs)}/><circle cx="84" cy="34" r="1.5" fill="${P.ink}"/>`;
+// sóng biển phía dưới
+const waves=(y)=>`<path d="M0 ${y}c8-6 16-6 24 0s16 6 26 0 16-6 26 0 16 6 24 0V100H0z" ${f(P.water)}/>`+
+ `<path d="M0 ${y+10}c10-5 20-5 30 0s20 5 30 0 20-5 40 0V100H0z" fill="${P.waterS}"/>`+
+ `<path d="M8 ${y+2}c4-3 8-3 12 0M58 ${y+2}c4-3 8-3 12 0" fill="none" stroke="${P.foam}" stroke-width="1.6"/>`;
+// thuyền gỗ
+const boat=(y,c)=>`<path d="M10 ${y}h80l-10 16H22z" ${f(c||P.wood)}/><path d="M14 ${y+5}h72" stroke="${P.woodS}" stroke-width="1.6"/>`;
+Object.assign(A.FG,{
+// Phu lương: người phu vác đòn gánh hai thúng lúa
+phuluong:
+ `<path d="M34 100c0-14 6-24 16-26 10 2 16 12 16 26z" ${f(P.cloth)}/>`+head(50,58,11,'non')+
+ L('M8 66Q50 56 92 66',P.wood,3)+
+ `<path d="M6 76h22l-3 16H9z" ${f(STRAWS)}/><path d="M72 76h22l-3 16H75z" ${f(STRAWS)}/>`+
+ `<path d="M6 76c2-8 20-8 22 0zM72 76c2-8 20-8 22 0z" ${f(P.gold)}/>`+
+ `<path d="M10 66l4 10M24 66l-4 10M76 66l4 10M90 66l-4 10" stroke="${P.ink}" stroke-width="1.2"/>`+
+ `<path d="M10 72l2-3 2 3M84 71l2-3 2 3" stroke="${P.goldS}" stroke-width="1.2" fill="none"/>`,
+// Ngư dân: thuyền nan nhỏ, người đội nón quăng chài
+ngudan:
+ `<path d="M54 48c14 4 30 14 38 30" fill="none" stroke="${P.white}" stroke-width="1" stroke-dasharray="2 2"/>`+
+ `<path d="M60 42c10 0 26 10 34 26l-14 4c-4-10-12-18-20-22z" fill="${P.white}" opacity=".35" ${S}/>`+
+ `<path d="M36 76c0-10 4-18 12-20 8 2 12 8 12 20z" ${f(P.blue)}/>`+head(46,46,9,'non')+L('M56 60L64 46',P.skin,4)+
+ `<path d="M18 76c10 8 54 8 66 0l-4 8c-14 6-44 6-58 0z" ${f(BAMBOO)}/>`+waves(84),
+// Võ sinh: thiếu niên thắt đai đỏ, đứng tấn cầm côn
+vosinh:
+ `<path d="M36 100l4-24h20l4 24h-8l-6-16-6 16z" ${f(P.cloth)}/><path d="M38 72h24v6H38z" ${f(P.red)}/><path d="M60 76l6 10" stroke="${P.red}" stroke-width="3"/>`+
+ `<path d="M38 74c-2-14 2-22 12-24 10 2 14 10 12 24z" ${f(P.cloth)}/>`+head(50,38,11,'toc')+
+ L('M12 30L90 82',P.wood,3)+`<circle cx="34" cy="44" r="4.5" ${f(P.skin)}/><circle cx="70" cy="68" r="4.5" ${f(P.skin)}/>`,
+// Câu liêm: lính cầm cán dài có lưỡi móc cong để giật ngã ngựa tướng
+cauliem:
+ `<path d="M30 100c0-16 6-28 18-30 12 2 18 14 18 30z" ${f(P.leafS)}/><path d="M38 74l10 10 10-10" fill="none" stroke="${P.leaf}" stroke-width="3"/>`+
+ head(48,52,11,'mu')+L('M24 100L76 12',P.wood,3)+
+ `<path d="M76 12c10-2 16 6 12 16-2-6-6-10-12-8z" ${f(P.metal)}/><path d="M76 12l-3-8 7 5z" ${f(P.metal)}/>`+
+ `<circle cx="40" cy="78" r="5" ${f(P.skin)}/><circle cx="60" cy="44" r="5" ${f(P.skin)}/>`,
+// Cung kỵ: kỵ sĩ phi ngựa, quay người giương cung
+cungky:
+ horse(HORSE,HORSES)+`<path d="M40 48c-2-10 4-18 12-18s12 8 10 18z" ${f(P.red)}/>`+head(52,22,8,'toc')+
+ `<path d="M24 14c-12 14-10 32 4 42" fill="none" stroke="${P.ink}" stroke-width="4"/><path d="M24 14c-12 14-10 32 4 42" fill="none" stroke="${P.wood}" stroke-width="2.4"/>`+
+ `<path d="M24 14l20 22-16 20" fill="none" stroke="${P.white}" stroke-width="1"/>`+L('M20 35H48',P.woodS,1.6)+`<path d="M18 35l6-3v6z" ${f(P.metal)}/>`,
+// Đô úy: quan võ đứng cạnh cờ lệnh lớn phần phật
+douy:
+ L('M72 100V8',P.woodS,3)+`<path d="M72 10c10 4 18 0 24 4v26c-8-4-14 0-24-4z" ${f(P.red)}/><circle cx="84" cy="25" r="5" ${f(P.gold)}/>`+
+ `<path d="M22 100c0-18 8-30 22-32 14 2 22 14 22 32z" ${f(P.blue)}/><path d="M30 76h28v8H30z" ${f(P.gold)}/>`+
+ `<path d="M24 76l-6-4M64 76l6-4" stroke="${P.metal}" stroke-width="5" stroke-linecap="round"/>`+head(44,52,12,'mu')+
+ `<circle cx="68" cy="80" r="5" ${f(P.skin)}/>`,
+// Hỏa thuyền: thuyền chở rơm bốc cháy lao vào chiến tuyến
+hoathuyen:
+ waves(78)+boat(66,P.woodS)+`<path d="M24 66c0-12 8-16 26-16s28 4 28 16z" ${f(STRAW)}/>`+
+ `<path d="M26 60c-4-14 6-18 4-30 8 6 8 14 8 18 4-10 2-20 10-30 6 12 12 20 8 32 6-6 6-12 4-18 10 8 12 20 6 30z" ${f(P.fireS)}/>`+
+ `<path d="M36 58c-2-8 4-10 4-16 4 4 4 8 4 12 4-6 4-10 6-14 4 6 6 12 2 18z" ${f(P.fire)}/>`+
+ `<circle cx="20" cy="30" r="1.6" fill="${P.fire}"/><circle cx="78" cy="22" r="1.4" fill="${P.fire}"/>`,
+// Phó tướng: tướng phó cưỡi ngựa thổi tù và truyền lệnh
+photuong:
+ horse(GRAY,GRAYS)+`<path d="M38 50c-2-12 4-20 14-20s14 8 12 20z" ${f(P.blue)}/><path d="M38 44h26" stroke="${P.gold}" stroke-width="2.4"/>`+head(51,22,8,'mu')+
+ `<path d="M60 20c8-4 18-4 26 2l-2 8c-8-4-16-4-22-2z" ${f(IVORY)}/><path d="M84 22l6-4v14l-6-2z" ${f(IVORYS)}/>`+
+ `<path d="M92 16c4 2 6 6 6 10M92 10c6 4 8 10 8 16" fill="none" stroke="${P.white}" stroke-width="1.4"/>`,
+// Thiết kỵ: kỵ binh giáp sắt kín cả người lẫn ngựa, giáo hướng thẳng
+thietky:
+ horse(IRON,IRONS)+[30,40,50,60].map(x=>`<path d="M${x} 52c0 6 8 6 8 0" fill="none" stroke="${GRAYS}" stroke-width="1.4"/>`).join('')+
+ `<path d="M74 28l14-4 2 10-12 4z" ${f(P.metalS)}/>`+
+ `<path d="M36 50c-2-14 4-22 14-22s14 8 12 22z" ${f(IRON)}/>`+`<path d="M40 24c0-12 6-16 10-16s10 4 10 16z" ${f(P.metal)}/><path d="M43 18h14" stroke="${P.ink}" stroke-width="2.2"/>`+
+ L('M14 46L98 18',P.woodS,2.4)+`<path d="M98 18l-9 0 3 6z" ${f(P.metal)}/>`,
+// Thần tiễn: nỏ lớn bắn mũi tên phát sáng xuyên qua tấm khiên
+thantien:
+ `<path d="M14 72h44l6 8H8z" ${f(P.woodS)}/>`+L('M30 72L26 96M44 72l4 24',P.wood,3)+
+ `<path d="M10 62c10-14 38-14 48 0" fill="none" stroke="${P.ink}" stroke-width="5"/><path d="M10 62c10-14 38-14 48 0" fill="none" stroke="${P.wood}" stroke-width="3"/>`+
+ `<path d="M10 62L34 66 58 62" fill="none" stroke="${P.white}" stroke-width="1.2"/>`+L('M20 66H60',P.wood,3.4)+
+ `<path d="M34 66L96 30" stroke="${P.gold}" stroke-width="3"/><path d="M34 66L96 30" stroke="#fff6c8" stroke-width="1.2"/><path d="M96 30l-10 2 4 6z" ${f(P.gold)}/>`+
+ `<ellipse cx="74" cy="43" rx="6" ry="12" transform="rotate(-30 74 43)" ${f(P.wood)}/><path d="M70 38l8 10" stroke="${P.ink}" stroke-width="1.4"/>`+
+ `<circle cx="96" cy="30" r="7" fill="#fff6c8" opacity=".5"/>`,
+// Hổ tướng: dũng tướng đội mũ đầu hổ, hai tay hai đao
+hotuong:
+ `<path d="M24 100c0-20 10-32 26-34 16 2 26 14 26 34z" ${f(P.redS)}/><path d="M34 78h32v8H34z" ${f(P.gold)}/>`+
+ `<circle cx="50" cy="50" r="13" ${f(P.skin)}/><path d="M44 52l3 1M53 53l3-1" stroke="${P.ink}" stroke-width="2.2" stroke-linecap="round"/><path d="M45 59c3 2 7 2 10 0" fill="none" stroke="${P.ink}" stroke-width="1.6"/>`+
+ `<path d="M34 46c0-16 8-24 16-24s16 8 16 24c-4-6-28-6-32 0z" ${f('#f08a2a')}/><path d="M38 30l-4-8 8 4zM62 30l4-8-8 4z" ${f('#f08a2a')}/>`+
+ `<path d="M40 34l4 4M60 34l-4 4M50 26v6" stroke="${P.ink}" stroke-width="2.2"/><circle cx="44" cy="40" r="1.6" fill="${P.ink}"/><circle cx="56" cy="40" r="1.6" fill="${P.ink}"/>`+
+ L('M24 78L8 30',P.metal,3.2)+L('M76 78L92 30',P.metal,3.2)+`<circle cx="24" cy="80" r="5" ${f(P.skin)}/><circle cx="76" cy="80" r="5" ${f(P.skin)}/>`,
+// Chiến hạm: thuyền chiến nhiều tầng, buồm cánh dơi, nỏ ở mũi
+chienham:
+ waves(80)+`<path d="M4 66h88l-10 18H16z" ${f(P.wood)}/><path d="M8 72h80" stroke="${P.woodS}" stroke-width="1.6"/>`+
+ [20,34,48,62,76].map(x=>`<circle cx="${x}" cy="77" r="2" fill="${P.woodS}"/>`).join('')+
+ `<rect x="26" y="52" width="40" height="14" ${f(P.redS)}/><path d="M24 52h44l-4-6H28z" ${f(P.woodS)}/>`+
+ L('M46 46V8',P.woodS,2.4)+`<path d="M46 10c-14 6-22 18-24 32h24z" ${f(P.cloth)}/><path d="M28 22h18M25 32h21" stroke="${P.clothS}" stroke-width="1.4"/>`+
+ `<path d="M80 62l14-10" stroke="${P.ink}" stroke-width="4"/><path d="M76 58c4-4 10-4 12 0" fill="none" stroke="${P.wood}" stroke-width="2.4"/>`,
+// Tham mưu: quân sư già cầm cuộn sớ, trước bản đồ trận
+thammuu:
+ `<rect x="6" y="64" width="54" height="34" ${f('#c9a46a')}/><path d="M12 72c10 4 20-6 30 0s12 10 14 4M14 90c8-6 16 0 26-4" fill="none" stroke="${P.woodS}" stroke-width="1.4"/>`+
+ `<path d="M18 80l4 4M22 80l-4 4M44 70l3 3M47 70l-3 3" stroke="${P.red}" stroke-width="1.8"/><path d="M28 86l10-8" stroke="${P.blue}" stroke-width="1.8"/>`+
+ `<path d="M54 100c0-20 8-34 22-36 14 2 20 16 20 36z" ${f(P.dark)}/><path d="M60 72c6 2 14 2 22-2" fill="none" stroke="${P.gold}" stroke-width="2"/>`+
+ head(74,46,11,'')+`<path d="M62 42c0-10 6-14 12-14s12 4 12 14z" ${f(P.ink)}/><path d="M68 54c2 8 10 8 12 0l-2 10c-3 2-5 2-8 0z" ${f(P.white)}/>`+
+ `<rect x="56" y="76" width="22" height="8" rx="3" ${f(P.cloth)}/><circle cx="56" cy="80" r="4" ${f(P.clothS)}/><circle cx="78" cy="80" r="4" ${f(P.clothS)}/>`,
+// Đại tướng: chủ soái khoác áo choàng đỏ, tay cầm đại đao, cờ soái sau lưng
+daituong:
+ L('M18 100V6',P.woodS,3)+`<path d="M18 8h30l-6 12 6 12H18z" ${f(P.gold)}/><path d="M26 14h12M26 22h14" stroke="${P.goldS}" stroke-width="2"/>`+
+ `<path d="M22 100c4-26 14-40 30-40s26 14 30 40z" ${f(P.red)}/><path d="M36 100l4-36h24l4 36z" ${f(P.metal)}/>`+
+ [70,78,86,94].map(y=>`<path d="M40 ${y}h24" stroke="${P.metalS}" stroke-width="1.4"/>`).join('')+
+ head(52,48,12,'mu')+`<path d="M44 58c2 6 14 6 16 0l-2 6c-4 3-8 3-12 0z" ${f(P.ink)}/>`+
+ L('M84 100L84 16',P.wood,3)+`<path d="M84 16c10 2 14 14 8 26l-8-4z" ${f(P.metal)}/><circle cx="84" cy="70" r="5" ${f(P.skin)}/>`,
+// Voi chiến: voi lớn mang bành, người quản tượng và lính giáo trên lưng
+voichien:
+ `<path d="M10 66c0-18 14-30 36-30h18c14 0 24 10 24 24v6l6 20h-8l-4-14c-2 4-4 6-8 6v18H64V82H34v14H22V82c-8-2-12-8-12-16z" ${f(GRAY)}/>`+
+ `<path d="M88 60c6 6 8 16 4 30l-6-2c2-10 0-18-4-22z" ${f(GRAY)}/><path d="M80 66c6 0 10 4 12 10" fill="none" stroke="${IVORY}" stroke-width="4" stroke-linecap="round"/>`+
+ `<path d="M70 48c-6 0-10 6-10 14 4 2 10 0 12-4z" ${f(GRAYS)}/><circle cx="80" cy="54" r="1.8" fill="${P.ink}"/>`+
+ `<path d="M24 40h36l-4-12H28z" ${f(P.red)}/><path d="M22 40h40v6H22z" ${f(P.gold)}/><path d="M28 28V18M56 28V18M26 18h32" stroke="${P.woodS}" stroke-width="2.4"/>`+
+ head(42,20,7,'mu')+L('M50 26L70 4',P.wood,2)+`<path d="M70 4l-6 1 3 5z" ${f(P.metal)}/>`,
+// Thiết vệ: cận vệ giáp nặng dựng khiên tháp to che kín người
+thietve:
+ head(50,24,12,'mu')+`<path d="M22 100V50c0-8 12-14 28-14s28 6 28 14v50z" ${f(IRON)}/>`+
+ `<path d="M18 46h64v50c-10 4-54 4-64 0z" ${f(P.redS)}/><path d="M24 52h52v38c-8 3-44 3-52 0z" ${f(P.red)}/>`+
+ `<circle cx="50" cy="70" r="12" ${f(P.gold)}/><path d="M50 60v20M40 70h20" stroke="${P.goldS}" stroke-width="2.4"/>`+
+ [26,74].map(x=>[54,66,78].map(y=>`<circle cx="${x}" cy="${y}" r="1.8" ${f(P.metal)}/>`).join('')).join('')+
+ L('M86 96V8',P.wood,2.6)+`<path d="M86 8l-4 10h8z" ${f(P.metal)}/>`,
+// Kỵ tướng: tướng trên chiến mã chồm hai vó, vung thương
+kytuong:
+ `<g transform="rotate(-18 50 70)">`+horse(P.dark,'#140c10')+`</g>`+
+ `<path d="M34 46c-2-14 6-22 16-22s14 8 12 22z" ${f(P.red)}/><path d="M34 40h28" stroke="${P.gold}" stroke-width="2.4"/>`+head(48,18,8,'mu')+
+ L('M8 54L92 6',P.wood,2.6)+`<path d="M92 6l-10 1 4 6z" ${f(P.metal)}/><path d="M80 14c4 2 6 6 4 10-2-2-4-4-8-4z" ${f(P.red)}/>`,
+// Thủy sư: đô đốc đứng mũi thuyền, sau là đoàn thuyền chiến giương buồm
+thuysu:
+ `<path d="M8 54h30l-5 7H12z" ${f(P.woodS)}/>`+L('M22 54V32',P.woodS,1.8)+`<path d="M22 34c-6 4-10 10-10 18h10z" ${f(P.clothS)}/>`+
+ waves(74)+`<path d="M18 66h66l-8 14H26z" ${f(P.wood)}/>`+
+ `<path d="M38 66c0-14 6-22 14-22s14 8 14 22z" ${f(P.blueS)}/><path d="M42 54h20" stroke="${P.gold}" stroke-width="2.2"/>`+head(52,36,9,'mu')+
+ L('M66 66L70 20',P.woodS,2)+`<path d="M70 20h18l-4 6 4 6H70z" ${f(P.blue)}/>`,
+// Tượng vương: voi trắng ngà vàng đội vương miện, vòi quét ngang
+tuongvuong:
+ `<circle cx="50" cy="48" r="44" fill="#fff6c8" opacity=".35"/>`+
+ `<path d="M6 70c0-22 16-38 40-38h16c18 0 30 12 30 30v8l-4 26H76V82H30v14H16V86C10 82 6 76 6 70z" ${f(IVORY)}/>`+
+ `<path d="M88 66c10 4 12 18 0 26-6 4-12 2-14-2 6 0 10-4 10-10-2-6-6-10-8-14z" ${f(IVORY)}/>`+
+ `<path d="M78 70c10 2 16 8 18 16" fill="none" stroke="${P.ink}" stroke-width="5" stroke-linecap="round"/><path d="M78 70c10 2 16 8 18 16" fill="none" stroke="${P.gold}" stroke-width="3" stroke-linecap="round"/>`+
+ `<path d="M66 44c-8 0-12 8-12 18 6 2 14 0 16-6z" ${f(IVORYS)}/><circle cx="80" cy="54" r="2" fill="${P.ink}"/>`+
+ `<path d="M64 34l4-12 6 8 6-10 4 10 6-6-2 14z" ${f(P.gold)}/><circle cx="74" cy="28" r="2" ${f(P.red)}/>`+
+ `<path d="M18 46c10-4 26-4 36 2l-2 12c-10-4-22-4-32 0z" ${f(P.red)}/><path d="M20 54h32" stroke="${P.gold}" stroke-width="2"/>`,
+// Kiếm thánh: kiếm khách tóc trắng lăng không, hai đường kiếm sáng chéo
+kiemthanh:
+ `<path d="M6 86C30 60 60 40 96 30" fill="none" stroke="#fff6c8" stroke-width="5" opacity=".7"/><path d="M8 24c24 14 50 32 86 64" fill="none" stroke="#bfe8ff" stroke-width="4" opacity=".7"/>`+
+ `<path d="M38 96c-4-14 0-30 12-36 12 6 16 22 12 36z" ${f(P.white)}/><path d="M36 64c-10 4-20 14-26 26 8-4 16-10 22-12zM64 64c10 4 20 14 26 26-8-4-16-10-22-12z" ${f(P.white)}/>`+
+ `<path d="M44 66h12v6H44z" ${f(P.blue)}/>`+head(50,46,11,'')+`<path d="M38 44c0-12 6-16 12-16s12 4 12 16c4 6 2 18-2 24 0-10-2-16-10-18-8 2-10 8-10 18-4-6-6-18-2-24z" ${f(P.white)}/>`+
+ L('M30 70L6 40',P.metal,2.6)+L('M70 70L94 40',P.metal,2.6)+`<circle cx="30" cy="70" r="4.5" ${f(P.skin)}/><circle cx="70" cy="70" r="4.5" ${f(P.skin)}/>`,
+// Nguyên soái: thống soái ngồi giữa, ấn vàng trên tay, hai cờ lệnh hai bên
+nguyensoai:
+ `<circle cx="50" cy="44" r="40" fill="#fff6c8" opacity=".3"/>`+
+ L('M12 100V10',P.woodS,2.6)+`<path d="M12 12h20v26l-10-6-10 6z" ${f(P.red)}/>`+L('M88 100V10',P.woodS,2.6)+`<path d="M88 12H68v26l10-6 10 6z" ${f(P.red)}/>`+
+ `<path d="M24 100c0-22 10-36 26-38 16 2 26 16 26 38z" ${f(P.gold)}/><path d="M50 64v36M30 82h40" stroke="${P.goldS}" stroke-width="2"/>`+
+ `<path d="M26 66c-6 2-10 8-10 14l10 2zM74 66c6 2 10 8 10 14l-10 2z" ${f(P.red)}/>`+
+ head(50,44,12,'')+`<path d="M36 40c0-14 6-20 14-20s14 6 14 20c-4-4-24-4-28 0z" ${f(P.dark)}/><path d="M34 34h32l-4-8H38z" ${f(P.gold)}/><path d="M42 56c2 6 14 6 16 0l-2 8c-4 3-8 3-12 0z" ${f(P.ink)}/>`+
+ `<rect x="42" y="76" width="16" height="12" rx="2" ${f(JADE)}/><path d="M46 76c0-6 8-6 8 0" ${f(JADES)}/><circle cx="40" cy="84" r="4.5" ${f(P.skin)}/><circle cx="60" cy="84" r="4.5" ${f(P.skin)}/>`,
+// Thủy Thần: thần nước trồi lên giữa sóng dữ, giao long cuộn quanh
+thuythan:
+ `<path d="M0 60c10-20 20-30 30-26-6 6-6 14 0 20 10-16 24-24 40-20-10 4-14 12-10 20 10-12 24-14 40-6v52H0z" ${f(P.waterS)}/>`+
+ `<path d="M28 100c0-24 8-40 22-42 14 2 22 18 22 42z" ${f(JADE)}/><path d="M36 74c8 4 20 4 28 0M34 86c10 4 22 4 32 0" fill="none" stroke="${JADES}" stroke-width="2"/>`+
+ head(50,44,12,'')+`<path d="M36 42c0-14 6-22 14-22s14 8 14 22l4 14c-6-6-8-12-8-18-6 2-14 2-20 0 0 6-2 12-8 18z" ${f(P.waterS)}/>`+
+ `<path d="M38 30l4-10 8 6 8-6 4 10z" ${f(P.gold)}/><path d="M42 56c2 6 14 6 16 0l-2 12c-4 3-8 3-12 0z" ${f(P.foam)}/>`+
+ `<path d="M10 90c-8-16 4-30 18-24 8 4 6 14-2 14 4-6-4-10-8-4-4 6 0 14 6 16z" ${f(JADE)}/><path d="M14 72l-6-6 8 2z" ${f(P.gold)}/>`+
+ L('M80 100V14',P.gold,2.6)+`<path d="M72 14c0 8 4 10 8 10s8-2 8-10M80 24V8" fill="none" stroke="${P.ink}" stroke-width="4.4"/><path d="M72 14c0 8 4 10 8 10s8-2 8-10M80 24V8" fill="none" stroke="${P.gold}" stroke-width="2.4"/>`+
+ waves(86),
+// Sơn Thần: thần núi to lớn, thân hoà vào dãy núi, tay chống gậy đá
+sonthan:
+ `<path d="M0 100L18 50l14 18 18-44 18 40 12-20 20 56z" ${f(STONES)}/><path d="M50 24l-8 18 8-4 8 6z" ${f(P.white)}/>`+
+ `<path d="M18 100c0-26 14-46 32-48 18 2 32 22 32 48z" ${f(STONE)}/><path d="M30 76l8 6 6-8M58 70l8 8 8-4M40 92l10-6 10 6" fill="none" stroke="${STONES}" stroke-width="2"/>`+
+ `<path d="M22 70c6-6 10-10 14-8l-2 12zM78 70c-6-6-10-10-14-8l2 12z" ${f(P.leaf)}/>`+
+ head(50,40,13,'')+`<path d="M36 38c0-16 6-22 14-22s14 6 14 22c-2-6-6-8-14-8s-12 2-14 8z" ${f(P.leafS)}/>`+
+ `<path d="M40 52c0 14 6 24 10 26 4-2 10-12 10-26-4 4-16 4-20 0z" ${f(P.white)}/>`+
+ L('M88 100L80 24',P.woodS,3.4)+`<circle cx="80" cy="22" r="7" ${f(JADE)}/><circle cx="84" cy="70" r="5.5" ${f(P.skin)}/>`,
+// Phù Đổng: tráng sĩ cưỡi ngựa sắt phun lửa, tay vung bụi tre
+phudong:
+ `<path d="M84 30c8 0 14 4 16 10-6-2-10 0-14 4z" ${f(P.fire)}/><path d="M88 34c6-2 10 0 12 4" stroke="${P.fireS}" stroke-width="2" fill="none"/>`+
+ horse(IRON,IRONS)+`<path d="M86 30c6-4 10-2 14 0-4 2-8 4-14 4z" ${f(P.fireS)}/>`+
+ `<path d="M18 92c-6 4-12 4-16 0 6-2 10-4 12-8zM40 98c-4 2-8 2-12 0 4-2 6-4 8-6z" ${f(P.fire)}/>`+
+ `<path d="M38 50c-2-14 4-22 14-22s14 8 12 22z" ${f(P.metal)}/><path d="M42 40h20" stroke="${P.metalS}" stroke-width="2"/>`+head(52,20,8,'mu')+
+ L('M60 34L20 2',BAMBOO,3)+`<path d="M20 2c-8 2-14 8-16 14 6-2 10-6 14-6-4 4-8 10-8 16 6-4 10-10 12-16z" ${f(P.leaf)}/><path d="M36 14l-4 4M46 22l-4 4" stroke="#6f8a34" stroke-width="1.6"/>`,
+// Thập diện mai phục: bụi lau tối, mũi giáo và mắt lính phục rình khắp bốn phía
+thapdien:
+ [[14,96],[36,92],[58,96],[80,92]].map(([x,y])=>`<path d="M${x-14} ${y}c0-18 6-30 14-34 8 4 14 16 14 34z" ${f(P.leafS)}/>`).join('')+
+ [[8,58],[30,48],[52,54],[74,46],[94,56]].map(([x,y])=>L(`M${x} ${y+40}L${x} ${y}`,P.woodS,1.6)+`<path d="M${x} ${y}l-3 8h6z" ${f(P.metal)}/>`).join('')+
+ [[16,76],[40,72],[62,78],[84,72]].map(([x,y])=>`<path d="M${x-4} ${y}h3M${x+2} ${y}h3" stroke="${P.fire}" stroke-width="2.2" stroke-linecap="round"/>`).join('')+
+ `<path d="M10 30c20-8 60-8 80 0" fill="none" stroke="${P.gold}" stroke-opacity=".5" stroke-width="1.4" stroke-dasharray="3 3"/>`,
+// Hỏa tiễn trận: mưa tên lửa vạch cung sáng trên trời đêm rơi xuống trận địa
+hoatien:
+ [[6,70,40,10],[22,80,60,14],[40,86,80,20],[58,90,96,30]].map(([x1,y1,x2,y2])=>`<path d="M${x1} ${y1}Q${(x1+x2)/2} ${y2-14} ${x2} ${y2+6}" fill="none" stroke="${P.fire}" stroke-width="1.4" stroke-dasharray="2 3" opacity=".7"/>`).join('')+
+ [[30,30],[48,40],[66,34],[82,48],[22,50],[58,58]].map(([x,y])=>`<path d="M${x} ${y}l10 18" stroke="${P.wood}" stroke-width="2"/><path d="M${x+10} ${y+18}l-1 6 5-4z" ${f(P.metal)}/><circle cx="${x+1}" cy="${y+1}" r="4" ${f(P.fire)}/><circle cx="${x+1}" cy="${y+1}" r="1.8" fill="#fff1b8"/>`).join('')+
+ `<path d="M0 100c10-8 20-12 30-8 6-10 18-10 26-2 10-8 26-6 30 2 6 0 12 2 14 8z" ${f(P.fireS)}/><path d="M20 100c4-6 10-8 16-4 6-6 14-6 18 0 8-4 16-2 20 4z" ${f(P.fire)}/>`,
+// Thiên la địa võng: lưới vàng chụp từ trời xuống, sấm sét quấn quanh
+thienla:
+ `<circle cx="50" cy="50" r="42" fill="none" stroke="${P.gold}" stroke-width="2.6"/>`+
+ [0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/8;return `<path d="M${(50+42*Math.cos(a)).toFixed(1)} ${(50+42*Math.sin(a)).toFixed(1)}L${(50-42*Math.cos(a)).toFixed(1)} ${(50-42*Math.sin(a)).toFixed(1)}" stroke="${P.gold}" stroke-width="1.2" opacity=".85"/>`;}).join('')+
+ [14,28].map(r=>`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${P.gold}" stroke-width="1.2" opacity=".85"/>`).join('')+
+ `<path d="M18 10l-6 16h8l-6 16 16-22h-8l6-10z" ${f(P.fire)}/><path d="M86 52l-6 14h7l-5 14 14-20h-7l5-8z" ${f(P.fire)}/>`+
+ [[50,8],[92,50],[50,92],[8,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" ${f(P.gold)}/>`).join('')+`<circle cx="50" cy="50" r="5" ${f(P.red)}/>`
+});})();
+
+/* Biểu tượng chỉ số: Công, Máu, Quân lệnh, Bài trên tay, Mưu úp. Khối màu phẳng + viền mực như hình thẻ, lưới 24x24. */
+(function(){const A=window.VDTART,P=A.P;
+  const ink=P.ink, o='stroke="'+ink+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"';
+  const g=(id,a,b)=>'<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>';
+  const wrap=(defs,body)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs>'+defs+'</defs>'+body+'</svg>');
+  const I={};
+  I.atk=wrap(g('m','#f4f7fa','#8a96a0'),
+    '<path d="M21 3v5L11 18l-5-5L16 3z" fill="url(#m)" '+o+'/><path d="M17 5l-8 8" stroke="#fff" stroke-width="1" opacity=".7" fill="none"/>'+
+    '<path d="M4.5 11.5l8 8" stroke="'+ink+'" stroke-width="4.4" stroke-linecap="round"/><path d="M4.5 11.5l8 8" stroke="'+P.gold+'" stroke-width="2.6" stroke-linecap="round"/>'+
+    '<path d="M7.5 16.5L3.5 20.5" stroke="'+ink+'" stroke-width="4" stroke-linecap="round"/><path d="M7.5 16.5L3.5 20.5" stroke="'+P.wood+'" stroke-width="2.2" stroke-linecap="round"/>');
+  I.hp=wrap(g('h','#ff8b7a','#c0392b'),
+    '<path d="M12 21.5S3 16 3 9.5A5 5 0 0112 7a5 5 0 019 2.5c0 6.5-9 12-9 12z" fill="url(#h)" '+o+'/><path d="M6.5 9.5c0-1.6 1.2-2.7 2.6-2.7" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>');
+  I.ord=wrap(g('o','#ffe08a','#d99a1f'),
+    '<path d="M12 3v2.4" stroke="'+ink+'" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="3.4" r="1.8" fill="'+P.red+'" '+o+'/>'+
+    '<rect x="5" y="5.5" width="14" height="16" rx="3.2" fill="url(#o)" '+o+'/>'+
+    '<circle cx="12" cy="13.5" r="4.4" fill="'+P.red+'" '+o+'/><path d="M12 10.8l2.5 2.7-2.5 2.7-2.5-2.7z" fill="'+P.gold+'" stroke="'+ink+'" stroke-width="1" stroke-linejoin="round"/>');
+  I.hand=wrap(g('c','#fff8e8','#e5d2a6')+g('k','#4f8ac2','#264e7a'),
+    '<g transform="rotate(-14 9 13)"><rect x="3" y="5" width="11" height="15" rx="2" fill="url(#k)" '+o+'/><path d="M8.5 10l2 2.5-2 2.5-2-2.5z" fill="'+P.gold+'" stroke="'+ink+'" stroke-width="1"/></g>'+
+    '<g transform="rotate(10 15 12)"><rect x="9.5" y="3.5" width="11" height="15" rx="2" fill="url(#c)" '+o+'/><path d="M12.5 8h5M12.5 11h5M12.5 14h3" stroke="'+P.woodS+'" stroke-width="1.3" stroke-linecap="round"/></g>');
+  I.trap=wrap(g('s','#f6ead0','#d6c196'),
+    '<path d="M6 4h12a2.5 2.5 0 012.5 2.5V8H8.5V6.5A2.5 2.5 0 006 4z" fill="#e7d3a6" '+o+'/>'+
+    '<path d="M6 4a2.5 2.5 0 00-2.5 2.5V8" fill="none" '+o+'/>'+
+    '<path d="M8.5 8h12v11a2 2 0 01-2 2H6a2.5 2.5 0 002.5-2.5z" fill="url(#s)" '+o+'/><path d="M11 12h6M11 15h4" stroke="'+P.woodS+'" stroke-width="1.3" stroke-linecap="round"/>'+
+    '<circle cx="17" cy="18" r="2.8" fill="'+P.red+'" '+o+'/><path d="M16 18h2" stroke="'+P.white+'" stroke-width="1.2" stroke-linecap="round"/>');
+  A.ICONS=I;
+})();
+/* Hình hai Mưu hạ Lính theo Công. */
+(function(){const A=window.VDTART,P=A.P,S=A.S;const f=c=>'fill="'+c+'" '+S;
+  A.FG.thanhtrung =
+   '<ellipse cx="50" cy="86" rx="28" ry="5" fill="#000" opacity=".35"/>'+
+   '<path d="M22 68L50 36l28 32z" '+f('#d9b76a')+'/><path d="M34 56h32M28 62h44" stroke="#a9873c" stroke-width="1.6"/><path d="M22 68c8 6 48 6 56 0" fill="none" '+S+'/>'+
+   '<path d="M17 38l14 10M83 38L69 48" stroke="'+P.red+'" stroke-width="3.4" stroke-linecap="round"/>'+
+   '<path d="M45 14h10l-5 42z" '+f(P.metal)+'/><rect x="38" y="9" width="24" height="6" rx="2.5" '+f(P.gold)+'/><rect x="45" y="0" width="10" height="10" rx="2.5" '+f(P.wood)+'/>';
+  A.FG.amtien =
+   '<circle cx="62" cy="62" r="32" fill="none" stroke="'+P.red+'" stroke-width="1.6" stroke-dasharray="4 4" opacity=".8"/>'+
+   '<path d="M62 22c-6-8-4-16 6-20 0 8 4 12 4 20z" '+f(P.red)+'/>'+
+   '<path d="M40 72c0-20 10-34 22-34s22 14 22 34z" '+f(P.metal)+'/><path d="M62 38v34" stroke="'+P.metalS+'" stroke-width="2"/>'+
+   '<rect x="35" y="70" width="54" height="7" rx="3" '+f(P.metalS)+'/>'+
+   '<path d="M44 77h36v8c0 8-8 12-18 12s-18-4-18-12z" '+f(P.skin)+'/><path d="M52 83h5M67 83h5" stroke="'+P.ink+'" stroke-width="2.4" stroke-linecap="round"/>'+
+   '<path d="M6 60L54 56" stroke="'+P.ink+'" stroke-width="5" stroke-linecap="round"/><path d="M6 60L54 56" stroke="'+P.wood+'" stroke-width="2.8" stroke-linecap="round"/>'+
+   '<path d="M54 50l14 5-14 8z" '+f(P.metal)+'/><path d="M6 60l-4-7 10 2zM6 60l-4 8 10-3z" '+f(P.red)+'/>';
+})();
+/* Hình cho đợt thẻ mới: dựng từ vài khối chung (người, vũ khí, vật chắn) để mỗi thẻ có hình riêng. */
+(function(){const A=window.VDTART,P=A.P,S=A.S;const SW=w=>'stroke="'+P.ink+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"';const f=c=>'fill="'+c+'" '+S;
+const SH='<ellipse cx="50" cy="91" rx="30" ry="5" fill="#000" opacity=".3"/>';
+const HELM={
+ bare:(x,y)=>'<path d="M'+(x-10)+' '+(y-2)+'c0-9 5-12 10-12s10 3 10 12c-4-4-16-4-20 0z" '+f(P.dark)+'/>',
+ cone:(x,y,c)=>'<path d="M'+(x-17)+' '+(y-4)+'l17-17 17 17z" '+f(c||P.gold)+'/><path d="M'+x+' '+(y-21)+'l-7 17h14z" fill="'+P.goldS+'"/>',
+ helm:(x,y,c)=>'<path d="M'+(x-11)+' '+(y+2)+'v-8c0-8 5-11 11-11s11 3 11 11v8z" '+f(c||P.metal)+'/><path d="M'+x+' '+(y-14)+'v-5" '+S+'/><path d="M'+(x-11)+' '+(y-2)+'h22" stroke="'+P.metalS+'" stroke-width="2"/>',
+ hood:(x,y,c)=>'<path d="M'+(x-13)+' '+(y+10)+'c-2-14 4-24 13-24s15 10 13 24c-4-6-8-8-13-8s-9 2-13 8z" '+f(c||P.dark)+'/>',
+ crown:(x,y)=>'<path d="M'+(x-11)+' '+(y-3)+'l3-9 4 6 4-8 4 8 4-6 3 9z" '+f(P.gold)+'/>',
+ horn:(x,y,c)=>HELM.helm(x,y,c)+'<path d="M'+(x-11)+' '+(y-4)+'q-8-2-8-12M'+(x+11)+' '+(y-4)+'q8-2 8-12" fill="none" '+SW(2.4)+'/>',
+ scholar:(x,y)=>'<path d="M'+(x-13)+' '+(y-3)+'h26v-5h-8l-5-6-5 6h-8z" '+f(P.blueS)+'/>'
+};
+const WP={
+ sword:(x)=>'<path d="M'+(x+22)+' 74V28l4-8 4 8v46z" '+f(P.metal)+'/><rect x="'+(x+18)+'" y="72" width="16" height="4" rx="2" '+f(P.gold)+'/>',
+ spear:(x)=>'<path d="M'+(x+24)+' 96V24" '+SW(3.6)+'/><path d="M'+(x+24)+' 96V24" stroke="'+P.wood+'" stroke-width="2.2"/><path d="M'+(x+24)+' 10l-5 14h10z" '+f(P.metal)+'/>',
+ bow:(x)=>'<path d="M'+(x+18)+' 28q22 22 0 52" fill="none" stroke="'+P.ink+'" stroke-width="5" stroke-linecap="round"/><path d="M'+(x+18)+' 28q22 22 0 52" fill="none" stroke="'+P.wood+'" stroke-width="3" stroke-linecap="round"/><path d="M'+(x+18)+' 28L'+(x+18)+' 80" stroke="'+P.white+'" stroke-width="1.2"/>',
+ axe:(x)=>'<path d="M'+(x+22)+' 90V30" '+SW(3.6)+'/><path d="M'+(x+22)+' 90V30" stroke="'+P.wood+'" stroke-width="2.2"/><path d="M'+(x+22)+' 26c10-6 16 0 14 10-4 6-10 4-14 0z" '+f(P.metal)+'/>',
+ staff:(x,c)=>'<path d="M'+(x+22)+' 92V26" '+SW(3.6)+'/><path d="M'+(x+22)+' 92V26" stroke="'+P.wood+'" stroke-width="2.2"/><circle cx="'+(x+22)+'" cy="22" r="6" '+f(c||P.leaf)+'/>',
+ scythe:(x)=>'<path d="M'+(x+22)+' 92V22" '+SW(3.6)+'/><path d="M'+(x+22)+' 92V22" stroke="'+P.wood+'" stroke-width="2.2"/><path d="M'+(x+22)+' 22c-18-12-26 6-24 12 6-8 14-8 24-4z" '+f(P.metal)+'/>',
+ knife:(x)=>'<path d="M'+(x+22)+' 70l-3-22 7-8 3 12-3 14z" '+f(P.metal)+'/><rect x="'+(x+18)+'" y="68" width="10" height="4" rx="2" '+f(P.woodS)+'/>',
+ dual:(x)=>'<path d="M'+(x+16)+' 74l-6-30 6-6 6 30z" '+f(P.metal)+'/><path d="M'+(x+28)+' 74l6-30-6-6-6 30z" '+f(P.metal)+'/>',
+ shield:(x,c)=>'<path d="M'+(x+10)+' 56h26v22c0 10-13 14-13 14s-13-4-13-14z" '+f(c||P.blue)+'/><path d="M'+(x+23)+' 60v28" stroke="'+P.gold+'" stroke-width="2"/>',
+ banner:(x,c)=>'<path d="M'+(x+22)+' 94V14" '+SW(3.6)+'/><path d="M'+(x+22)+' 94V14" stroke="'+P.wood+'" stroke-width="2.2"/><path d="M'+(x+22)+' 16h24l-6 9 6 9H'+(x+22)+'z" '+f(c||P.red)+'/>',
+ horn:(x)=>'<path d="M'+(x+10)+' 62q18-6 26 12l-8 4q-4-8-18-6z" '+f(P.gold)+'/>',
+ scroll:(x)=>'<rect x="'+(x+12)+'" y="56" width="22" height="30" rx="3" '+f(P.cloth)+'/><path d="M'+(x+16)+' 64h14M'+(x+16)+' 70h14M'+(x+16)+' 76h9" stroke="'+P.woodS+'" stroke-width="1.6"/>',
+ sack:(x)=>'<path d="M'+(x+8)+' 90c-6-14 2-26 10-28l-4-8h14l-4 8c8 2 16 14 10 28z" '+f(P.clothS)+'/><path d="M'+(x+14)+' 56h14" stroke="'+P.red+'" stroke-width="2.4"/>',
+ bar:(x)=>'<rect x="'+(x+6)+'" y="34" width="6" height="46" '+f(P.metalS)+'/><rect x="'+(x+16)+'" y="34" width="6" height="46" '+f(P.metalS)+'/><rect x="'+(x+26)+'" y="34" width="6" height="46" '+f(P.metalS)+'/><rect x="'+(x+2)+'" y="30" width="34" height="6" rx="2" '+f(P.metal)+'/><rect x="'+(x+2)+'" y="78" width="34" height="6" rx="2" '+f(P.metal)+'/>'
+};
+// Người: thân tunic màu c, đầu có mũ, vũ khí bên phải (wp), vật phụ.
+function man(o){const x=o.x||44,c=o.c||P.red,cs=o.cs||P.redS;
+ return SH+(o.back||'')+
+ '<path d="M'+(x-18)+' 98c0-18 3-30 12-34h12c9 4 12 16 12 34z" '+f(c)+'/><path d="M'+(x-6)+' 64l6 12 6-12" fill="none" stroke="'+cs+'" stroke-width="2.4"/>'+(o.chest||'')+
+ '<circle cx="'+x+'" cy="48" r="10" '+f(P.skin)+'/><path d="M'+(x-5)+' 52c3 2 7 2 10 0" fill="none" stroke="'+P.skinS+'" stroke-width="2"/><path d="M'+(x+2)+' 46h4" '+S+'/>'+
+ (HELM[o.h||'bare'](x,48,o.hc))+(o.mask?'<path d="M'+(x-10)+' 50h20v5c-6 3-14 3-20 0z" '+f(P.dark)+'/>':'')+
+ (WP[o.w]?WP[o.w](x,o.wc):'')+(o.front||'');}
+const cross='<path d="M'+(44-3)+' 70h6v-6h-6zM41 67h12" fill="none"/><path d="M44 62v10M39 67h10" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>';
+const star=(x,y)=>'<path d="M'+x+' '+(y-6)+'l1.8 4.4 4.7.4-3.6 3 1.2 4.6L'+x+' '+(y+3)+'l-4.1 2.4 1.2-4.6-3.6-3 4.7-.4z" fill="'+P.gold+'" '+S+'/>';
+// Vật chắn (Công 0)
+const wall=(c,cs,tp)=>SH+'<path d="M12 94V44h76v50z" '+f(c)+'/><path d="M12 62h76M12 78h76M34 44v18M62 44v18M24 62v16M52 62v16M76 62v16M38 78v16M66 78v16" stroke="'+cs+'" stroke-width="1.8" fill="none"/>'+(tp||'');
+const spikes=(n,c,y0)=>{let s='';for(let i=0;i<n;i++){const x=14+i*(72/(n-1||1));s+='<path d="M'+(x-6)+' '+y0+'l6-34 6 34z" '+f(c||P.metal)+'/>';}return s;};
+const SK={
+ tuonggo:wall(P.wood,P.woodS,'<path d="M6 44l8-12h72l8 12z" '+f(P.woodS)+'/><path d="M24 32v12M50 32v12M76 32v12" stroke="'+P.ink+'" stroke-width="1.6"/>'),
+ cuthuan:SH+'<path d="M16 28h68v40c0 18-14 26-34 28C30 94 16 86 16 68z" '+f(P.blue)+'/><path d="M50 28v68M16 54h68" stroke="'+P.gold+'" stroke-width="3"/><circle cx="50" cy="54" r="9" '+f(P.gold)+'/><path d="M16 28h68" stroke="'+P.metal+'" stroke-width="3"/>',
+ baygai:SH+'<path d="M8 90h84v6H8z" '+f(P.woodS)+'/>'+spikes(6,P.metal,90)+'<path d="M14 62h72" stroke="'+P.woodS+'" stroke-width="5" stroke-linecap="round"/><path d="M14 62h72" stroke="'+P.wood+'" stroke-width="2.6" stroke-linecap="round"/>',
+ tuongda:SH+'<path d="M28 94V70l4-12h36l4 12v24z" '+f(P.metalS)+'/><path d="M30 58V38c0-14 8-22 20-22s20 8 20 22v20z" '+f(P.metal)+'/><path d="M38 40h6M56 40h6" '+SW(3)+'/><path d="M42 52h16" '+S+'/><path d="M22 66c-6 4-8 14-6 22M78 66c6 4 8 14 6 22" fill="none" '+SW(4)+'/>',
+ cuthugai:SH+'<path d="M12 86c-2-26 12-44 38-44s40 18 38 44z" '+f('#7a6a4a')+'/><path d="M26 56l6-18 6 18M42 48l6-20 6 20M58 52l6-18 6 18M72 62l6-14 4 14" '+f(P.metal)+'/><circle cx="36" cy="66" r="3" '+f(P.white)+'/><circle cx="62" cy="66" r="3" '+f(P.white)+'/><path d="M30 78c10 8 30 8 40 0" fill="none" '+S+'/>',
+ thanhluy:SH+'<path d="M6 94V40h88v54z" '+f(P.metalS)+'/><path d="M6 40V28h14v12M30 40V28h14v12M56 40V28h14v12M80 40V28h14v12" '+f(P.metal)+'/><path d="M42 94V70c0-10 16-10 16 0v24z" '+f(P.dark)+'/><path d="M6 60h88M6 78h88M28 40v20M64 40v20M18 60v18M52 60v18M80 60v18" stroke="#5a6770" stroke-width="1.6"/><path d="M50 8v22" '+SW(3)+'/><path d="M50 8h20l-5 6 5 6H50z" '+f(P.red)+'/>'
+};
+// Mapping từng thẻ
+const GR=P.leaf,GRS=P.leafS;
+const FG={
+ langy:man({c:GR,cs:GRS,h:'bare',w:'staff',wc:P.leaf,chest:cross}),
+ nguy:man({c:P.cloth,cs:P.clothS,h:'scholar',w:'staff',wc:P.gold,chest:cross,front:star(70,34)}),
+ thany:man({c:P.cloth,cs:P.clothS,h:'crown',w:'banner',wc:P.white,chest:cross}),
+ dukich:man({c:P.dark,cs:'#000',h:'hood',w:'knife',mask:1}),
+ sontac:man({c:'#7a4a2a',cs:'#4d2c18',h:'bare',w:'axe'}),
+ dahanhgia:man({c:'#2a2f4a',cs:'#14172a',h:'hood',hc:'#2a2f4a',w:'dual',mask:1}),
+ haclongdao:man({c:'#303040',cs:'#16161f',h:'horn',hc:'#4b4b5a',w:'sword',front:star(24,34)}),
+ daxoa:man({c:'#6a2a4a',cs:'#3d1428',h:'horn',hc:'#8a3a5a',w:'axe',mask:1}),
+ hophap:man({c:'#b04a1f',cs:'#6e2c0f',h:'horn',hc:P.gold,w:'axe',front:WP.shield(8,P.redS)}),
+ thuatsikhoi:man({c:'#6a6a7a',cs:'#44444f',h:'scholar',w:'staff',wc:P.fire,back:'<path d="M4 76c0-8 10-10 14-6 2-8 14-8 16 0 6-2 12 2 10 8z" fill="#aab0b8" opacity=".7"/>'}),
+ coida:SH+'<path d="M16 90h68v-8H16z" '+f(P.woodS)+'/><path d="M24 82l8-30 36 0 8 30" '+f(P.wood)+'/><path d="M30 52l30-26 8 6-26 28z" '+f(P.woodS)+'/><circle cx="72" cy="26" r="8" '+f('#8a8f96')+'/><circle cx="22" cy="86" r="9" '+f(P.woodS)+'/><circle cx="78" cy="86" r="9" '+f(P.woodS)+'/>',
+ maynemlua:SH+'<path d="M10 92h80v-8H10z" '+f(P.woodS)+'/><path d="M18 84l8-34h48l8 34z" '+f(P.wood)+'/><path d="M30 50L72 12l8 7-38 38z" '+f(P.woodS)+'/><circle cx="76" cy="14" r="9" '+f(P.fireS)+'/><circle cx="76" cy="14" r="5" '+f(P.fire)+'/><circle cx="24" cy="88" r="9" '+f(P.woodS)+'/><circle cx="76" cy="88" r="9" '+f(P.woodS)+'/>',
+ cumave:man({c:P.metalS,cs:'#5a6770',h:'helm',w:'spear',front:WP.shield(-6,P.blueS)}),
+ tusi:man({c:P.dark,cs:'#000',h:'bare',w:'knife',chest:'<path d="M38 70h12" stroke="'+P.red+'" stroke-width="2.6"/>'}),
+ satthubongdem:man({c:'#171a28',cs:'#000',h:'hood',hc:'#171a28',w:'dual',mask:1}),
+ luoihai:man({c:'#3d6e31',cs:'#27471f',h:'helm',w:'scythe'}),
+ chinhtaytuong:man({c:'#a83a2a',cs:'#6d1f14',h:'horn',hc:P.gold,w:'banner',wc:P.gold,chest:star(44,70)}),
+ laotuong:man({c:'#8a8a94',cs:'#55555e',h:'helm',w:'sword',front:'<path d="M34 54c4 8 12 8 20 0" fill="none" stroke="#fff" stroke-width="3"/>'}),
+ canvebattu:man({c:'#303a5a',cs:'#171d33',h:'helm',hc:P.gold,w:'spear',front:WP.shield(-6,P.gold)}),
+ thonglinh:man({c:P.red,cs:P.redS,h:'helm',hc:P.gold,w:'banner',wc:P.blue}),
+ hoquan:man({c:P.blue,cs:P.blueS,h:'helm',w:'spear',front:WP.shield(-6,P.red)}),
+ kenlenh:man({c:P.blue,cs:P.blueS,h:'cone',w:'banner',wc:P.red,front:WP.horn(-24)}),
+ quanluong:man({c:'#8a6a3a',cs:'#5a4220',h:'cone',hc:P.clothS,w:'sack'}),
+ doivanluong:man({c:'#8a6a3a',cs:'#5a4220',h:'helm',w:'sack',front:WP.sack(-30)}),
+ muusi:man({c:P.blueS,cs:'#12304a',h:'scholar',w:'scroll'}),
+ quanco:man({c:P.blue,cs:P.blueS,h:'scholar',w:'scroll',front:WP.shield(-6,P.blueS)}),
+ mattham:man({c:'#3a3a4a',cs:'#1a1a22',h:'hood',w:'scroll',mask:1}),
+ tuonggo:SK.tuonggo,cuthuan:SK.cuthuan,baygai:SK.baygai,tuongda:SK.tuongda,cuthugai:SK.cuthugai,thanhluy:SK.thanhluy,
+ thaykhichtuong:man({c:P.gold,cs:P.goldS,h:'scholar',w:'banner',wc:P.red,chest:star(44,70)}),
+ cainguc:man({c:'#4a4a58',cs:'#25252e',h:'helm',w:'bar'}),
+ nguctruong:man({c:'#4a4a58',cs:'#25252e',h:'horn',hc:P.metalS,w:'bar',front:WP.shield(-8,P.metalS)}),
+ thietbi:man({c:'#6a7a8a',cs:'#3a4652',h:'helm',hc:P.gold,w:'shield',wc:P.gold,front:'<circle cx="44" cy="74" r="10" fill="none" stroke="#bfe3ff" stroke-width="3" opacity=".9"/>'}),
+ kimcuonghophap:man({c:P.gold,cs:P.goldS,h:'horn',hc:P.gold,w:'sword',front:'<circle cx="50" cy="60" r="38" fill="none" stroke="#bfe3ff" stroke-width="3" opacity=".6"/>'}),
+ cungthuphuc:man({c:P.leaf,cs:GRS,h:'cone',hc:GRS,w:'bow',back:'<path d="M0 90c8-14 24-18 36-12M100 90c-8-14-24-18-36-12" fill="'+P.leafS+'" '+S+'/>'}),
+ xathu:man({c:P.red,cs:P.redS,h:'cone',w:'bow',front:'<path d="M46 66L96 36" stroke="'+P.woodS+'" stroke-width="2.4"/><path d="M96 36l-8 0 3 6z" '+f(P.metal)+'/>'}),
+ mauthu:man({c:P.red,cs:P.redS,h:'helm',w:'spear',front:'<path d="M70 96V8" stroke="'+P.ink+'" stroke-width="4"/>'}),
+ nhidaolang:man({c:'#a85a2a',cs:'#6a3510',h:'bare',w:'dual'}),
+ kiemkhach:man({c:'#2a6aa0',cs:'#164266',h:'bare',w:'sword'})
+};
+// Mưu
+const fz='<ellipse cx="50" cy="90" rx="30" ry="4" fill="#000" opacity=".3"/>';
+Object.assign(FG,{
+ hothan:fz+'<circle cx="50" cy="52" r="34" fill="'+P.blue+'" opacity=".25"/><circle cx="50" cy="52" r="34" fill="none" stroke="#bfe3ff" stroke-width="3"/><path d="M50 22l22 8v22c0 14-10 24-22 30-12-6-22-16-22-30V30z" '+f(P.metal)+'/><path d="M50 22v60M28 50h44" stroke="'+P.metalS+'" stroke-width="2"/><circle cx="50" cy="48" r="8" '+f(P.gold)+'/>',
+ phitieu:fz+'<path d="M12 70L84 26" stroke="'+P.ink+'" stroke-width="5" stroke-linecap="round"/><path d="M12 70L84 26" stroke="'+P.wood+'" stroke-width="2.4" stroke-linecap="round"/><path d="M84 26l-12-2 5 10z" '+f(P.metal)+'/><path d="M12 70l-8-2 4 8zM18 66l-8-2 4 8z" '+f(P.red)+'/><path d="M76 86L92 40" stroke="'+P.ink+'" stroke-width="4" stroke-linecap="round"/><path d="M76 86L92 40" stroke="'+P.wood+'" stroke-width="2" stroke-linecap="round"/><path d="M92 40l-8 4 8 8z" '+f(P.metal)+'/>',
+ nolienchau:fz+'<path d="M8 70c8-30 40-40 84-34" fill="none" stroke="'+P.ink+'" stroke-width="6" stroke-linecap="round"/><path d="M8 70c8-30 40-40 84-34" fill="none" stroke="'+P.wood+'" stroke-width="3.4" stroke-linecap="round"/><path d="M14 60L92 40M14 66L92 46M16 72L92 52" stroke="'+P.woodS+'" stroke-width="2.2"/><path d="M92 40l-8-2v8zM92 46l-8-2v8zM92 52l-8-2v8z" '+f(P.metal)+'/><rect x="30" y="62" width="14" height="22" rx="3" '+f(P.woodS)+'/>',
+ xathan:fz+'<path d="M12 92c0-22 6-38 18-38s18 16 18 38z" '+f(P.red)+'/><circle cx="30" cy="42" r="9" '+f(P.skin)+'/><path d="M20 34l10-8 10 8z" '+f(P.metal)+'/><path d="M44 62l26-12" stroke="'+P.ink+'" stroke-width="5" stroke-linecap="round"/><path d="M44 62l26-12" stroke="'+P.wood+'" stroke-width="2.6" stroke-linecap="round"/><path d="M70 50l16-8-4 14z" '+f(P.metal)+'/><circle cx="82" cy="60" r="12" fill="'+P.fire+'" opacity=".5"/><path d="M80 40l4 12 10-4-6 10 8 6-12 0 2 10-8-8-8 6 4-12-10-2 10-6z" '+f(P.fireS)+'/>',
+ samset:fz+'<path d="M14 18h72c6 0 10 4 6 10-4 6-14 4-16 10H30c-14 0-24-4-20-12 2-4 2-8 4-8z" '+f('#5a5a74')+'/><path d="M56 40l-16 20h12l-10 28 28-34H56l10-14z" '+f(P.gold)+'/><path d="M56 40l-8 10h6l-4 12" fill="none" stroke="#fff" stroke-width="1.4" opacity=".7"/>',
+ tramthu:fz+'<path d="M24 20c-10 20-8 40 10 52l30 0c16-14 18-34 8-52z" '+f(P.skin)+'/><path d="M30 38h40v14H30z" '+f(P.dark)+'/><path d="M36 44h8M56 44h8" stroke="'+P.red+'" stroke-width="3" stroke-linecap="round"/><path d="M12 14L88 90" stroke="'+P.ink+'" stroke-width="7" stroke-linecap="round"/><path d="M12 14L88 90" stroke="'+P.metal+'" stroke-width="4" stroke-linecap="round"/><path d="M88 90l4-4-4-8-8 4z" '+f(P.red)+'/>'
+});
+Object.assign(A.FG,FG);A.B={man,WP,HELM,SH,f,SW,star,wall,spikes};})();
+/* Hình đợt thẻ mới thứ hai: dùng lại các khối người, vũ khí, vật chắn của đợt trước. */
+(function(){const A=window.VDTART,P=A.P,S=A.S,B=A.B,f=B.f,SW=B.SW,man=B.man,WP=B.WP,SH=B.SH,star=B.star;
+const fz='<ellipse cx="50" cy="90" rx="30" ry="4" fill="#000" opacity=".3"/>';
+const legs=(c,x0)=>[16,34,58,76].map(x=>'<path d="M'+(x0+x)+' 70v22" stroke="'+P.ink+'" stroke-width="7" stroke-linecap="round"/><path d="M'+(x0+x)+' 70v22" stroke="'+c+'" stroke-width="4.4" stroke-linecap="round"/>').join('');
+const horse=(sc,tx,ty,extra)=>'<g transform="translate('+tx+' '+ty+') scale('+sc+')">'+(A.FG.kybinh||'')+'</g>'+(extra||'');
+const FG={
+ cungthulua:man({c:P.red,cs:P.redS,h:'cone',w:'bow',front:'<path d="M46 66L92 34" stroke="'+P.woodS+'" stroke-width="2.4"/><path d="M92 34l-8 1 3 6z" '+f(P.metal)+'/><circle cx="86" cy="38" r="7" fill="'+P.fire+'" opacity=".85"/><path d="M82 40c2-6 6-8 8-12 0 6 4 8 2 14z" '+f(P.fireS)+'/>'}),
+ xathusongtien:man({c:P.leaf,cs:P.leafS,h:'cone',hc:P.leafS,w:'bow',front:'<path d="M46 66L94 30M46 70L94 42" stroke="'+P.woodS+'" stroke-width="2.2"/><path d="M94 30l-8 0 3 6zM94 42l-8-1 3 6z" '+f(P.metal)+'/>'}),
+ thanxa:man({c:P.blueS,cs:'#12304a',h:'cone',hc:P.gold,w:'bow',front:star(24,34)+'<path d="M46 66L96 30" stroke="'+P.gold+'" stroke-width="2.6"/><path d="M96 30l-9 0 3 7z" '+f(P.gold)+'/><circle cx="50" cy="60" r="30" fill="none" stroke="#fff3c0" stroke-width="1.5" opacity=".5"/>'}),
+ kybinhnhe:horse(.82,8,10,'<path d="M4 40h18M2 50h14M6 60h16" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>'),
+ khinhky:horse(.95,2,4,'<path d="M2 38h20M0 50h16" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M60 10l-8 14h8l-6 12 14-16h-8l6-10z" '+f(P.gold)+'/>'),
+ longky:horse(1,0,0,'<path d="M50 8c8-8 22-6 26 4-8-2-12 2-14 8 8 2 12 8 10 16-10-6-18-2-22 4z" fill="'+P.red+'" opacity=".92" '+S+'/><circle cx="64" cy="14" r="2" fill="'+P.gold+'"/><path d="M10 14l6 10 6-10z" '+f(P.gold)+'/>'),
+ soichien:fz+'<path d="M16 62c0-14 10-24 26-24h16c10 0 20 8 20 22v22H16z" '+f('#8b929a')+'/>'+legs('#8b929a',0)+'<path d="M64 42l10-14 4 14zM74 42l12-12 2 14z" '+f('#6b747e')+'/><path d="M66 50l24 4-8 12H64z" '+f('#aab0b8')+'/><circle cx="72" cy="48" r="2.4" fill="'+P.ink+'"/><path d="M84 56l6 0" '+S+'/><path d="M16 56c-8-4-10-12-6-18" fill="none" '+SW(4)+'/>',
+ gaunau:fz+'<ellipse cx="46" cy="62" rx="32" ry="24" '+f('#7a4a2a')+'/>'+legs('#7a4a2a',-4)+'<circle cx="70" cy="40" r="17" '+f('#8a5a34')+'/><circle cx="60" cy="26" r="6" '+f('#6a3a1c')+'/><circle cx="80" cy="26" r="6" '+f('#6a3a1c')+'/><ellipse cx="74" cy="46" rx="9" ry="7" '+f('#d9b48a')+'/><circle cx="72" cy="38" r="2" fill="'+P.ink+'"/><circle cx="84" cy="38" r="2" fill="'+P.ink+'"/><circle cx="76" cy="46" r="2.4" fill="'+P.ink+'"/><path d="M30 78l-4 6M38 80l-3 7" '+SW(3)+'/>',
+ hovan:fz+'<ellipse cx="44" cy="60" rx="32" ry="20" '+f('#e8892a')+'/>'+legs('#e8892a',-4)+'<circle cx="72" cy="42" r="15" '+f('#f0a040')+'/><path d="M60 32l4-8 6 6zM76 30l8-6 2 10z" '+f('#e8892a')+'/><path d="M30 44l6 12M42 42l4 16M54 44l2 14" stroke="'+P.ink+'" stroke-width="3.4" stroke-linecap="round"/><path d="M66 36l4 4M78 36l-4 4" '+S+'/><path d="M70 50h8" '+S+'/><path d="M14 56c-6-6-4-16 4-18" fill="none" '+SW(4)+'/>',
+ tegiac:fz+'<ellipse cx="44" cy="62" rx="34" ry="22" '+f('#7f8790')+'/>'+legs('#7f8790',-4)+'<path d="M64 42l22 6 4 14-26 4z" '+f('#99a1aa')+'/><path d="M82 46l10-18-2 22z" '+f(P.clothS)+'/><path d="M68 40l4-8 6 6z" '+f('#7f8790')+'/><circle cx="72" cy="46" r="2" fill="'+P.ink+'"/><path d="M28 50c8 6 14 6 22 0" fill="none" stroke="#5a6770" stroke-width="2"/>',
+ cokhichtuong:fz+'<path d="M50 92V10" '+SW(4)+'/><path d="M50 92V10" stroke="'+P.wood+'" stroke-width="2.4"/><path d="M50 12h38l-10 14 10 14H50z" '+f(P.red)+'/>'+star(66,26)+'<path d="M32 92l18-10 18 10z" '+f(P.woodS)+'/>',
+ trongkhichle:fz+'<ellipse cx="50" cy="52" rx="30" ry="12" '+f(P.red)+'/><path d="M20 52v26c0 8 14 12 30 12s30-4 30-12V52c0 8-14 12-30 12S20 60 20 52z" '+f(P.redS)+'/><path d="M26 62v20M38 66v22M50 68v22M62 66v22M74 62v20" stroke="'+P.gold+'" stroke-width="2"/><path d="M60 36l-20 14M82 30l-18 20" stroke="'+P.wood+'" stroke-width="3.4" stroke-linecap="round"/><circle cx="40" cy="50" r="3" '+f(P.gold)+'/><circle cx="64" cy="50" r="3" '+f(P.gold)+'/>',
+ ruagai:fz+'<path d="M14 80c0-26 14-44 36-44s36 18 36 44z" '+f('#4f7a3c')+'/><path d="M26 62l6-16 6 16M44 54l6-18 6 18M62 62l6-16 6 16" '+f(P.metal)+'/><path d="M24 80c8-8 12-14 12-22M50 80V44M76 80c-8-8-12-14-12-22" fill="none" stroke="#2f5a26" stroke-width="2"/><circle cx="88" cy="68" r="9" '+f('#7aa65c')+'/><circle cx="91" cy="66" r="1.6" fill="'+P.ink+'"/><path d="M14 84h72" '+S+'/>',
+ giapgai:man({c:P.metalS,cs:'#5a6770',h:'helm',w:'sword',front:'<path d="M26 66l-6-6M30 74l-8-2M32 82l-8 2M60 66l6-6M64 74l8-2M62 82l8 2" stroke="'+P.metal+'" stroke-width="3" stroke-linecap="round"/>'}),
+ linhcanhnguc:man({c:'#4a4a58',cs:'#25252e',h:'helm',w:'spear',front:'<circle cx="26" cy="74" r="5" fill="none" stroke="'+P.gold+'" stroke-width="2.4"/><path d="M30 74h8" stroke="'+P.gold+'" stroke-width="2.4"/>'}),
+ hovethan:man({c:'#6a7a8a',cs:'#3a4652',h:'helm',hc:P.gold,w:'sword',front:'<circle cx="46" cy="64" r="40" fill="none" stroke="#bfe3ff" stroke-width="3" opacity=".7"/><circle cx="46" cy="64" r="30" fill="#bfe3ff" opacity=".12"/>'}),
+ thienbinh:man({c:P.cloth,cs:P.clothS,h:'horn',hc:P.gold,w:'sword',back:'<path d="M32 60C12 44 4 28 8 14c10 6 22 14 26 28zM56 60C76 44 84 28 80 14 70 20 58 28 54 42z" fill="#fff8e8" '+S+'/>',front:star(24,34)}),
+ khoidoc:fz+'<path d="M28 92c-6-26 4-44 22-44s28 18 22 44z" '+f(P.woodS)+'/><path d="M24 50h52l-4 8H28z" '+f('#3a2a1a')+'/><path d="M30 44c-8-10 2-18 8-14 2-10 18-10 20 0 8-6 18 4 10 14z" fill="#8fb04a" opacity=".85" '+S+'/><path d="M40 28c-8-8 0-14 6-12M60 28c8-8 0-14-6-12" fill="none" stroke="#8fb04a" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="72" r="8" '+f('#8fb04a')+'/>',
+ suongmu:man({c:'#4a4a58',cs:'#25252e',h:'hood',hc:'#4a4a58',w:'staff',wc:'#aab0b8',back:'<path d="M0 70c10-8 22-8 32 0s22 8 34 0 22-8 34 0v14c-12 8-22 8-34 0s-22-8-34 0-22 8-32 0z" fill="#dfe6ee" opacity=".85"/>',front:'<path d="M0 86c12-6 24-6 36 0s24 6 36 0 20-4 28 0v12H0z" fill="#dfe6ee" opacity=".92"/>'}),
+ thamtu:man({c:'#3a3a4a',cs:'#1a1a22',h:'hood',w:'scroll',mask:1,front:'<circle cx="76" cy="40" r="9" fill="#bfe3ff" opacity=".55" '+S+'/><path d="M82 46l10 12" stroke="'+P.ink+'" stroke-width="3.4" stroke-linecap="round"/>'}),
+ matvu:man({c:'#171a28',cs:'#000',h:'hood',hc:'#171a28',w:'knife',mask:1,front:'<rect x="6" y="64" width="16" height="22" rx="2" '+f(P.cloth)+'/><path d="M9 70h10M9 75h10M9 80h6" stroke="'+P.woodS+'" stroke-width="1.4"/>'}),
+ langtrung:man({c:P.cloth,cs:P.clothS,h:'scholar',w:'sack',chest:'<path d="M44 62v10M39 67h10" stroke="'+P.red+'" stroke-width="3.2" stroke-linecap="round"/>',front:'<path d="M70 70c0-8 4-12 8-14-1 6 1 10-2 16z" fill="'+P.leaf+'" '+S+'/>'}),
+ quanytruong:man({c:P.cloth,cs:P.clothS,h:'crown',w:'staff',wc:P.leaf,chest:'<path d="M44 62v10M39 67h10" stroke="'+P.red+'" stroke-width="3.2" stroke-linecap="round"/>',front:'<path d="M18 60c0-6 8-8 8-2 0-6 8-4 8 2 0 6-8 10-8 12-2-2-8-6-8-12z" '+f(P.red)+'/>'}),
+ daikiemsi:man({c:'#3d6e31',cs:'#27471f',h:'helm',w:'sword',front:'<path d="M70 80V10l8-8 8 8v70z" '+f(P.metal)+'/><rect x="64" y="76" width="28" height="6" rx="3" '+f(P.gold)+'/>'}),
+ phosoai:man({c:'#a83a2a',cs:'#6d1f14',h:'horn',hc:P.metal,w:'banner',wc:P.red,chest:star(44,70)}),
+ thuthanh:SH+'<path d="M10 94V52h14v-8h12v8h12v-8h12v8h14V52h6v42z" '+f(P.metalS)+'/>'+man({c:P.blue,cs:P.blueS,h:'helm',w:'spear',front:WP.shield(-8,P.blueS)}).replace(SH,''),
+ tranthutuong:'<path d="M2 94V40h14v-8h10v8h10v-8h10v8h14v54z" '+f('#5a6770')+'/>'+man({c:P.metalS,cs:'#5a6770',h:'horn',hc:P.gold,w:'sword',front:WP.shield(-10,P.gold)}),
+ hoquoccong:'<circle cx="50" cy="56" r="40" fill="'+P.gold+'" opacity=".22"/>'+man({c:P.gold,cs:P.goldS,h:'crown',w:'banner',wc:P.red,front:WP.shield(-10,P.blue)+star(24,34)}),
+ thienbinhvuong:'<circle cx="50" cy="50" r="40" fill="#bfe3ff" opacity=".2"/>'+man({c:P.cloth,cs:P.clothS,h:'crown',w:'sword',back:'<path d="M32 60C8 44 0 24 4 8c12 6 26 14 30 32zM56 60C80 44 88 24 84 8 72 14 58 22 54 40z" fill="#fff8e8" '+S+'/>',front:'<path d="M70 80V10l8-8 8 8v70z" '+f(P.metal)+'/><circle cx="44" cy="64" r="14" fill="none" stroke="#bfe3ff" stroke-width="3" opacity=".8"/>'}),
+ dongtam:fz+'<circle cx="50" cy="52" r="34" fill="none" stroke="'+P.gold+'" stroke-width="3"/><path d="M26 82L50 22l24 60M32 68h36" fill="none" stroke="'+P.metal+'" stroke-width="5"/><path d="M26 82L50 22l24 60" fill="none" '+SW(1.6)+'/><path d="M50 62c-10-8-12-18-4-20 4-2 4 2 4 2s0-4 4-2c8 2 6 12-4 20z" '+f(P.red)+'/>',
+ khichtuong:fz+'<path d="M24 92L70 20" '+SW(7)+'/><path d="M24 92L70 20" stroke="'+P.metal+'" stroke-width="4.4" stroke-linecap="round"/><path d="M70 20l10-4-2 12z" '+f(P.fire)+'/><path d="M52 6c8 8 8 18 2 26-8-6-12-16-2-26z" '+f(P.fire)+'/><path d="M22 40c6 6 6 14 0 20-6-6-6-14 0-20z" '+f(P.fire)+'/><path d="M84 56c-6 6-14 6-20 0 6-6 14-6 20 0z" '+f(P.gold)+'/>',
+ thantoc:fz+'<path d="M26 50c0-12 8-18 20-18h16c4 0 6 4 4 8l-2 12c0 6 6 8 10 10l8 4v8H26z" '+f(P.leafS)+'/><path d="M26 62h58v12H26z" '+f(P.woodS)+'/><path d="M62 28l14-18 4 14zM70 34l18-10 0 14z" fill="#fff8e8" '+S+'/><path d="M4 50h20M0 62h16M6 74h18" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>',
+ troibuoc:fz+'<path d="M30 30c-4 20 4 46 16 58M72 28c6 20 0 48-14 60" fill="none" stroke="'+P.metalS+'" stroke-width="7"/><path d="M30 30c-4 20 4 46 16 58M72 28c6 20 0 48-14 60" fill="none" stroke="'+P.metal+'" stroke-width="3.4" stroke-dasharray="7 5"/><circle cx="50" cy="42" r="12" '+f(P.skin)+'/><path d="M30 80c0-14 8-22 20-22s20 8 20 22z" '+f(P.red)+'/><path d="M24 56L76 70M24 70l52-14" stroke="'+P.metalS+'" stroke-width="5"/><path d="M24 56L76 70M24 70l52-14" stroke="'+P.metal+'" stroke-width="2.4" stroke-dasharray="6 4"/>',
+ muaten:fz+'<path d="M6 16c10-10 26-12 38-4 6-8 22-8 30 2 10-2 20 6 18 16H6z" '+f('#5a5a74')+'/>'+[[22,40,38],[40,32,58],[58,38,70],[76,34,64],[30,56,78],[66,52,86]].map(a=>'<path d="M'+a[0]+' '+a[1]+'L'+(a[0]-8)+' '+a[2]+'" '+SW(2.4)+'/><path d="M'+a[0]+' '+a[1]+'L'+(a[0]-8)+' '+a[2]+'" stroke="'+P.wood+'" stroke-width="1.2"/><path d="M'+(a[0]-8)+' '+a[2]+'l-4-6 8 2z" '+f(P.metal)+'/>').join(''),
+ phagiap:fz+'<path d="M50 14l32 12v26c0 20-14 32-32 38-18-6-32-18-32-38V26z" '+f(P.metalS)+'/><path d="M50 14v76" stroke="'+P.metal+'" stroke-width="3"/><path d="M60 22L42 46l12 6-14 22M40 40l-10-6M56 58l12-4" fill="none" stroke="'+P.ink+'" stroke-width="3.2" stroke-linecap="round"/><path d="M8 80L72 46" '+SW(5)+'/><path d="M8 80L72 46" stroke="'+P.wood+'" stroke-width="2.6" stroke-linecap="round"/><path d="M72 46l-12-1 6 9z" '+f(P.metal)+'/>'
+};
+Object.assign(A.FG,FG);})();
+/* Hình mười Mưu dùng ngay khắc Lính khủng. */
+(function(){const A=window.VDTART,P=A.P,S=A.S,B=A.B,f=B.f,SW=B.SW;
+const fz='<ellipse cx="50" cy="90" rx="30" ry="4" fill="#000" opacity=".3"/>';
+const bolt=(x,y,s,c)=>'<path d="M'+x+' '+y+'l'+(-10*s)+' '+(22*s)+'h'+(8*s)+'l'+(-8*s)+' '+(24*s)+'l'+(22*s)+' '+(-30*s)+'h'+(-9*s)+'l'+(9*s)+' '+(-16*s)+'z" '+f(c||P.gold)+'/>';
+Object.assign(A.FG,{
+ catgan:fz+'<path d="M36 12h20l-2 40c0 10 4 14 10 20l8 14H30l6-14c4-8 6-12 6-20z" '+f(P.woodS)+'/><path d="M36 52h24" stroke="'+P.ink+'" stroke-width="2"/><path d="M14 40L86 66" '+SW(7)+'/><path d="M14 40L86 66" stroke="'+P.metal+'" stroke-width="4" stroke-linecap="round"/><path d="M48 50l8 22" stroke="'+P.red+'" stroke-width="3.4" stroke-linecap="round"/><circle cx="52" cy="82" r="2.4" fill="'+P.red+'"/>',
+ phevo:fz+'<path d="M12 70L46 38l4 6-30 30z" '+f(P.metal)+'/><path d="M54 30L88 8l-8 22-28 12z" '+f(P.metal)+'/><path d="M40 44l14-10" stroke="'+P.ink+'" stroke-width="2.4"/><path d="M30 88l10-18 6 6 6-6 10 18" fill="none" '+SW(2)+'/><rect x="16" y="74" width="26" height="8" rx="3" '+f(P.gold)+'/><path d="M16 78l-8 4M44 30l-6-10M60 22l-2-10" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+ xuyengiaptien:fz+'<path d="M50 14l30 10v24c0 18-12 30-30 38-18-8-30-20-30-38V24z" '+f(P.metalS)+'/><path d="M6 74L94 34" '+SW(5)+'/><path d="M6 74L94 34" stroke="'+P.wood+'" stroke-width="2.6" stroke-linecap="round"/><path d="M94 34l-14-2 6 12z" '+f(P.metal)+'/><path d="M6 74l-4-9 10 3zM12 71l-4-9 10 3z" '+f(P.red)+'/><circle cx="54" cy="54" r="6" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>',
+ cunho:fz+'<path d="M6 40c24-26 62-26 90-4" fill="none" '+SW(8)+'/><path d="M6 40c24-26 62-26 90-4" fill="none" stroke="'+P.wood+'" stroke-width="5" stroke-linecap="round"/><path d="M8 38L90 36" stroke="'+P.white+'" stroke-width="1.4"/><path d="M12 62h60" '+SW(8)+'/><path d="M12 62h60" stroke="'+P.woodS+'" stroke-width="5" stroke-linecap="round"/><path d="M12 36h78" '+SW(6)+'/><path d="M12 36h78" stroke="'+P.metalS+'" stroke-width="3.4"/><path d="M90 36l-14-8v16z" '+f(P.metal)+'/><rect x="30" y="62" width="14" height="26" rx="3" '+f(P.woodS)+'/>',
+ loidinh:'<defs><radialGradient id="lg" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fff8c0"/><stop offset="1" stop-color="#fff8c0" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="46" fill="url(#lg)"/><path d="M8 18c10-10 26-12 38-4 6-8 22-8 30 2 10-2 20 6 18 16H8z" '+f('#5a5a74')+'/>'+bolt(56,34,1.6,P.gold)+'<path d="M30 92h40" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>',
+ diemhuyet:fz+'<path d="M30 92c-6-30 2-52 20-52s26 22 20 52z" '+f(P.dark)+'/><circle cx="50" cy="30" r="12" '+f(P.skin)+'/><circle cx="50" cy="62" r="5" fill="'+P.red+'" opacity=".85"/><path d="M92 20L56 58" '+SW(5)+'/><path d="M92 20L56 58" stroke="'+P.metal+'" stroke-width="2.8" stroke-linecap="round"/><path d="M56 58l-2 4 4-2z" '+f(P.red)+'/><circle cx="50" cy="62" r="11" fill="none" stroke="'+P.gold+'" stroke-width="1.6" stroke-dasharray="3 3"/>',
+ daipha:fz+'<path d="M14 90c-4-24 4-48 24-56 20-8 40 2 46 22 4 14 0 28-4 34z" '+f('#8a8f96')+'/><path d="M30 40l12 14-8 12 14 14M62 38l-8 18 14 12" fill="none" stroke="'+P.ink+'" stroke-width="2.4"/><path d="M54 6L88 34" '+SW(7)+'/><path d="M54 6L88 34" stroke="'+P.wood+'" stroke-width="4" stroke-linecap="round"/><path d="M34 6l26 8 4 12-26-8z" '+f(P.metalS)+'/><path d="M46 52l-8 8M58 56l8 6M52 64v10" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>',
+ habe:fz+'<path d="M22 46l8-24 10 14 10-18 10 18 10-14 8 24z" '+f(P.gold)+'/><rect x="22" y="46" width="56" height="10" rx="3" '+f(P.goldS)+'/><path d="M50 22l-6 20 8 6-6 14" fill="none" stroke="'+P.ink+'" stroke-width="2.6"/><path d="M50 62v22M38 74l12 14 12-14" fill="none" stroke="'+P.red+'" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
+ vayham:fz+'<circle cx="50" cy="52" r="34" fill="none" '+SW(3)+'/><path d="M26 28l48 48M74 28L26 76M50 18v68M16 52h68" stroke="'+P.metalS+'" stroke-width="3"/><circle cx="50" cy="52" r="34" fill="none" stroke="'+P.metal+'" stroke-width="1.6" stroke-dasharray="5 4"/><circle cx="50" cy="52" r="9" '+f(P.red)+'/>'+[[10,52],[90,52],[50,12],[50,92]].map(a=>'<circle cx="'+a[0]+'" cy="'+a[1]+'" r="4" '+f(P.metal)+'/>').join(''),
+ baolua:'<path d="M4 14c10-10 26-12 38-4 6-8 22-8 30 2 10-2 20 6 18 16H4z" '+f('#5a3a3a')+'/>'+[[22,40],[44,34],[66,44],[34,62],[58,70],[78,28]].map(a=>'<path d="M'+a[0]+' '+a[1]+'c6-6 6-14 4-18 10 4 18 14 12 24a10 10 0 11-16-6z" '+f(P.fireS)+'/><path d="M'+(a[0]+3)+' '+(a[1]+4)+'c2-4 4-6 3-10 6 4 7 10 3 14z" fill="'+P.fire+'"/>').join('')+'<path d="M0 94c20-6 40-6 100 0" stroke="'+P.fireS+'" stroke-width="6"/>'
+});})();
+/* Hình đợt 3: Lính Tăng tiến, Sinh sôi, Tập kết/Đoàn kết và 12 Mưu dùng ngay. */
+(function(){const A=window.VDTART,P=A.P,S=A.S,B=A.B,f=B.f,SW=B.SW,man=B.man,wall=B.wall,star=B.star;
+const fz='<ellipse cx="50" cy="90" rx="30" ry="4" fill="#000" opacity=".3"/>';
+const sc=(k,s,dx,dy)=>'<g transform="translate('+dx+' '+dy+') scale('+s+')">'+A.FG[k]+'</g>';
+const up='<path d="M80 40V18M72 26l8-8 8 8" fill="none" stroke="'+P.gold+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+const leafs='<path d="M80 46V24" stroke="'+P.leafS+'" stroke-width="3" fill="none"/><path d="M80 32c-8 0-12-5-12-11 8 0 12 5 12 11zM80 32c8 0 12-5 12-11-8 0-12 5-12 11z" '+f(P.leaf)+'/>';
+const crowd=n=>{let s='';for(let i=0;i<n;i++){const x=16+i*(68/(n-1||1));s+='<circle cx="'+x+'" cy="'+(36+(i%2)*8)+'" r="6" '+f(P.skin)+'/><path d="M'+(x-9)+' '+(66+(i%2)*8)+'c0-12 4-18 9-18s9 6 9 18z" '+f(i%2?P.blue:P.red)+'/>';}return s;};
+Object.assign(A.FG,{
+linhtapsu:man({c:P.cloth,cs:P.clothS,h:'bare',w:'spear',front:up}),
+hocon:sc('hovan',.78,10,18)+up,
+vosiluyen:man({c:P.cloth,cs:P.clothS,h:'bare',w:'axe',front:up}),
+xathuluyen:man({c:'#3f6a3a',cs:'#27421f',h:'hood',hc:'#3f6a3a',w:'bow',front:up}),
+votuongthanhdanh:man({c:P.red,cs:P.redS,h:'helm',w:'sword',front:star(70,34)+up}),
+cocngam:wall(P.wood,P.woodS,'<path d="M10 44l6-18 6 18M30 44l6-22 6 22M54 44l6-22 6 22M74 44l6-18 6 18" '+f(P.woodS)+'/>')+leafs,
+thunon:sc('gaunau',.78,10,18)+leafs,
+trauruong:sc('gaunau',1,0,0)+'<path d="M52 12l8 14M84 12l-8 14" '+SW(4)+'/>'+leafs,
+cothuthan:B.SH+'<path d="M44 94V54c-14-2-26-12-26-28 0-14 12-22 32-22s32 8 32 22c0 16-12 26-26 28v40z" '+f('#4f7a3c')+'/><path d="M44 94V54h12v40z" '+f('#7a5a32')+'/><circle cx="38" cy="26" r="4" '+f('#7aa65c')+'/><circle cx="60" cy="20" r="4" '+f('#7aa65c')+'/>'+leafs,
+casausong:fz+'<path d="M6 66c8-14 24-18 42-14l30-8c8-2 14 2 16 8l-14 2 10 8c-4 8-14 8-22 4H34c-10 4-22 2-28-6z" '+f('#4f7a3c')+'/><path d="M16 56l4-8 4 8M30 52l4-8 4 8M44 52l4-8 4 8" '+f('#2f5a26')+'/><circle cx="82" cy="50" r="2.4" fill="'+P.ink+'"/><path d="M74 62l6 0M82 62l4 0" stroke="#fff" stroke-width="2"/><path d="M2 76c6-3 10-3 16 0s10 3 16 0" fill="none" stroke="'+P.blue+'" stroke-width="2.4"/>'+leafs,
+doitruong:man({c:P.blue,cs:P.blueS,h:'helm',w:'banner',wc:P.red,front:crowd(3).replace(/cy="/g,'cy="')}),
+bayloi:sc('soichien',.9,4,6)+'<path d="M8 84c-4-6-2-14 4-16M92 84c4-6 2-14-4-16" fill="none" '+SW(3)+'/>'+star(80,24),
+lienquan:man({c:P.gold,cs:'#9a7620',h:'crown',w:'banner',wc:P.blue,front:star(70,34)}),
+quantruong:man({c:P.redS,cs:'#5a1a1a',h:'helm',w:'sword',front:crowd(3)}),
+dainguyensoai:man({c:'#7a1f2a',cs:'#4a1018',h:'crown',hc:P.gold,w:'banner',wc:P.gold,front:star(72,34)+star(24,40)})
+});
+// Mưu dùng ngay
+const cardBack=(x,y,r,c)=>'<g transform="rotate('+r+' '+(x+10)+' '+(y+14)+')"><rect x="'+x+'" y="'+y+'" width="20" height="28" rx="3" '+f(c||P.cloth)+'/><path d="M'+(x+5)+' '+(y+8)+'h10M'+(x+5)+' '+(y+14)+'h10" stroke="'+P.woodS+'" stroke-width="1.6"/></g>';
+Object.assign(A.FG,{
+doibai:cardBack(18,34,-12,P.cloth)+cardBack(60,34,12,P.blue)+'<path d="M40 30q10-14 20 0M60 76q-10 14-20 0" fill="none" stroke="'+P.gold+'" stroke-width="4" stroke-linecap="round"/><path d="M58 26l4 4-6 2M42 80l-4-4 6-2" fill="none" stroke="'+P.gold+'" stroke-width="3" stroke-linecap="round"/>',
+tiepluong:'<path d="M18 90c-8-16 2-30 12-34l-5-10h20l-5 10c10 4 20 18 12 34z" '+f(P.clothS)+'/><path d="M24 44h20" stroke="'+P.red+'" stroke-width="3"/>'+cardBack(58,30,8,P.cloth)+cardBack(72,38,18,P.blue),
+haucan:'<rect x="14" y="52" width="60" height="22" rx="4" '+f(P.wood)+'/><circle cx="28" cy="80" r="9" '+f(P.woodS)+'/><circle cx="62" cy="80" r="9" '+f(P.woodS)+'/><path d="M74 58h16" '+SW(4)+'/>'+cardBack(22,22,-10,P.cloth)+cardBack(42,18,0,P.blue)+cardBack(62,22,10,P.cloth),
+dieubinh:man({x:28,c:P.blue,cs:P.blueS,h:'helm',w:'banner',wc:P.red})+'<path d="M52 30q18-20 40 0" fill="none" stroke="'+P.gold+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 6"/><path d="M88 22l6 8-10 2" fill="none" stroke="'+P.gold+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+hoathieu:'<path d="M6 92V58l16-14 16 14v34zM46 92V64l14-12 14 12v28z" '+f(P.cloth)+'/><path d="M10 66c-6-14 6-22 4-34 10 8 12 18 8 26 6-4 8-10 8-16 10 14 6 28-2 40H10z" '+f(P.fire)+'/><path d="M52 70c-4-10 4-16 2-26 8 6 10 14 6 20 4-2 6-6 6-10 8 10 4 22-2 30H52z" '+f(P.gold)+'/><path d="M74 92c-4-12 4-18 2-28 8 6 12 16 8 28z" '+f(P.fire)+'/>',
+thientru:'<path d="M2 92h96V70L84 56 70 70 56 54 42 68 28 52 14 68 2 56z" '+f('#5a5a70')+'/><path d="M58 4l-14 34h12l-16 40 30-46H58l10-28z" '+f(P.gold)+'/><path d="M16 6l-8 20h8l-8 18 16-22h-8l6-16zM86 6l-8 20h8l-8 18 16-22h-8l6-16z" '+f(P.fire)+'/>',
+cungco:B.SH+'<path d="M50 12l32 12v26c0 20-16 32-32 38-16-6-32-18-32-38V24z" '+f(P.blue)+'/><path d="M50 30v40M30 50h40" stroke="'+P.white+'" stroke-width="8" stroke-linecap="round"/>'+'<path d="M50 30v40M30 50h40" stroke="'+P.red+'" stroke-width="4" stroke-linecap="round"/>',
+maidao:'<path d="M24 80L72 20l8 6-48 60z" '+f(P.metal)+'/><path d="M28 86l-6 6M20 78l-6 6" '+SW(4)+'/><rect x="50" y="74" width="40" height="14" rx="3" '+f(P.metalS)+'/><path d="M64 70l-4-14M72 68l2-16M78 72l10-10" stroke="'+P.gold+'" stroke-width="3" stroke-linecap="round"/>',
+binhhung:'<circle cx="50" cy="48" r="34" '+f(P.gold)+'/><path d="M50 14l8 20 22 2-17 14 6 22-19-12-19 12 6-22L20 36l22-2z" '+f(P.red)+'/><path d="M50 62v22M38 74h24" stroke="'+P.white+'" stroke-width="6" stroke-linecap="round"/>',
+captoc:crowd(3).replace(/cy="36"/g,'cy="46"')+'<path d="M10 90h80" '+SW(3)+'/><path d="M50 22v-12M42 16l8-8 8 8" fill="none" stroke="'+P.gold+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+daylui:man({x:30,c:P.red,cs:P.redS,h:'helm',w:'shield'})+'<path d="M56 56h30M76 46l10 10-10 10" fill="none" stroke="'+P.gold+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+tongdongvien:'<path d="M20 94V10" '+SW(3.6)+'/><path d="M20 94V10" stroke="'+P.wood+'" stroke-width="2.2"/><path d="M20 12h56l-12 14 12 14H20z" '+f(P.red)+'/>'+star(48,26)+'<ellipse cx="62" cy="78" rx="22" ry="12" '+f(P.wood)+'/><ellipse cx="62" cy="70" rx="22" ry="10" '+f(P.cloth)+'/><path d="M82 52l8-8M90 60l8-4" '+SW(3)+'/>'
+});
+})();

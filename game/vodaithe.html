@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0c0f15">
-<script src="../shared/js/maintenance.js?v=20261123a" data-game="vodaithe"></script>
+<script src="../shared/js/maintenance.js?v=20261214m" data-game="vodaithe"></script>
+<script src="../shared/js/scene.js" data-game="vodaithe"></script>
 <link rel="stylesheet" href="../shared/css/rotate-lock.css?v=20261128b">
 <script src="../shared/js/rotate-lock.js?v=20261128b"></script>
 <title>Võ đài thẻ</title>
@@ -26,39 +27,69 @@
   --hrt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z' fill='%23fff'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg)}
-body{color:var(--text);font:500 14px/1.4 var(--body);display:flex;justify-content:center;overflow:hidden;touch-action:manipulation;
+/* Cả trang cuộn dọc được: màn thấp (điện thoại có thanh địa chỉ) không bị cắt mất phần dưới. */
+html{height:100%;background:var(--bg)}
+body{margin:0;min-height:100%;color:var(--text);font:500 14px/1.4 var(--body);display:flex;justify-content:center;overflow-x:hidden;touch-action:manipulation;
   background:radial-gradient(70% 35% at 50% 0%,rgba(242,193,78,.10),transparent 70%),radial-gradient(60% 30% at 50% 100%,rgba(60,201,164,.07),transparent 70%),var(--bg)}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 img{display:block}
 svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.app{width:100%;max-width:520px;height:100dvh;display:flex;flex-direction:column;position:relative}
-.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.app{width:100%;max-width:520px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;position:relative}
+.screen{position:relative;display:none;flex-direction:column;flex:1 0 auto}
 .screen.on{display:flex}
 
-/* ===== menu ===== */
-#menu{align-items:center;justify-content:safe center;padding:20px 16px 40px;gap:14px;overflow-y:auto}
-.logo{margin:0;text-align:center;font:400 50px/1.15 var(--head);color:var(--gold);text-shadow:0 3px 0 var(--son2),0 0 30px rgba(242,193,78,.25)}
-.logo small{display:block;font:600 13px/1.4 var(--body);color:var(--muted);text-shadow:none;margin-top:4px}
-.pickLb{align-self:stretch;max-width:360px;margin:4px auto 0;width:100%;font:700 13px/1.3 var(--body);color:var(--text);display:flex;justify-content:space-between;align-items:baseline}
-.pickLb span{font-weight:500;color:var(--muted);font-size:12px}
-.genPick{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:360px}
-.gen{position:relative;display:flex;flex-direction:column;background:var(--surf);border-radius:var(--r);overflow:hidden;text-align:left;box-shadow:var(--sh2);
-  outline:2px solid transparent;outline-offset:-2px;transition:transform .15s,outline-color .15s}
-.gen .por{position:relative;aspect-ratio:1/.78;overflow:hidden;background:var(--gc)}
-.gen .por img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;transition:transform .3s}
-.gen .por::after{content:'';position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(12,15,21,.92))}
-.gen b{position:absolute;left:10px;bottom:6px;z-index:1;font:800 18px/1.2 var(--body);color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6)}
-.gen .gi{padding:7px 10px 9px;display:flex;flex-direction:column;gap:6px}
-.gen small{font:500 12px/1.3 var(--body);color:var(--muted)}
-.gen .sps{display:flex;gap:5px}
-.gen .sps i{width:24px;height:24px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--line2)}
-.gen .sps img{width:100%;height:100%}
-.gen.on{outline-color:var(--gc);transform:translateY(-2px);box-shadow:0 8px 22px color-mix(in srgb,var(--gc) 35%,transparent)}
-.gen.on .por img{transform:scale(1.06)}
-.gen.on::before{content:'';position:absolute;top:8px;right:8px;z-index:2;width:22px;height:22px;border-radius:50%;background:var(--gc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:0 0 0 2px #fff}
-.menuBox{display:flex;flex-direction:column;gap:10px;width:100%;max-width:360px}
+/* ===== màn bắt đầu: võ đài đêm, đèn lồng treo hai bên, tướng được chọn đứng giữa ===== */
+#menu{align-items:center;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 40px;gap:12px;overflow:hidden;isolation:isolate}
+#menu>:first-child{margin-top:auto}#menu>:last-child{margin-bottom:auto}
+#menu::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(55% 26% at 50% 10%,rgba(242,193,78,.16),transparent 70%),
+    repeating-conic-gradient(from 180deg at 50% -8%,rgba(242,193,78,.05) 0 4deg,transparent 4deg 12deg)}
+#menu::after{content:'';position:absolute;left:0;right:0;bottom:0;height:34%;z-index:-1;pointer-events:none;
+  background:linear-gradient(transparent,rgba(192,57,43,.10)),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 44px)}
+.mnHero{position:relative;width:100%;max-width:400px;text-align:center;padding:6px 0 2px}
+.lantern{position:absolute;top:-14px;width:30px;height:62px;transform-origin:50% 0;animation:sway 4.2s ease-in-out infinite;pointer-events:none}
+.lantern::before{content:'';position:absolute;left:50%;top:0;width:1px;height:14px;background:rgba(242,193,78,.5)}
+.lantern i{position:absolute;left:0;top:14px;width:30px;height:36px;border-radius:46% 46% 42% 42%/50% 50% 50% 50%;
+  background:radial-gradient(circle at 50% 42%,#ffd27a 0,#e2552a 45%,#8f2414 100%);
+  box-shadow:0 0 18px rgba(255,140,60,.55),0 0 40px rgba(255,120,40,.25),inset 0 -3px 0 rgba(0,0,0,.25)}
+.lantern i::before,.lantern i::after{content:'';position:absolute;left:7px;right:7px;height:4px;border-radius:2px;background:var(--gold2)}
+.lantern i::before{top:-3px}.lantern i::after{bottom:-3px}
+.lantern b{position:absolute;left:50%;top:51px;width:4px;height:11px;margin-left:-2px;border-radius:0 0 2px 2px;background:linear-gradient(var(--gold),var(--son))}
+.lantern.l1{left:4px}.lantern.l2{right:4px;animation-delay:-2.1s}
+@keyframes sway{50%{transform:rotate(5deg)}}
+.crest{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;color:var(--gold);font-size:20px;
+  background:radial-gradient(circle,rgba(242,193,78,.18),transparent 70%);box-shadow:inset 0 0 0 1.5px rgba(242,193,78,.55)}
+.logo{margin:2px 0 0;font:400 48px/1.1 var(--head);color:var(--gold);letter-spacing:.5px;
+  text-shadow:0 3px 0 var(--son2),0 6px 14px rgba(0,0,0,.5),0 0 34px rgba(242,193,78,.3)}
+.mnSub{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 0;font:700 11.5px/1 var(--body);color:var(--muted);letter-spacing:.22em;text-transform:uppercase}
+.mnSub::before,.mnSub::after{content:'';width:34px;height:1px;background:linear-gradient(90deg,transparent,var(--gold2))}
+.mnSub::after{transform:scaleX(-1)}
+/* tướng đang chọn */
+.feat{--gc:var(--gold);position:relative;width:100%;max-width:400px;display:grid;grid-template-columns:118px 1fr;gap:12px;padding:10px;border-radius:16px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--gc) 22%,transparent),transparent 60%),var(--surf);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gc) 45%,transparent),0 10px 28px rgba(0,0,0,.4),0 0 36px color-mix(in srgb,var(--gc) 16%,transparent);animation:featIn .32s ease-out}
+@keyframes featIn{from{opacity:.3;transform:translateY(6px)}}
+.feat .fp{position:relative;border-radius:12px;overflow:hidden;background:var(--gc);aspect-ratio:118/142;box-shadow:0 0 0 2px var(--gc),0 6px 16px rgba(0,0,0,.45)}
+.feat .fp img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.feat .fp::after{content:'';position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,rgba(12,15,21,.55))}
+.feat .fi{min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:2px}
+.feat .eb{font:700 10.5px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--gc);filter:brightness(1.5)}
+.feat h2{margin:2px 0 0;font:800 22px/1.15 var(--body);color:var(--text)}
+.feat .tag{font:500 12.5px/1.3 var(--body);color:var(--muted)}
+.feat .sps{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:auto}
+.feat .sps span{display:flex;align-items:center;gap:5px;min-width:0;padding:3px 6px 3px 3px;border-radius:8px;background:rgba(0,0,0,.28);font:700 11px/1.15 var(--body);color:#e8dcc0}
+.feat .sps img{width:22px;height:22px;border-radius:6px;flex:none;box-shadow:0 0 0 1px var(--line2)}
+.feat .sps em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.genPick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:400px}
+.gen{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 2px 7px;border-radius:12px;min-height:44px;transition:background .15s}
+.gen .seal{width:50px;height:50px;box-shadow:0 0 0 2px rgba(255,255,255,.12),0 0 0 4px rgba(0,0,0,.4);transition:transform .2s,box-shadow .2s;filter:saturate(.7) brightness(.85)}
+.gen b{font:700 12px/1.1 var(--body);color:var(--muted);white-space:nowrap}
+.gen.on{background:rgba(255,255,255,.04)}
+.gen.on .seal{transform:scale(1.08);filter:none;box-shadow:0 0 0 2px var(--gc),0 0 0 4px var(--gold),0 0 18px color-mix(in srgb,var(--gc) 60%,transparent)}
+.gen.on b{color:var(--gold)}
+.gen:not(.on):hover .seal{filter:none}
+.menuBox{display:flex;flex-direction:column;gap:10px;width:100%;max-width:400px}
 .lv{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:3px;background:var(--surf);border-radius:999px}
 .lv button{min-height:44px;border-radius:999px;font:700 13px/1 var(--body);color:var(--muted)}
 .lv button.on{background:var(--gold);color:var(--goldInk);box-shadow:var(--sh2)}
@@ -70,6 +101,13 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 .big[disabled]{opacity:.5;cursor:default}
 .big:not([disabled]):active{transform:translateY(2px)}
 .menuNote{font-size:12px;color:var(--muted);max-width:320px}
+.big .bi{display:flex;align-items:center;gap:10px;width:100%}
+.big .bi>i{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:rgba(42,29,5,.14);font-size:18px}
+.big .bi>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.big.dark .bi>i{background:rgba(255,255,255,.06);color:var(--gold)}
+.mnRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mnRow .big{min-height:46px;padding:8px 12px;font-size:14px;flex-direction:row;justify-content:center;align-items:center;gap:8px;text-decoration:none}
+.mnRow .big i{font-size:18px;color:var(--gold)}
 
 /* ===== thanh trên + giai đoạn ===== */
 .top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:6px;padding:6px 10px 0}
@@ -128,7 +166,7 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 .knownRow .kc img{width:18px;height:18px;border-radius:50%}
 
 /* ===== chiến trường ===== */
-.board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:6px 8px}
+.board{flex:1 0 auto;min-height:300px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:6px 8px}
 .lane{position:relative;display:flex;flex-direction:column;border-radius:var(--r);padding:3px 3px 4px;gap:3px;min-width:0;text-align:left;overflow:hidden;
   background:linear-gradient(rgba(10,13,19,.35),rgba(10,13,19,.6)),var(--lart,none) center/cover,var(--surf);box-shadow:inset 0 0 0 1px var(--line)}
 .lane.can{box-shadow:inset 0 0 0 2px var(--gold),0 0 16px rgba(242,193,78,.25);animation:pulse 1.1s infinite}
@@ -174,6 +212,7 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 .flip.cancel{color:#999;text-decoration:line-through}
 @keyframes flip{0%{opacity:0;transform:translate(-50%,-50%) rotateY(90deg)}25%{opacity:1;transform:translate(-50%,-50%) rotateY(0)}85%{opacity:1}100%{opacity:0}}
 .banner{position:absolute;left:0;right:0;top:34%;z-index:50;text-align:center;font:400 42px/1.2 var(--head);color:var(--gold);text-shadow:0 3px 0 var(--son2),0 0 24px #000;animation:ban 1.3s forwards;pointer-events:none}
+.banner.long{font-size:clamp(24px,8.5vw,42px);letter-spacing:.02em;white-space:nowrap}
 @keyframes ban{0%{opacity:0;transform:scale(.7)}20%{opacity:1;transform:scale(1.05)}80%{opacity:1}100%{opacity:0}}
 .slot .unit .tb{position:absolute;top:2px;right:2px;z-index:1;display:flex;gap:1px}
 .slot .unit .tb i,.card .tb i{width:13px;height:13px;display:grid;place-items:center;background:rgba(20,15,12,.85);color:var(--gold);border-radius:4px}
@@ -208,6 +247,10 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 .hand{display:flex;padding:14px 12px calc(10px + env(safe-area-inset-bottom));min-height:150px;align-items:flex-end;justify-content:center;overflow:visible}
 .card{flex:0 0 86px;height:124px;position:relative;display:flex;flex-direction:column;text-align:left;border-radius:10px;overflow:hidden;transition:transform .18s;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.45)}
 .card + .card{margin-left:var(--ov,6px)}
+.hand.scroll{justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.hand.scroll::-webkit-scrollbar{display:none}
+.hand.scroll .card{scroll-snap-align:start}
+.hand.scroll::after{content:'';flex:0 0 6px}
 .card.unit{background:#f3e6c6;color:var(--ink)}
 .card.trick{background:#1d1517;color:var(--text);box-shadow:0 0 0 1.5px var(--gold2),0 6px 14px rgba(0,0,0,.45)}
 .card.sp{background:linear-gradient(180deg,#fff1c4,#e8c066);color:var(--ink);box-shadow:0 0 0 2px var(--gc),0 6px 14px rgba(0,0,0,.45)}
@@ -215,12 +258,19 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 .card .artw img{width:100%;height:100%;object-fit:cover}
 .card .cost{position:absolute;top:3px;left:3px;z-index:2;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a3,var(--gold) 60%,var(--gold2));color:var(--goldInk);font:800 13px/22px var(--body);text-align:center;box-shadow:0 0 0 1.5px var(--ink),0 2px 4px rgba(0,0,0,.5)}
 .card .kind{position:absolute;top:4px;right:4px;z-index:2;font:800 8.5px/1 var(--body);padding:3px 4px;border-radius:5px;background:var(--gc);color:#fff;text-transform:uppercase;letter-spacing:.04em}
-.card .cn{font:800 11.5px/1.15 var(--body);margin:4px 5px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .cn{font:800 11.5px/1.3 var(--body);margin:3px 5px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .tb{position:absolute;top:40px;right:3px;z-index:2;display:flex;gap:1px}
 .card .ct{font-size:9.5px;line-height:1.2;margin:2px 5px 0;flex:1;min-height:0;overflow:hidden;opacity:.82;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;align-self:stretch;max-height:3.6em}
 .card .cs{display:flex;justify-content:space-between;align-items:center;margin:0 4px 4px}
 .card .cs .tr{font:700 9px/1.1 var(--body);opacity:.7}
 .card.trick .cn{color:var(--gold)}
+.card.bigc{box-shadow:0 0 0 1.5px #c9a6ff,0 6px 14px rgba(0,0,0,.45)}
+.card.ace{background:linear-gradient(180deg,#fff4cf,#f0cf7a);box-shadow:0 0 0 2px var(--gold),0 0 12px rgba(242,193,78,.55),0 6px 14px rgba(0,0,0,.45)}
+.card.ace .kind{background:linear-gradient(90deg,#b8261b,#e25b2a)}
+.card.ace .cost,.card.bigc .cost{background:radial-gradient(circle at 35% 30%,#ffd0a3,#e2552a 60%,#8f2414);color:#fff}
+.slot .unit.own.ace{box-shadow:0 0 0 2px var(--me),0 0 0 4px var(--gold),0 0 12px rgba(242,193,78,.7),var(--sh2)}
+.slot .unit.foe.ace{box-shadow:0 0 0 2px var(--foe),0 0 0 4px var(--gold),0 0 12px rgba(242,193,78,.7),var(--sh2)}
+.acefx .aceart img{width:96px;height:96px;border-radius:14px;object-fit:cover;box-shadow:0 0 0 3px var(--gold),0 0 30px rgba(242,193,78,.8)}
 .card.no{filter:grayscale(.75) brightness(.7)}
 .card.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--gold),0 10px 22px rgba(0,0,0,.6)}
 .card:not(.no):not(.sel):hover{transform:translateY(-5px)}
@@ -228,12 +278,18 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 .card.sp::before{content:'';position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,255,255,.55) 78%,transparent 86%);animation:foil 3.2s linear infinite;pointer-events:none;mix-blend-mode:soft-light;z-index:1}
 @keyframes foil{to{transform:rotate(360deg)}}
 .handEmpty{color:var(--muted);align-self:center;margin-bottom:40px}
+/* Thẻ bay từ tay ra sân */
+.flycard{position:absolute;z-index:44;margin:0;pointer-events:none;transition:none;will-change:transform,opacity}
+.card.back{display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#3b2a33,#140d11);color:var(--gold);box-shadow:0 0 0 2px var(--gold2),inset 0 0 0 5px rgba(242,193,78,.15),0 6px 14px rgba(0,0,0,.45)}
+.card.back b{font:400 44px/1 var(--head)}
+.landfx{position:absolute;z-index:43;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 10px rgba(242,193,78,.7);pointer-events:none;animation:landfx .42s ease-out forwards}
+@keyframes landfx{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(7)}}
 
 /* ===== lớp phủ ===== */
-.veil{position:absolute;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
+.veil{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
 .veil.on{display:flex}
 .veil h2{font:400 34px/1.2 var(--head);color:var(--gold);margin:0}
-.modal{position:absolute;inset:0;z-index:90;background:rgba(6,8,12,.82);display:none;padding:14px;overflow:auto;backdrop-filter:blur(3px)}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(6,8,12,.82);display:none;padding:14px;overflow:auto;backdrop-filter:blur(3px)}
 .modal.on{display:block}
 .sheet .close{position:sticky;top:0;float:right;z-index:2;width:44px;height:44px;margin:-6px -6px 0 8px;padding:12px;border-radius:12px;background:var(--surf2);color:var(--text);box-shadow:0 0 0 1px var(--line2)}
 .result.lose h2{color:#c9cfdb;text-shadow:0 3px 0 #000}
@@ -265,7 +321,7 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 .card .cost.cheap{background:radial-gradient(circle at 35% 30%,#c9ffe9,var(--me) 60%,var(--me2));color:#062a20}
 .weak{flex:none;font:800 10px/1 var(--body);font-style:normal;padding:3px 6px;border-radius:999px;background:rgba(60,201,164,.2);color:#9fe9d4;white-space:nowrap}
 /* khung xem thẻ: mô tả đầy đủ, phủ phần trên màn hình (không che chiến trường) */
-.peek{position:absolute;left:8px;right:8px;top:6px;z-index:35;display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:start;padding:9px 11px 10px;background:rgba(18,23,34,.97);border-radius:var(--r);box-shadow:0 0 0 1.5px var(--pc,var(--gold)),var(--sh);pointer-events:none;animation:peekIn .18s ease-out}
+.peek{position:fixed;left:max(8px,calc(50% - 252px));right:max(8px,calc(50% - 252px));top:calc(6px + env(safe-area-inset-top,0px));z-index:35;display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:start;padding:9px 11px 10px;background:rgba(18,23,34,.97);border-radius:var(--r);box-shadow:0 0 0 1.5px var(--pc,var(--gold)),var(--sh);pointer-events:none;animation:peekIn .18s ease-out}
 .peek[hidden]{display:none}
 .peek.foe{--pc:var(--foe)}
 .peek>img,.peek>.em{width:62px;height:62px;border-radius:10px;object-fit:cover;background:var(--surf2);display:grid;place-items:center;color:var(--gold);padding:0}
@@ -278,6 +334,30 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 .peek p{margin:4px 0 0;font-size:12.5px;line-height:1.4;color:#dfe3ec}
 .peek p b{color:var(--gold)}
 @keyframes peekIn{from{opacity:0;transform:translateY(-6px)}}
+/* biểu tượng chỉ số (vẽ riêng trong vodaithe-art.js, nạp vào biến --i-*) */
+.gi{display:inline-block;width:1em;height:1em;flex:none;background:center/contain no-repeat;vertical-align:-.15em}
+.z{visibility:hidden}
+.gi.i-atk{background-image:var(--i-atk)}.gi.i-hp{background-image:var(--i-hp)}.gi.i-ord{background-image:var(--i-ord)}.gi.i-hand{background-image:var(--i-hand)}.gi.i-trap{background-image:var(--i-trap)}
+.slot .unit .a,.slot .unit .h,.card .cs .a,.card .cs .h{background:rgba(24,17,14,.88);gap:2px;padding:0 5px 0 3px;box-shadow:0 1px 3px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.16)}
+.slot .unit .a::before,.slot .unit .h::before,.card .cs .a::before,.card .cs .h::before{width:12px;height:12px}
+.slot .unit .a::before,.card .cs .a::before{background-image:var(--i-atk)}.slot .unit .h::before,.card .cs .h::before{background-image:var(--i-hp)}
+.chip2 .gi{font-size:17px}.hpN .gi{font-size:15px;margin-right:3px;vertical-align:-.2em}
+.peek .ph .a,.peek .ph .h{display:inline-flex;align-items:center;gap:3px;background:rgba(24,17,14,.9);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.peek .ph .a .gi,.peek .ph .h .gi{font-size:13px}
+.peek p .gi{font-size:15px;margin-right:4px;vertical-align:-.25em}
+.peek p .ti{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:5px;border-radius:6px;background:rgba(242,193,78,.16);color:var(--gold);vertical-align:-.3em}
+.peek p .ti svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.card .cn.mqw{text-overflow:clip}
+.card .cn .mq{display:inline-flex;animation:mq 3s linear infinite;will-change:transform}
+.card .cn .mq>span{padding-right:1.6em}
+@keyframes mq{to{transform:translateX(-50%)}}
+.slot .unit .st .up{color:#7dffa8}.slot .unit .st .dn{color:#ff7d6b}
+.slot .unit .st .tick{animation:stTick .16s ease-out}
+.slot .unit .st .pop{animation:stPop .42s ease-out}
+@keyframes stTick{50%{transform:scale(1.3)}}
+@keyframes stPop{40%{transform:scale(1.55);box-shadow:0 0 14px currentColor,inset 0 0 0 1px rgba(255,255,255,.3)}}
+@media (prefers-reduced-motion:reduce){.card .cn .mq{animation:none}}
+
 .slot .unit.nerfed .a{box-shadow:0 0 0 1.5px #fff inset,0 0 8px #7a5cff}
 .slot .unit.tgt{box-shadow:0 0 0 3px var(--gold),0 0 16px rgba(242,193,78,.7);animation:tgtP .9s infinite;z-index:3}
 @keyframes tgtP{50%{transform:scale(.94)}}
@@ -291,9 +371,11 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
   .chip2{width:34px;height:36px}.chip2 b{font-size:14px}.chip2 em{font-size:9.5px}.cName{font-size:13px}
   .slot .unit .nm{display:none}.lh{min-height:16px;font-size:9.5px}.terr{font-size:8.5px;padding:2px 3px}
   .bar{padding-top:2px}.info{height:40px;font-size:11.5px;padding:4px 9px}.go{min-height:40px;flex-basis:104px;font-size:13px}
+  .board{min-height:250px}
   .hand{min-height:128px;padding-top:12px}.card{flex-basis:76px;height:108px}.card .artw{height:46px}.card .tb{top:30px}.card.known::after{top:30px}.card .ct{font-size:9px;-webkit-line-clamp:2;max-height:2.4em}
 }
-@media (max-height:700px){#menu{gap:10px;padding-top:12px}.logo{font-size:38px}.gen .por{aspect-ratio:1/.56}.gen .gi{padding:5px 9px 7px;gap:4px}.big{min-height:48px;padding:9px 16px}}
+@media (max-height:640px){.board{min-height:220px}}
+@media (max-height:700px){#menu{gap:9px;padding-top:10px}.crest{display:none}.logo{font-size:40px}.lantern{top:-18px}.feat{grid-template-columns:96px 1fr;padding:8px}.feat h2{font-size:19px}.gen .seal{width:44px;height:44px}.big{min-height:48px;padding:9px 16px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}.card.sp::before{animation:none}}
 </style>
 <script src="../shared/js/sfx.js?v=20261125a" data-bank="vodaithe"></script>
@@ -304,14 +386,22 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 <footer class="tbFooter">Version: D20261204110937 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 <div class="app">
   <section class="screen on" id="menu">
-    <h1 class="logo">Võ đài thẻ<small>chiến trận năm làn</small></h1>
-    <div class="pickLb">Chọn Chủ tướng<span>Mỗi tướng có 4 Tuyệt kỹ riêng</span></div>
-    <div class="genPick" id="genPick" role="radiogroup" aria-label="Chủ tướng"></div>
+    <header class="mnHero">
+      <span class="lantern l1" aria-hidden="true"><i></i><b></b></span><span class="lantern l2" aria-hidden="true"><i></i><b></b></span>
+      <span class="crest" aria-hidden="true"><i data-gi="swords"></i></span>
+      <h1 class="logo">Võ đài thẻ</h1>
+      <p class="mnSub">Chiến trận năm làn</p>
+    </header>
+    <div class="feat" id="genFeat" aria-live="polite"></div>
+    <div class="genPick" id="genPick" role="radiogroup" aria-label="Chọn Chủ tướng"></div>
     <div class="menuBox">
       <div class="lv" id="lvBox" role="group" aria-label="Độ khó"></div>
-      <button class="big" id="bAi">Đấu máy<small id="lvNote"></small></button>
-      <button class="big dark" id="bPvp">Hai người, một máy<small>Người 2 nhận một Chủ tướng khác ngẫu nhiên.</small></button>
-      <button class="big dark" id="bHelp">Cách chơi</button>
+      <button class="big" id="bAi" data-scene><span class="bi"><i data-gi="swords"></i><span>Đấu máy<small id="lvNote"></small></span></span></button>
+      <button class="big dark" id="bPvp" data-scene><span class="bi"><i data-gi="users"></i><span>Hai người, một máy<small>Người 2 nhận một Chủ tướng khác ngẫu nhiên.</small></span></span></button>
+      <div class="mnRow">
+        <button class="big dark" id="bHelp"><i data-gi="book"></i>Cách chơi</button>
+        <a class="big dark" id="bHome" href="../"><i data-gi="home"></i>Trang chủ</a>
+      </div>
     </div>
   </section>
 
@@ -336,9 +426,9 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
   <div class="modal" id="mEnd"><div class="sheet result" id="endBody"></div></div>
 </div>
 
-<script src="vodaithe/vodaithe-core.js?v=5"></script>
-<script src="vodaithe/vodaithe-ai.js?v=5"></script>
-<script src="vodaithe/vodaithe-art.js?v=3"></script>
+<script src="vodaithe/vodaithe-core.js?v=20"></script>
+<script src="vodaithe/vodaithe-ai.js?v=8"></script>
+<script src="vodaithe/vodaithe-art.js?v=12"></script>
 <script>
 (function(){
 'use strict';
@@ -346,15 +436,41 @@ const V = window.VDT, AI = window.VDTAI, C = V.CARDS, GEN = V.GENERALS, TR = V.T
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const LV_NAMES = ['Dễ', 'Vừa', 'Khó', 'Rất khó'];
-const LV_NOTE = ['Hay bỏ phí Quân lệnh, đánh bừa.', 'Biết tính trước một vòng.', 'Đoán Mưu úp của bạn, khó bắt bài.', 'Như Khó, thêm nhớ thói quen úp Mưu của bạn.'];
+const LV_NOTE = ['Hay bỏ phí Quân lệnh, đánh bừa.', 'Biết tính trước một vòng.', 'Đoán Mưu úp của bạn, dò làn đặt quân kỹ.', 'Tính trước cách bạn đáp trả, nhớ thói quen úp Mưu của bạn.'];
 const PHASES = ['Xuất quân', 'Bày trận', 'Kế hiểm', 'Khai chiến'];
-const PHASE_HINT = ['Bên tấn công ra Lính (và Tuyệt kỹ).', 'Bên phòng thủ ra Lính, Mưu úp, Tuyệt kỹ.', 'Bên tấn công đặt Mưu úp, dùng Tuyệt kỹ.', ''];
+const PHASE_HINT = ['Bên tấn công ra Lính hoặc dùng Tuyệt kỹ.', 'Bên phòng thủ ra Lính, úp Mưu hoặc dùng Tuyệt kỹ.', 'Bên tấn công úp Mưu hoặc dùng Tuyệt kỹ.', ''];
 const ICON = {
+  linhtapsu:'<path d="M4 20L17 7"/><path d="M17 7l-.5-4.5L21 7z"/>',
+  hocon:'<path d="M4 20L17 7"/><path d="M17 7l-.5-4.5L21 7z"/>',
+  vosiluyen:'<path d="M4 20L17 7"/><path d="M17 7l-.5-4.5L21 7z"/>',
+  xathuluyen:'<path d="M4 20L17 7"/><path d="M17 7l-.5-4.5L21 7z"/>',
+  votuongthanhdanh:'<path d="M4 20L17 7"/><path d="M17 7l-.5-4.5L21 7z"/>',
+  cocngam:'<path d="M4 20L17 7"/><path d="M17 7l-.5-4.5L21 7z"/>',
+  thunon:'<path d="M4 20L17 7"/><path d="M17 7l-.5-4.5L21 7z"/>',
+  trauruong:'<path d="M4 20L17 7"/><path d="M17 7l-.5-4.5L21 7z"/>',
+  cothuthan:'<path d="M4 20L17 7"/><path d="M17 7l-.5-4.5L21 7z"/>',
+  casausong:'<path d="M4 20L17 7"/><path d="M17 7l-.5-4.5L21 7z"/>',
+  doitruong:'<path d="M4 20L17 7"/><path d="M17 7l-.5-4.5L21 7z"/>',
+  bayloi:'<path d="M4 20L17 7"/><path d="M17 7l-.5-4.5L21 7z"/>',
+  lienquan:'<path d="M4 20L17 7"/><path d="M17 7l-.5-4.5L21 7z"/>',
+  quantruong:'<path d="M4 20L17 7"/><path d="M17 7l-.5-4.5L21 7z"/>',
+  dainguyensoai:'<path d="M4 20L17 7"/><path d="M17 7l-.5-4.5L21 7z"/>',
+  doibai:'<rect x="4" y="5" width="8" height="12" rx="1"/><rect x="12" y="7" width="8" height="12" rx="1"/>',
+  tiepluong:'<path d="M6 20c-3-6 1-11 5-12l-2-4h6l-2 4c4 1 8 6 5 12z"/>',
+  haucan:'<rect x="3" y="9" width="14" height="7"/><circle cx="7" cy="19" r="2"/><circle cx="14" cy="19" r="2"/><path d="M17 12h4"/>',
+  dieubinh:'<circle cx="7" cy="8" r="3"/><path d="M3 20c0-5 2-8 4-8s4 3 4 8M13 8q4-5 8 0M19 5l2 3-3 1"/>',
+  hoathieu:'<path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4 0-6 1-9z"/>',
+  thientru:'<path d="M13 2L5 14h6l-2 8 10-13h-6z"/>',
+  cungco:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M12 8v8M8 12h8"/>',
+  maidao:'<path d="M5 19L18 5l2 2L8 21z"/><path d="M14 18h7"/>',
+  binhhung:'<path d="M12 3l2.5 6 6.5.5-5 4.2 1.7 6.3L12 16.5 6.3 20l1.7-6.3-5-4.2 6.5-.5z"/>',
+  captoc:'<circle cx="6" cy="9" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="18" cy="9" r="2"/><path d="M3 19c0-4 1-6 3-6s3 2 3 6M9 19c0-4 1-6 3-6s3 2 3 6M15 19c0-4 1-6 3-6s3 2 3 6"/>',
+  daylui:'<path d="M4 12h14M13 6l6 6-6 6"/><path d="M4 5v14"/>',
+  tongdongvien:'<path d="M5 21V4M5 4h13l-3 4 3 4H5"/>',
   danbinh:'<path d="M4 20L17 7"/><path d="M17 7l-.5-4.5L21 7z"/><path d="M6 16l2 2"/>',
   cungthu:'<path d="M7 3c8 3 8 15 0 18"/><path d="M7 3v18"/><path d="M7 12h14M17 9l4 3-4 3"/>',
   khienthu:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M12 7v10"/>',
   kybinh:'<path d="M6 21c0-6 2-10 6-12l1-5 3 3 4 2-5 2c0 3-1 6-3 10z"/><circle cx="14" cy="8" r=".8"/>',
-  thambao:'<path d="M2 12c4-6 16-6 20 0-4 6-16 6-20 0z"/><circle cx="12" cy="12" r="3"/>',
   tuongbinh:'<path d="M5 9c0-3 3-5 7-5s7 2 7 5v4c0 3 1 6-2 8-1-3-1-5-1-7H9c0 4-1 7-2 9-3-2-2-6-2-9z"/><circle cx="9" cy="9" r="1"/>',
   thuybinh:'<path d="M5 17L17 5"/><path d="M17 5l-.5-4 4 4z"/><path d="M2 21c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/>',
   songdao:'<path d="M4 4l11 11M20 4L9 15"/><path d="M14 17l3 3M10 17l-3 3"/><path d="M12 16l2-2M12 16l-2-2"/>',
@@ -384,7 +500,7 @@ const ICON = {
   thuytrieu:'<path d="M12 3c3 4 6 7 6 11a6 6 0 01-12 0c0-4 3-7 6-11z"/><path d="M12 17v-6M9 14l3-3 3 3"/>',
   nhanchim:'<circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 13c0 4 3 7 7 7s7-3 7-7M8 11h8"/>',
   baybinh:'<rect x="4" y="6" width="10" height="14" rx="1"/><path d="M10 4h8a1 1 0 011 1v12"/>',
-  dola:'<path d="M2 12c4-6 12-6 16 0-4 6-12 6-16 0z"/><circle cx="10" cy="12" r="2.5"/><path d="M19 17l3 3"/>',
+  ligian:'<path d="M4 6h9l3 3v10H4z"/><path d="M13 6v4h4"/><path d="M7 13l3 2 2-3"/><path d="M19 5l-3 5 3 4"/>',
   phake:'<rect x="5" y="4" width="14" height="16" rx="1"/><path d="M9 9l6 6M15 9l-6 6"/>',
   amtoan:'<path d="M12 3a7 7 0 00-7 7c0 3 2 4 2 6h10c0-2 2-3 2-6a7 7 0 00-7-7z"/><path d="M9 20h6M10 11h.01M14 11h.01"/>',
   trithuong:'<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/><path d="M12 9v5M9.5 11.5h5"/>',
@@ -413,11 +529,28 @@ const TR_ICON = {
   lenlut:'<path d="M3 12c3-4 6-4 9 0s6 4 9 0"/><circle cx="12" cy="12" r="1.5"/>', uyhiep:ICON.quydien, hieulenh:ICON.sugia,
   tiepung:'<path d="M3 12h4M17 12h4M9 8l3-4 3 4M9 16l3 4 3-4"/>',
   kemuu:'<rect x="5" y="4" width="11" height="15" rx="1"/><path d="M19 8v12H8"/><path d="M8 9h5M8 13h5"/>', phao:'<circle cx="17" cy="7" r="3"/><path d="M3 20l9-9M12 11l2-2"/><path d="M3 20h8"/>',
-  phamuu:'<rect x="5" y="4" width="14" height="16" rx="1"/><path d="M9 9l6 6M15 9l-6 6"/>', chongky:'<path d="M4 20L16 4M8 20L20 4M3 12h18"/>', homu:'<path d="M4 15c0-3 3-4 5-3 1-3 6-3 7 0 3-1 5 1 4 4H4z"/><path d="M5 19h14"/>'
+  phamuu:'<rect x="5" y="4" width="14" height="16" rx="1"/><path d="M9 9l6 6M15 9l-6 6"/>', chongky:'<path d="M4 20L16 4M8 20L20 4M3 12h18"/>',
+  tangtien:'<path d="M12 20V6M6 12l6-6 6 6M6 19h12"/>', sinhsoi:'<path d="M12 21V11M12 11c-4 0-7-3-7-7 4 0 7 3 7 7zM12 11c4 0 7-3 7-7-4 0-7 3-7 7z"/>',
+  tapket:'<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c0-4 2-6 5-6s5 2 5 6M11 20c0-4 2-6 5-6s5 2 5 6"/>', tapketc:'<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c0-4 2-6 5-6s5 2 5 6M11 20c0-4 2-6 5-6s5 2 5 6"/>',
+  doanket:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="14" r="2"/><circle cx="4" cy="14" r="2"/><path d="M12 6v3M18 13l-3-1M6 13l3-1"/>', doanketh:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="14" r="2"/><circle cx="4" cy="14" r="2"/><path d="M12 6v3M18 13l-3-1M6 13l3-1"/>',
+  daudan:'<path d="M4 20l4-12 4 6 4-6 4 12z"/><circle cx="12" cy="5" r="1.5"/>',
+  luong:'<path d="M12 21V9"M12 21V9M12 9c-3 0-5-2-5-5 3 0 5 2 5 5zM12 9c3 0 5-2 5-5-3 0-5 2-5 5zM12 15c-3 0-5-2-5-5 3 0 5 2 5 5zM12 15c3 0 5-2 5-5-3 0-5 2-5 5z"/>',
+  chan:'<path d="M2 12h3l2-5 3 10 3-14 3 12 2-3h4"/>', rut:'<rect x="4" y="6" width="10" height="14" rx="1"/><path d="M10 4h8a1 1 0 011 1v12M17 9v4M15 11h4"/>',
+  hoithanh:'<path d="M5 21V8l-2-2V3h3v2h2V3h3v2h2V3h3v3l-2 2v13z"/><path d="M12 10v6M9 13h6"/>',
+  quet:'<path d="M4 18c4-10 12-14 18-12"/><path d="M18 3l4 3-4 3"/><path d="M3 9l3 3M3 15l3-3"/>',
+  soai:'<path d="M5 21V4"/><path d="M5 4h13l-3 4 3 4H5"/><path d="M9 8h4"/>',
+  tranthu:'<path d="M4 21V9h16v12"/><path d="M4 9l2-4h12l2 4M10 21v-6h4v6"/>',
+  bat:'<path d="M12 3v18"/><path d="M8 7h8"/><path d="M6 21h12"/><path d="M9 3h6"/>',
+  khichle:'<path d="M12 3l2.5 6 6.5.5-5 4.2 1.6 6.3L12 16.8 6.4 20l1.6-6.3-5-4.2 6.5-.5z"/>',
+  phanve:'<path d="M4 12a8 8 0 0114 -5.5M20 12a8 8 0 01-14 5.5"/><path d="M18 3v4h-4M6 21v-4h4"/>',
+  giamcam:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 3v18M15 3v18"/>',
+  vodich:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  homu:'<path d="M4 15c0-3 3-4 5-3 1-3 6-3 7 0 3-1 5 1 4 4H4z"/><path d="M5 19h14"/>'
 };
 const svg = (p, cls) => '<svg class="' + (cls || 'ic') + '" viewBox="0 0 24 24" aria-hidden="true">' + (p || '') + '</svg>';
 const ic = k => svg(ICON[k]);
 const ART = window.VDTART;
+if (ART && ART.ICONS) for (const k in ART.ICONS) document.documentElement.style.setProperty('--i-' + k, 'url("' + ART.ICONS[k] + '")');
 const gcOf = k => { for (const g of V.GEN_KEYS) if (GEN[g].sp.indexOf(k) >= 0) return GEN[g].col; return null; };
 const artUrl = k => ART ? ART.card(k, gcOf(k)) : '';
 const artImg = (k, cls) => ART && ART.has(k) ? '<img class="' + (cls || 'art') + '" src="' + artUrl(k) + '" alt="" draggable="false">' : '<span class="em">' + ic(k) + '</span>';
@@ -429,7 +562,10 @@ function traitsOfUnit(u) {
   for (const src of [u.x || {}, u.tmp || {}]) for (const x in src) if (src[x] && TR[x] && out.indexOf(x) < 0) out.push(x);
   return out;
 }
-const trName = (k, x) => x === 'giap' ? 'Giáp ' + ((C[k].tr && C[k].tr.giap) || 1) : x === 'ban' ? 'Bắn trước ' + C[k].tr.ban : x === 'charge' ? 'Xung phong +' + C[k].tr.charge : x === 'lenlut' && C[k].tr && C[k].tr.lenlut ? 'Lén lút +' + C[k].tr.lenlut : TR[x].n;
+const NUM_TR = { chan: 'Chấn động ', luong: 'Tích lương +', rut: 'Mưu lược +', hoithanh: 'Trấn an +' };
+const trName = (k, x) => NUM_TR[x] && C[k].tr && C[k].tr[x] ? NUM_TR[x] + C[k].tr[x] : x === 'giap' ? 'Giáp ' + ((C[k].tr && C[k].tr.giap) || 1) : x === 'ban' ? 'Bắn trước ' + C[k].tr.ban : x === 'charge' ? 'Xung phong +' + C[k].tr.charge : x === 'lenlut' && C[k].tr && C[k].tr.lenlut ? 'Lén lút +' + C[k].tr.lenlut : TR[x].n;
+const trText = (x, n) => TR[x].d.replace(/\{n\}/g, n == null ? 'N' : n);
+const trDesc = (k, x) => trText(x, (C[k].tr && C[k].tr[x]) || 1);
 const badges = list => list.length ? '<span class="tb">' + list.slice(0, 4).map(x => '<i title="' + TR[x].n + '">' + svg(TR_ICON[x], '') + '</i>').join('') + '</span>' : '';
 function cardText(k) {
   const d = C[k];
@@ -445,9 +581,9 @@ function findUnit(uid) { for (let l = 0; l < V.LANES; l++) for (const p of [0, 1
 function peekHtml(k, o) {
   o = o || {};
   const d = C[k], u = o.u;
-  const kind = d.t === 'unit' ? 'Lính' : d.t === 'trick' ? 'Mưu' : 'Tuyệt kỹ';
-  const st = d.t === 'unit' ? '<em class="a">' + (u ? V.atkOf(s, u, o.l) : d.a) + ' Công</em><em class="h">' + (u ? u.hp + '/' + u.mh : d.h) + ' Máu</em>' : '';
-  const lines = (u ? traitsOfUnit(u) : traitsOfCard(k)).map(x => '<p><b>' + trName(k, x) + '</b>: ' + TR[x].d + '</p>').join('');
+  const kind = d.t === 'unit' ? 'Lính · ' + V.CLASS_NAMES[d.cls] : d.t === 'trick' ? (d.now ? 'Mưu · Dùng ngay' : 'Mưu') : 'Tuyệt kỹ';
+  const st = d.t === 'unit' ? (((u ? V.atkOf(s, u, o.l) : d.a) > 0 || d.a > 0) ? '<em class="a" title="Công"><i class="gi i-atk"></i>' + (u ? V.atkOf(s, u, o.l) : d.a) + '</em>' : '') + '<em class="h" title="Máu"><i class="gi i-hp"></i>' + (u ? u.hp : d.h) + '</em>' : '';
+  const lines = (u ? traitsOfUnit(u) : traitsOfCard(k)).map(x => '<p><span class="ti">' + svg(TR_ICON[x], '') + '</span><b>' + trName(k, x) + '</b>: ' + trDesc(k, x) + '</p>').join('');
   return artImg(k, '') + '<div><div class="pw">' + (o.who || '') + '</div><div class="ph"><b>' + d.n + '</b><em>' + kind + ' · giá ' + (o.cost != null ? o.cost : d.c) + '</em>' + st + '</div>' + lines +
     (d.txt ? '<p>' + d.txt + '</p>' : '') + (u && u.frz ? '<p>Đang bị đóng băng: vòng này không đánh.</p>' : '') + '</div>';
 }
@@ -476,17 +612,23 @@ function showTemp(html, foe, ms) {
 }
 function clearPeek() { pick = null; tempPeek = null; clearTimeout(peekTimer); $('peek').hidden = true; }
 const foeLb = p => mode === 'ai' ? 'Máy' : myName(p);
+let statDisp = new Map(), statAnim = null, nowCand = [], sacPick = null, mvPick = null;
 let mode = 'ai', level = 1, gen = 'houy', s = null, ai = null, sel = null, busy = false, viewer = 0, token = 0, selUnit = null, castleDisp = [20, 20], shieldDisp = [0, 0], blocksDisp = [0, 0];
 try { const r = localStorage.getItem('vdt_level'); const v = +r; if (r !== null && v >= 0 && v <= 3) level = v; } catch (e) {}
 try { const g = localStorage.getItem('vdt_gen'); if (GEN[g]) gen = g; } catch (e) {}
 
 /* ---------- menu ---------- */
 function drawMenu() {
+  const G = GEN[gen];
+  const por = g => ART && ART.hasGen(g) ? '<img src="' + ART.gen(g, GEN[g].col) + '" alt="">' : seal(g);
+  $('genFeat').style.setProperty('--gc', G.col);
+  $('genFeat').innerHTML = '<span class="fp">' + por(gen) + '</span><div class="fi"><span class="eb">Chủ tướng</span><h2>' + G.n + '</h2><span class="tag">' + G.tag + '</span>' +
+    '<div class="sps">' + G.sp.map(k => '<span title="' + C[k].txt.replace(/"/g, '&quot;') + '">' + artImg(k, '') + '<em>' + C[k].n + '</em></span>').join('') + '</div></div>';
+  $('genFeat').style.animation = 'none'; void $('genFeat').offsetWidth; $('genFeat').style.animation = '';
   $('genPick').innerHTML = V.GEN_KEYS.map(g => '<button class="gen ' + (g === gen ? 'on' : '') + '" role="radio" aria-checked="' + (g === gen) + '" data-gen="' + g + '" style="--gc:' + GEN[g].col + '">' +
-    '<span class="por">' + (ART && ART.hasGen(g) ? '<img src="' + ART.gen(g, GEN[g].col) + '" alt="">' : seal(g)) + '<b>' + GEN[g].n + '</b></span>' +
-    '<span class="gi"><small>' + GEN[g].tag + '</small><span class="sps">' + GEN[g].sp.map(k => '<i title="' + C[k].n + '">' + artImg(k, '') + '</i>').join('') + '</span></span></button>').join('');
+    seal(g) + '<b>' + GEN[g].n + '</b></button>').join('');
   $('lvBox').innerHTML = LV_NAMES.map((n, i) => '<button data-lv="' + i + '" class="' + (i === level ? 'on' : '') + '">' + n + '</button>').join('');
-  $('lvNote').textContent = 'Mức ' + LV_NAMES[level] + ': ' + LV_NOTE[level];
+  $('lvNote').textContent = 'Máy cũng dùng ' + G.n + ' · ' + LV_NOTE[level];
 }
 $('genPick').addEventListener('click', e => {
   const b = e.target.closest('[data-gen]'); if (!b) return;
@@ -504,34 +646,41 @@ $('bPvp').onclick = () => start('pvp');
 $('bHelp').onclick = $('bHelp2').onclick = () => { $('mHelp').classList.add('on'); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('mHelp').classList.contains('on')) $('mHelp').classList.remove('on'); });
 $('mHelp').addEventListener('click', e => { if (e.target.id === 'mHelp' || !e.target.closest('.sheet') || e.target.closest('[data-close]')) $('mHelp').classList.remove('on'); });
-$('bBack').onclick = () => { token++; busy = false; warSnap = null; clearPeek(); document.querySelectorAll('.banner,.float,.spfx,.flip,.blockfx,.shotfx').forEach(x => x.remove()); $('hand').style.visibility = ''; show('menu'); };
-function show(id) { for (const x of document.querySelectorAll('.screen')) x.classList.toggle('on', x.id === id); $('mEnd').classList.remove('on'); document.querySelector('.tbFooter').hidden = id === 'game'; }
+$('bBack').onclick = () => { token++; busy = false; warSnap = null; clearPeek(); document.querySelectorAll('.banner,.float,.spfx,.flip,.blockfx,.shotfx,.flycard,.landfx').forEach(x => x.remove()); $('hand').style.visibility = ''; show('menu'); };
+function show(id) { for (const x of document.querySelectorAll('.screen')) x.classList.toggle('on', x.id === id); $('mEnd').classList.remove('on'); document.querySelector('.tbFooter').hidden = id === 'game'; window.scrollTo(0, 0); }
 
 /* ---------- hướng dẫn ---------- */
 (function buildHelp() {
-  const units = Object.keys(C).filter(k => C[k].t === 'unit'), tricks = Object.keys(C).filter(k => C[k].t === 'trick');
-  const row = k => '<div>' + artImg(k, '') + '<span><b>' + C[k].n + '</b> (' + C[k].c + ')' + (C[k].t === 'unit' ? ' · ' + C[k].a + ' Công / ' + C[k].h + ' Máu' : '') + '. ' + cardText(k) + '</span></div>';
+  const byCost = (a, b) => C[a].c - C[b].c;
+  const units = Object.keys(C).filter(k => C[k].t === 'unit').sort(byCost), tricks = Object.keys(C).filter(k => C[k].t === 'trick').sort(byCost);
+  const row = k => '<div>' + artImg(k, '') + '<span><b>' + C[k].n + '</b> (' + C[k].c + ')' + (C[k].t === 'unit' ? ' · ' + (C[k].a ? C[k].a + ' Công / ' : '') + C[k].h + ' Máu' : '') + '. ' + cardText(k) + '</span></div>';
   const owner = k => { for (const g of V.GEN_KEYS) if (GEN[g].sig.indexOf(k) >= 0) return GEN[g].n; return ''; };
   $('helpBody').innerHTML = '<button class="close" data-close aria-label="Đóng hướng dẫn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Cách chơi</h2>' +
-    '<p>Phá Thành đối thủ (20 máu) trước. Thành về 0 là ván kết thúc ngay, các đòn còn lại không đánh nữa. Hết 10 vòng chưa ai thua thì ai còn nhiều máu hơn thắng; bằng máu thì ai còn nhiều Lính hơn thắng; vẫn bằng thì bên đi sau thắng.</p>' +
+    '<p>Hãy phá Thành của đối thủ (20 Máu) trước khi Thành của bạn sụp. Thành về 0 Máu là ván kết thúc ngay, các đòn còn lại không đánh nữa. Ván không giới hạn vòng.</p>' +
+    '<p><b>Thành hao mòn</b>: từ vòng ' + V.SIEGE_ROUND + ', đầu mỗi vòng cả hai Thành mất Máu, vòng đầu 1, rồi 2, 3... (Khiên không đỡ). Nếu cùng sụp một lúc, bên ít Máu hơn thua. Nếu bằng nhau, bên vừa tấn công thua.</p>' +
     '<h3>Chủ tướng và Tuyệt kỹ</h3>' +
-    '<p>Mỗi bên chọn một Chủ tướng. Tướng có 2 loại thẻ riêng trong bộ bài và 4 Tuyệt kỹ. Vào trận bạn có sẵn 1 Tuyệt kỹ. Tuyệt kỹ giá 1 Quân lệnh, dùng ngay trong bất kỳ giai đoạn nào của mình.</p>' +
-    V.GEN_KEYS.map(g => '<div class="gl">' + seal(g) + '<span><b>' + GEN[g].n + '</b>: ' + GEN[g].tag + '. Tuyệt kỹ: ' + GEN[g].sp.map(k => '<b>' + C[k].n + '</b> (' + C[k].txt.replace(/\.$/, '') + ')').join('; ') + '.</span></div>').join('') +
-    '<h3>Bộ bài và Thế yếu</h3><p>Mỗi ván, bộ bài gồm phần Lính nền cố định, cộng ' + V.UNIT_POOL.length + ' loại Lính và ' + V.TRICK_POOL.length + ' loại Mưu rút ngẫu nhiên một phần, cùng 2 loại thẻ riêng của tướng. Mỗi ván một bộ khác nhau.</p>' +
-    '<p><b>Thế yếu</b>: bên đang ít máu Thành hơn được đặt Mưu rẻ hơn 1 Quân lệnh và úp tối đa 3 Mưu mỗi vòng. Mưu là cửa để lật kèo.</p>' +
-    '<h3>Khiên Thành</h3><p>Mỗi đòn đánh vào Thành nạp 1 nấc Khiên. Đòn làm Khiên đủ ' + V.SHIELD_FULL + ' nấc thì bị chặn hẳn, Khiên về 0 và bạn nhận thêm 1 Tuyệt kỹ. Mỗi ván chặn được tối đa ' + V.BLOCKS_MAX + ' lần. Lính Bắn tỉa đánh Thành không làm nạp Khiên.</p>' +
+    '<p>Mỗi bên chọn một Chủ tướng. Mỗi tướng có 2 loại thẻ riêng trong bộ bài và 4 Tuyệt kỹ. Vào trận, bạn có sẵn 1 Tuyệt kỹ. Tuyệt kỹ giá 1 Quân lệnh và dùng ngay được ở mọi giai đoạn của lượt bạn.</p>' +
+    V.GEN_KEYS.map(g => '<div class="gl">' + seal(g) + '<span><b>' + GEN[g].n + '</b>: ' + GEN[g].tag + '.<br>' + GEN[g].sp.map(k => '<b>' + C[k].n + '</b>: ' + C[k].txt).join('<br>') + '</span></div>').join('') +
+    '<h3>Bộ bài</h3><p>Mỗi ván có một bộ bài khác nhau, gồm phần Lính nền cố định và phần rút ngẫu nhiên từ ' + V.UNIT_POOL.length + ' loại Lính, ' + V.TRICK_POOL.length + ' loại Mưu, ' + V.BIG_POOL.length + ' tướng lớn và ' + V.ACE_POOL.length + ' Át chủ bài, cùng 2 loại thẻ riêng của Chủ tướng.</p>' +
+    '<p>Số bản của mỗi thẻ: Lính giá 1 đến 3 có 3 bản, giá 4 đến 6 có 2 bản, từ giá 7 có 1 bản. Mưu thường có 1 bản, một số Mưu thông dụng có 2 bản.</p>' +
+    '<p><b>Tướng lớn và Át chủ bài</b>: thẻ giá ' + V.BIG + ' đến 8 là tướng lớn, giá ' + V.ACE + ' đến 11 là Át chủ bài. Mỗi bộ bài có 2 tướng lớn và 2 Át chủ bài rút ngẫu nhiên. Quân lệnh dùng không hết được cộng dồn, nên nhịn vài vòng (hoặc nuôi <b>Phu lương</b>) là có thể tung Át chủ bài sớm. Át chủ bài rất mạnh nhưng có cách giải, ví dụ Tất sát, Ly gián, Hoãn binh, Ám tiễn đoạt soái, Trảm thủ.</p>' +
+    '<h3>Thế yếu</h3><p>Bên có Thành ít Máu hơn đang ở Thế yếu: đặt Mưu rẻ hơn 1 Quân lệnh và được úp tối đa 3 Mưu mỗi vòng (bình thường là 2). Mưu là cơ hội để lật kèo.</p>' +
+    '<h3>Khiên Thành</h3><p>Mỗi đòn đánh vào Thành nạp 1 nấc Khiên. Khi đủ ' + V.SHIELD_FULL + ' nấc, đòn đó bị chặn hẳn, Khiên về 0 và bạn nhận thêm 1 Tuyệt kỹ. Mỗi ván bạn chặn được tối đa ' + V.BLOCKS_MAX + ' lần. Đòn của Lính Bắn tỉa không làm nạp Khiên.</p>' +
     '<h3>Một vòng có 4 giai đoạn</h3><ol>' +
     '<li><b>Xuất quân.</b> Bên tấn công ra Lính.</li>' +
-    '<li><b>Bày trận.</b> Bên phòng thủ ra Lính (chặn hoặc phản công) và tối đa 2 Mưu úp (3 nếu đang Thế yếu).</li>' +
-    '<li><b>Kế hiểm.</b> Bên tấn công đặt tối đa 2 Mưu úp (3 nếu đang Thế yếu).</li>' +
-    '<li><b>Khai chiến.</b> Lính Ẩn lộ diện, lật Mưu (Phản kế trước, rồi bên phòng thủ, rồi bên tấn công), sau đó Lính giao chiến từng làn từ trái sang phải.</li></ol>' +
+    '<li><b>Bày trận.</b> Bên phòng thủ ra Lính (để chặn hoặc phản công) và úp Mưu.</li>' +
+    '<li><b>Kế hiểm.</b> Bên tấn công úp Mưu.</li>' +
+    '<li><b>Khai chiến.</b> Lính Ẩn lộ diện và Mưu được lật: Phản kế trước, rồi Mưu của bên phòng thủ, rồi Mưu của bên tấn công. Sau đó Lính giao chiến từng làn, từ trái sang phải.</li></ol>' +
+    '<p>Mưu có chữ "Dùng ngay" không úp: bạn chọn mục tiêu và nó có tác dụng tức thì, từ giai đoạn Bày trận trở đi.</p>' +
     '<h3>Chiến trường</h3><ul>' +
-    '<li>5 làn: <b>Núi</b> (Lính Tầm xa +1 Công), ba làn <b>Đồng bằng</b>, <b>Biển</b> (chỉ Lính có Thủy mới đặt được).</li>' +
-    '<li>Mỗi làn có 2 ô mỗi bên. Lính đánh Lính đứng đối diện cùng ô; không có ai đối diện thì đánh thẳng vào Thành. Lính phòng thủ đứng ở ô trống phản công Thành với nửa Công.</li>' +
-    '<li>Chạm vào bất kỳ thẻ hay Lính nào (cả của đối thủ) để xem mô tả đầy đủ.</li>' +
-    '<li>Hai Lính đối diện luôn đánh qua đánh lại: Lính bị hạ vẫn kịp ra đòn của mình, kể cả khi đối thủ Đánh trước. Riêng phát Bắn trước bắn trước khi giao chiến nên Lính bị nó hạ không đánh trả.</li>' +
-    '<li>Quân lệnh: mỗi vòng nhận đúng bằng số vòng, dùng không hết thì cộng dồn. Sau mỗi Khai chiến mỗi bên rút 1 lá.</li></ul>' +
-    '<h3>Đặc tính</h3>' + Object.keys(TR).map(x => '<div class="trl"><i>' + svg(TR_ICON[x], '') + '</i><span><b>' + TR[x].n + '</b>: ' + TR[x].d + '</span></div>').join('') +
+    '<li>5 làn: <b>Núi</b> (Lính Tầm xa được +1 Công), ba làn <b>Đồng bằng</b> và <b>Biển</b> (chỉ Lính có Thủy mới đặt được).</li>' +
+    '<li>Mỗi làn có 2 ô cho mỗi bên. Lính đánh Lính đứng đối diện. Nếu không có Lính đối diện, Lính đánh thẳng vào Thành. Lính phòng thủ đánh Thành chỉ bằng nửa Công.</li>' +
+    '<li>Hai Lính đối diện đánh qua đánh lại: Lính bị hạ vẫn kịp ra đòn, kể cả khi đối thủ Đánh trước. Riêng Bắn trước diễn ra trước khi giao chiến, nên Lính bị Bắn trước hạ sẽ không đánh trả.</li>' +
+    '<li>Lính có Công gốc 0 không tấn công, nhưng nhận buff Công và đánh bình thường nếu Công lớn hơn 0.</li>' +
+    '<li>Chỉ số trên sân: chữ trắng là chỉ số gốc, xanh là được tăng, đỏ là bị giảm.</li>' +
+    '<li>Quân lệnh: mỗi vòng bạn nhận số Quân lệnh bằng số vòng (tối đa ' + V.INCOME_MAX + '), dùng không hết thì cộng dồn. Sau mỗi Khai chiến, mỗi bên rút 1 lá.</li>' +
+    '<li>Chạm vào bất kỳ thẻ hay Lính nào (kể cả của đối thủ) để xem mô tả đầy đủ.</li></ul>' +
+    '<h3>Đặc tính</h3>' + Object.keys(TR).map(x => '<div class="trl"><i>' + svg(TR_ICON[x], '') + '</i><span><b>' + TR[x].n + '</b>: ' + trText(x) + '</span></div>').join('') +
     '<h3>Lính</h3><div class="cl">' + units.map(k => row(k).replace('</b> (', '</b>' + (owner(k) ? ' <i style="color:var(--gold)">(' + owner(k) + ')</i>' : '') + ' (')).join('') + '</div>' +
     '<h3>Mưu</h3><div class="cl">' + tricks.map(k => row(k).replace('</b> (', '</b>' + (owner(k) ? ' <i style="color:var(--gold)">(' + owner(k) + ')</i>' : '') + ' (')).join('') + '</div>' +
     '<p style="margin-top:14px"><button class="big" data-close style="justify-content:center;align-items:center">Đã hiểu</button></p>';
@@ -539,11 +688,12 @@ function show(id) { for (const x of document.querySelectorAll('.screen')) x.clas
 
 /* ---------- bắt đầu ván ---------- */
 function start(m) {
-  mode = m; token++;
-  document.querySelectorAll('.banner,.float,.spfx,.flip,.blockfx,.shotfx').forEach(x => x.remove());
+  mode = m; token++; statDisp = new Map(); statAnim = null;
+  document.querySelectorAll('.banner,.float,.spfx,.flip,.blockfx,.shotfx,.flycard,.landfx').forEach(x => x.remove());
   $('hand').style.visibility = '';
+  // Đấu máy: máy dùng cùng Chủ tướng với bạn. Hai người: Người 2 nhận một tướng khác ngẫu nhiên.
   const others = V.GEN_KEYS.filter(g => g !== gen);
-  const foe = others[Math.floor(Math.random() * others.length)];
+  const foe = m === 'ai' ? gen : others[Math.floor(Math.random() * others.length)];
   s = V.newGame((Date.now() ^ (Math.random() * 1e9)) >>> 0, [gen, foe]);
   ai = m === 'ai' ? AI.create(level) : null;
   viewer = 0; sel = null; selUnit = null; busy = false; warSnap = null; clearPeek();
@@ -561,7 +711,7 @@ const isHuman = p => mode === 'pvp' || p === 0;
 async function turnLoop(newRound) {
   const my = token;
   if (s.winner !== null) { showEnd(); return; }
-  if (newRound || s.phase === 1) { busy = true; render(); await banner('Vòng ' + s.round + '/' + V.MAX_ROUND, my); if (my !== token) return; busy = false; }
+  if (newRound || s.phase === 1) { busy = true; render(); await banner(s.round === 1 ? 'TRẬN ĐẤU BẮT ĐẦU' : 'Vòng ' + s.round, my); if (my !== token) return; busy = false; }
   if (my !== token) return;
   if (isHuman(s.turn)) {
     if (mode === 'pvp') {
@@ -584,34 +734,124 @@ function veil(my) {
 }
 // Áp một hành động và diễn hiệu ứng tức thì (Tuyệt kỹ, Lính chết vì Tuyệt kỹ).
 async function act(a, my) {
-  const n0 = s.log.length;
+  const n0 = s.log.length, p = s.turn;
+  const fly = flyPrep(a, p);   // chụp chỗ lá bài trên tay trước khi luật đổi bàn
   if (!V.apply(s, a)) return false;
   const fresh = s.log.splice(n0);
+  await flyCard(fly, a, p, fresh, my);
+  if (my !== token) return fresh;
   if (a.t === 'sp') await playSp(fresh, my);
+  else if (a.t === 'trick' && fresh.some(e => e.e === 'now')) await playNow(fresh, my);
   else if (a.t === 'unit') {
-    const sc = fresh.find(e => e.e === 'scout'); if (sc && sc.p === viewer) { render(); floatAt($('kFoe'), 'Lộ: ' + C[sc.k].n, true); }
     const op = fresh.find(e => e.e === 'onplay');
     if (op) {
       render();
       const el = unitEl(op.to) || laneEl(op.lane);
-      if (el) { pulse(el, 'hurt'); floatAt(el, op.good ? '+1/+1' : (op.dead ? 'Hạ gục' : '−1/−1'), !!op.good); }
+      if (el) { pulse(el, 'hurt'); floatAt(el, op.good ? '+1/+1' : (op.frz ? 'Giam cầm!' : (op.dead ? 'Hạ gục' : '−1/−1')), !!op.good); }
       if (window.SFX) SFX.play(op.good ? 'level' : 'hit');
       await sleep(650);
     }
+    await playEnter(a.k, p, fresh, my);
   }
+  await statWait(my);
   return fresh;
+}
+async function playNow(log, my) {
+  const e = log.find(x => x.e === 'now'); if (!e) return;
+  const el = unitEl(e.uid), saved = log.find(x => x.e === 'save' && x.uid === e.uid);
+  const died = log.some(x => x.e === 'die' && x.uid === e.uid);
+  if (e.sac) { const se = unitEl(e.sac); if (se) { pulse(se, 'hurt'); floatAt(se, 'Hy sinh ' + C[e.sacTk].n, e.p === viewer); se.classList.add('dying'); await sleep(450); if (my !== token) return; } }
+  if (e.kind === 'inv') {
+    if (el) { pulse(el, 'reveal'); floatAt(el, 'Vô địch!', true); }
+    if (window.SFX) SFX.play('level');
+    await sleep(650);
+  } else if (e.kind === 'draw') {
+    floatAt(e.p === viewer ? $('cMe') : $('cFoe'), '+' + (e.n || 0) + ' lá', true);
+    if (e.fn) floatAt(e.p === viewer ? $('cFoe') : $('cMe'), '+' + e.fn + ' lá', false);
+    if (window.SFX) SFX.play('deal');
+    await sleep(650);
+  } else if (e.kind === 'mass' || e.kind === 'reinf') {
+    render();
+    for (const id of e.uids || []) { const x = unitEl(id); if (x) { pulse(x, 'reveal'); floatAt(x, e.kind === 'mass' ? '+1/+1' : 'Chi viện', true); } }
+    if (window.SFX) SFX.play('level');
+    await sleep(700);
+  } else if (e.kind === 'buff') {
+    render();
+    if (el) { pulse(el, 'reveal'); floatAt(el, (e.ba ? '+' + e.ba + ' Công ' : '') + (e.bh ? '+' + e.bh + ' Máu' : ''), true); }
+    if (window.SFX) SFX.play('level');
+    await sleep(650);
+  } else if (e.kind === 'move' || e.kind === 'push') {
+    render();
+    const mu = unitEl(e.uid); if (mu) { pulse(mu, 'reveal'); floatAt(mu, e.kind === 'move' ? 'Điều binh' : 'Bị đẩy lui', e.kind === 'move'); }
+    if (window.SFX) SFX.play('select');
+    await sleep(650);
+  } else if (e.kind === 'wipeLane' || e.kind === 'wipeAll') {
+    for (const id of e.uids || []) { const x = unitEl(id); if (x) { pulse(x, 'hurt'); x.classList.add('dying'); } }
+    floatAt(e.kind === 'wipeAll' ? $('board') : laneEl(e.lane), e.kind === 'wipeAll' ? 'Thiên tru địa diệt!' : 'Thiêu rụi liên doanh!', e.p === viewer);
+    if (window.SFX) SFX.play('boom');
+    await sleep(800);
+  } else if (e.kind === 'aoe') {
+    for (const id of e.uids || []) { const x = unitEl(id); if (x) { pulse(x, 'hurt'); floatAt(x, e.dmg > 0 ? '−' + e.dmg : 'Đỡ!', false); } }
+    if (window.SFX) SFX.play('boom');
+    await sleep(650);
+  } else if (['frz', 'strip', 'cut', 'zero', 'debuff', 'siege'].indexOf(e.kind) >= 0) {
+    const tx = { frz: 'Bị trói!', strip: 'Mất Giáp!', cut: '−2 Công', zero: 'Mất Công!', debuff: '−3/−3', siege: 'Bị vây!' }[e.kind];
+    if (el) { pulse(el, 'hurt'); floatAt(el, tx, e.p === viewer); if (died) el.classList.add('dying'); }
+    if (window.SFX) SFX.play('hit');
+    await sleep(650);
+  } else if (e.kind === 'dmg' || e.kind === 'sac' || e.kind === 'pierce') {
+    if (el) { pulse(el, 'hurt'); floatAt(el, e.dmg > 0 ? '−' + e.dmg : 'Đỡ!', e.p === viewer && !died); if (died) el.classList.add('dying'); }
+    if (window.SFX) SFX.play('boom');
+    await sleep(650);
+  } else {
+    if (el) { pulse(el, 'hurt'); floatAt(el, saved ? (saved.bat ? 'Bất khuất!' : 'Thoát chết!') : 'Hạ ' + C[e.tk].n, e.p === viewer && !saved); if (!saved) el.classList.add('dying'); }
+    if (window.SFX) SFX.play('boom');
+    await sleep(650);
+  }
+  if (my !== token) return;
+  render();
+}
+// Át chủ bài ra sân có màn ra mắt riêng; sau đó diễn Chấn động, rút bài, hồi Thành.
+async function playEnter(k, p, fresh, my) {
+  const castle = q => q === viewer ? $('cMe') : $('cFoe');
+  if (V.isAce(k)) {
+    const fx = document.createElement('div'); fx.className = 'spfx acefx'; fx.style.setProperty('--gc', '#f2c14e');
+    fx.innerHTML = '<span class="aceart">' + artImg(k, '') + '</span><b>' + C[k].n + '</b><small>Át chủ bài của ' + (p === viewer && isHuman(p) ? 'bạn' : foeLb(p)) + ' · ' + C[k].c + ' Quân lệnh</small>';
+    $('game').appendChild(fx); setTimeout(() => fx.remove(), 1300);
+    if (window.SFX) SFX.play('gate');
+    render(); pulse(unitEl((fresh.find(e => e.e === 'unit') || {}).uid), 'reveal');
+    await sleep(1000);
+    if (my !== token) return;
+  }
+  const shots = fresh.filter(e => e.e === 'shot');
+  if (shots.length) {
+    render();
+    for (const e of shots) { const el = unitEl(e.to); if (el) { pulse(el, 'hurt'); floatAt(el, '−' + e.dmg); } }
+    for (const d of fresh) if (d.e === 'die') floatAt(laneEl(d.lane), 'Hạ ' + C[d.k].n, d.p === viewer ? false : true);
+    if (window.SFX) SFX.play('boom');
+    await sleep(750);
+    if (my !== token) return;
+  }
+  const dr = fresh.find(e => e.e === 'draw');
+  if (dr && dr.n) floatAt(castle(dr.p), '+' + dr.n + ' lá', true);
+  const md = fresh.find(e => e.e === 'mend');
+  if (md) { castleDisp[md.p] = s.hp[md.p]; render(); floatAt(castle(md.p), '+' + md.n + ' máu Thành', true); if (window.SFX) SFX.play('level'); await sleep(500); }
 }
 async function aiTurn(my) {
   busy = true; sel = null; selUnit = null; pick = null; render();
   $('info').textContent = 'Máy đang nghĩ…';
   await sleep(450);
   if (my !== token) return;
-  const plan = ai.plan(V.viewFor(s, s.turn));
-  for (const a of plan) {
+  let plan = ai.plan(V.viewFor(s, s.turn)), replans = 0;
+  for (let i = 0; i < plan.length; i++) {
+    const a = plan[i];
     if (my !== token) return;
     if (a.t === 'end') break;
-    const p = s.turn, fresh = await act(a, my);
+    const p = s.turn, h0 = s.hand[p].length, fresh = await act(a, my);
     if (my !== token) return;
+    // Nước đã tính không còn hợp lệ (mục tiêu ngẫu nhiên đổi), hoặc vừa rút thêm lá: tính lại phần còn lại của giai đoạn.
+    const again = (!fresh || s.hand[p].length >= h0) && replans < 4 && s.winner === null && s.turn === p;
+    if (!fresh) { if (again) { replans++; plan = ai.plan(V.viewFor(s, s.turn)); i = -1; } continue; }
     render();
     if (window.SFX) SFX.play(a.t === 'unit' ? 'place' : 'deal');
     // Cho người chơi thấy ngay đối thủ vừa ra gì; lá úp (Lính Ẩn, Mưu) chỉ báo có, chờ lật mới hiện thông tin.
@@ -620,6 +860,7 @@ async function aiTurn(my) {
     else if (ue) { const f = findUnit(ue.uid); showTemp(peekHtml(ue.k, { u: f && f.u, l: ue.lane, who: foeLb(p) + ' ra Lính · ' + laneLb(ue.lane) }), true, 2000); pulse(unitEl(ue.uid), 'reveal'); }
     else if (a.t === 'trick') showTemp(hiddenPeek(foeLb(p) + ' bày Mưu', 'Mưu úp', 'Lật ra khi Khai chiến.'), true, 1500);
     await sleep(ue ? 1300 : 700);
+    if (again && my === token) { replans++; plan = ai.plan(V.viewFor(s, s.turn)); i = -1; }
   }
   if (my !== token) return;
   await endPhase(my);
@@ -638,7 +879,7 @@ async function endPhase(my) {
     const post = s; s = pre; s.log = []; render(); s = post;
     if (mode === 'pvp') $('hand').style.visibility = 'hidden';
     await replay(my);
-    warSnap = null;
+    warSnap = null; if (my === token) syncStatDisp();
     $('hand').style.visibility = '';
     if (my !== token) return;
   }
@@ -650,7 +891,7 @@ async function endPhase(my) {
 /* ---------- vẽ ---------- */
 function render() {
   const me = viewer, foe = V.other(me);
-  $('pT').textContent = 'Vòng ' + (warSnap ? warSnap.round : s.round) + '/' + V.MAX_ROUND;
+  $('pT').textContent = 'Vòng ' + (warSnap ? warSnap.round : s.round);
   $('pS').textContent = warSnap ? 'Khai chiến' : s.winner !== null ? 'Ván kết thúc' : (s.turn === me && isHuman(me) ? 'Lượt ' + (mode === 'pvp' ? myName(me) : 'bạn') : 'Lượt ' + myName(s.turn)) + ' · ' + (mode === 'pvp' ? myName(me) : 'bạn') + (s.atk === me ? ' tấn công' : ' phòng thủ');
   $('pills').innerHTML = PHASES.map((n, i) => { const ph = warSnap ? 4 : s.phase; return '<div class="pill ' + (i + 1 === ph ? 'cur' : i + 1 < ph ? 'done' : '') + '">' + (i + 1) + '. ' + n + '</div>'; }).join('');
   $('cFoe').innerHTML = castleHtml(foe);
@@ -662,7 +903,16 @@ function render() {
   const legal = myTurn ? V.legal(s) : [];
   const canLanes = {};
   let selCard = null;
-  if (sel) { selCard = s.hand[me].find(c => c.id === sel) || null; for (const a of legal) if (a.id === sel || (selCard && a.k === selCard.k)) { if (a.lane === -1) for (let l = 0; l < V.LANES; l++) canLanes[l] = 1; else canLanes[a.lane] = 1; } }
+  nowCand = [];
+  if (sel) { selCard = s.hand[me].find(c => c.id === sel) || null; const sk = selCard && C[selCard.k].now === 'sac';
+    if (!sk) sacPick = null;
+    const mk = selCard && (C[selCard.k].now === 'move' || C[selCard.k].now === 'push');
+    if (!mk) mvPick = null;
+    if (mk) {
+      for (const a of legal) if (a.id === sel && a.tgt != null) { if (mvPick == null) { if (nowCand.indexOf(a.tgt) < 0) nowCand.push(a.tgt); } else if (a.tgt === mvPick) canLanes[a.to] = 1; }
+    } else
+    for (const a of legal) if (a.id === sel && (a.tgt != null || a.sac != null)) { if (sk) { if (sacPick == null) { if (nowCand.indexOf(a.sac) < 0) nowCand.push(a.sac); } else if (a.sac === sacPick) nowCand.push(a.tgt); } else nowCand.push(a.tgt); }
+    for (const a of legal) if (a.tgt == null && (a.id === sel || (selCard && a.k === selCard.k))) { if (a.lane === -1) for (let l = 0; l < V.LANES; l++) canLanes[l] = 1; else canLanes[a.lane] = 1; } }
   const board = [];
   for (let l = 0; l < V.LANES; l++) {
     const threat = threatOf(l, me);
@@ -687,26 +937,82 @@ function render() {
   fitHand();
   infoLine(legal);
   syncPeek();
+  animStats();
 }
+// Chỉ số Lính đổi (được tăng/giảm): giữ số cũ một nhịp rồi nhảy dần sang số mới, để người chơi thấy vừa đổi gì.
+function animStats() {
+  const seen = new Set(), jobs = [];
+  for (let l = 0; l < V.LANES; l++) for (const p of [0, 1]) for (const u of s.lanes[l][p]) {
+    if (!u.k || (u.hid && u.owner !== viewer)) continue;
+    seen.add(u.id);
+    const cur = { a: V.atkOf(s, u, l), h: u.hp }, prev = statDisp.get(u.id) || { a: C[u.k].a, h: C[u.k].h };
+    if (warSnap || RM.matches) { statDisp.set(u.id, cur); continue; }
+    const el = unitEl(u.id); if (!el) continue;
+    for (const f of ['a', 'h']) if (prev[f] !== cur[f]) jobs.push({ uid: u.id, k: u.k, f, from: prev[f], to: cur[f], el: el.querySelector('.st .' + f) });
+  }
+  for (const id of [...statDisp.keys()]) if (!seen.has(id)) statDisp.delete(id);
+  if (!jobs.length) return;
+  const tag = statAnim = {};
+  statAnim.done = (async () => {
+    await runTween(jobs.map(j => Object.assign(j, { base: j.f === 'a' ? C[j.k].a : C[j.k].h })), 320);
+    for (const j of jobs) { const d = statDisp.get(j.uid) || { a: C[j.k].a, h: C[j.k].h }; d[j.f] = j.to; statDisp.set(j.uid, d); }
+    if (statAnim === tag) statAnim = null;
+  })();
+  if (window.SFX) SFX.play(jobs.some(j => j.to > j.from) ? 'level' : 'hit');
+}
+// Chạy số: giữ số cũ một nhịp (hold ms) rồi nhảy dần sang số mới, xanh nếu cao hơn gốc, đỏ nếu thấp hơn.
+async function runTween(jobs, hold) {
+  const paint = (j, v) => { if (!j.el) return; j.el.textContent = v; j.el.className = j.f + stCls(v, j.base); };
+  for (const j of jobs) paint(j, j.from);
+  await sleep(hold);
+  const steps = Math.max(...jobs.map(j => Math.min(6, Math.abs(j.to - j.from))));
+  for (let i = 1; i <= steps; i++) {
+    for (const j of jobs) {
+      const n = Math.min(6, Math.abs(j.to - j.from)); if (i > n) continue;
+      const v = i === n ? j.to : j.from + Math.round((j.to - j.from) * i / n);
+      paint(j, v); if (j.el) { j.el.classList.remove('tick', 'pop'); void j.el.offsetWidth; j.el.classList.add(i === n ? 'pop' : 'tick'); }
+    }
+    await sleep(i === steps ? 380 : 90);
+  }
+}
+// Đồng bộ số đang hiển thị với trạng thái hiện tại mà không chạy hiệu ứng (sau Khai chiến, vì thế trận đã diễn xong).
+function syncStatDisp() {
+  statDisp = new Map();
+  for (let l = 0; l < V.LANES; l++) for (const p of [0, 1]) for (const u of s.lanes[l][p]) if (u.k) statDisp.set(u.id, { a: V.atkOf(s, u, l), h: u.hp });
+}
+async function statWait(my) { while (statAnim && my === token) await statAnim.done; }
 function cardHtml(c, me, legal) {
   const d = C[c.k], playable = legal.some(a => a.id === c.id || a.k === c.k);
   const g = d.t === 'sp' ? s.gen[me] : null;
   const known = s.known[V.other(me)].indexOf(c.id) >= 0;
-  return '<button class="card ' + d.t + ' ' + (playable ? '' : 'no') + ' ' + (sel === c.id ? 'sel' : '') + (known ? ' known' : '') + '" data-card="' + c.id + '"' + (g ? ' style="--gc:' + GEN[g].col + '"' : '') + ' aria-label="' + d.n + ', giá ' + V.costOf(s, me, c.k) + '">' +
+  const tier = d.t !== 'sp' && d.c >= V.ACE ? ' ace' : d.t !== 'sp' && d.c >= V.BIG ? ' bigc' : '';
+  return '<button class="card ' + d.t + tier + ' ' + (playable ? '' : 'no') + ' ' + (sel === c.id ? 'sel' : '') + (known ? ' known' : '') + '" data-card="' + c.id + '"' + (g ? ' style="--gc:' + GEN[g].col + '"' : '') + ' aria-label="' + d.n + ', giá ' + V.costOf(s, me, c.k) + '">' +
     '<span class="cost' + (V.costOf(s, me, c.k) < d.c ? ' cheap' : '') + '"' + (V.costOf(s, me, c.k) < d.c ? ' title="Thế yếu: rẻ hơn 1"' : '') + '>' + V.costOf(s, me, c.k) + '</span><span class="artw">' + artImg(c.k, '') + '</span>' +
-    (d.t === 'sp' ? '<span class="kind">Tuyệt kỹ</span>' : '') +
+    (d.t === 'sp' ? '<span class="kind">Tuyệt kỹ</span>' : tier === ' ace' ? '<span class="kind">Át chủ bài</span>' : '') +
     (d.t === 'unit' ? badges(traitsOfCard(c.k)) : '') +
     '<span class="cn">' + d.n + '</span>' +
     '<span class="ct">' + (d.t === 'unit' ? (d.txt || traitsOfCard(c.k).map(x => trName(c.k, x)).join(', ')) : d.txt) + '</span>' +
-    (d.t === 'unit' ? '<span class="cs"><span class="a">' + d.a + '</span><span class="h">' + d.h + '</span></span>' : '<span class="cs"><span class="tr">' + (d.t === 'sp' ? GEN[g].n : 'Mưu úp') + '</span></span>') + '</button>';
+    (d.t === 'unit' ? '<span class="cs"><span class="a' + (d.a ? '' : ' z') + '">' + d.a + '</span><span class="h">' + d.h + '</span></span>' : '<span class="cs"><span class="tr">' + (d.t === 'sp' ? GEN[g].n : d.now ? 'Dùng ngay' : 'Mưu úp') + '</span></span>') + '</button>';
 }
 // Tay bài luôn vừa một hàng: thừa chỗ thì giãn 6px, thiếu thì xếp chồng mép.
+function marquee() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('#hand .card .cn').forEach(n => {
+    if (n.querySelector('.mq') || n.scrollWidth <= n.clientWidth) return;
+    const tx = n.textContent;
+    n.classList.add('mqw');
+    n.innerHTML = '<span class="mq"><span></span><span></span></span>';
+    n.querySelectorAll('.mq>span').forEach(x => { x.textContent = tx; });
+  });
+}
 function fitHand() {
   const h = $('hand'), cards = h.querySelectorAll('.card'), n = cards.length;
+  marquee();
   if (n < 2) return;
   const cs = getComputedStyle(h), avail = h.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), w = cards[0].offsetWidth;
-  const ov = Math.min(6, (avail - n * w) / (n - 1));
-  h.style.setProperty('--ov', ov.toFixed(1) + 'px');
+  const raw = (avail - n * w) / (n - 1), scroll = raw < -16;
+  h.classList.toggle('scroll', scroll);
+  h.style.setProperty('--ov', (scroll ? 6 : Math.min(6, raw)).toFixed(1) + 'px');
 }
 window.addEventListener('resize', () => { if (s) fitHand(); });
 function castleHtml(p) {
@@ -719,9 +1025,9 @@ function castleHtml(p) {
     '</div>' +
     '<div class="hpRow"><div class="hpbar" aria-hidden="true"><i style="width:' + Math.max(0, hp / V.START_HP * 100) + '%"></i></div><b class="hpN" aria-label="Máu Thành">' + hp + '<small>/' + V.START_HP + '</small></b>' +
     '<span class="shield" title="Khiên: đòn làm đầy Khiên bị chặn">' + pips + '<em>' + (left > 0 ? 'chặn ' + left : 'hết khiên') + '</em></span></div></div>' +
-    '<div class="chips"><span class="chip2 ord" title="Quân lệnh"><b>' + (warSnap ? warSnap.orders[p] : s.orders[p]) + '</b><em>Lệnh</em></span>' +
-    '<span class="chip2" title="Bài trên tay"><b>' + (warSnap ? warSnap.hand[p] : s.hand[p].length) + '</b><em>Tay</em></span>' +
-    '<span class="chip2" title="Mưu đang úp"><b>' + (warSnap ? warSnap.traps[p] : s.traps[p].length) + '</b><em>Mưu</em></span></div>';
+    '<div class="chips"><span class="chip2 ord" title="Quân lệnh"><b>' + (warSnap ? warSnap.orders[p] : s.orders[p]) + '</b><i class="gi i-ord" role="img" aria-label="Quân lệnh"></i></span>' +
+    '<span class="chip2" title="Bài trên tay"><b>' + (warSnap ? warSnap.hand[p] : s.hand[p].length) + '</b><i class="gi i-hand" role="img" aria-label="Bài trên tay"></i></span>' +
+    '<span class="chip2" title="Mưu đang úp"><b>' + (warSnap ? warSnap.traps[p] : s.traps[p].length) + '</b><i class="gi i-trap" role="img" aria-label="Mưu đang úp"></i></span></div>';
 }
 function sideHtml(l, p, cls) {
   const units = s.lanes[l][p];
@@ -733,14 +1039,15 @@ function sideHtml(l, p, cls) {
   for (; slots < V.SLOTS; slots++) out += '<div class="slot"></div>';
   return out;
 }
+const stCls = (v, base) => v > base ? ' up' : v < base ? ' dn' : '';
 function unitInner(k, a, hp, tr, hid) {
-  return artImg(k) + badges(tr) + '<span class="nm">' + C[k].n + (hid ? ' (ẩn)' : '') + '</span><span class="st"><span class="a" title="Công">' + a + '</span><span class="h" title="Máu">' + hp + '</span></span>';
+  return artImg(k) + badges(tr) + '<span class="nm">' + C[k].n + (hid ? ' (ẩn)' : '') + '</span><span class="st"><span class="a' + stCls(a, C[k].a) + (a <= 0 && !C[k].a ? ' z' : '') + '" title="Công">' + a + '</span><span class="h' + stCls(hp, C[k].h) + '" title="Máu">' + hp + '</span></span>';
 }
 function unitHtml(u, cls, wide, l) {
   if (u.hid && u.owner !== viewer) return '<div class="unit ' + cls + ' hidden" data-uid="' + u.id + '"><b>?</b><small>Ẩn</small></div>';
   const d = C[u.k], a = V.atkOf(s, u, l);
   const buffed = a > d.a, nerfed = a < d.a;
-  return '<div class="unit ' + cls + ' ' + (wide ? 'wide' : '') + (selUnit === u.id ? ' sel' : '') + (pick && pick.cand.indexOf(u.id) >= 0 ? ' tgt' : '') + (u.frz ? ' frozen' : '') + (buffed ? ' buffed' : '') + (nerfed ? ' nerfed' : '') + (u.tok ? ' tok' : '') + '" data-uid="' + u.id + '" data-k="' + u.k + '">' + unitInner(u.k, a, u.hp, traitsOfUnit(u), u.hid) + '</div>';
+  return '<div class="unit ' + cls + ' ' + (wide ? 'wide' : '') + (selUnit === u.id ? ' sel' : '') + ((pick && pick.cand.indexOf(u.id) >= 0) || nowCand.indexOf(u.id) >= 0 ? ' tgt' : '') + (u.frz ? ' frozen' : '') + (buffed ? ' buffed' : '') + (nerfed ? ' nerfed' : '') + (u.tok ? ' tok' : '') + (d.c >= V.ACE ? ' ace' : '') + '" data-uid="' + u.id + '" data-k="' + u.k + '">' + unitInner(u.k, a, u.hp, traitsOfUnit(u), u.hid) + '</div>';
 }
 // Công địch sẽ lọt vào Thành mình nếu không có ai chặn (chỉ tính khi mình đang phòng thủ).
 function threatOf(l, me) {
@@ -758,12 +1065,12 @@ function infoLine(legal) {
   if (busy) { el.textContent = '…'; return; }
   if (s.winner !== null) { el.textContent = ''; return; }
   if (s.turn !== me) { el.textContent = 'Chờ ' + myName(s.turn) + '…'; return; }
-  if (pick) { el.textContent = (C[pick.k].tr.uyhiep ? 'Chọn Lính địch để Uy hiếp.' : 'Chọn Lính mình ở làn khác để nhận Hiệu lệnh.') + ' Chạm chỗ khác để huỷ.'; return; }
+  if (pick) { el.textContent = (C[pick.k].tr.uyhiep ? 'Chọn Lính địch để Uy hiếp.' : C[pick.k].tr.giamcam ? 'Chọn Lính địch để Giam cầm.' : 'Chọn Lính mình ở làn khác để nhận Hiệu lệnh.') + ' Chạm chỗ khác để hủy.'; return; }
   if (sel) {
     const c = s.hand[me].find(x => x.id === sel);
     if (c) {
       const d = C[c.k];
-      el.textContent = d.n + ': ' + (d.t === 'sp' && d.need === 'global' ? 'chạm vào bàn để dùng.' : 'chạm một làn sáng.');
+      el.textContent = d.n + ': ' + (d.now ? (d.now === 'inv' ? 'chạm một Lính mình đang sáng để bảo vệ.' : d.now === 'rand' || d.now === 'aoe' || d.now === 'mass' || d.now === 'wipeAll' || d.now === 'draw' ? 'chạm vào bàn để dùng.' : d.now === 'move' || d.now === 'push' ? (mvPick == null ? (d.now === 'move' ? 'chạm một Lính của bạn để chuyển.' : 'chạm một Lính địch để đẩy.') : 'chạm một làn sáng để chuyển tới.') : d.now === 'buff' || d.now === 'reinf' ? 'chạm một Lính của bạn đang sáng.' : d.now === 'wipeLane' ? 'chạm một Lính địch để tiêu diệt cả làn của nó.' : d.now === 'sac' ? (sacPick == null ? 'chạm Lính mình đang sáng để hy sinh.' : 'chạm một Lính địch đang sáng.') : d.now === 'dmg' ? 'chạm một Lính địch đang sáng để gây ' + d.dmg + ' sát thương.' : d.now === 'frz' || d.now === 'siege' ? 'chạm một Lính địch đang sáng để vô hiệu.' : d.now === 'cut' || d.now === 'zero' || d.now === 'debuff' ? 'chạm một Lính địch đang sáng để làm yếu.' : d.now === 'pierce' ? 'chạm một Lính địch đang sáng để gây ' + d.dmg + ' sát thương xuyên Giáp.' : d.now === 'strip' ? 'chạm một Lính địch đang sáng để phá Giáp.' : 'chạm một Lính địch đang sáng để hạ.') : d.t === 'sp' && d.need === 'global' ? 'chạm vào bàn để dùng.' : 'chạm một làn sáng.');
       return;
     }
   }
@@ -776,16 +1083,18 @@ $('hand').addEventListener('click', e => {
   const b = e.target.closest('.card'); if (!b || busy) return;
   pick = null;
   const id = +b.dataset.card, me = viewer;
-  if (s.turn !== me || !isHuman(me)) return;
-  const c = s.hand[me].find(x => x.id === id);
-  if (!c || !V.legal(s).some(a => a.k === c.k)) { selUnit = null; sel = null; render(); flash(c ? C[c.k].n + ': ' + whyNot(c) : ''); if (window.SFX) SFX.play('bump'); return; }
-  sel = sel === id ? null : id; selUnit = null; if (window.SFX && sel) SFX.play('select'); render();
+  const c0 = s.hand[me].find(x => x.id === id);
+  if (s.turn !== me || !isHuman(me)) { if (c0) { sel = null; selUnit = null; render(); showTemp(peekHtml(c0.k, { who: 'Bài trên tay', cost: V.costOf(s, me, c0.k) }), false, 4000); } return; }
+  const c = c0;
+  if (!c || !V.legal(s).some(a => a.k === c.k)) { selUnit = null; sel = null; render(); if (c) showTemp(peekHtml(c.k, { who: 'Bài trên tay · ' + whyNot(c), cost: V.costOf(s, me, c.k) }), false, 4000); flash(c ? C[c.k].n + ': ' + whyNot(c) : ''); if (window.SFX) SFX.play('bump'); return; }
+  sel = sel === id ? null : id; selUnit = null; sacPick = mvPick = null; if (window.SFX && sel) SFX.play('select'); render();
 });
 function whyNot(c) {
   const d = C[c.k], me = viewer;
   if (V.costOf(s, me, c.k) > s.orders[me]) return 'không đủ Quân lệnh.';
   if (d.t === 'unit' && s.phase === 3) return 'giai đoạn này không ra Lính.';
   if (d.t === 'trick' && s.phase === 1) return 'giai đoạn này chưa đặt Mưu.';
+  if (d.now) return ['inv', 'buff', 'move', 'reinf', 'mass'].indexOf(d.now) >= 0 ? 'bạn chưa có Lính nào dùng được thẻ này.' : d.now === 'inv' ? 'bạn chưa có Lính nào trên sân.' : d.now === 'sac' ? 'cần một Lính mình để hy sinh và một Lính địch đang lộ.' : 'không có Lính địch nào đủ điều kiện.';
   if (d.t === 'trick') return 'đã đủ ' + V.trapsMax(s, me) + ' Mưu úp.';
   if (d.t === 'sp') return 'chưa có làn nào dùng được.';
   if (d.t === 'unit' && !V.laneOk(c.k, V.BIEN)) return 'các làn đã đầy (Biển chỉ nhận Lính Thủy).';
@@ -800,7 +1109,48 @@ $('board').addEventListener('click', async e => {
   if (pick) {
     const P = pick; pick = null;
     if (u && P.cand.indexOf(+u.dataset.uid) >= 0) { await doPlay(Object.assign({}, P.a, { tgt: +u.dataset.uid }), C[P.k]); return; }
-    render(); flash('Đã huỷ. Chạm một làn sáng để đặt lại.'); return;
+    render(); flash('Đã hủy. Chạm một làn sáng để đặt lại.'); return;
+  }
+  const selC = sel && s.turn === me ? s.hand[me].find(x => x.id === sel) : null;
+  if (selC && ['rand', 'aoe', 'mass', 'wipeAll', 'draw'].indexOf(C[selC.k].now) >= 0) {
+    if (await doPlay({ t: 'trick', id: sel, lane: -1 }, C[selC.k])) return;
+    flash(C[selC.k].n + ': không có mục tiêu nào.'); return;
+  }
+  if (selC && (C[selC.k].now === 'move' || C[selC.k].now === 'push')) {
+    const opts = V.legal(s).filter(a => a.id === sel);
+    const uid = u ? +u.dataset.uid : null;
+    if (mvPick == null) {
+      if (uid != null && opts.some(a => a.tgt === uid)) { mvPick = uid; if (window.SFX) SFX.play('select'); render(); return; }
+      if (window.SFX) SFX.play('bump'); flash(C[selC.k].n + ': chạm một Lính đang sáng để chuyển.'); return;
+    }
+    if (lane && !u) {
+      const a = opts.find(x => x.tgt === mvPick && x.to === +lane.dataset.lane);
+      if (a) { const mp = mvPick; mvPick = null; await doPlay({ t: 'trick', id: sel, lane: a.lane, tgt: mp, to: a.to }, C[selC.k]); return; }
+    }
+    if (uid === mvPick) { mvPick = null; render(); return; }
+    if (uid != null && opts.some(x => x.tgt === uid)) { mvPick = uid; render(); return; }
+    if (window.SFX) SFX.play('bump'); flash(C[selC.k].n + ': chạm một làn sáng để chuyển Lính tới đó.'); return;
+  }
+  if (selC && C[selC.k].now === 'sac') {
+    const opts = V.legal(s).filter(a => a.id === sel);
+    const uid = u ? +u.dataset.uid : null;
+    if (sacPick == null) {
+      if (uid != null && opts.some(a => a.sac === uid)) { sacPick = uid; if (window.SFX) SFX.play('select'); render(); return; }
+      if (window.SFX) SFX.play('bump'); flash(C[selC.k].n + ': chạm một Lính mình đang sáng để hy sinh.'); return;
+    }
+    const a = uid != null ? opts.find(x => x.sac === sacPick && x.tgt === uid) : null;
+    if (a) { const sp = sacPick; sacPick = mvPick = null; await doPlay({ t: 'trick', id: sel, lane: a.lane, tgt: a.tgt, sac: sp }, C[selC.k]); return; }
+    if (uid === sacPick) { sacPick = mvPick = null; render(); return; }
+    if (uid != null && opts.some(x => x.sac === uid)) { sacPick = uid; render(); return; }
+    if (window.SFX) SFX.play('bump'); flash(C[selC.k].n + ': chạm một Lính địch đang sáng.'); return;
+  }
+  if (selC && C[selC.k].now) {
+    const opts = V.legal(s).filter(a => a.id === sel && a.tgt != null);
+    let a = u ? opts.find(x => x.tgt === +u.dataset.uid) : null;
+    if (!a && lane && !u) { const inLane = opts.filter(x => x.lane === +lane.dataset.lane); if (inLane.length === 1) a = inLane[0]; }
+    if (a) { await doPlay({ t: 'trick', id: sel, lane: a.lane, tgt: a.tgt }, C[selC.k]); return; }
+    if (window.SFX) SFX.play('bump');
+    flash(C[selC.k].n + ': chạm thẳng vào một Lính địch đang sáng.'); return;
   }
   if (sel && lane && s.turn === me) {
     const l = +lane.dataset.lane, c = s.hand[me].find(x => x.id === sel);
@@ -808,7 +1158,7 @@ $('board').addEventListener('click', async e => {
       const d = C[c.k];
       const a = { t: d.t, id: sel, lane: d.t === 'sp' && d.need === 'global' ? -1 : l };
       // Lính có hiệu ứng khi xuất hiện: nhiều mục tiêu thì cho người chơi chọn.
-      if (d.t === 'unit' && d.tr && (d.tr.uyhiep || d.tr.hieulenh) && V.legal(s).some(x => x.t === 'unit' && x.k === c.k && x.lane === l)) {
+      if (d.t === 'unit' && d.tr && (d.tr.uyhiep || d.tr.hieulenh || d.tr.giamcam) && V.legal(s).some(x => x.t === 'unit' && x.k === c.k && x.lane === l)) {
         const cand = V.targetsFor(s, me, c.k, l).map(x => x.id);
         if (cand.length > 1) { pick = { a, k: c.k, cand, lane: l }; if (window.SFX) SFX.play('select'); render(); return; }
       }
@@ -827,14 +1177,97 @@ async function doPlay(a, d) {
   busy = false;
   if (!ok) return false;
   if (window.SFX && d.t !== 'sp') SFX.play(d.t === 'unit' ? 'place' : 'deal');
-  sel = null; s.log = []; render();
+  sel = null; sacPick = mvPick = null; s.log = []; render();
   if (s.winner !== null) showEnd();
   return true;
 }
 $('bGo').onclick = () => { if (busy || s.turn !== viewer) return; busy = true; sel = null; pick = null; endPhase(token); };
 
 /* ---------- hiệu ứng ---------- */
-function bannerEl(text) { const b = document.createElement('div'); b.className = 'banner'; b.textContent = text; $('game').appendChild(b); setTimeout(() => b.remove(), 1400); }
+// Thẻ bay từ tay ra sân: bay trên bàn cũ (chưa vẽ lại) để không lộ trước kết quả, chạm đích mới vẽ lại.
+const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+const CW = 86, CH = 124;   // cỡ lá trên tay
+function relRect(el) { const g = $('game').getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - g.left, y: r.top - g.top, w: r.width, h: r.height }; }
+function flyPrep(a, p) {
+  if (RM.matches || !a || a.t === 'end') return null;
+  const card = s.hand[p].find(c => c.id === a.id); if (!card) return null;
+  const human = isHuman(p) && p === viewer;
+  const srcEl = human ? $('hand').querySelector('.card[data-card="' + a.id + '"]') : null;
+  return { k: card.k, human, srcEl, src: srcEl ? relRect(srcEl) : null };
+}
+function flyTarget(a, p, fresh) {
+  const mine = p === viewer;
+  if (a.t === 'unit') {
+    const ue = fresh.find(e => e.e === 'unit'), lane = ue && laneEl(ue.lane); if (!lane) return null;
+    const side = lane.querySelectorAll('.side')[mine ? 1 : 0]; if (!side) return relRect(lane);
+    const empty = [...side.children].filter(x => !x.firstElementChild);
+    const f = findUnit(ue.uid), wide = f && f.u.sz === 2;
+    if (!empty.length) return relRect(side);
+    const r = relRect(empty[0]);
+    if (wide && empty[1]) { const r2 = relRect(empty[1]); r.h = r2.y + r2.h - r.y; }
+    return r;
+  }
+  if (a.t === 'trick' && a.tgt != null) return relRect(unitEl(a.tgt) || laneEl(a.lane) || $('board'));
+  if (a.t === 'trick') {
+    // Mưu của đối thủ không lộ làn: bay vào ô đếm Mưu trên Thành.
+    if (!mine) { const ch = $('cFoe').querySelectorAll('.chip2')[2]; return ch ? relRect(ch) : relRect($('cFoe')); }
+    const lane = laneEl(a.lane); if (!lane) return null;
+    const tr = lane.querySelector('.traps'), r = relRect(lane);
+    if (tr && tr.offsetHeight >= 8) return relRect(tr);
+    return { x: r.x, y: r.y + r.h - 30, w: r.w, h: 30 };
+  }
+  const e = fresh.find(x => x.e === 'sp') || {};
+  const el = (e.uid && unitEl(e.uid)) || (a.lane >= 0 && laneEl(a.lane)) || $('board');
+  return relRect(el);
+}
+function landRing(x, y) {
+  const f = document.createElement('div'); f.className = 'landfx';
+  f.style.left = x + 'px'; f.style.top = y + 'px';
+  $('game').appendChild(f); setTimeout(() => f.remove(), 450);
+}
+async function flyCard(fly, a, p, fresh, my) {
+  if (!fly || !$('game').animate) return;
+  const tgt = flyTarget(a, p, fresh); if (!tgt) return;
+  const hidUnit = a.t === 'unit' && fresh.some(e => e.e === 'unit' && e.hid);
+  let el;
+  if (fly.srcEl) el = fly.srcEl.cloneNode(true);
+  else if ((a.t === 'trick' && a.tgt == null) || hidUnit) { el = document.createElement('div'); el.className = 'card back'; el.innerHTML = '<b>?</b>'; }
+  else { const w = document.createElement('div'); w.innerHTML = cardHtml({ id: -1, k: fly.k }, p, []); el = w.firstElementChild; }
+  el.classList.remove('sel', 'no', 'known'); el.classList.add('flycard');
+  el.removeAttribute('data-card'); el.setAttribute('aria-hidden', 'true'); el.tabIndex = -1;
+  // Điểm xuất phát: lá trên tay mình, hoặc mép Thành đối thủ (bài của máy không hiện trên tay).
+  let sx, sy, s0;
+  if (fly.src) { sx = fly.src.x + fly.src.w / 2; sy = fly.src.y + fly.src.h / 2; s0 = 1; }
+  else { const c = relRect(p === viewer ? $('cMe') : $('cFoe')); sx = c.x + c.w / 2; sy = c.y + (p === viewer ? c.h : 0); s0 = .5; }
+  const tx = tgt.x + tgt.w / 2, ty = tgt.y + tgt.h / 2;
+  const s1 = Math.min(tgt.w / CW, tgt.h / CH, 1.2), dx = tx - sx, dy = ty - sy;
+  el.style.left = (sx - CW / 2) + 'px'; el.style.top = (sy - CH / 2) + 'px';
+  el.style.width = CW + 'px'; el.style.height = CH + 'px';
+  $('game').appendChild(el);
+  if (fly.srcEl) fly.srcEl.style.visibility = 'hidden';
+  const rot = dx >= 0 ? 7 : -7, D = fly.human ? 380 : 480;
+  const T = (x, y, k, r) => 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + k.toFixed(3) + ') rotate(' + r + 'deg)';
+  const end = T(dx, dy, s1, 0);
+  const anim = el.animate([
+    { transform: T(0, 0, s0, 0), opacity: fly.src ? 1 : 0 },
+    { transform: T(dx * .55, dy * .55 - 22, Math.max(s0, s1) * 1.08, rot), opacity: 1, offset: .55 },
+    { transform: end, opacity: 1 }
+  ], { duration: D, easing: 'cubic-bezier(.3,.7,.25,1)', fill: 'forwards' });
+  await Promise.race([anim.finished.catch(() => {}), sleep(D + 150)]);
+  if (my !== token) { el.remove(); return; }
+  landRing(tx, ty);
+  const sp = a.t === 'sp' || a.tgt != null;
+  if (!sp) render();   // Tuyệt kỹ và Mưu dùng ngay để màn hiệu ứng riêng vẽ lại sau
+  // Chạm sân: nảy nhẹ rồi tan vào ô (ô đã vẽ sẵn bên dưới).
+  const fade = el.animate([
+    { transform: end, opacity: 1 },
+    { transform: T(dx, dy, s1 * (sp ? 1.25 : 1.06), 0), opacity: .9, offset: .4 },
+    { transform: T(dx, dy, s1 * (sp ? 1.4 : .98), 0), opacity: 0 }
+  ], { duration: sp ? 260 : 200, easing: 'ease-out', fill: 'forwards' });
+  fade.finished.catch(() => {}).then(() => el.remove());
+  setTimeout(() => el.remove(), 400);
+}
+function bannerEl(text) { const b = document.createElement('div'); b.className = text.length > 12 ? 'banner long' : 'banner'; b.textContent = text; $('game').appendChild(b); setTimeout(() => b.remove(), 1400); }
 async function banner(text, my) { bannerEl(text); await sleep(900); }
 function laneEl(l) { return $('board').children[l]; }
 function unitEl(uid) { return $('board').querySelector('[data-uid="' + uid + '"]'); }
@@ -848,6 +1281,12 @@ function floatAt(el, text, good) {
   // Chữ dài thì giữ trong khung màn hình.
   const W = $('game').clientWidth, w = f.offsetWidth;
   if (x - 14 + w > W - 4) f.style.left = Math.max(4, W - 4 - w) + 'px';
+}
+function bumpStat(el, f, d) {
+  if (!el || !d) return;
+  const n = el.querySelector('.' + f); if (!n) return;
+  n.textContent = (parseInt(n.textContent.replace(/\D/g, ''), 10) || 0) + d;
+  n.classList.remove('tick', 'pop'); void n.offsetWidth; n.classList.add('pop');
 }
 function setHp(el, delta) {
   if (!el) return;
@@ -871,8 +1310,8 @@ async function playSp(log, my) {
   else if (e.k === 'songdu' && el) { if (e.dmg) setHp(el, -e.dmg); floatAt(el, (e.dmg ? '−' + e.dmg + ' · ' : '') + (e.to >= 0 ? 'Bị đẩy' : 'Đứng vững'), !e.dmg && e.to < 0); if (window.SFX) SFX.play('hit'); }
   else if (e.dmg) { setHp(el, -e.dmg); floatAt(el, '−' + e.dmg); if (window.SFX) SFX.play('hit'); }
   else if (e.k === 'trithuong') floatAt(e.p === viewer ? $('cMe') : $('cFoe'), '+5', true);
-  else if (e.k === 'phake') floatAt(el, e.n ? 'Huỷ ' + e.n + ' Mưu' : 'Không có Mưu', !!e.n);
-  else if (el && e.k !== 'baybinh' && e.k !== 'dola') floatAt(el, C[e.k].n, true);
+  else if (e.k === 'phake') floatAt(el, e.n ? 'Hủy ' + e.n + ' Mưu' : 'Không có Mưu', !!e.n);
+  else if (el && e.k !== 'baybinh') floatAt(el, C[e.k].n, true);
   for (const d of log) if (d.e === 'die') { const u = unitEl(d.uid); if (u) u.classList.add('dying'); }
   castleDisp = [s.hp[0], s.hp[1]]; shieldDisp = s.shield.slice(); blocksDisp = s.blocks.slice();
   await sleep(500);
@@ -899,7 +1338,7 @@ function blockFx(target, sp) {
 async function applySnap(snap, my) {
   if (!preWar) return;
   const view = Object.assign({}, preWar, { lanes: snap });
-  const ids = new Set();
+  const ids = new Set(), tj = [];
   for (let l = 0; l < V.LANES; l++) for (const p of [0, 1]) for (const u of snap[l][p]) {
     ids.add(u.id);
     const el = unitEl(u.id); if (!el || el.classList.contains('hidden')) continue;
@@ -908,9 +1347,12 @@ async function applySnap(snap, my) {
     if (!isNaN(oa) && na !== oa) parts.push((na > oa ? '+' : '−') + Math.abs(na - oa) + ' Công');
     if (!isNaN(oh) && u.hp !== oh) parts.push((u.hp > oh ? '+' : '−') + Math.abs(u.hp - oh) + ' Máu');
     if (parts.length) floatAt(el, parts.join(' '), na + u.hp > oa + oh);
+    const u0 = C[u.k];
+    if (!isNaN(oa) && na !== oa) tj.push({ el: el.querySelector('.st .a'), f: 'a', from: oa, to: na, base: u0.a });
+    if (!isNaN(oh) && u.hp !== oh) tj.push({ el: el.querySelector('.st .h'), f: 'h', from: oh, to: u.hp, base: u0.h });
   }
   for (const el of $('board').querySelectorAll('.unit[data-uid]')) if (!ids.has(+el.dataset.uid)) el.classList.add('dying');
-  await sleep(420);
+  if (tj.length) { if (window.SFX) SFX.play(tj.some(j => j.to > j.from) ? 'level' : 'hit'); await runTween(tj, 0); } else await sleep(420);
   if (my !== token) return;
   const post = s; s = view; render(); s = post;
 }
@@ -926,11 +1368,20 @@ async function replay(my) {
     if (e.e === 'reveal') {
       const el = unitEl(e.uid);
       if (el && el.classList.contains('hidden')) {
-        el.classList.remove('hidden'); el.innerHTML = unitInner(e.k, e.a != null ? e.a : C[e.k].a, e.hp != null ? e.hp : C[e.k].h, traitsOfCard(e.k));
+        // Lật thẻ trước (hiện chỉ số gốc), xong mới chạy số cộng/trừ nếu có.
+        el.classList.remove('hidden'); el.innerHTML = unitInner(e.k, C[e.k].a, C[e.k].h, traitsOfCard(e.k));
         pulse(el, 'reveal'); if (window.SFX) SFX.play('flip');
         showTemp(peekHtml(e.k, { who: 'Lính Ẩn của ' + (e.p === me ? 'bạn' : foeLb(e.p)) + ' lộ diện · ' + laneLb(e.lane) }), e.p !== me, 1500);
-        await sleep(e.p !== me ? 1100 : 450);
+        await sleep(e.p !== me ? 800 : 600);
+        const ra = e.a != null ? e.a : C[e.k].a, rh = e.hp != null ? e.hp : C[e.k].h, tj = [];
+        if (ra !== C[e.k].a) tj.push({ el: el.querySelector('.st .a'), f: 'a', from: C[e.k].a, to: ra, base: C[e.k].a });
+        if (rh !== C[e.k].h) tj.push({ el: el.querySelector('.st .h'), f: 'h', from: C[e.k].h, to: rh, base: C[e.k].h });
+        if (tj.length) { if (window.SFX) SFX.play(ra + rh > C[e.k].a + C[e.k].h ? 'level' : 'hit'); await runTween(tj, 150); }
+        if (my !== token) return;
+        await sleep(e.p !== me ? 300 : 150);
       }
+    } else if (e.e === 'grow') {
+      if (!e.etb) { const el = unitEl(e.uid); if (el) { bumpStat(el, 'a', e.a); bumpStat(el, 'h', e.h); floatAt(el, (e.a ? '+' + e.a + ' Công ' : '') + (e.h ? '+' + e.h + ' Máu' : ''), e.p === viewer); if (window.SFX) SFX.play('level'); await sleep(280); } }
     } else if (e.e === 'heal') {
       const el = unitEl(e.uid); setHp(el, e.n); floatAt(el, '+' + e.n, true); await sleep(250);
     } else if (e.e === 'flip') {
@@ -938,37 +1389,39 @@ async function replay(my) {
       const lane = laneEl(e.lane);
       if (lane) {
         const [cx0, cy] = center(lane), g = $('game').getBoundingClientRect();
-        const f = document.createElement('div'); f.className = 'flip'; f.innerHTML = artImg(e.k, '') + C[e.k].n + (e.cancels ? '<br>huỷ 1 Mưu!' : '');
+        const f = document.createElement('div'); f.className = 'flip'; f.innerHTML = artImg(e.k, '') + C[e.k].n + (e.cancels ? '<br>hủy 1 Mưu!' : '');
         f.style.left = Math.max(64, Math.min(g.width - 64, cx0)) + 'px'; f.style.top = cy + 'px';
         $('game').appendChild(f); setTimeout(() => f.remove(), 950);
       }
       showTemp(peekHtml(e.k, { who: 'Mưu của ' + (e.p === me ? 'bạn' : foeLb(e.p)) + ' lật · ' + laneLb(e.lane) }), e.p !== me, 1600);
-      if (e.k === 'lienhoan') { floatAt(lane, '+2 lá', true); if (warSnap) warSnap.hand[e.p] = Math.min(V.MAX_HAND, warSnap.hand[e.p] + 2); }
+      if (e.k === 'lienhoan' || e.k === 'thienla') { floatAt(lane, '+2 lá', true); if (warSnap) warSnap.hand[e.p] = Math.min(V.MAX_HAND, warSnap.hand[e.p] + 2); }
       if (e.fail) floatAt(lane, 'Không có tác dụng', false);
       if (e.k === 'dacde' && warSnap) { warSnap.orders[e.p] += e.n || 0; warSnap.orders[V.other(e.p)] -= e.n || 0; floatAt(e.p === me ? $('cMe') : $('cFoe'), '+' + (e.n || 0) + ' Lệnh', true); }
       if (e.k === 'khonhuc') {
         if (warSnap) { warSnap.orders[e.p] += 2; warSnap.hand[e.p] = Math.min(V.MAX_HAND, warSnap.hand[e.p] + 2); }
         castleDisp[e.p] -= e.self || 0; floatAt(e.p === me ? $('cMe') : $('cFoe'), '−' + (e.self || 0) + ' máu · +2 lá · +2 Lệnh', true);
       }
-      if (e.k === 'dacde' || e.k === 'khonhuc' || e.k === 'lienhoan') { $('cMe').innerHTML = castleHtml(me); $('cFoe').innerHTML = castleHtml(V.other(me)); }
+      if (e.k === 'dacde' || e.k === 'khonhuc' || e.k === 'lienhoan' || e.k === 'thienla') { $('cMe').innerHTML = castleHtml(me); $('cFoe').innerHTML = castleHtml(V.other(me)); }
       await sleep(e.p !== me ? 900 : 550);
       if (my !== token) return;
       if (e.snap) await applySnap(e.snap, my);
       await sleep(e.p !== me ? 350 : 250);
     } else if (e.e === 'cancel') {
       if (e.by) { const el = unitEl(e.by); pulse(el, 'reveal'); floatAt(el, 'Phá: ' + C[e.k].n, e.p !== me); }
-      else floatAt(laneEl(e.lane), 'Huỷ: ' + C[e.k].n, e.p !== me);
+      else floatAt(laneEl(e.lane), 'Hủy: ' + C[e.k].n, e.p !== me);
       if (window.SFX) SFX.play('bump');
       await sleep(e.by ? 700 : 450);
     } else if (e.e === 'save') {
       const el = unitEl(e.uid); if (el) { const h = el.querySelector('.h'); if (h) h.textContent = '1'; }
-      floatAt(el, 'Thoát xác!', true); await sleep(300);
+      floatAt(el, e.bat ? 'Bất khuất!' : 'Thoát xác!', true); await sleep(300);
     } else if (e.e === 'lane') {
       curLane = e.lane; lit(curLane); await sleep(120);
     } else if (e.e === 'shot') {
       shotFx(unitEl(e.from), unitEl(e.to)); if (window.SFX) SFX.play('shoot');
       await sleep(260);
       setHp(unitEl(e.to), -e.dmg); floatAt(unitEl(e.to), '−' + e.dmg); await sleep(200);
+    } else if (e.e === 'thorn') {
+      const el = unitEl(e.to); if (el) { pulse(el, 'hurt'); setHp(el, -e.dmg); floatAt(el, 'Phản vệ −' + e.dmg); } if (window.SFX) SFX.play('hit'); await sleep(260);
     } else if (e.e === 'frozen') {
       floatAt(unitEl(e.uid), 'Đóng băng', false); await sleep(200);
     } else if (e.e === 'hit') {
@@ -1002,6 +1455,13 @@ async function replay(my) {
         await sleep(500);
       }
       await sleep(320);
+    } else if (e.e === 'siege') {
+      for (const q of [0, 1]) { castleDisp[q] -= e.n; const cm = q === me ? $('cMe') : $('cFoe'); cm.innerHTML = castleHtml(q); pulse(cm, 'shake'); floatAt(cm, 'Hao mòn −' + e.n); }
+      if (window.SFX) SFX.play('boom');
+      await sleep(700);
+    } else if (e.e === 'grain') {
+      const el = unitEl(e.uid); if (el) floatAt(el, '+' + e.n + ' Lệnh', true);
+      await sleep(260);
     } else if (e.e === 'die') {
       const el = unitEl(e.uid); if (el) el.classList.add('dying');
       if (window.SFX) SFX.play('pop', { pitch: 0.7 });
@@ -1023,7 +1483,7 @@ function showEnd() {
   $('endBody').classList.toggle('lose', !won);
   $('endBody').innerHTML = '<div style="display:flex;justify-content:center;margin-bottom:8px">' + seal(s.gen[w]).replace('class="seal"', 'class="seal" style="--gc:' + GEN[s.gen[w]].col + ';width:72px;height:72px"') + '</div>' +
     '<h2>' + (mode === 'ai' ? (won ? 'Bạn thắng!' : 'Máy thắng') : myName(w) + ' thắng!') + '</h2>' +
-    '<p>' + genName(w) + ' · ' + s.why + ' · vòng ' + Math.min(s.round, V.MAX_ROUND) + '<br>Thành ' + myName(0) + ' ' + Math.max(0, s.hp[0]) + ' · Thành ' + myName(1) + ' ' + Math.max(0, s.hp[1]) + '</p>' +
+    '<p>' + genName(w) + ' · ' + s.why + ' · vòng ' + s.round + '<br>Thành ' + myName(0) + ' ' + Math.max(0, s.hp[0]) + ' · Thành ' + myName(1) + ' ' + Math.max(0, s.hp[1]) + '</p>' +
     '<div class="menuBox" style="margin:14px auto 0"><button class="big" id="bAgain" style="justify-content:center;align-items:center">Chơi lại</button><button class="big dark" id="bMenu" style="justify-content:center;align-items:center">Về menu</button></div>';
   $('mEnd').classList.add('on');
   $('bAgain').onclick = () => start(mode);
@@ -1034,5 +1494,6 @@ drawMenu();
 window.__vdt = { get s() { return s; }, V, AI, start, render: () => render() };
 })();
 </script>
+<script src="../shared/js/activity.js?v=20261214a" defer></script>
 </body>
 </html>
