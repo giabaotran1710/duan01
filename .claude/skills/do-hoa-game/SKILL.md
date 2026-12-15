@@ -1,0 +1,99 @@
+---
+name: do-hoa-game
+description: Thư viện các cách làm đồ họa cho game trong kho (ảnh vẽ sẵn Gemini, Blender, Three.js 3D, pixel bằng mã, canvas, SVG, CSS) kèm ưu nhược, chi phí, game đã dùng và quy tắc chọn. Đọc MỖI KHI người dùng nhờ vẽ, làm lại hay chỉnh đồ họa, hình nhân vật, vật thể, nền, icon, hoặc làm game mới cần chọn kiểu hình.
+---
+
+# Thư viện công nghệ đồ họa game
+
+Kho có nhiều cách làm hình đã chạy thật. Đọc bảng chọn trước, rồi đọc mục của hướng đã chọn. Đừng tự nghĩ ra kỹ thuật mới khi một hướng dưới đây đã có công cụ sẵn.
+
+## Người dùng thích gì (đã chốt qua nhiều lần góp ý)
+
+- Thích **pixel art** và **ảnh vẽ sẵn từ Gemini** (Câu cá). Muốn hình "giống ảnh gốc 100%", không tự ý bóc viền hay thêm viền.
+- Chê hình vẽ bằng mã **thô, như con nít vẽ**: hình tròn/elip trơn một màu, không bóng, không khối.
+- Không thích **emoji** làm hình game hay nút: dùng kho icon `icons/icons.js`.
+- Mỗi game một **bố cục riêng**, không lặp khung nút giống nhau.
+- Phải mượt trên điện thoại: hình nặng thì vẽ sẵn một lần (bake) rồi `drawImage`.
+
+## Bảng chọn nhanh
+
+| Cần gì | Hướng nên chọn | Ghi chú |
+|---|---|---|
+| Nhiều sinh vật/vật phẩm có tên riêng, cần đẹp | 1. Ảnh Gemini | Người dùng phải tự tạo ảnh và gửi |
+| Game pixel, nhân vật nhỏ, hoạt ảnh nhiều khung | 4. Pixel bằng mã | Hợp gu người dùng, tự làm được ngay |
+| Vật thể 3D nhìn thật nhưng game vẫn 2D | 2. Blender → sprite | Cần `pip install bpy` |
+| Cảnh 3D thật, xoay camera | 3. Three.js | Dùng bản vendor, không CDN |
+| Cảnh/vật vector, vật lý, hạt | 5. Canvas 2D bằng mã | Phải đạt chuẩn "không thô" bên dưới |
+| Nút, icon HUD, biểu tượng | 6. SVG / kho icon GI | Không dùng emoji |
+| Bàn cờ, thẻ bài, lưới, menu | 7. DOM + CSS | Thêm `motion.js` để quân trượt |
+
+Có thể trộn: nền canvas + nhân vật sprite + HUD DOM/SVG là mẫu phổ biến nhất trong kho.
+
+## 1. Ảnh vẽ sẵn từ Gemini (sprite nhúng base64)
+
+- **Dùng ở:** Câu cá, 226 loài (`game/cauca/cauca-sprites.js`, `window.CA_SPR[id] = [w, h, bảng màu, base64 chỉ số]`).
+- **Quy trình:** gửi người dùng danh sách tên theo thứ tự (mẫu: project files `cauca-asset/danh-sach-gui-gemini.md`), họ tạo sheet **nền xanh lá** bằng Gemini và gửi lại. Mình tách nền xanh, khử ám xanh (g > max(r,b) thì g = max(r,b)), xoá logo Gemini góc dưới phải, thu nhỏ đúng lưới gốc, ngưỡng alpha 70, lượng tử ~160 màu, nhúng base64. Script mẫu `crop4/small4/enc4.py` ở project files `cauca-asset/`.
+- **Ưu:** đẹp nhất, đúng gu người dùng, tệp nhỏ nhờ bảng màu.
+- **Nhược:** môi trường cloud không có khoá Gemini và chặn API, nên phụ thuộc người dùng gửi ảnh; phong cách lệch nhẹ giữa các đợt; khó làm hoạt ảnh nhiều khung (thường chỉ 1 tư thế, chuyển động bằng mã: lắc, nảy, lật).
+- **Chi phí:** cao về thời gian người dùng, thấp về code.
+
+## 2. Blender dựng mô hình → ảnh sprite hoặc lưới nén
+
+- **Dùng ở:** Bowling (`bowling/pin.webp`, `ball.webp` 16 khung lăn), Đập quái (`dapquai/chars.webp`), Dế mèn (`demech/frog.webp`), Gà năng động (`ganangdong/atlas.js`), Bida (bàn), Block jump và Trượt tuyết 3D (lưới nén `meshpack`).
+- **Công cụ:** `tool/blender/` (`lib.py` hàm dựng chung, mỗi game một script, `pack.py` nén lưới). Máy ảo không có sẵn Blender: `pip install bpy` rồi `python3 tool/blender/<script>.py <thư mục ra>`.
+- **Hai đầu ra:** (a) render ra ảnh webp/atlas cho game 2D canvas; (b) nén lưới (Int16 vị trí, Int8 pháp tuyến, bảng màu) để `shared/js/meshpack.js` dựng thành `THREE.Mesh`.
+- **Ưu:** khối, bóng, ánh sáng thật; nhiều góc/khung từ một mô hình.
+- **Nhược:** dựng hình bằng script tốn công, chỉnh tỉ lệ mất nhiều vòng render; hình đơn giản trông "đồ chơi nhựa".
+
+## 3. Three.js / WebGL (3D thật)
+
+- **Dùng ở:** Mạt chược Ao Sen (`matchuoc/matchuoc-3d.js`, WebGL2), Bida (`game-bida/replay3d.js`), Block jump, Trượt tuyết 3D.
+- Dùng bản vendor `game/game-bida/vendor/three.module.min.js` (chạy offline); không thêm link CDN mới.
+- **Ưu:** chiều sâu, camera, ánh sáng, đổ bóng.
+- **Nhược:** nặng nhất cho máy yếu, cần nhánh dự phòng khi không có WebGL, kiểm bằng ảnh chụp tốn lượt. Chỉ chọn khi lối chơi thật sự cần 3D.
+- Kiểm: có sẵn `tool/matchuoc-3d-check.js` làm mẫu chụp cảnh 3D bằng Playwright.
+
+## 4. Pixel art vẽ bằng mã
+
+- **Dùng ở:** Câu cá (`cauca/cauca-art.js`, nền, cảnh), Lùa vịt, Cờ tư lệnh, Câu chuyện kỉ niệm.
+- **Cách:** vẽ lên canvas độ phân giải thấp (ô lưới nguyên), phóng to với `imageSmoothingEnabled = false` và CSS `image-rendering: pixelated`; mô tả hình bằng mảng chuỗi ký tự + bảng màu, vẽ sẵn vào canvas phụ một lần.
+- **Ưu:** người dùng thích, tự làm hết không cần ảnh ngoài, hoạt ảnh nhiều khung rẻ (chỉ thêm khung chuỗi), tệp rất nhỏ.
+- **Nhược:** cần tay nghề pixel; tỉ lệ phóng phải là số nguyên, nếu không sẽ nhòe hoặc lệch điểm ảnh.
+- **Chuẩn:** bảng màu giới hạn (mỗi vật 3–5 sắc: tối, gốc, sáng, điểm nhấn), có điểm sáng và bóng, viền tối hơn màu kế bên chứ không đen tuyền.
+
+## 5. Canvas 2D vector vẽ bằng mã
+
+- **Dùng ở:** khoảng 47 game (hành động, vật lý, Tìm điểm khác biệt, Kẻ lạc đoàn, Phi tiêu, Thả diều...).
+- **Ưu:** linh hoạt, không tải ảnh, đổi màu/kích thước tự do, hợp hạt và hiệu ứng (`shared/js/fx.js`).
+- **Nhược:** đây là hướng hay bị chê "thô" nhất.
+- **Chuẩn "không thô" (bắt buộc):** mọi vật có khối (gradient hoặc 2 tông), bóng đổ dưới chân, điểm sáng; dùng `Path2D`/đường cong Bezier thay vì chỉ hình tròn/chữ nhật; nền nhiều lớp (thị sai, hạt, tối góc). Mẫu bộ đồ nghề tả thực: `game/timkhacbiet-bg.js`, hình tô khối: `game/timkhacbiet-art.js`.
+- **Hiệu năng:** vật vẽ phức tạp thì bake vào canvas phụ rồi `drawImage` (ví dụ `starSprite` của Kẻ lạc đoàn hết giật nhờ cách này).
+- Hoạt ảnh nhân vật canvas: skill `anim-canvas-sprite`, `anim-procedural`.
+
+## 6. SVG và kho icon GI
+
+- **Dùng ở:** khoảng 37 game qua `icons/icons.js` (238 icon khối đặc gradient, xem trước ở `icons/index.html`); SVG nội tuyến ở nhiều game.
+- **Cách:** `<i data-gi="tên" data-grad="vang">`, `GI.svg(...)`, `GI.draw(ctx, ...)` cho canvas. Thiếu icon thì thêm vào đúng nhóm trong `icons.js`.
+- **Ưu:** nét ở mọi cỡ, đồng bộ cả kho. **Nhược:** không hợp làm nhân vật chính có nhiều chi tiết.
+
+## 7. DOM + CSS
+
+- **Dùng ở:** cờ và bàn lưới (Caro, Cờ thú, Dò mìn, Đẩy hộp), thẻ bài (UNO, Võ đài thẻ), menu và HUD mọi game.
+- Chuyển động quân: `shared/js/motion.js` (slide, FLIP theo `data-id`, pop, flip); chuyển cảnh: `shared/js/scene.js`; hoạt ảnh UI: skill `anim-css-ui`.
+- **Ưu:** chữ rõ, dễ bấm, dễ bố cục đáp ứng màn dọc/ngang. **Nhược:** vẽ lại cả bàn mỗi nước làm quân nhảy cóc (phải dùng motion.js); nhiều phần tử động làm chậm.
+
+## Hướng đã thử và lưu ý
+
+- **Ảnh chụp như thật bằng Gemini** (`tool/timkhacbiet-photo/`): có script nhưng chưa chạy được ở cloud; người dùng từng chọn "chỉ vẽ bằng code" cho Tìm điểm khác biệt. Hỏi lại trước khi dùng ảnh AI cho game đó.
+- Ảnh ngoài lấy từ mạng: chỉ dùng nguồn CC0 và ghi nguồn, như chính sách âm thanh.
+
+## Việc bắt buộc sau khi thêm hình
+
+1. Thêm tệp mới vào `game/` thì chạy `node tool/tao-offline.js` (cập nhật `offline-manifest.json`).
+2. Sửa tệp hình/JS đã có thì tăng `?v=` ở thẻ `<script>`/`<img>` trong game.
+3. Game Tìm điểm khác biệt: sửa hình vật nào thì chạy lại `tool/timkhacbiet-meta/run.js`.
+4. Chụp kiểm ở màn dọc và ngang, deviceScaleFactor 1 cho ảnh tự xem; đo khung hình nếu thêm hoạt ảnh nặng (skill `anim-qa`). Giữ gọn để tiết kiệm lượt dùng.
+
+## Khi làm xong một hướng mới
+
+Thêm game vào dòng "Dùng ở" của hướng tương ứng, hoặc thêm mục mới nếu là kỹ thuật chưa có trong bảng.
