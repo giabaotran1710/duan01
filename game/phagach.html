@@ -229,6 +229,7 @@ html,body{background:#3b3f44;font-family:'Be Vietnam Pro',system-ui,sans-serif}
   #startCard button,#card button{height:46px;font-size:20px}
 }
 @media (prefers-reduced-motion:reduce){#startCard,#card{animation:none}}
+#game.v3d{position:relative;z-index:1;background:transparent}
 </style>
 <link rel="stylesheet" href="../shared/css/footer.css?v=20261027174003">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -271,10 +272,17 @@ html,body{background:#3b3f44;font-family:'Be Vietnam Pro',system-ui,sans-serif}
 
 <footer class="tbFooter">Version: D20261102100000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 <script src="../shared/js/scores.js?v=20261116a"></script>
+<script type="module" src="phagach/phagach-3d.js?v=20261215t"></script>
 <script>
 (() => {
   const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d', { alpha:false });
+  // Có hai cách vẽ sân, cùng một bộ luật: sân 3D (Three.js trên WebGL2, tệp phagach/phagach-3d.js)
+  // và sân canvas 2D cũ. Mô phỏng luôn chạy trên toạ độ 2D bên dưới, sân 3D chỉ đọc trạng thái để vẽ,
+  // nên hai bản chơi y hệt nhau. Thêm ?2d vào địa chỉ để luôn dùng bản 2D.
+  const want3d = !/[?&]2d(&|=|$)/.test(location.search) && typeof WebGL2RenderingContext !== 'undefined';
+  let V3 = null, no3d = false;
+  // Khi có sân 3D, canvas 2D trong suốt nằm trên cùng: nhận chạm và vẽ chữ (số trên gạch, chữ nổi, tạm nghỉ).
+  const ctx = canvas.getContext('2d', { alpha: want3d });
 
   const waveEl = document.getElementById('wave');
   const scoreEl = document.getElementById('score');
@@ -365,6 +373,7 @@ let brickSlide = {
     paddle.targetX = clamp(paddle.targetX || paddle.x, 8, W - paddle.w - 8);
 
     ball.r = Math.max(6, W * 0.0075);
+    if (V3) V3.resize(W, H);
 
     // Dải sao nền tạo chiều sâu, thị sai nhẹ theo vị trí thanh trượt.
     const starCount = Math.round((W*H)/16000);
@@ -735,6 +744,7 @@ state.slowDownNextAt = performance.now() + 60000;
 state.slowDownUntil = 0;
     paddle.x = W/2 - paddle.w/2;
     paddle.targetX = paddle.x;
+    if (V3) V3.reset();
 
     resetBalls();
     buildWave();
@@ -2048,7 +2058,9 @@ function drawSlowDown(){
 
   function setPointer(clientX){
     const rect=canvas.getBoundingClientRect();
-    const x=clientX-rect.left;
+    let x=clientX-rect.left;
+    // sân 3D nhìn nghiêng: đổi điểm chạm sang toạ độ sân ở đúng hàng dầm đang nằm
+    if (V3) x = V3.simXAtPaddle(x, paddle);
     paddle.targetX = clamp(x-paddle.w/2, 8, W-paddle.w-8);
   }
 
@@ -2111,10 +2123,68 @@ function drawSlowDown(){
       lastTime = now;
     }
 
-    draw(now);
+    if (V3 && V3.frame(now)) drawOverlay3d();
+    else draw(now);
     if(state.paused && !state.intro) drawPauseOverlay();
     requestAnimationFrame(loop);
   }
+
+  // ===== Sân 3D =====
+  // Lớp chữ vẽ trên canvas 2D trong suốt, đặt theo vị trí chiếu của vật trong cảnh 3D.
+  function drawOverlay3d(){
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    for(const b of state.bricks){
+      const y = b.drawY ?? b.y;
+      const p = V3.project(b.x+b.w/2, y+b.h/2, b.boss ? V3.bossTop : V3.brickTop);
+      const fs = b.boss ? Math.max(18,Math.min(28,b.h*.72)) : Math.max(13,Math.min(19,b.w*.26));
+      // chữ sơn nằm trên mặt gạch: co theo phối cảnh
+      ctx.setTransform(dpr*p.k,0,0,dpr*p.k*p.ky,dpr*p.x,dpr*p.y);
+      ctx.font = `${fs}px ${STEN}`;
+      ctx.lineWidth = b.boss ? 4 : 3;
+      ctx.strokeStyle = b.boss ? '#16181b' : 'rgba(40,14,8,.7)';
+      ctx.strokeText(Math.max(0,b.hp), 0, 1);
+      ctx.fillStyle = b.boss ? '#f5b800' : '#fff7ea';
+      ctx.fillText(Math.max(0,b.hp), 0, 1);
+    }
+    for(const t of floatTexts){
+      const p = V3.project(t.x, t.y, 1.2);
+      ctx.setTransform(dpr,0,0,dpr,dpr*p.x,dpr*p.y);
+      ctx.globalAlpha = clamp(t.life,0,1);
+      ctx.font = "800 17px 'Saira Condensed',system-ui";
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(22,24,27,.8)';
+      ctx.strokeText(t.text, 0, 0);
+      ctx.fillStyle = t.color || '#fff';
+      ctx.fillText(t.text, 0, 0);
+    }
+    ctx.globalAlpha = 1;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function make3d(){
+    if (!want3d || no3d || V3 || !window.PG3D) return;
+    try {
+      V3 = window.PG3D.create({
+        host: canvas,
+        reduced: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches,
+        get: () => ({ W, H, state, balls, paddle, particles, shake: shakeMag, dangerY: dangerY() }),
+        onLost: () => setTimeout(fallback2d, 0)
+      });
+      V3.resize(W, H);
+      canvas.classList.add('v3d');
+    } catch (e) {
+      no3d = true; V3 = null;
+      try { console.warn('[Phá gạch] Không dựng được sân 3D, dùng bản 2D:', e && e.message); } catch (er) {}
+    }
+  }
+  // Mất WebGL giữa chừng: về bản 2D, ván vẫn chơi tiếp
+  function fallback2d(){
+    no3d = true;
+    if (V3) { try { V3.destroy(); } catch (e) {} V3 = null; }
+    canvas.classList.remove('v3d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  if (want3d) { if (window.PG3D) make3d(); else window.addEventListener('pg3d-ready', make3d, { once: true }); }
 
   resize();
   resetGame();

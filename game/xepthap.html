@@ -22,6 +22,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1033;color:var(--in
   font-family:"Baloo 2",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overscroll-behavior:none;touch-action:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#cv3{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
 
 /* ---------- HUD ---------- */
 #hud{position:fixed;left:0;right:0;top:calc(10px + var(--st));display:flex;align-items:flex-start;justify-content:space-between;padding:0 12px;pointer-events:none;z-index:5}
@@ -177,6 +178,33 @@ body.idle #scoreBox,body.idle #hud .play-only{opacity:0}
   }
   addEventListener('resize', resize); resize();
 
+  // ---------- Bản vẽ 3D (Three.js trên WebGL2, tệp xepthap/xepthap-3d.js) ----------
+  // Chỉ thay phần vẽ khối, mảnh rơi, vòng sáng và tia sáng; nền, luật, điểm, camera dùng chung với bản 2D.
+  // Thêm ?2d vào địa chỉ để luôn dùng bản 2D. Không dựng được 3D thì tự quay về bản 2D.
+  const want3d = !/[?&]2d(&|=|$)/.test(location.search) && typeof WebGL2RenderingContext !== 'undefined';
+  let V3 = null, wait3d = want3d;
+  function make3d() {
+    if (!want3d || V3 || !window.XT3D) return;
+    wait3d = false;
+    try {
+      V3 = XT3D.create({ reduced: () => RM.matches, onLost: drop3d });
+      document.body.insertBefore(V3.canvas, cv.nextSibling);
+      V3.resize(W, H);
+    } catch (e) {
+      V3 = null;
+      try { console.warn('[Xây tháp] Không dựng được bản 3D, dùng bản 2D:', e && e.message); } catch (er) {}
+    }
+  }
+  function drop3d() { if (V3) { try { V3.destroy(); } catch (e) {} V3 = null; } }
+  if (want3d) {
+    addEventListener('xt3d-ready', make3d);
+    // tệp 3D chưa tải xong thì chỉ vẽ nền; quá lâu thì dùng bản 2D
+    setTimeout(() => { wait3d = false; }, 2500);
+  }
+  addEventListener('resize', () => { if (V3) V3.resize(W, H); });
+  // rung cả lớp nền 2D và lớp 3D cùng lúc
+  function shake(a, d) { if (!window.FX) return; FX.shake(cv, a, d); if (V3) FX.shake(V3.canvas, a, d); }
+
   const cam = { y: 0, zoom: 1, ty: 0, tz: 1, ay: .42, tay: .42 };
   // điểm thế giới (x, y cao, z) -> màn hình
   function P(x, y, z) {
@@ -283,10 +311,10 @@ body.idle #scoreBox,body.idle #hud .play-only{opacity:0}
     if (perfect) {
       FX.ring(q[0], q[1], 'rgba(255,255,255,.9)', 60 + Math.min(S.combo, 6) * 8, 3);
       FX.burst(q[0], q[1], { n: 10 + Math.min(S.combo, 6) * 2, colors: ['#fff', '#ffe08a', '#a5f3fc'], shapes: ['star'], size: 6, speed: 200, gravity: 260, life: .7 });
-      FX.shake(cv, 2 + Math.min(S.combo, 5) * .6, 220);
+      shake(2 + Math.min(S.combo, 5) * .6, 220);
     } else {
       FX.burst(q[0], q[1], { n: 8, colors: ['#ffffffcc', '#ffffff88'], size: 4, speed: 130, gravity: 200, life: .45 });
-      FX.shake(cv, 3, 180);
+      shake(3, 180);
     }
   }
   function lose() {
@@ -296,7 +324,7 @@ body.idle #scoreBox,body.idle #hud .play-only{opacity:0}
     S.mode = 'over';
     S.overT = 0;
     Snd.fail(); vibrate([20, 40, 30]);
-    if (window.FX) { FX.shake(cv, 12, 480); const q = P((m.x0 + m.x1) / 2, m.y, (m.z0 + m.z1) / 2); FX.burst(q[0], q[1], { n: 18, colors: ['#ff8a8a', '#ffd0d0', '#fff'], speed: 240, gravity: 420, size: 6, life: .8 }); }
+    if (window.FX) { shake(12, 480); const q = P((m.x0 + m.x1) / 2, m.y, (m.z0 + m.z1) / 2); FX.burst(q[0], q[1], { n: 18, colors: ['#ff8a8a', '#ffd0d0', '#fff'], speed: 240, gravity: 420, size: 6, life: .8 }); }
     hideCombo();
     $('tapHint').classList.remove('show');
     // thu nhỏ để thấy cả tháp
@@ -377,9 +405,15 @@ body.idle #scoreBox,body.idle #hud .play-only{opacity:0}
   const motes = Array.from({ length: 26 }, () => ({ x: Math.random(), y: Math.random() * 900, z: .3 + Math.random() * .7,
     r: .8 + Math.random() * 2.2, a: .12 + Math.random() * .3, s: .3 + Math.random() * .6, p: Math.random() * 6 }));
 
-  function draw() {
+  function draw(dt) {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     drawBg();
+    if (V3) {
+      V3.render({ stack: S.stack, mover: S.mover, debris: S.debris, ripples: S.ripples, sparks: S.sparks,
+        camY: cam.y, zoom: cam.zoom, ay: cam.ay, scale, slab: SLAB, landOff, dt });
+      return;
+    }
+    if (wait3d) return;
     // bệ: cột dài kéo xuống dưới màn hình
     const b0 = S.stack[0];
     box(b0, 2000, -2000);
@@ -518,13 +552,15 @@ body.idle #scoreBox,body.idle #hud .play-only{opacity:0}
   function frame(ts) {
     requestAnimationFrame(frame);
     const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
-    update(dt); draw();
+    update(dt); draw(dt);
   }
   syncSnd();
+  make3d();
   toMenu();
   requestAnimationFrame(frame);
 })();
 </script>
+<script type="module" src="xepthap/xepthap-3d.js?v=20261215t"></script>
 <script src="../shared/js/activity.js?v=20261103ban" defer></script>
 <script src="../shared/js/home-btn.js?v=20261201a" defer data-pos="tc" data-pos-land="tl" data-shape="round" data-color="#7b2a6be6" data-ink="#ffd28a"></script>
 </body>
