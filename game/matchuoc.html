@@ -281,7 +281,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
     <h2 id="hT">Cách chơi</h2>
     <ul class="help">
       <li><span>1</span><div>Chạm hai quân <b>giống nhau</b> để ghép và dọn chúng khỏi bàn.</div></li>
-      <li><span>2</span><div>Chỉ ghép được quân <b>đang mở</b>: không bị quân nào ở tầng trên đè lên. Quân bị đè hiện tối, quân bị chồng kín thì úp mặt, lấy quân trên đi mới lật ra hình. Chạm quân tối sẽ thấy quân nào đang đè.</div></li>
+      <li><span>2</span><div>Chỉ ghép được quân <b>đang mở</b>: không bị quân nào ở tầng trên đè lên. Quân xếp so le đè lên nửa hai quân bên dưới, phải lấy nó đi mới mở được cả hai. Quân bị đè hiện tối, quân bị chồng kín thì úp mặt, lấy quân trên đi mới lật ra hình. Chạm quân tối sẽ thấy quân nào đang đè.</div></li>
       <li><span>3</span><div>Ghép nhanh liên tiếp để có <b>liên hoàn</b>, điểm nhân lên tới ×5.</div></li>
       <li><span>4</span><div>Mỗi quân có 2 hoặc 4 bản. Ghép nhầm cặp có thể làm bàn bế tắc, lúc đó dùng <b>Hoàn tác</b> hoặc <b>Xáo</b>.</div></li>
       <li><span>5</span><div><b>Khó</b> và <b>Rất khó</b> có đồng hồ đếm ngược và không hoàn tác. <b>Rất khó</b> có tháp cao nhiều quân úp mặt, hình nào cũng đúng 4 quân, và mỗi lần xáo bị trừ 20 giây.</div></li>
@@ -293,7 +293,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
 </div>
 
 <script src="../icons/icons.js?v=20261201b"></script>
-<script src="matchuoc/matchuoc-core.js?v=20261215d"></script>
+<script src="matchuoc/matchuoc-core.js?v=20261215e"></script>
 <script src="matchuoc/matchuoc-audio.js?v=20261215a"></script>
 <script type="module" src="matchuoc/matchuoc-3d.js?v=20261215a"></script>
 <script>
@@ -495,7 +495,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
   function starTotal(d) { var s = 0, o = st.stars[d]; Object.keys(o).forEach(function (k) { s += o[k] || 0; }); return s; }
   function renderMenu() {
     $('diffs').innerHTML = M.ORDER.map(function (d) {
-      var run = st.run && st.run[d] && st.run[d].v === 2 && st.run[d].n === st.lv[d];
+      var run = st.run && st.run[d] && st.run[d].v === 3 && st.run[d].n === st.lv[d];
       return '<button class="dcard d-' + d + '" data-d="' + d + '" data-scene><span class="ico"><img alt="" src="' + iconSrc(DICON[d][0], DICON[d][1]) + '"></span>' +
         '<span class="tx"><b>' + M.DIFF[d].name + '</b><span class="sub">' + DESC[d] + '</span></span>' +
         '<span class="meta"><strong>Màn ' + st.lv[d] + '</strong><i>★</i> ' + starTotal(d) + '</span>' + (run ? '<span class="dot">Đang chơi dở</span>' : '') + '</button>';
@@ -719,7 +719,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
       time: 0, score: 0, combo: 0, maxCombo: 0, lastMatch: -99, undo: cfg.undo, shuf: cfg.shuf, shufUsed: 0, hist: [], done: false, running: false, seed: M.hash(d + n + ':' + Date.now()) };
     // tiếp ván dở
     var run = st.run && st.run[d];
-    if (run && run.v === 2 && run.n === n && run.on && run.on.length === lv.tiles.length && run.faces && run.faces.length === lv.tiles.length) {
+    if (run && run.v === 3 && run.n === n && run.on && run.on.length === lv.tiles.length && run.faces && run.faces.length === lv.tiles.length) {
       G.on = run.on.map(Boolean); G.faces = run.faces.slice(); G.time = +run.time || 0; G.score = +run.score || 0; G.maxCombo = +run.mc || 0;
       G.undo = run.undo != null ? run.undo : cfg.undo; G.shuf = run.shuf != null ? run.shuf : cfg.shuf; G.shufUsed = +run.su || 0;
       G.resumed = true;
@@ -744,7 +744,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
   function stopRun() { if (G) G.running = false; }
   function persist() {
     if (!G || G.done) return;
-    st.run[G.d] = { v: 2, n: G.n, on: G.on.map(function (v) { return v ? 1 : 0; }), faces: G.faces, time: Math.round(G.time), score: G.score, mc: G.maxCombo, undo: G.undo, shuf: G.shuf, su: G.shufUsed };
+    st.run[G.d] = { v: 3, n: G.n, on: G.on.map(function (v) { return v ? 1 : 0; }), faces: G.faces, time: Math.round(G.time), score: G.score, mc: G.maxCombo, undo: G.undo, shuf: G.shuf, su: G.shufUsed };
     save();
   }
   function clearRun() { if (G) { delete st.run[G.d]; save(); } }
