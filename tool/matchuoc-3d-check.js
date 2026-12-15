@@ -42,7 +42,7 @@ function serve() {
 
   for (const sz of SIZES) for (const mode of ['3d', '2d']) {
     const ctx = await browser.newContext({ viewport: { width: sz.w, height: sz.h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
-    await ctx.addInitScript(() => { try { localStorage.setItem('matchuoc_v1', JSON.stringify({ help: 1, ver: 3, snd: 0, mus: 0 })); } catch (e) {} });
+    await ctx.addInitScript(() => { try { localStorage.setItem('matchuoc_v1', JSON.stringify({ lv: { thuong: 1, kho: 1, ratkho: 1 }, stars: { thuong: {}, kho: {}, ratkho: {} }, best: { thuong: {}, kho: {}, ratkho: {} }, run: {}, help: 1, ver: 3, snd: 0, mus: 0, last: 'thuong' })); } catch (e) {} });
     const page = await ctx.newPage();
     const errs = new Set();
     page.on('pageerror', (e) => errs.add(String(e.message).slice(0, 200)));
@@ -62,7 +62,7 @@ function serve() {
       const tag = `${sz.w}x${sz.h}-${mode}-${d}`;
       await page.screenshot({ path: path.join(OUT, tag + '.png') });
       // chạm thật vào giữa quân để ghép 3 cặp đang mở
-      let matched = 0, tapsFailed = 0;
+      let matched = 0, tapsFailed = 0, why = '';
       for (let k = 0; k < 3; k++) {
         const pair = await page.evaluate(() => {
           const H = window.__matchuoc, G = H.state(), M = window.MCore, mv = M.moves(G.lv, G.on, G.faces)[0];
@@ -78,11 +78,13 @@ function serve() {
           });
         });
         if (!pair) break;
+        if (!why) why = await page.evaluate((p) => { const e = document.elementFromPoint(p.x, p.y); return e ? (e.tagName + '#' + e.id + '.' + String(e.className).slice(0, 30)) : 'none'; }, pair[0]);
         const before = await page.evaluate(() => window.__matchuoc.state().on.filter(Boolean).length);
         for (const p of pair) { await page.touchscreen.tap(p.x, p.y); await page.waitForTimeout(120); }
         await page.waitForTimeout(250);
         const after = await page.evaluate(() => window.__matchuoc.state().on.filter(Boolean).length);
-        if (after === before - 2) matched++; else { tapsFailed++; await page.evaluate(() => { const G = window.__matchuoc.state(); if (G.sel >= 0) window.__matchuoc.tap(G.sel); }); }
+        if (after === before - 2) matched++; else {
+          if (why.indexOf('|') < 0) why += '|' + await page.evaluate(() => { const G = window.__matchuoc.state(); return 'sel=' + G.sel + ' modal=' + ['mPause', 'mWin', 'mLose', 'mStuck', 'mLevels', 'mHelp'].filter((id) => !document.getElementById(id).hidden).join(','); }); tapsFailed++; await page.evaluate(() => { const G = window.__matchuoc.state(); if (G.sel >= 0) window.__matchuoc.tap(G.sel); }); }
       }
       if (k3(matched, tapsFailed)) fatal++;
       await page.screenshot({ path: path.join(OUT, tag + '-sau-khi-ghep.png') });
@@ -90,7 +92,12 @@ function serve() {
       await page.evaluate(() => { const H = window.__matchuoc, G = H.state(), M = window.MCore, fr = M.freeList(G.on, G.lv.links); const b = G.on.findIndex((o, i) => o && fr.indexOf(i) < 0); if (b >= 0) H.tap(b); });
       await page.waitForTimeout(200);
       await page.screenshot({ path: path.join(OUT, tag + '-cham-quan-bi-de.png') });
-      rows.push({ size: sz.w + 'x' + sz.h, ask: mode, got: view, gl2, d, fps: fps.toFixed(0), matched, tapsFailed });
+      rows.push({ size: sz.w + 'x' + sz.h, ask: mode, got: view, gl2, d, fps: fps.toFixed(0), matched, tapsFailed, why: why.slice(0, 70) });
+      // vài ảnh nhỏ in thẳng ra log (base64) để xem được cả khi không tải được Artifacts
+      if (process.env.ANH_LOG && d !== 'kho' && !(mode === '2d' && sz.w === 360)) {
+        const buf = await page.screenshot({ type: 'jpeg', quality: 50, scale: 'css' });
+        console.log('ANH-BAT-DAU ' + tag + '\n' + buf.toString('base64').replace(/(.{4000})/g, '$1\n') + '\nANH-KET-THUC');
+      }
     }
     for (const e of errs) { console.log(`LỖI JS ${sz.w}x${sz.h} ${mode}: ${e}`); fatal++; }
     await ctx.close();
