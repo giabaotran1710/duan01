@@ -96,6 +96,9 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
 .combo .cm i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left}
 #boardWrap{position:relative;flex:1;min-height:0;margin:6px 6px 0}
 #board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:none;-webkit-tap-highlight-color:transparent}
+#game.v3d #board{display:none}
+#game.v3d #boardWrap{pointer-events:none}
 #board::before{content:"";position:absolute;inset:-22px -26px;border-radius:40px;background:radial-gradient(closest-side,rgba(5,18,22,.55),transparent);pointer-events:none}
 .tools{position:relative;z-index:5;display:flex;justify-content:center;gap:10px;padding:8px 10px max(10px,env(safe-area-inset-bottom))}
 .tb{position:relative;display:flex;align-items:center;gap:7px;height:46px;padding:0 16px;border-radius:16px;background:rgba(8,26,31,.65);border:1.5px solid var(--line);font-weight:800;font-size:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:transform .12s,opacity .2s}
@@ -292,6 +295,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
 <script src="../icons/icons.js?v=20261201b"></script>
 <script src="matchuoc/matchuoc-core.js?v=20261215d"></script>
 <script src="matchuoc/matchuoc-audio.js?v=20261215a"></script>
+<script type="module" src="matchuoc/matchuoc-3d.js?v=20261215a"></script>
 <script>
 (function () {
   'use strict';
@@ -533,7 +537,180 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
 
   // ===== Ván chơi =====
   var G = null; // trạng thái ván
-  var board = $('board'), els = [], TW = 44, TH = 55, DZ = 4, offX = 0, offY = 0;
+  // ===== Bàn chơi =====
+  // Có hai cách vẽ bàn, cùng một bộ lệnh: bàn 3D (Three.js trên WebGL2, tệp matchuoc-3d.js) và bàn 2D cũ.
+  // Luật, đồng hồ, điểm và lưu tiến độ ở dưới dùng chung, nên hai bàn chơi y hệt nhau.
+  // Thêm ?2d vào địa chỉ để luôn dùng bàn 2D.
+  var board = $('board'), V = null;
+  var want3d = !/[?&]2d(&|=|$)/.test(location.search) && typeof WebGL2RenderingContext !== 'undefined', no3d = false;
+
+  function makeDomView() {
+    var els = [], TW = 44, TH = 55, DZ = 4, offX = 0, offY = 0;
+    function layout() {
+      if (!G) return;
+      var t = G.lv.tiles, minX = 99, maxX = -99, minY = 99, maxY = -99, maxZ = 0;
+      t.forEach(function (q) { minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x + 2); minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y + 2); maxZ = Math.max(maxZ, q.z); });
+      var r = $('boardWrap').getBoundingClientRect();
+      var aw = r.width - 12, ah = r.height - 14, RATIO = 1.25, kz = 0.11, side = 0.14;
+      var wUnits = (maxX - minX) / 2 + maxZ * kz + side, hUnits = (maxY - minY) / 2 * RATIO + maxZ * kz + side;
+      TW = Math.max(22, Math.min(78, Math.floor(Math.min(aw / wUnits, ah / hUnits))));
+      TH = Math.round(TW * RATIO); DZ = Math.max(2, Math.round(TW * kz));
+      app.style.setProperty('--tw', TW + 'px'); app.style.setProperty('--th', TH + 'px'); app.style.setProperty('--dz', Math.max(2, Math.round(TW * 0.1)) + 'px');
+      offX = maxZ * DZ - minX / 2 * TW; offY = maxZ * DZ - minY / 2 * TH;
+      board.style.width = Math.round(wUnits * TW) + 'px'; board.style.height = Math.round(hUnits * TW) + 'px';
+      for (var i = 0; i < t.length; i++) if (els[i]) place(i);
+    }
+    function pos(i) { var q = G.lv.tiles[i]; return { x: offX + q.x / 2 * TW - q.z * DZ, y: offY + q.y / 2 * TH - q.z * DZ }; }
+    function place(i) { var p = pos(i), e = els[i]; e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; var q = G.lv.tiles[i]; e.style.zIndex = q.z * 1000 + q.y * 30 + q.x; }
+    function mkTile(i) {
+      var e = document.createElement('div');
+      e.className = 'tile'; e.setAttribute('data-i', i);
+      e.innerHTML = '<div class="f"><img alt="" draggable="false" src="' + faceSrc(G.faces[i]) + '"></div>';
+      els[i] = e; board.appendChild(e); place(i);
+      return e;
+    }
+    function build(noDeal) {
+      board.innerHTML = ''; els = [];
+      layout();
+      var t = G.lv.tiles;
+      for (var i = 0; i < t.length; i++) {
+        if (!G.on[i]) { els[i] = null; continue; }
+        var e = mkTile(i);
+        if (!reduced && !noDeal) { e.classList.add('deal'); e.style.animationDelay = (420 + t[i].z * 150 + t[i].y * 14 + (i % 5) * 12) + 'ms'; }
+      }
+      if (!noDeal) setTimeout(function () { els.forEach(function (e) { if (e) { e.classList.remove('deal'); e.style.animationDelay = ''; } }); }, 420 + 160 * 6 + 600);
+      refresh(true);
+    }
+    function refresh(first) {
+      var on = G.on, lk = G.lv.links, t = G.lv.tiles;
+      for (var i = 0; i < els.length; i++) {
+        var e = els[i]; if (!e) continue;
+        e.classList.toggle('blk', !M.isFree(i, on, lk));
+        var h = M.isHidden(i, on, lk, t), was = e.classList.contains('hid');
+        e.classList.toggle('hid', h);
+        // quân vừa hết bị chồng kín: lật mặt lên cho thấy hình
+        if (was && !h && !first && !reduced) {
+          (function (e) {
+            e.classList.remove('rev'); void e.offsetWidth; e.classList.add('rev');
+            setTimeout(function () { e.classList.remove('rev'); }, 520);
+          })(e);
+        }
+      }
+    }
+    function again(e, c, ms) { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); if (ms) setTimeout(function () { e.classList.remove(c); }, ms); }
+    function flyTogether(ea, eb, k, pts, mult) {
+      var ra = { x: parseFloat(ea.style.left), y: parseFloat(ea.style.top) }, rb = { x: parseFloat(eb.style.left), y: parseFloat(eb.style.top) };
+      var mx = (ra.x + rb.x) / 2, my = (ra.y + rb.y) / 2 - TH * 0.25;
+      ea.classList.remove('sel', 'shake'); eb.classList.remove('sel', 'shake');
+      var dir = ra.x <= rb.x ? -1 : 1;
+      if (reduced) { ea.remove(); eb.remove(); }
+      else {
+        ea.classList.add('fly'); eb.classList.add('fly');
+        requestAnimationFrame(function () {
+          ea.style.transform = 'translate(' + (mx - ra.x + dir * TW * 0.52) + 'px,' + (my - ra.y) + 'px) scale(1.12) rotate(' + (-dir * 6) + 'deg)';
+          eb.style.transform = 'translate(' + (mx - rb.x - dir * TW * 0.52) + 'px,' + (my - rb.y) + 'px) scale(1.12) rotate(' + (dir * 6) + 'deg)';
+        });
+        setTimeout(function () {
+          ea.classList.add('pop'); eb.classList.add('pop');
+          ea.style.transform += ' scale(1.35)'; eb.style.transform += ' scale(1.35)';
+          var br = board.getBoundingClientRect(), ar = app.getBoundingClientRect();
+          burst(br.left - ar.left + mx + TW / 2, br.top - ar.top + my + TH / 2, k, mult >= 3);
+          setTimeout(function () { ea.remove(); eb.remove(); }, 200);
+        }, 270);
+      }
+      var p = document.createElement('div');
+      p.className = 'pts'; p.innerHTML = '+' + pts + (mult > 1 ? '<small>×' + mult + '</small>' : '');
+      p.style.left = (mx + TW / 2) + 'px'; p.style.top = (my - 6) + 'px';
+      board.appendChild(p); setTimeout(function () { p.remove(); }, 950);
+    }
+    function onDown(e) {
+      if (!G || G.done || anyModal()) return;
+      var el = e.target.closest('.tile');
+      if (!el || el.classList.contains('fly') || el.classList.contains('pop')) return;
+      e.preventDefault();
+      tap(+el.getAttribute('data-i'));
+    }
+    board.addEventListener('pointerdown', onDown);
+    return {
+      name: '2d',
+      build: build, layout: layout, refresh: refresh,
+      select: function (i, on) { if (els[i]) els[i].classList.toggle('sel', !!on); },
+      shake: function (i) { if (els[i]) again(els[i], 'shake'); },
+      bad: function (i) { var e = els[i]; if (!e) return; e.classList.remove('sel'); again(e, 'bad', 450); },
+      blockers: function (list) { list.forEach(function (j) { if (els[j]) again(els[j], 'blocker', 900); }); },
+      match: function (a, b, k, pts, mult) { var ea = els[a], eb = els[b]; els[a] = els[b] = null; if (ea && eb) flyTogether(ea, eb, k, pts, mult); },
+      restore: function (i) { var e = mkTile(i); if (!reduced) e.classList.add('back'); setTimeout(function () { e.classList.remove('back'); }, 450); },
+      shuffle: function (r) {
+        if (r.moved) {
+          var old = r.moved.map(function (m) { return els[m[0]]; });
+          r.moved.forEach(function (m) { els[m[0]] = null; });
+          r.moved.forEach(function (m, j) { var e = old[j]; els[m[1]] = e; if (e) e.setAttribute('data-i', m[1]); });
+        }
+        for (var i = 0; i < els.length; i++) {
+          var e = els[i]; if (!e) continue;
+          (function (e, i) {
+            if (r.moved) place(i);
+            if (reduced) { e.querySelector('img').src = faceSrc(G.faces[i]); return; }
+            e.classList.remove('flip'); void e.offsetWidth; e.classList.add('flip');
+            e.style.animationDelay = (Math.random() * 160) + 'ms';
+            setTimeout(function () { e.querySelector('img').src = faceSrc(G.faces[i]); }, 250);
+            setTimeout(function () { e.classList.remove('flip'); e.style.animationDelay = ''; }, 700);
+          })(e, i);
+        }
+      },
+      dimAll: function () { board.classList.add('dim2'); },
+      frame: function () {},
+      destroy: function () { board.removeEventListener('pointerdown', onDown); board.innerHTML = ''; els = []; }
+    };
+  }
+
+  function make3d() {
+    if (!want3d || no3d || !window.M3D) return null;
+    try {
+      return window.M3D.create({ host: $('game'), wrap: $('boardWrap'), getG: function () { return G; }, core: M,
+        faceSrc: faceSrc, colorsOf: colorsOf, reduced: reduced, onLost: function () { setTimeout(fallback2d, 0); },
+        onTap: function (i) { if (!G || G.done || anyModal()) return; tap(i); } });
+    } catch (e) {
+      no3d = true;
+      try { console.warn('[Ao Sen] Không dựng được bàn 3D, dùng bàn 2D:', e && e.message); } catch (er) {}
+      return null;
+    }
+  }
+  function setView(v) {
+    if (V === v) return;
+    if (V) try { V.destroy(); } catch (e) {}
+    V = v;
+    $('game').classList.toggle('v3d', V.name === '3d');
+  }
+  function pickView() {
+    if (V && V.name === '3d' && !no3d) return V;
+    var v = make3d(); if (v) return v;
+    if (V && V.name === '2d') return V;
+    return makeDomView();
+  }
+  // Dựng lại bàn đang chơi bằng cách vẽ khác, giữ nguyên ván
+  function swapView(v) {
+    var sel = G ? G.sel : -1;
+    setView(v);
+    if (G && !$('game').hidden) { V.build(true); if (sel >= 0 && G.on[sel]) V.select(sel, true); if (G.done) V.dimAll(); }
+  }
+  // Mất WebGL giữa chừng (máy thu hồi bộ nhớ đồ hoạ...): chuyển sang bàn 2D, ván vẫn chơi tiếp
+  function fallback2d() {
+    no3d = true;
+    if (V && V.name === '3d') swapView(makeDomView());
+  }
+  // Tệp bàn 3D tải xong sau khi đã vào ván: đổi sang bàn 3D luôn
+  window.addEventListener('m3d-ready', function () {
+    if (!G || !V || V.name !== '2d') return;
+    var v = make3d(); if (v) swapView(v);
+  });
+  function layout() { if (V) V.layout(); }
+  function refresh(first) { if (V) V.refresh(first); }
+  function build() {
+    setView(pickView());
+    V.build(false);
+    [0, 220, 440].forEach(function (d) { setTimeout(function () { AU.play('deal'); }, 380 + d); });
+  }
 
   function start(d, n) {
     st.last = d; save();
@@ -558,6 +735,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
     setTimeout(function () {
       if (!G) return;
       if (G.resumed) toast('Chơi tiếp ván đang dở');
+      else if (V && V.name === '3d' && hintCount('xoay') < 1) toast('Kéo chỗ trống trên bàn để xoay góc nhìn');
       if (!st.help) { show('mHelp'); return; }
       G.running = true;
     }, 650);
@@ -571,58 +749,6 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
   }
   function clearRun() { if (G) { delete st.run[G.d]; save(); } }
 
-  function layout() {
-    if (!G) return;
-    var t = G.lv.tiles, minX = 99, maxX = -99, minY = 99, maxY = -99, maxZ = 0;
-    t.forEach(function (q) { minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x + 2); minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y + 2); maxZ = Math.max(maxZ, q.z); });
-    var r = $('boardWrap').getBoundingClientRect();
-    var aw = r.width - 12, ah = r.height - 14, RATIO = 1.25, kz = 0.11, side = 0.14;
-    var wUnits = (maxX - minX) / 2 + maxZ * kz + side, hUnits = (maxY - minY) / 2 * RATIO + maxZ * kz + side;
-    TW = Math.max(22, Math.min(78, Math.floor(Math.min(aw / wUnits, ah / hUnits))));
-    TH = Math.round(TW * RATIO); DZ = Math.max(2, Math.round(TW * kz));
-    app.style.setProperty('--tw', TW + 'px'); app.style.setProperty('--th', TH + 'px'); app.style.setProperty('--dz', Math.max(2, Math.round(TW * 0.1)) + 'px');
-    offX = maxZ * DZ - minX / 2 * TW; offY = maxZ * DZ - minY / 2 * TH;
-    board.style.width = Math.round(wUnits * TW) + 'px'; board.style.height = Math.round(hUnits * TW) + 'px';
-    for (var i = 0; i < t.length; i++) if (els[i]) place(i);
-  }
-  function pos(i) { var q = G.lv.tiles[i]; return { x: offX + q.x / 2 * TW - q.z * DZ, y: offY + q.y / 2 * TH - q.z * DZ }; }
-  function place(i) { var p = pos(i), e = els[i]; e.style.left = p.x + 'px'; e.style.top = p.y + 'px'; var q = G.lv.tiles[i]; e.style.zIndex = q.z * 1000 + q.y * 30 + q.x; }
-  function mkTile(i) {
-    var e = document.createElement('div');
-    e.className = 'tile'; e.setAttribute('data-i', i);
-    e.innerHTML = '<div class="f"><img alt="" draggable="false" src="' + faceSrc(G.faces[i]) + '"></div>';
-    els[i] = e; board.appendChild(e); place(i);
-    return e;
-  }
-  function build() {
-    board.innerHTML = ''; els = [];
-    layout();
-    var t = G.lv.tiles;
-    for (var i = 0; i < t.length; i++) {
-      if (!G.on[i]) { els[i] = null; continue; }
-      var e = mkTile(i);
-      if (!reduced) { e.classList.add('deal'); e.style.animationDelay = (420 + t[i].z * 150 + t[i].y * 14 + (i % 5) * 12) + 'ms'; }
-    }
-    setTimeout(function () { els.forEach(function (e) { if (e) { e.classList.remove('deal'); e.style.animationDelay = ''; } }); }, 420 + 160 * 6 + 600);
-    [0, 220, 440].forEach(function (d) { setTimeout(function () { AU.play('deal'); }, 380 + d); });
-    refresh(true);
-  }
-  function refresh(first) {
-    var on = G.on, lk = G.lv.links, t = G.lv.tiles;
-    for (var i = 0; i < els.length; i++) {
-      var e = els[i]; if (!e) continue;
-      e.classList.toggle('blk', !M.isFree(i, on, lk));
-      var h = M.isHidden(i, on, lk, t), was = e.classList.contains('hid');
-      e.classList.toggle('hid', h);
-      // quân vừa hết bị chồng kín: lật mặt lên cho thấy hình
-      if (was && !h && !first && !reduced) {
-        (function (e) {
-          e.classList.remove('rev'); void e.offsetWidth; e.classList.add('rev');
-          setTimeout(function () { e.classList.remove('rev'); }, 520);
-        })(e);
-      }
-    }
-  }
   function left() { var c = 0; G.on.forEach(function (v) { if (v) c++; }); return c; }
   function hud() {
     var L = left(), all = G.lv.tiles.length;
@@ -643,36 +769,26 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
   }
 
   // ===== Chạm quân =====
-  board.addEventListener('pointerdown', function (e) {
-    if (!G || G.done || anyModal()) return;
-    var el = e.target.closest('.tile');
-    if (!el || el.classList.contains('fly') || el.classList.contains('pop')) return;
-    e.preventDefault();
-    tap(+el.getAttribute('data-i'));
-  });
   function tap(i) {
     if (!G.on[i]) return;
     if (!G.running) G.running = true;
-    var e = els[i];
     if (!M.isFree(i, G.on, G.lv.links)) {
-      e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake');
+      V.shake(i);
       AU.play('blocked'); vibrate(18);
       showBlockers(i);
       return;
     }
-    if (G.sel === i) { e.classList.remove('sel'); G.sel = -1; AU.play('tap'); return; }
+    if (G.sel === i) { V.select(i, false); G.sel = -1; AU.play('tap'); return; }
     if (G.sel >= 0 && G.faces[G.sel] === G.faces[i]) { match(G.sel, i); return; }
-    if (G.sel >= 0 && els[G.sel]) {
+    if (G.sel >= 0) {
       // hai quân khác hình: nháy đỏ quân cũ để biết là không ghép được, rồi chọn quân mới
-      var old = els[G.sel];
-      old.classList.remove('sel', 'bad'); void old.offsetWidth; old.classList.add('bad');
-      setTimeout(function () { old.classList.remove('bad'); }, 450);
+      V.select(G.sel, false); V.bad(G.sel);
       AU.play('blocked');
       if (hintCount('khac') < 3) toast('Hai quân khác hình, chọn quân giống hệt để ghép');
-      G.sel = i; e.classList.add('sel'); vibrate(12);
+      G.sel = i; V.select(i, true); vibrate(12);
       return;
     }
-    G.sel = i; e.classList.add('sel'); AU.play('select'); vibrate(8);
+    G.sel = i; V.select(i, true); AU.play('select'); vibrate(8);
   }
   // Nhắc vài lần đầu trong mỗi lần mở game, sau đó chỉ còn hiệu ứng
   var hints = {};
@@ -681,11 +797,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
   function showBlockers(i) {
     var lk = G.lv.links, on = G.on, list = lk.up[i].filter(function (j) { return on[j]; });
     var msg = M.isHidden(i, on, lk, G.lv.tiles) ? 'Quân này bị quân khác chồng kín, lấy quân trên đi mới thấy hình' : 'Quân này đang bị quân khác đè lên';
-    list.forEach(function (j) {
-      var b = els[j]; if (!b) return;
-      b.classList.remove('blocker'); void b.offsetWidth; b.classList.add('blocker');
-      setTimeout(function () { b.classList.remove('blocker'); }, 900);
-    });
+    V.blockers(list);
     toast(msg);
   }
   function comboWindow() { return G.d === 'thuong' ? 4.5 : G.d === 'kho' ? 4 : 3.5; }
@@ -699,38 +811,12 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
     G.lastMatch = G.time; G.maxCombo = Math.max(G.maxCombo, G.combo);
     var mult = Math.min(5, G.combo), pts = 10 * mult;
     G.score += pts;
-    var ea = els[a], eb = els[b]; els[a] = els[b] = null;
-    flyTogether(ea, eb, k, pts, mult);
+    V.match(a, b, k, pts, mult);
     AU.play('match', G.combo); vibrate(G.combo > 2 ? [12, 30, 12] : 14);
     showCombo();
     refresh(); hud(); persist();
     if (!left()) { setTimeout(win, 520); return; }
     if (!M.moves(G.lv, G.on, G.faces).length) setTimeout(function () { if (G && !G.done && !M.moves(G.lv, G.on, G.faces).length) stuck(); }, 700);
-  }
-  function flyTogether(ea, eb, k, pts, mult) {
-    var ra = { x: parseFloat(ea.style.left), y: parseFloat(ea.style.top) }, rb = { x: parseFloat(eb.style.left), y: parseFloat(eb.style.top) };
-    var mx = (ra.x + rb.x) / 2, my = (ra.y + rb.y) / 2 - TH * 0.25;
-    ea.classList.remove('sel', 'shake'); eb.classList.remove('sel', 'shake');
-    var dir = ra.x <= rb.x ? -1 : 1;
-    if (reduced) { ea.remove(); eb.remove(); }
-    else {
-      ea.classList.add('fly'); eb.classList.add('fly');
-      requestAnimationFrame(function () {
-        ea.style.transform = 'translate(' + (mx - ra.x + dir * TW * 0.52) + 'px,' + (my - ra.y) + 'px) scale(1.12) rotate(' + (-dir * 6) + 'deg)';
-        eb.style.transform = 'translate(' + (mx - rb.x - dir * TW * 0.52) + 'px,' + (my - rb.y) + 'px) scale(1.12) rotate(' + (dir * 6) + 'deg)';
-      });
-      setTimeout(function () {
-        ea.classList.add('pop'); eb.classList.add('pop');
-        ea.style.transform += ' scale(1.35)'; eb.style.transform += ' scale(1.35)';
-        var br = board.getBoundingClientRect(), ar = app.getBoundingClientRect();
-        burst(br.left - ar.left + mx + TW / 2, br.top - ar.top + my + TH / 2, k, mult >= 3);
-        setTimeout(function () { ea.remove(); eb.remove(); }, 200);
-      }, 270);
-    }
-    var p = document.createElement('div');
-    p.className = 'pts'; p.innerHTML = '+' + pts + (mult > 1 ? '<small>×' + mult + '</small>' : '');
-    p.style.left = (mx + TW / 2) + 'px'; p.style.top = (my - 6) + 'px';
-    board.appendChild(p); setTimeout(function () { p.remove(); }, 950);
   }
   var comboTimer = 0;
   function showCombo() {
@@ -747,12 +833,12 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
   function undo() {
     if (!G || G.done || !G.hist.length || G.undo <= 0) return;
     var h = G.hist.pop();
-    if (G.sel >= 0 && els[G.sel]) els[G.sel].classList.remove('sel');
+    if (G.sel >= 0) V.select(G.sel, false);
     G.sel = -1;
     G.on[h.a] = true; G.on[h.b] = true; G.faces[h.a] = h.fa; G.faces[h.b] = h.fb;
     G.score = h.score; G.combo = h.combo; G.lastMatch = -99;
     if (G.undo < 50) G.undo--;
-    [h.a, h.b].forEach(function (i) { var e = mkTile(i); if (!reduced) e.classList.add('back'); setTimeout(function () { e.classList.remove('back'); }, 450); });
+    V.restore(h.a); V.restore(h.b);
     $('combo').classList.remove('on');
     AU.play('undo'); refresh(); hud(); persist();
     hide('mStuck'); resumeClock();
@@ -766,27 +852,11 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
     G.shuf--; G.shufUsed++;
     var cost = G.cfg.shufCost || 0;
     if (cost) G.time += cost;
-    if (G.sel >= 0 && els[G.sel]) els[G.sel].classList.remove('sel');
+    if (G.sel >= 0) V.select(G.sel, false);
     G.sel = -1;
-    if (r.moved) {
-      G.hist = [];
-      r.moved.forEach(function (m) {
-        var e = els[m[0]]; els[m[0]] = null; els[m[1]] = e; e.setAttribute('data-i', m[1]);
-      });
-      G.on = r.on;
-    }
+    if (r.moved) { G.hist = []; G.on = r.on; }
     G.faces = r.faces;
-    for (var i = 0; i < els.length; i++) {
-      var e = els[i]; if (!e) continue;
-      (function (e, i) {
-        if (r.moved) place(i);
-        if (reduced) { e.querySelector('img').src = faceSrc(G.faces[i]); return; }
-        e.classList.remove('flip'); void e.offsetWidth; e.classList.add('flip');
-        e.style.animationDelay = (Math.random() * 160) + 'ms';
-        setTimeout(function () { e.querySelector('img').src = faceSrc(G.faces[i]); }, 250);
-        setTimeout(function () { e.classList.remove('flip'); e.style.animationDelay = ''; }, 700);
-      })(e, i);
-    }
+    V.shuffle(r);
     AU.play('shuffle'); vibrate(20);
     toast((fromStuck ? 'Đã xáo lại, bàn vẫn giải được' : 'Đã xáo lại quân') + (cost ? ', bị trừ ' + cost + ' giây' : ''));
     hide('mStuck');
@@ -841,12 +911,12 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
   function lose() {
     if (!G || G.done) return;
     G.done = true; stopRun();
-    if (G.sel >= 0 && els[G.sel]) els[G.sel].classList.remove('sel');
+    if (G.sel >= 0) V.select(G.sel, false);
     delete st.run[G.d]; save();
     AU.play('lose'); vibrate([40, 60, 40]);
     $('lT').textContent = 'Hết giờ';
     $('lSub').textContent = 'Còn ' + left() + ' quân trên bàn. Thử lại nhé, lần này sẽ nhanh hơn.';
-    board.classList.add('dim2');
+    V.dimAll();
     setTimeout(function () { show('mLose'); }, 500);
   }
   $('wNext').onclick = function () { start(G.d, G.n + 1); };
@@ -885,6 +955,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
       bgT += dt; bgAcc += dt;
       if (bgAcc >= 1 / 30 || reduced) { drawBg(bgT, bgAcc); bgAcc = 0; }
       drawFx(dt);
+      if (V && !$('game').hidden) V.frame();
       if (G && G.running && !G.done && !anyModal()) {
         G.time += dt;
         clock();
@@ -902,7 +973,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
   }
 
   // cho công cụ kiểm tra tự động
-  window.__matchuoc = { state: function () { return G; }, start: start, tap: tap, undo: undo, shuffle: function () { shuffleNow(false); }, win: win, menu: showMenu };
+  window.__matchuoc = { state: function () { return G; }, start: start, tap: tap, undo: undo, shuffle: function () { shuffleNow(false); }, win: win, menu: showMenu, view: function () { return V && V.name; }, V: function () { return V; } };
 
   syncToggles(); bgSize(); renderMenu();
   requestAnimationFrame(loop);
