@@ -31,23 +31,44 @@
   }
 
   // ===== Mặt quân: icon trong kho icon 2D (icons/icons.js) + màu riêng cho từng mặt =====
+  // Mặt quân: 12 nhóm màu đậm tách bạch nhau, mỗi nhóm 3-4 hình có dáng khác hẳn nhau,
+  // để trên nền ngà vẫn rõ và hai mặt khác nhau không bị nhìn nhầm. Phần tử thứ 3 là màu viền đậm.
+  var HUE = {
+    do: ['#ff8a80,#e53935,#9e1b1b', '#5c0f0f'], cam: ['#ffb366,#f57c00,#a84300', '#5a2400'],
+    vang: ['#ffd54f,#e0a100,#8a5a00', '#4a3000'], la: ['#9be15d,#43a047,#1b5e20', '#0d3311'],
+    ngoc: ['#4dd0c4,#00897b,#004d40', '#00302a'], lam: ['#64b5f6,#1e6fd9,#0d3c8c', '#071f4d'],
+    reu: ['#d4dc4a,#8f9a14,#4a5208', '#283004'], cham: ['#9fa8ff,#3f51b5,#1a237e', '#0e1450'],
+    tim: ['#d59ae0,#8e24aa,#4a0f6b', '#2a0640'], hong: ['#ffa6d6,#ec4fa0,#a3145e', '#55072f'],
+    nau: ['#d7a26c,#8d5524,#4e2a10', '#2b1608'], chi: ['#a7b8c0,#455a64,#1c2a30', '#0e171b']
+  };
   var SYMBOLS = [
-    ['flower', '#ffd1e3,#ff7aa8,#d6457c'], ['leaf', '#d9ff9c,#5fd08a,#1f9a7c'], ['fish', '#c9f3ff,#58b8ff,#3a6fe0'],
-    ['sun', '#fff3a8,#ffc23d,#ff8a2b'], ['moon', '#fff7d6,#ffd96b,#e0a53a'], ['butterfly', '#ffd6f6,#c78bff,#7a5cff'],
-    ['lantern', '#ffe08a,#ff6a4d,#c9302c'], ['bird', '#bff6ff,#3fc6d8,#1f86a8'], ['cherry', '#ffb3b3,#ff4d5e,#b8203a'],
-    ['cloud', '#ffffff,#cfe6ff,#8fb5ff'], ['drop', '#d6fbff,#5ad1f0,#2b8fd6'], ['mushroom', '#ffd6c2,#ff7a59,#c8442e'],
-    ['cat', '#ffe3c2,#ffa65a,#d9692a'], ['rabbit', '#ffffff,#ffd6e8,#e79bc0'], ['bell', '#fff4b8,#f5c542,#c98a1a'],
-    ['heart', '#ffc2d1,#ff5a7d,#d62a5a'], ['star', '#fffbd1,#ffe066,#f5a524'], ['gem', '#d8fff4,#4fe0c2,#1f9fa8'],
-    ['clover', '#e3ffc2,#7fd65a,#3a9a3a'], ['umbrella', '#ffd2b8,#ff8f6b,#e0525a'], ['apple', '#ffd0c2,#ff5e4d,#c22e2e'],
-    ['grapes', '#ead6ff,#a86bff,#6a3fd6'], ['crown', '#fff3c2,#ffcf4d,#e8952a'], ['snail', '#fff0c8,#f0b46a,#b8743a'],
-    ['coffee', '#f3dcc2,#c8905a,#8a5530'], ['watermelon', '#ffd6d6,#ff6b7a,#2fae6b'], ['rainbow', '#ff9a9a,#ffd36b,#6be0b4,#7a9bff'],
-    ['tree', '#d6ffb8,#6fcf6a,#2f8f4a'], ['pine', '#c8f5d0,#3fb878,#1f6f5a'], ['bear', '#f0d2b0,#c08a5a,#8a5a35'],
-    ['icecream', '#fff0f5,#ffb3d1,#ffcf8a'], ['cake', '#fff2e0,#ffb3c8,#ff7aa8'], ['key', '#fff6c2,#f0c24d,#b88a2a'],
-    ['balloon', '#ffc8f0,#ff6bd1,#c23fa8'], ['anchor', '#d6e8ff,#6b9bff,#3a5ad6'], ['dog', '#f5e0c8,#d9a46b,#9a6a3a'],
-    ['egg', '#fffdf2,#fff0c2,#f5d27a'], ['carrot', '#ffe0b8,#ff9a3d,#e0661f'], ['compass', '#e0f5ff,#7ad0e0,#3a8fa8'],
-    ['potion', '#e8d6ff,#b06bff,#ff6bc8'], ['snow', '#ffffff,#d6f3ff,#8fd0ff'], ['lightbulb', '#fffbe0,#ffe56b,#f5b52a'],
-    ['gift', '#ffd6e0,#ff6b8f,#ffc24d'], ['coin', '#fff3b0,#ffcb4d,#ea9330']
-  ];
+    ['heart', 'do'], ['mushroom', 'do'], ['lantern', 'do'], ['watermelon', 'do'],
+    ['fish', 'cam'], ['carrot', 'cam'], ['sun', 'cam'], ['dog', 'cam'],
+    ['star', 'vang'], ['bell', 'vang'], ['crown', 'vang'], ['key', 'vang'],
+    ['leaf', 'la'], ['clover', 'la'], ['cactus', 'la'],
+    ['pine', 'ngoc'], ['wave', 'ngoc'], ['tent', 'ngoc'],
+    ['bird', 'lam'], ['drop', 'lam'], ['anchor', 'lam'], ['gem', 'lam'],
+    ['tree', 'reu'], ['mountain', 'reu'], ['paw', 'reu'],
+    ['moon', 'cham'], ['music', 'cham'], ['rocket', 'cham'], ['snow', 'cham'],
+    ['butterfly', 'tim'], ['grapes', 'tim'], ['potion', 'tim'],
+    ['flower', 'hong'], ['rabbit', 'hong'], ['balloon', 'hong'], ['icecream', 'hong'],
+    ['bear', 'nau'], ['snail', 'nau'], ['coffee', 'nau'],
+    ['cat', 'chi'], ['dice', 'chi'], ['hourglass', 'chi']
+  ].map(function (s) { return [s[0], HUE[s[1]][0], s[1], HUE[s[1]][1]]; });
+  // Chọn bộ mặt cho một màn: lần lượt lấy từ từng nhóm màu, để các mặt trong màn khác màu nhau nhiều nhất có thể
+  function pickFaces(rng, n) {
+    var groups = {}, keys = [];
+    SYMBOLS.forEach(function (s, i) { if (!groups[s[2]]) { groups[s[2]] = []; keys.push(s[2]); } groups[s[2]].push(i); });
+    keys = shuffle(rng, keys);
+    keys.forEach(function (k) { shuffle(rng, groups[k]); });
+    var out = [];
+    for (var round = 0; out.length < n; round++) {
+      var any = false;
+      for (var k = 0; k < keys.length && out.length < n; k++) if (groups[keys[k]][round] != null) { out.push(groups[keys[k]][round]); any = true; }
+      if (!any) break;
+    }
+    return out;
+  }
 
   // ===== Mức khó =====
   // cols/rows: số quân ngang/dọc của tầng đáy, layers: số tầng tối đa, keep: tỉ lệ giữ quân khi xếp tầng trên,
@@ -260,7 +281,7 @@
       nTypes = Math.min(nTypes, SYMBOLS.length, order.length);
       var types = assignTypes(order.length, nTypes, rng, cfg.spread);
       // chọn bộ mặt dùng cho màn này (xáo theo màn để mỗi màn trông khác)
-      var pick = shuffle(rng, SYMBOLS.map(function (_, i) { return i; })).slice(0, nTypes);
+      var pick = pickFaces(rng, nTypes);
       var faces = new Array(lay.tiles.length);
       order.forEach(function (p, k) { faces[p[0]] = pick[types[k]]; faces[p[1]] = pick[types[k]]; });
       var pairs = order.length;
