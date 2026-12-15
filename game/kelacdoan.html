@@ -801,7 +801,47 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   }
   function tintOff(c) { delete c.fillStyle; delete c.strokeStyle; }
   // một bạn trong đoàn: (x,y) là chân, s là cỡ, ph là pha bước (1 = hai bước), tm là thời gian
+  // ===== BẢN THỬ nhân vật dựng bằng Blender (?thu3d=1): ảnh từng lớp màu, tô theo look rồi lưu sẵn từng khung =====
+  const K3 = { on: /[?&]thu3d=1/.test(location.search), ready: false, meta: {"nf":8,"res":[216,324],"ppu":2.4,"foot":[68.0,312.0],"kids":{"0":[{"hand":[10.2,-79.2],"head":[2.2,-104.7,14.5]},{"hand":[10.2,-77.4],"head":[2.2,-102.9,14.5]},{"hand":[10.2,-76.6],"head":[2.2,-102.1,14.5]},{"hand":[10.2,-77.4],"head":[2.2,-102.9,14.5]},{"hand":[10.2,-79.2],"head":[2.2,-104.7,14.5]},{"hand":[10.2,-77.4],"head":[2.2,-102.9,14.5]},{"hand":[10.2,-76.6],"head":[2.2,-102.1,14.5]},{"hand":[10.2,-77.4],"head":[2.2,-102.9,14.5]}],"1":[{"hand":[10.2,-79.2],"head":[2.2,-104.7,14.5]},{"hand":[10.2,-77.4],"head":[2.2,-102.9,14.5]},{"hand":[10.2,-76.6],"head":[2.2,-102.1,14.5]},{"hand":[10.2,-77.4],"head":[2.2,-102.9,14.5]},{"hand":[10.2,-79.2],"head":[2.2,-104.7,14.5]},{"hand":[10.2,-77.4],"head":[2.2,-102.9,14.5]},{"hand":[10.2,-76.6],"head":[2.2,-102.1,14.5]},{"hand":[10.2,-77.4],"head":[2.2,-102.9,14.5]}]},"cell":[146,314],"layers":["fixed","skin","hair","shirt","pants","shoe","hat"]}, img: null, cache: new Map(), K: 1.3 };
+  if (K3.on) { K3.img = new Image(); K3.img.onload = () => { K3.ready = true; }; K3.img.src = 'kelacdoan/kids3d.webp?v=20261215a'; }
+  const k3c = document.createElement('canvas').getContext('2d');
+  function k3rgb(col) { k3c.fillStyle = '#000'; k3c.fillStyle = col; const h = k3c.fillStyle; return h[0] === '#' ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : (h.match(/\d+/g) || [0, 0, 0]).slice(0, 3).map(Number); }
+  function k3frame(lk, f) {
+    const M = K3.meta, [w, h] = M.cell, g = lk.g ? 1 : 0, hasHat = lk.hat.t !== 'none';
+    const tint = { skin: lk.skin, hair: '#2b1c22', shirt: hsl(lk.shirt, 68, lk.shL), pants: lk.outfit === 'aodai' ? '#efe8f4' : lk.pants, shoe: lk.shoe || '#4a2a24', hat: hasHat ? hatCol(lk.hat.h, lk.hat.t, lk.hat.dl || 0) : null };
+    const key = [g, f, tint.skin, tint.shirt, tint.pants, tint.shoe, tint.hat].join('|');
+    let cv = K3.cache.get(key); if (cv) return cv;
+    if (K3.cache.size > 600) K3.cache.clear();
+    cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d');
+    const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; const t = tmp.getContext('2d');
+    M.layers.forEach((L, li) => {
+      if (L === 'hat' && !hasHat) return;
+      const sx = (g * M.nf + f) * w, sy = li * h;
+      if (L === 'fixed') { c.drawImage(K3.img, sx, sy, w, h, 0, 0, w, h); return; }
+      // vùng tô: ảnh xám nhân màu (gốc 0,78 nên màu được nhân 1,28 cho đúng độ sáng), rồi giữ lại đúng hình
+      const [r, gg, b] = k3rgb(tint[L]).map(v => Math.min(255, Math.round(v * 1.28)));
+      t.globalCompositeOperation = 'copy'; t.drawImage(K3.img, sx, sy, w, h, 0, 0, w, h);
+      t.globalCompositeOperation = 'multiply'; t.fillStyle = `rgb(${r},${gg},${b})`; t.fillRect(0, 0, w, h);
+      t.globalCompositeOperation = 'destination-in'; t.drawImage(K3.img, sx, sy, w, h, 0, 0, w, h);
+      c.drawImage(tmp, 0, 0);
+    });
+    K3.cache.set(key, cv); return cv;
+  }
+  // vẽ một bạn bằng ảnh Blender; trả về false nếu kiểu này chưa có trong bản thử (để vẽ kiểu cũ)
+  function drawKid3(c, k, x, y, s, ph, tm, extra) {
+    const lk = k.look;
+    if (!K3.ready || lk.face < 0 || lk.eyes === 0 || lk.hand < 0 || lk.item.t === 'trong') return false;
+    const M = K3.meta, sc = s * (lk.hs || 1) * K3.K, fl = extra && extra.flip ? -1 : 1;
+    const f = Math.floor((((ph % 1) + 1) % 1) * M.nf) % M.nf, fr = M.kids[lk.g ? 1 : 0][f];
+    c.save(); c.translate(x, y - (extra && extra.hop ? extra.hop * sc : 0)); c.scale(sc * lk.dir * fl, sc);
+    c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(2, 2, 26, 6, 0, 0, TAU); c.fill();
+    if (lk.item.t !== 'none') putItem(c, lk, fr.hand[0] / 1.0, fr.hand[1] + 6, tm, k.col || 0, extra);
+    const u = 1 / M.ppu, [w, h] = M.cell;
+    c.drawImage(k3frame(lk, f), -M.foot[0] * u, -M.foot[1] * u, w * u, h * u);
+    c.restore(); return true;
+  }
   function drawKid(c, k, x, y, s, ph, tm, extra) {
+    if (K3.on && drawKid3(c, k, x, y, s, ph, tm, extra)) return;
     const lk = k.look, sc = s * (lk.hs || 1), kp = k.col || 0;
     const fl = extra && extra.flip ? -1 : 1; flipNow = fl;
     c.save(); c.translate(x, y); c.scale(sc * lk.dir * fl, sc);
