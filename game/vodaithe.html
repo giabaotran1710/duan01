@@ -378,6 +378,7 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 @media (max-height:700px){#menu{gap:9px;padding-top:10px}.crest{display:none}.logo{font-size:40px}.lantern{top:-18px}.feat{grid-template-columns:96px 1fr;padding:8px}.feat h2{font-size:19px}.gen .seal{width:44px;height:44px}.big{min-height:48px;padding:9px 16px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}.card.sp::before{animation:none}}
 </style>
+<script src="../shared/js/gsap.min.js?v=20261215a"></script>
 <script src="../shared/js/sfx.js?v=20261125a" data-bank="vodaithe"></script>
 <script src="../icons/icons.js?v=20261201d"></script>
 <link rel="stylesheet" href="../shared/css/footer.css?v=20261027174003">
@@ -435,6 +436,7 @@ svg.ic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;str
 const V = window.VDT, AI = window.VDTAI, C = V.CARDS, GEN = V.GENERALS, TR = V.TRAITS;
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const GS = () => window.gsap && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const LV_NAMES = ['Dễ', 'Vừa', 'Khó', 'Rất khó'];
 const LV_NOTE = ['Hay bỏ phí Quân lệnh, đánh bừa.', 'Biết tính trước một vòng.', 'Đoán Mưu úp của bạn, dò làn đặt quân kỹ.', 'Tính trước cách bạn đáp trả, nhớ thói quen úp Mưu của bạn.'];
 const PHASES = ['Xuất quân', 'Bày trận', 'Kế hiểm', 'Khai chiến'];
@@ -1226,7 +1228,7 @@ function landRing(x, y) {
   $('game').appendChild(f); setTimeout(() => f.remove(), 450);
 }
 async function flyCard(fly, a, p, fresh, my) {
-  if (!fly || !$('game').animate) return;
+  if (!fly || !($('game').animate || window.gsap)) return;
   const tgt = flyTarget(a, p, fresh); if (!tgt) return;
   const hidUnit = a.t === 'unit' && fresh.some(e => e.e === 'unit' && e.hid);
   let el;
@@ -1248,7 +1250,20 @@ async function flyCard(fly, a, p, fresh, my) {
   const rot = dx >= 0 ? 7 : -7, D = fly.human ? 380 : 480;
   const T = (x, y, k, r) => 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + k.toFixed(3) + ') rotate(' + r + 'deg)';
   const end = T(dx, dy, s1, 0);
-  const anim = el.animate([
+  const G = GS(), d = D / 1000;
+  let anim;
+  if (G) {
+    gsap.set(el, { x: 0, y: 0, scale: s0, rotation: 0, opacity: fly.src ? 1 : 0 });
+    anim = { finished: new Promise(res => {
+      gsap.timeline({ onComplete: res })
+        .to(el, { x: dx, duration: d, ease: 'power2.inOut' }, 0)
+        .to(el, { y: dy * .55 - 22, duration: d * .55, ease: 'power2.out' }, 0)
+        .to(el, { y: dy, duration: d * .45, ease: 'power2.in' }, d * .55)
+        .to(el, { scale: Math.max(s0, s1) * 1.08, rotation: rot, duration: d * .55, ease: 'power1.out' }, 0)
+        .to(el, { scale: s1, rotation: 0, duration: d * .45, ease: 'back.out(2.2)' }, d * .55)
+        .to(el, { opacity: 1, duration: d * .25 }, 0);
+    }) };
+  } else anim = el.animate([
     { transform: T(0, 0, s0, 0), opacity: fly.src ? 1 : 0 },
     { transform: T(dx * .55, dy * .55 - 22, Math.max(s0, s1) * 1.08, rot), opacity: 1, offset: .55 },
     { transform: end, opacity: 1 }
@@ -1259,6 +1274,7 @@ async function flyCard(fly, a, p, fresh, my) {
   const sp = a.t === 'sp' || a.tgt != null;
   if (!sp) render();   // Tuyệt kỹ và Mưu dùng ngay để màn hiệu ứng riêng vẽ lại sau
   // Chạm sân: nảy nhẹ rồi tan vào ô (ô đã vẽ sẵn bên dưới).
+  if (G) { gsap.to(el, { scale: s1 * (sp ? 1.4 : .98), opacity: 0, duration: sp ? .26 : .2, ease: 'power2.out', onComplete: () => el.remove() }); setTimeout(() => el.remove(), 400); return; }
   const fade = el.animate([
     { transform: end, opacity: 1 },
     { transform: T(dx, dy, s1 * (sp ? 1.25 : 1.06), 0), opacity: .9, offset: .4 },
@@ -1267,7 +1283,11 @@ async function flyCard(fly, a, p, fresh, my) {
   fade.finished.catch(() => {}).then(() => el.remove());
   setTimeout(() => el.remove(), 400);
 }
-function bannerEl(text) { const b = document.createElement('div'); b.className = text.length > 12 ? 'banner long' : 'banner'; b.textContent = text; $('game').appendChild(b); setTimeout(() => b.remove(), 1400); }
+function bannerEl(text) {
+  const b = document.createElement('div'); b.className = text.length > 12 ? 'banner long' : 'banner'; b.textContent = text; $('game').appendChild(b);
+  if (GS()) { b.style.animation = 'none'; gsap.timeline({ onComplete: () => b.remove() }).fromTo(b, { opacity: 0, scale: .55, y: 18 }, { opacity: 1, scale: 1, y: 0, duration: .38, ease: 'back.out(2.4)' }).to(b, { opacity: 0, scale: 1.12, y: -10, duration: .3, ease: 'power1.in' }, '+=.42'); }
+  setTimeout(() => b.remove(), 1400);
+}
 async function banner(text, my) { bannerEl(text); await sleep(900); }
 function laneEl(l) { return $('board').children[l]; }
 function unitEl(uid) { return $('board').querySelector('[data-uid="' + uid + '"]'); }
@@ -1295,7 +1315,14 @@ function setHp(el, delta) {
   h.textContent = v;
   el.classList.remove('hurt'); void el.offsetWidth; el.classList.add('hurt');
 }
-function pulse(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function pulse(el, cls) {
+  if (!el) return;
+  if (GS() && (cls === 'hurt' || cls === 'lunge-up' || cls === 'lunge-down')) {
+    gsap.killTweensOf(el); gsap.set(el, { clearProps: 'transform' });
+    if (cls === 'hurt') gsap.fromTo(el, { x: 0, scale: 1 }, { keyframes: [{ x: -8, scale: .95, duration: .07 }, { x: 7, duration: .08 }, { x: -4, duration: .08 }, { x: 2, scale: 1, duration: .07 }, { x: 0, duration: .06 }], ease: 'power1.inOut', clearProps: 'transform' });
+    else gsap.timeline({ defaults: { overwrite: false } }).to(el, { yPercent: cls === 'lunge-up' ? -28 : 28, scale: 1.1, duration: .12, ease: 'power2.out' }).to(el, { yPercent: 0, scale: 1, duration: .24, ease: 'back.out(2.4)', clearProps: 'transform' });
+    return;
+  } el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 async function playSp(log, my) {
   const e = log.find(x => x.e === 'sp'); if (!e) return;
   const g = s.gen[e.p];

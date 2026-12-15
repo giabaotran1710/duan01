@@ -853,6 +853,7 @@ canvas#sf{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-e
 }
 </style>
 <script src="../shared/js/fx.js?v=20261112a"></script>
+<script src="../shared/js/gsap.min.js?v=20261215a"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style id="theme-night">
@@ -1661,6 +1662,7 @@ function fxAction(card,fp,nx){
 }
 function fxUnoStamp(){if(window.SFX)SFX.play('level');try{var d=document.createElement('div');d.className='uno-stamp';d.textContent='UNO!';document.body.appendChild(d);setTimeout(function(){d.remove();},1200);FX.burst(innerWidth/2,innerHeight*.44,{n:22,colors:['#d32f2f','#f9a825','#fff'],shapes:['star'],speed:320,gravity:260,size:9,life:.9});}catch(e){}}
 function fxWin(){try{FX.rain({n:90,colors:URAINBOW.concat(['#fff']),shapes:['square','tri'],size:11,gravity:220});FX.burst(innerWidth/2,innerHeight*.35,{n:36,colors:URAINBOW,shapes:['star'],speed:420,gravity:300,size:10,life:1.1});}catch(e){}}
+function unoGS(){return window.gsap&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
 function animThrow(srcX, srcY, card, cb){
   setLock(true);
   var dp=$('discard-pile');
@@ -1678,6 +1680,20 @@ function animThrow(srcX, srcY, card, cb){
     +'box-shadow:4px 8px 24px rgba(0,0,0,.7)';
   document.body.appendChild(fly);
 
+  if(unoGS()){
+    var dx=fx-srcX, dy=fy-srcY, lift=-Math.min(70,Math.abs(dy)*.25+26);
+    gsap.timeline({onComplete:function(){
+      fly.remove();
+      gsap.fromTo(dp,{scale:1},{scale:1.07,duration:.09,yoyo:true,repeat:1,ease:'power2.out',clearProps:'transform'});
+      setLock(false);
+      if(cb)cb();
+    }})
+      .to(fly,{x:dx,duration:.36,ease:'power2.out'},0)
+      .to(fly,{y:dy*.5+lift,duration:.17,ease:'power2.out'},0)
+      .to(fly,{y:dy,duration:.19,ease:'power2.in'},.17)
+      .fromTo(fly,{rotation:0,scale:1.12},{rotation:frot,scale:1,duration:.36,ease:'back.out(1.6)'},0);
+    return;
+  }
   requestAnimationFrame(function(){requestAnimationFrame(function(){
     fly.style.transition='left .34s cubic-bezier(.2,.8,.35,1),top .34s cubic-bezier(.2,.8,.35,1),'
       +'transform .34s cubic-bezier(.2,.8,.35,1)';
@@ -1706,6 +1722,21 @@ function animDraw(tx, ty, cb){
     +'border:2.5px solid #fff;box-shadow:2px 4px 14px rgba(0,0,0,.7);transition:none;';
   document.body.appendChild(fly);
 
+  if(unoGS()){
+    gsap.fromTo(deckEl,{scale:1,rotation:0},{scale:.88,rotation:-3,duration:.08,yoyo:true,repeat:1,ease:'power2.out',clearProps:'transform'});
+    var ddx=tx-sx, ddy=ty-sy;
+    gsap.timeline({onComplete:function(){
+      fly.remove();
+      setLock(false);
+      if(cb)cb();
+    }})
+      .to(fly,{x:ddx,duration:.3,ease:'power2.inOut'},0)
+      .to(fly,{y:ddy*.4-22,duration:.12,ease:'power2.out'},0)
+      .to(fly,{y:ddy,duration:.18,ease:'power2.in'},.12)
+      .fromTo(fly,{rotation:-8,scale:1},{rotation:6,scale:.85,duration:.3,ease:'sine.inOut'},0)
+      .to(fly,{opacity:0,duration:.1},.2);
+    return;
+  }
   deckEl.style.transition='transform .12s';
   deckEl.style.transform='scale(.85) rotate(-3deg)';
   setTimeout(function(){deckEl.style.transform='';},170);

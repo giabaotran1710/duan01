@@ -302,6 +302,7 @@ header .mid small{color:var(--muted);font-size:12.5px}
 <canvas class="confetti" id="confetti" hidden></canvas>
 
 <footer class="tbFooter">Version: D20261114040000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<script src="../shared/js/gsap.min.js?v=20261215a"></script>
 <script src="../shared/js/scores.js?v=20261116a"></script>
 <script src="thongthai/thongthai-bank.js?v=2"></script>
 <script src="thongthai/thongthai-bank2.js?v=3"></script>
@@ -425,9 +426,11 @@ header .mid small{color:var(--muted);font-size:12.5px}
       ol.appendChild(li);
     });
   }
+  const GS = () => window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   function renderStrip() {
     const s = $('strip'); s.innerHTML = '';
     LADDER.forEach((v, i) => { const e = document.createElement('i'); e.className = (SAFE.includes(i) ? 'safe ' : '') + (i < G.i ? 'done' : i === G.i ? 'cur' : ''); s.appendChild(e); });
+    if (GS() && s.children[G.i]) gsap.fromTo(s.children[G.i], { scale: 2.2 }, { scale: 1, duration: .55, ease: 'elastic.out(1,.5)', clearProps: 'transform' });
   }
   function renderSound() { $('soundBtn').classList.toggle('off', save.mute); $('soundBtn').querySelector('[data-gi]').setAttribute('data-gi', save.mute ? 'mute' : 'sound'); }
 
@@ -448,6 +451,11 @@ header .mid small{color:var(--muted);font-size:12.5px}
       box.appendChild(b);
     });
     renderStrip(); renderLives(); updateActions();
+    if (GS()) {
+      gsap.killTweensOf([qt, ...box.children]);
+      gsap.fromTo(qt, { y: -12, opacity: 0 }, { y: 0, opacity: 1, duration: .35, ease: 'power2.out', clearProps: 'transform,opacity' });
+      gsap.fromTo(box.children, { x: -28, opacity: 0, transition: 'none' }, { x: 0, opacity: 1, duration: .4, delay: .12, stagger: .09, ease: 'power3.out', clearProps: 'transform,opacity,transition' });
+    }
   }
   function renderLives() {
     const ask = G.state === 'ask';
@@ -524,6 +532,7 @@ header .mid small{color:var(--muted);font-size:12.5px}
     [...btns].forEach(b => b.classList.remove('lock'));
     if (G.sel === c) {
       btns[c].classList.add('ok'); sfx.right();
+      if (GS()) gsap.fromTo(btns[c], { scale: 1, transition: 'none' }, { scale: 1.045, duration: .16, yoyo: true, repeat: 3, ease: 'sine.inOut', clearProps: 'transform,transition' });
       save.right++; G.state = 'right';
       if (LADDER[G.i] > save.best) { /* kỷ lục cập nhật khi kết thúc lượt */ }
       store();
@@ -534,6 +543,10 @@ header .mid small{color:var(--muted);font-size:12.5px}
     } else {
       if (G.sel != null) btns[G.sel].classList.add('bad');
       btns[c].classList.add('ok'); sfx.wrong();
+      if (GS()) {
+        if (G.sel != null) gsap.fromTo(btns[G.sel], { x: 0, transition: 'none' }, { keyframes: [{ x: -10 }, { x: 9 }, { x: -6 }, { x: 4 }, { x: 0 }], duration: .5, ease: 'power1.inOut', clearProps: 'transform,transition' });
+        gsap.fromTo(btns[c], { scale: 1, transition: 'none' }, { scale: 1.05, duration: .22, delay: .45, yoyo: true, repeat: 1, ease: 'sine.inOut', clearProps: 'transform,transition' });
+      }
       G.state = 'wrong'; updateActions();
       const g = G; setTimeout(() => { if (G === g) finish(g.sel == null ? 'time' : 'wrong'); }, 1700);
     }
@@ -561,6 +574,7 @@ header .mid small{color:var(--muted);font-size:12.5px}
     const T = { win: 'Nhà thông thái!', stop: 'Bạn đã dừng cuộc chơi', wrong: 'Rất tiếc, chưa đúng', time: 'Hết giờ!' };
     $('endH').textContent = T[why];
     $('endPts').textContent = fmt(pts) + ' điểm';
+    if (GS() && pts > 0) { const o = { v: 0 }; $('endPts').textContent = '0 điểm'; gsap.to(o, { v: pts, duration: Math.min(1.6, .6 + pts / 8000), delay: why === 'stop' ? .9 : .15, ease: 'power2.out', onUpdate: () => { $('endPts').textContent = fmt(Math.round(o.v)) + ' điểm'; }, onComplete: () => { $('endPts').textContent = fmt(pts) + ' điểm'; } }); }
     $('endNote').textContent = why === 'win' ? 'Bạn đã trả lời đúng cả 15 câu hỏi.'
       : why === 'stop' ? `Bạn dừng ở câu ${G.i + 1} và giữ trọn số điểm đã có.`
       : pts ? `Bạn dừng ở câu ${G.i + 1}, được giữ điểm của mốc an toàn.` : `Bạn dừng ở câu ${G.i + 1} khi chưa qua mốc an toàn nào.`;
