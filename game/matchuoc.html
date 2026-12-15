@@ -72,7 +72,6 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
 .d-kho{--c1:linear-gradient(145deg,#ffcf6b,#e0882f)}
 .d-ratkho{--c1:linear-gradient(145deg,#ff8fb5,#b8366e)}
 .mrow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:center}
-.mfoot{margin-top:auto;padding-top:16px;color:var(--dim);font-size:11.5px;text-align:center}
 
 /* ===== GAME ===== */
 .hud{position:relative;z-index:5;display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 10px 6px}
@@ -207,7 +206,6 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
       <button class="pill" id="bLevels"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="currentColor"/></svg>Chọn màn</button>
       <button class="pill" id="bHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5V14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.3" fill="currentColor"/></svg>Cách chơi</button>
     </div>
-    <div class="mfoot">Hình quân vẽ từ Kho icon 2D của trang · Nhạc gảy trên mẫu đàn tranh VCSL (CC0)</div>
   </section>
 
   <!-- ===== GAME ===== -->
@@ -283,7 +281,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
       <li><span>2</span><div>Chỉ ghép được quân <b>đang mở</b>: không bị quân nào ở tầng trên đè lên. Quân bị đè hiện tối, quân bị chồng kín thì úp mặt, lấy quân trên đi mới lật ra hình. Chạm quân tối sẽ thấy quân nào đang đè.</div></li>
       <li><span>3</span><div>Ghép nhanh liên tiếp để có <b>liên hoàn</b>, điểm nhân lên tới ×5.</div></li>
       <li><span>4</span><div>Mỗi quân có 2 hoặc 4 bản. Ghép nhầm cặp có thể làm bàn bế tắc, lúc đó dùng <b>Hoàn tác</b> hoặc <b>Xáo</b>.</div></li>
-      <li><span>5</span><div><b>Rất khó</b> có đồng hồ đếm ngược và không hoàn tác.</div></li>
+      <li><span>5</span><div><b>Khó</b> và <b>Rất khó</b> có đồng hồ đếm ngược và không hoàn tác. <b>Rất khó</b> có tháp cao nhiều quân úp mặt, hình nào cũng đúng 4 quân, và mỗi lần xáo bị trừ 20 giây.</div></li>
     </ul>
     <div class="btns"><button class="btn pri" id="hOk" data-no-scene>Đã hiểu</button></div>
   </div></div>
@@ -292,7 +290,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
 </div>
 
 <script src="../icons/icons.js?v=20261201b"></script>
-<script src="matchuoc/matchuoc-core.js?v=20261215c"></script>
+<script src="matchuoc/matchuoc-core.js?v=20261215d"></script>
 <script src="matchuoc/matchuoc-audio.js?v=20261215a"></script>
 <script>
 (function () {
@@ -304,10 +302,19 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
   var app = $('app');
 
   // ===== Lưu trữ =====
-  function fresh() { return { lv: { thuong: 1, kho: 1, ratkho: 1 }, stars: { thuong: {}, kho: {}, ratkho: {} }, best: { thuong: {}, kho: {}, ratkho: {} }, run: {}, snd: 1, mus: 1, help: 0, last: 'thuong' }; }
+  function fresh() { return { lv: { thuong: 1, kho: 1, ratkho: 1 }, stars: { thuong: {}, kho: {}, ratkho: {} }, best: { thuong: {}, kho: {}, ratkho: {} }, run: {}, snd: 1, mus: 1, help: 0, last: 'thuong', ver: 3 }; }
   var st;
   try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { st = null; }
   if (!st || typeof st !== 'object' || !st.lv) st = fresh();
+  // Bản 3 đổi mức: Thường mới là Khó cũ, Khó mới là Rất khó cũ (cùng bàn), Rất khó làm lại từ đầu
+  if (!st.ver) {
+    ['lv', 'stars', 'best', 'run'].forEach(function (k) {
+      var o = st[k] || {};
+      st[k] = k === 'lv' ? { thuong: o.kho || 1, kho: o.ratkho || 1, ratkho: 1 } : { thuong: o.kho || {}, kho: o.ratkho || {}, ratkho: {} };
+      if (k === 'run') { st.run = {}; if (o.kho) st.run.thuong = o.kho; if (o.ratkho) st.run.kho = o.ratkho; }
+    });
+    st.ver = 3;
+  }
   (function fix() {
     var f = fresh();
     Object.keys(f).forEach(function (k) { if (st[k] == null) st[k] = f[k]; });
@@ -479,7 +486,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
   }
 
   // ===== Menu =====
-  var DESC = { thuong: 'Bàn nhỏ, nhiều lượt hoàn tác', kho: 'Nhiều tầng, ít lượt hoàn tác', ratkho: 'Bàn lớn, đếm ngược, không hoàn tác' };
+  var DESC = { thuong: 'Nhiều tầng, ít lượt hoàn tác', kho: 'Bàn lớn, đếm ngược, không hoàn tác', ratkho: 'Tháp cao úp mặt, giờ gắt, xáo bị trừ giờ' };
   var DICON = { thuong: ['leaf', '#ffffff,#e6fff4'], kho: ['flower', '#ffffff,#fff1d6'], ratkho: ['lantern', '#ffffff,#ffe3ee'] };
   function starTotal(d) { var s = 0, o = st.stars[d]; Object.keys(o).forEach(function (k) { s += o[k] || 0; }); return s; }
   function renderMenu() {
@@ -681,7 +688,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
     });
     toast(msg);
   }
-  function comboWindow() { return G.d === 'thuong' ? 5 : G.d === 'kho' ? 4.5 : 4; }
+  function comboWindow() { return G.d === 'thuong' ? 4.5 : G.d === 'kho' ? 4 : 3.5; }
   function match(a, b) {
     var k = G.faces[a];
     G.sel = -1;
@@ -757,6 +764,8 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
     var r = M.reshuffle(G.lv, G.on, G.faces, G.seed);
     if (!r) { toast('Không xáo được lúc này'); return; }
     G.shuf--; G.shufUsed++;
+    var cost = G.cfg.shufCost || 0;
+    if (cost) G.time += cost;
     if (G.sel >= 0 && els[G.sel]) els[G.sel].classList.remove('sel');
     G.sel = -1;
     if (r.moved) {
@@ -779,7 +788,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
       })(e, i);
     }
     AU.play('shuffle'); vibrate(20);
-    toast(fromStuck ? 'Đã xáo lại, bàn vẫn giải được' : 'Đã xáo lại quân');
+    toast((fromStuck ? 'Đã xáo lại, bàn vẫn giải được' : 'Đã xáo lại quân') + (cost ? ', bị trừ ' + cost + ' giây' : ''));
     hide('mStuck');
     G.combo = 0; $('combo').classList.remove('on');
     refresh(); hud(); persist(); resumeClock();
@@ -787,7 +796,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
   function stuck() {
     stopRun();
     $('sShuf').hidden = G.shuf <= 0;
-    $('sShuf').textContent = 'Xáo lại quân (còn ' + G.shuf + ')';
+    $('sShuf').textContent = 'Xáo lại quân (còn ' + G.shuf + ')' + (G.cfg.shufCost ? ', trừ ' + G.cfg.shufCost + ' giây' : '');
     $('sUndo').hidden = !(G.hist.length && G.undo > 0);
     var none = G.shuf <= 0 && !(G.hist.length && G.undo > 0);
     $('sT').textContent = none ? 'Bế tắc' : 'Hết nước đi';
