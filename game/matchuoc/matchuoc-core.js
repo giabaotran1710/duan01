@@ -179,15 +179,27 @@
     }
     return { up: up, left: left, right: right, under: under };
   }
+  // Quân mở khi không còn quân nào ở tầng trên đè lên (đè một phần hay chồng kín đều tính).
+  // Không còn luật kẹp hai bên trái phải.
   function isFree(i, on, lk) {
     if (!on[i]) return false;
-    var k;
-    for (k = 0; k < lk.up[i].length; k++) if (on[lk.up[i][k]]) return false;
-    var lf = true, rf = true;
-    for (k = 0; k < lk.left[i].length; k++) if (on[lk.left[i][k]]) { lf = false; break; }
-    if (lf) return true;
-    for (k = 0; k < lk.right[i].length; k++) if (on[lk.right[i][k]]) { rf = false; break; }
-    return rf;
+    for (var k = 0; k < lk.up[i].length; k++) if (on[lk.up[i][k]]) return false;
+    return true;
+  }
+  // Quân bị che kín: bốn ô nửa quân đều nằm dưới quân tầng trên còn trên bàn.
+  // Quân như vậy úp mặt, phải lấy quân trên đi mới thấy hình.
+  function isHidden(i, on, lk, tiles) {
+    if (!on[i] || !lk.up[i].length) return false;
+    var a = tiles[i], c = [0, 0, 0, 0];
+    for (var k = 0; k < lk.up[i].length; k++) {
+      var j = lk.up[i][k]; if (!on[j]) continue;
+      var b = tiles[j];
+      for (var q = 0; q < 4; q++) {
+        var cx = a.x + (q & 1), cy = a.y + (q >> 1);
+        if (cx >= b.x && cx <= b.x + 1 && cy >= b.y && cy <= b.y + 1) c[q] = 1;
+      }
+    }
+    return c[0] && c[1] && c[2] && c[3] ? true : false;
   }
   function freeList(on, lk) {
     var out = [];
@@ -354,7 +366,7 @@
     return on.every(function (v) { return !v; });
   }
 
-  var api = { SYMBOLS: SYMBOLS, DIFF: DIFF, ORDER: ORDER, makeLevel: makeLevel, isFree: isFree, freeList: freeList,
+  var api = { SYMBOLS: SYMBOLS, DIFF: DIFF, ORDER: ORDER, makeLevel: makeLevel, isFree: isFree, isHidden: isHidden, freeList: freeList,
     moves: moves, reshuffle: reshuffle, verify: verify, rngOf: rngOf, hash: hash };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MCore = api;
