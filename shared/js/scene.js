@@ -62,6 +62,7 @@
     nhaccong: ['curtain', '#2a0f14', '#8c1d27', '#e9bf6a'],
     luavit: ['tiles', '#4b8429', '#e9c77a', '#e0482f'],
     loira: ['blinds', '#0d1430', '#2a2f3d', '#ffd23f'],
+    matchuoc: ['tiles', '#0f3b3a', '#1f6f5f', '#f7b7c8'],
     cotulenh: ['curtain', '#141a12', '#4d6b2f', '#c9b27a'],
     phache: ['tiles', '#4a2f22', '#4fb89a', '#ff8fa3'],
     vodaithe: ['curtain', '#0c0f15', '#7d2418', '#f2c14e'],
