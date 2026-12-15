@@ -431,7 +431,8 @@ linhtapsu: 'bo', hocon: 'thu', vosiluyen: 'bo', xathuluyen: 'cung', votuongthanh
   }
 
   function startRound(s) {
-    const inc = Math.min(s.round, INCOME_MAX);
+    // Vòng 1 nhận 2 Quân lệnh (thay vì 1) để có nước đi đáng kể ngay từ đầu; từ vòng 2 theo số vòng như cũ.
+    const inc = Math.min(Math.max(s.round, 2), INCOME_MAX);
     s.orders = [s.orders[0] + inc, s.orders[1] + inc];
     // Thành hao mòn: từ vòng SIEGE_ROUND, đầu vòng cả hai Thành mất máu tăng dần (không qua Khiên).
     if (s.round >= SIEGE_ROUND) {
