@@ -74,13 +74,16 @@
   // cols/rows: số quân ngang/dọc của tầng đáy, layers: số tầng tối đa, keep: tỉ lệ giữ quân khi xếp tầng trên,
   // types: số loại mặt quân, spread: mặt cùng loại nằm xa nhau trong lời giải (càng xa càng dễ ghép nhầm thành bế tắc),
   // dim: làm mờ quân đang bị chặn, undo/shuf: lượt hoàn tác/xáo, limit: giây cho mỗi cặp (0 = không giới hạn)
+  // seed giữ nguyên chuỗi sinh màn: Thường hôm nay là Khó cũ, Khó là Rất khó cũ (cùng bàn, cùng thứ tự màn).
+  // Rất khó mới: tháp cao chồng thẳng (nhiều quân úp mặt), mỗi hình đúng 4 quân, và bộ sinh chọn cách
+  // chia hình làm người chơi cẩn thận dễ kẹt nhất trong nhiều phương án (vẫn luôn có lời giải).
   var DIFF = {
-    thuong: { name: 'Thường', cols: [6, 7], rows: [6, 8], layers: [2, 3], keep: [0.45, 0.62], tiles: [36, 64], grow: 10,
-      types: [12, 18], spread: 0, dim: 2, undo: 99, shuf: 3, limit: 0, par: 6 },
-    kho: { name: 'Khó', cols: [7, 8], rows: [7, 9], layers: [3, 4], keep: [0.55, 0.7], tiles: [64, 100], grow: 12,
+    thuong: { name: 'Thường', seed: 'kho', cols: [7, 8], rows: [7, 9], layers: [3, 4], keep: [0.55, 0.7], tiles: [64, 100], grow: 12,
       types: [18, 26], spread: 0.55, dim: 1, undo: 3, shuf: 2, limit: 0, par: 5.5 },
-    ratkho: { name: 'Rất khó', cols: [8, 8], rows: [8, 10], layers: [4, 5], keep: [0.6, 0.76], tiles: [96, 140], grow: 14,
-      types: [26, 36], spread: 1, dim: 0, undo: 0, shuf: 1, limit: 6, par: 5 }
+    kho: { name: 'Khó', seed: 'ratkho', cols: [8, 8], rows: [8, 10], layers: [4, 5], keep: [0.6, 0.76], tiles: [96, 140], grow: 14,
+      types: [26, 36], spread: 1, dim: 0, undo: 0, shuf: 1, limit: 6, par: 5 },
+    ratkho: { name: 'Rất khó', seed: 'ratkho2', cols: [8, 9], rows: [8, 10], layers: [5, 6], keep: [0.72, 0.86], tiles: [116, 156], grow: 10,
+      types: [0, 0], four: true, offRate: 0.2, spread: 1, trap: 24, dim: 0, undo: 0, shuf: 1, shufCost: 20, limit: 4.5, par: 4.2 }
   };
   var ORDER = ['thuong', 'kho', 'ratkho'];
 
@@ -122,7 +125,7 @@
       for (var z = 1; z < L && layer.length > 2; z++) {
         var cov = {};
         layer.forEach(function (q) { cov[q.x + ',' + q.y] = 1; cov[(q.x + 1) + ',' + q.y] = 1; cov[q.x + ',' + (q.y + 1)] = 1; cov[(q.x + 1) + ',' + (q.y + 1)] = 1; });
-        var off = rng() < 0.45; // tầng lệch nửa quân trông như kim tự tháp
+        var off = rng() < (cfg.offRate != null ? cfg.offRate : 0.45); // tầng lệch nửa quân trông như kim tự tháp
         var cand = [];
         var push = function (x, y) {
           var cx = x + 1 - C, cy = y + 1 - R;
@@ -277,11 +280,52 @@
     return slots;
   }
 
+  // ===== Người chơi máy (chỉ nhìn thấy như người thật) =====
+  // Chỉ biết hình của quân không bị úp. Mỗi lượt chọn cặp mở được nhiều quân nhất, ưu tiên hình chỉ còn
+  // đúng hai quân trên bàn mà mình nhìn thấy (ghép chắc chắn an toàn). Trả về true khi dọn hết bàn.
+  function simPlay(tiles, lk, faces, on0, rng) {
+    var n = tiles.length, on = on0 ? on0.slice() : new Array(n).fill(true), left = 0;
+    for (var i = 0; i < n; i++) if (on[i]) left++;
+    while (left > 0) {
+      var fr = freeList(on, lk), by = {}, vis = {};
+      for (i = 0; i < n; i++) if (on[i] && !isHidden(i, on, lk, tiles)) vis[faces[i]] = (vis[faces[i]] || 0) + 1;
+      fr.forEach(function (i) { (by[faces[i]] = by[faces[i]] || []).push(i); });
+      var best = null, bs = -1e9;
+      Object.keys(by).forEach(function (f) {
+        var a = by[f]; if (a.length < 2) return;
+        for (var x = 0; x < a.length; x++) for (var y = x + 1; y < a.length; y++) {
+          var p = a[x], q = a[y], g = 0;
+          on[p] = false; on[q] = false;
+          [p, q].forEach(function (t) { lk.under[t].forEach(function (u) { if (on[u] && isFree(u, on, lk)) g += 1; if (on[u] && !isHidden(u, on, lk, tiles)) g += 0.5; }); });
+          on[p] = true; on[q] = true;
+          var sc = g + (vis[f] === 2 ? 2 : 0) + (lk.under[p].length + lk.under[q].length) * 0.2 + rng() * 0.6;
+          if (sc > bs) { bs = sc; best = [p, q]; }
+        }
+      });
+      if (!best) return false;
+      on[best[0]] = false; on[best[1]] = false; left -= 2;
+    }
+    return true;
+  }
+  // Thử nhiều cách chia hình cho các cặp của lời giải, giữ cách làm người chơi máy kẹt nhiều nhất.
+  // Cách nào cũng dựa trên cùng một lời giải nên màn luôn giải được.
+  function hardestTypes(tiles, lk, order, nTypes, rng, cfg) {
+    var best = null, bestRate = -1, runs = 6;
+    for (var c = 0; c < cfg.trap; c++) {
+      var types = assignTypes(order.length, nTypes, rng, cfg.spread), faces = new Array(tiles.length), fail = 0;
+      order.forEach(function (p, k) { faces[p[0]] = types[k]; faces[p[1]] = types[k]; });
+      for (var r = 0; r < runs; r++) if (!simPlay(tiles, lk, faces, null, rng)) fail++;
+      if (fail > bestRate) { bestRate = fail; best = types; }
+      if (fail === runs) break;
+    }
+    return best;
+  }
+
   // ===== Màn chơi =====
   function levelSize(cfg, n) { return Math.min(1, (n - 1) / cfg.grow); }
   function makeLevel(diff, n) {
     var cfg = DIFF[diff];
-    var rng = rngOf(hash('aosen|' + diff + '|' + n));
+    var rng = rngOf(hash('aosen|' + (cfg.seed || diff) + '|' + n));
     var size = levelSize(cfg, n);
     for (var tries = 0; tries < 50; tries++) {
       var lay = makeLayout(rng, cfg, Math.min(1, size + rng() * 0.15));
@@ -289,9 +333,10 @@
       var lk = links(lay.tiles), all = lay.tiles.map(function (_, i) { return i; });
       var order = removalOrder(lay.tiles, lk, all, rng, cfg.spread);
       if (!order) continue;
-      var nTypes = Math.round(cfg.types[0] + (cfg.types[1] - cfg.types[0]) * size);
+      var nTypes = cfg.four ? Math.floor(order.length / 2) : Math.round(cfg.types[0] + (cfg.types[1] - cfg.types[0]) * size);
       nTypes = Math.min(nTypes, SYMBOLS.length, order.length);
       var types = assignTypes(order.length, nTypes, rng, cfg.spread);
+      if (cfg.trap) types = hardestTypes(lay.tiles, lk, order, nTypes, rng, cfg);
       // chọn bộ mặt dùng cho màn này (xáo theo màn để mỗi màn trông khác)
       var pick = pickFaces(rng, nTypes);
       var faces = new Array(lay.tiles.length);
@@ -355,6 +400,21 @@
     return { faces: nf, solution: order, on: newOn, moved: map };
   }
 
+  // Rất khó: lượt xáo cũng chọn trong vài cách chia lại cách khó nhất (vẫn luôn giải được).
+  function reshuffleFor(lv, on, faces, seed) {
+    var cfg = DIFF[lv.diff], first = reshuffle(lv, on, faces, seed);
+    if (!cfg || !cfg.trap || !first) return first;
+    var rng = rngOf((seed ^ 0x9e3779b9) >>> 0), best = first, bestFail = -1;
+    for (var c = 0; c < 8; c++) {
+      var r = c ? reshuffle(lv, on, faces, (seed + c * 7919) >>> 0) : first;
+      if (!r) continue;
+      var fail = 0;
+      for (var k = 0; k < 4; k++) if (!simPlay(lv.tiles, lv.links, r.faces, r.on, rng)) fail++;
+      if (fail > bestFail) { bestFail = fail; best = r; }
+    }
+    return best;
+  }
+
   // Kiểm tra một lời giải (dùng trong công cụ kiểm tra)
   function verify(lv, faces, order, on0) {
     var on = on0 ? on0.slice() : new Array(lv.tiles.length).fill(true);
@@ -367,7 +427,7 @@
   }
 
   var api = { SYMBOLS: SYMBOLS, DIFF: DIFF, ORDER: ORDER, makeLevel: makeLevel, isFree: isFree, isHidden: isHidden, freeList: freeList,
-    moves: moves, reshuffle: reshuffle, verify: verify, rngOf: rngOf, hash: hash };
+    moves: moves, reshuffle: reshuffleFor, reshuffleBasic: reshuffle, verify: verify, simPlay: simPlay, rngOf: rngOf, hash: hash };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MCore = api;
 })(this);
