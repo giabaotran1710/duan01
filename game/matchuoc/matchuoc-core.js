@@ -2,7 +2,7 @@
 // Dùng chung cho game (window.MCore) và công cụ kiểm tra tool/matchuoc-check.js (require).
 //
 // Toạ độ: mỗi quân chiếm 2x2 nửa ô (x, y) trên tầng z. Quân mở khi không có quân nào đè lên (tầng z+1, lệch < 2 cả hai trục)
-// và trống ít nhất một bên trái hoặc phải (cùng tầng, x lệch đúng 2, y lệch < 2).
+// (luật kẹp hai bên trái phải đã bỏ). Tầng so le đặt quân giữa hai quân dưới, đè nửa mỗi quân.
 //
 // Luôn giải được: dựng màn ngược - trên bàn đầy, lặp lại "chọn hai quân đang mở rồi nhấc ra" cho tới hết,
 // rồi gán cùng một mặt cho mỗi cặp đã nhấc. Chính thứ tự nhấc đó là một lời giải.
@@ -122,16 +122,27 @@
       }
       tiles = tiles.concat(layer);
       var L = ri(rng, cfg.layers[0], cfg.layers[1]);
+      var brickZ = ri(rng, 1, Math.min(2, L - 1));
       for (var z = 1; z < L && layer.length > 2; z++) {
         var cov = {};
         layer.forEach(function (q) { cov[q.x + ',' + q.y] = 1; cov[(q.x + 1) + ',' + q.y] = 1; cov[q.x + ',' + (q.y + 1)] = 1; cov[(q.x + 1) + ',' + (q.y + 1)] = 1; });
-        var off = rng() < (cfg.offRate != null ? cfg.offRate : 0.45); // tầng lệch nửa quân trông như kim tự tháp
+        // Tầng so le: mỗi quân nằm giữa hai quân liền nhau ở tầng dưới (như xếp gạch), đè lên nửa mỗi quân,
+        // nên phải lấy quân trên đi mới mở được cả hai quân dưới. Mỗi màn có ít nhất một tầng như vậy.
+        var brick = z === brickZ || rng() < (cfg.brickRate != null ? cfg.brickRate : 0.35);
+        var off = !brick && rng() < (cfg.offRate != null ? cfg.offRate : 0.45); // tầng lệch nửa quân trông như kim tự tháp
         var cand = [];
         var push = function (x, y) {
           var cx = x + 1 - C, cy = y + 1 - R;
           cand.push({ x: x, y: y, z: z, d: Math.abs(cx) / C + Math.abs(cy) / R + rng() * 0.7 });
         };
-        if (!off) layer.forEach(function (q) { push(q.x, q.y); });
+        if (brick) {
+          var vert = rng() < 0.25, at = {};
+          layer.forEach(function (q) { at[q.x + ',' + q.y] = 1; });
+          layer.forEach(function (q) {
+            if (vert) { if (at[q.x + ',' + (q.y + 2)]) push(q.x, q.y + 1); }
+            else if (at[(q.x + 2) + ',' + q.y]) push(q.x + 1, q.y);
+          });
+        } else if (!off) layer.forEach(function (q) { push(q.x, q.y); });
         else for (var y = 0; y <= 2 * R - 2; y++) for (var x = 0; x <= W2 - 2; x++) {
           if (cov[x + ',' + y] && cov[(x + 1) + ',' + y] && cov[x + ',' + (y + 1)] && cov[(x + 1) + ',' + (y + 1)]) push(x, y);
         }
