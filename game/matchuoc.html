@@ -115,8 +115,13 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
 .tile .f::before{content:"";position:absolute;inset:calc(var(--tw)*.07);border-radius:calc(var(--tw)*.11);border:1px solid rgba(217,154,53,.35)}
 .tile .f::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 32%);pointer-events:none}
 .tile img{width:72%;height:auto;position:relative;filter:drop-shadow(0 1.5px 0 rgba(90,60,20,.25));pointer-events:none;transition:transform .25s}
-.dim2 .tile.blk .f{filter:brightness(.66) saturate(.55) sepia(.25)}
-.dim1 .tile.blk .f{filter:brightness(.86) saturate(.85)}
+.dim2 .tile.blk .f{filter:brightness(.58) saturate(.5) sepia(.25)}
+.dim1 .tile.blk .f{filter:brightness(.74) saturate(.7)}
+.dim0 .tile.blk .f{filter:brightness(.9) saturate(.9)}
+.tile.bad .f{box-shadow:inset 0 1.5px 0 #fff,0 0 0 2.5px var(--red),0 0 14px 3px rgba(255,107,107,.6),var(--dz) var(--dz) 0 0 #3aa287,var(--dz) var(--dz) 0 1px #1b5e52}
+.tile.bad{animation:shake .32s}
+.tile.blocker .f{animation:blocker .9s ease-out}
+@keyframes blocker{0%,60%{box-shadow:inset 0 1.5px 0 #fff,0 0 0 3px #ff9f43,0 0 16px 4px rgba(255,159,67,.7),var(--dz) var(--dz) 0 0 #3aa287}}
 .tile.sel{transform:translateY(calc(var(--tw)*-.12)) scale(1.04)}
 .tile.sel .f{box-shadow:inset 0 1.5px 0 #fff,0 0 0 2.5px var(--gold),0 0 18px 4px rgba(244,199,107,.7),var(--dz) var(--dz) 0 0 #3aa287,var(--dz) var(--dz) 0 1px #1b5e52,calc(var(--dz)*2) calc(var(--dz)*3) 10px rgba(0,0,0,.4)}
 .tile.sel img{transform:scale(1.08)}
@@ -269,10 +274,10 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
     <h2 id="hT">Cách chơi</h2>
     <ul class="help">
       <li><span>1</span><div>Chạm hai quân <b>giống nhau</b> để ghép và dọn chúng khỏi bàn.</div></li>
-      <li><span>2</span><div>Chỉ ghép được quân <b>đang mở</b>: không bị quân nào đè lên và trống ít nhất một bên trái hoặc phải.</div></li>
+      <li><span>2</span><div>Chỉ ghép được quân <b>đang mở</b>: không bị quân nào đè lên và trống ít nhất một bên trái hoặc phải. Quân bị chặn hiện tối hơn, chạm vào sẽ thấy quân nào đang chặn.</div></li>
       <li><span>3</span><div>Ghép nhanh liên tiếp để có <b>liên hoàn</b>, điểm nhân lên tới ×5.</div></li>
       <li><span>4</span><div>Mỗi quân có 2 hoặc 4 bản. Ghép nhầm cặp có thể làm bàn bế tắc, lúc đó dùng <b>Hoàn tác</b> hoặc <b>Xáo</b>.</div></li>
-      <li><span>5</span><div><b>Rất khó</b> có đồng hồ đếm ngược, không hoàn tác và quân bị chặn không hiện mờ.</div></li>
+      <li><span>5</span><div><b>Rất khó</b> có đồng hồ đếm ngược, không hoàn tác và quân bị chặn chỉ hơi tối.</div></li>
     </ul>
     <div class="btns"><button class="btn pri" id="hOk" data-no-scene>Đã hiểu</button></div>
   </div></div>
@@ -281,7 +286,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
 </div>
 
 <script src="../icons/icons.js?v=20261201b"></script>
-<script src="matchuoc/matchuoc-core.js?v=20261215a"></script>
+<script src="matchuoc/matchuoc-core.js?v=20261215b"></script>
 <script src="matchuoc/matchuoc-audio.js?v=20261215a"></script>
 <script>
 (function () {
@@ -311,11 +316,21 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
 
   // ===== Hình mặt quân (vẽ một lần từ kho icon) =====
   var FACE = [];
+  // Hình icon kèm viền đậm cùng màu (nở rộng phần đặc của icon), để mặt quân nổi rõ trên nền ngà
+  function faceSvg(k) {
+    var s = M.SYMBOLS[k], svg = window.GI ? GI.svg(s[0], { grad: s[1], size: 64 }) : '';
+    if (!svg) return '';
+    var id = 'mco' + k;
+    var filt = '<filter id="' + id + '" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">' +
+      '<feMorphology in="SourceAlpha" operator="dilate" radius="2.4" result="d"/>' +
+      '<feFlood flood-color="' + s[3] + '"/><feComposite in2="d" operator="in" result="o"/>' +
+      '<feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+    svg = svg.replace('<defs>', '<defs>' + filt);
+    var i = svg.indexOf('</defs>') + 7, j = svg.lastIndexOf('</svg>');
+    return svg.slice(0, i) + '<g filter="url(#' + id + ')">' + svg.slice(i, j) + '</g></svg>';
+  }
   function faceSrc(k) {
-    if (!FACE[k]) {
-      var s = M.SYMBOLS[k], svg = window.GI ? GI.svg(s[0], { grad: s[1], size: 64 }) : '';
-      FACE[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    }
+    if (!FACE[k]) FACE[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(faceSvg(k));
     return FACE[k];
   }
   function iconSrc(name, grad) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(GI.svg(name, { grad: grad, size: 64 })); }
@@ -463,13 +478,13 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
   function starTotal(d) { var s = 0, o = st.stars[d]; Object.keys(o).forEach(function (k) { s += o[k] || 0; }); return s; }
   function renderMenu() {
     $('diffs').innerHTML = M.ORDER.map(function (d) {
-      var run = st.run && st.run[d] && st.run[d].n === st.lv[d];
+      var run = st.run && st.run[d] && st.run[d].v === 2 && st.run[d].n === st.lv[d];
       return '<button class="dcard d-' + d + '" data-d="' + d + '" data-scene><span class="ico"><img alt="" src="' + iconSrc(DICON[d][0], DICON[d][1]) + '"></span>' +
         '<span class="tx"><b>' + M.DIFF[d].name + '</b><span class="sub">' + DESC[d] + '</span></span>' +
         '<span class="meta"><strong>Màn ' + st.lv[d] + '</strong><i>★</i> ' + starTotal(d) + '</span>' + (run ? '<span class="dot">Đang chơi dở</span>' : '') + '</button>';
     }).join('');
     $('diffs').querySelectorAll('.dcard').forEach(function (b) { b.onclick = function () { start(b.getAttribute('data-d'), st.lv[b.getAttribute('data-d')]); }; });
-    var lg = [['lgA', 8], ['lgB', 5], ['lgC', 0]];
+    var lg = [['lgA', 4], ['lgB', 29], ['lgC', 32]];
     lg.forEach(function (p) { $(p[0]).innerHTML = '<img alt="" src="' + faceSrc(p[1]) + '">'; });
   }
   function showMenu() {
@@ -514,7 +529,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
       time: 0, score: 0, combo: 0, maxCombo: 0, lastMatch: -99, undo: cfg.undo, shuf: cfg.shuf, shufUsed: 0, hist: [], done: false, running: false, seed: M.hash(d + n + ':' + Date.now()) };
     // tiếp ván dở
     var run = st.run && st.run[d];
-    if (run && run.n === n && run.on && run.on.length === lv.tiles.length && run.faces && run.faces.length === lv.tiles.length) {
+    if (run && run.v === 2 && run.n === n && run.on && run.on.length === lv.tiles.length && run.faces && run.faces.length === lv.tiles.length) {
       G.on = run.on.map(Boolean); G.faces = run.faces.slice(); G.time = +run.time || 0; G.score = +run.score || 0; G.maxCombo = +run.mc || 0;
       G.undo = run.undo != null ? run.undo : cfg.undo; G.shuf = run.shuf != null ? run.shuf : cfg.shuf; G.shufUsed = +run.su || 0;
       G.resumed = true;
@@ -538,7 +553,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
   function stopRun() { if (G) G.running = false; }
   function persist() {
     if (!G || G.done) return;
-    st.run[G.d] = { n: G.n, on: G.on.map(function (v) { return v ? 1 : 0; }), faces: G.faces, time: Math.round(G.time), score: G.score, mc: G.maxCombo, undo: G.undo, shuf: G.shuf, su: G.shufUsed };
+    st.run[G.d] = { v: 2, n: G.n, on: G.on.map(function (v) { return v ? 1 : 0; }), faces: G.faces, time: Math.round(G.time), score: G.score, mc: G.maxCombo, undo: G.undo, shuf: G.shuf, su: G.shufUsed };
     save();
   }
   function clearRun() { if (G) { delete st.run[G.d]; save(); } }
@@ -548,11 +563,11 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
     var t = G.lv.tiles, minX = 99, maxX = -99, minY = 99, maxY = -99, maxZ = 0;
     t.forEach(function (q) { minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x + 2); minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y + 2); maxZ = Math.max(maxZ, q.z); });
     var r = $('boardWrap').getBoundingClientRect();
-    var aw = r.width - 12, ah = r.height - 14, RATIO = 1.25, kz = 0.085, side = 0.12;
+    var aw = r.width - 12, ah = r.height - 14, RATIO = 1.25, kz = 0.11, side = 0.14;
     var wUnits = (maxX - minX) / 2 + maxZ * kz + side, hUnits = (maxY - minY) / 2 * RATIO + maxZ * kz + side;
     TW = Math.max(22, Math.min(78, Math.floor(Math.min(aw / wUnits, ah / hUnits))));
     TH = Math.round(TW * RATIO); DZ = Math.max(2, Math.round(TW * kz));
-    app.style.setProperty('--tw', TW + 'px'); app.style.setProperty('--th', TH + 'px'); app.style.setProperty('--dz', Math.max(2, Math.round(TW * 0.08)) + 'px');
+    app.style.setProperty('--tw', TW + 'px'); app.style.setProperty('--th', TH + 'px'); app.style.setProperty('--dz', Math.max(2, Math.round(TW * 0.1)) + 'px');
     offX = maxZ * DZ - minX / 2 * TW; offY = maxZ * DZ - minY / 2 * TH;
     board.style.width = Math.round(wUnits * TW) + 'px'; board.style.height = Math.round(hUnits * TW) + 'px';
     for (var i = 0; i < t.length; i++) if (els[i]) place(i);
@@ -617,12 +632,40 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
     if (!M.isFree(i, G.on, G.lv.links)) {
       e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake');
       AU.play('blocked'); vibrate(18);
+      showBlockers(i);
       return;
     }
     if (G.sel === i) { e.classList.remove('sel'); G.sel = -1; AU.play('tap'); return; }
     if (G.sel >= 0 && G.faces[G.sel] === G.faces[i]) { match(G.sel, i); return; }
-    if (G.sel >= 0 && els[G.sel]) els[G.sel].classList.remove('sel');
+    if (G.sel >= 0 && els[G.sel]) {
+      // hai quân khác hình: nháy đỏ quân cũ để biết là không ghép được, rồi chọn quân mới
+      var old = els[G.sel];
+      old.classList.remove('sel', 'bad'); void old.offsetWidth; old.classList.add('bad');
+      setTimeout(function () { old.classList.remove('bad'); }, 450);
+      AU.play('blocked');
+      if (hintCount('khac') < 3) toast('Hai quân khác hình, chọn quân giống hệt để ghép');
+      G.sel = i; e.classList.add('sel'); vibrate(12);
+      return;
+    }
     G.sel = i; e.classList.add('sel'); AU.play('select'); vibrate(8);
+  }
+  // Nhắc vài lần đầu trong mỗi lần mở game, sau đó chỉ còn hiệu ứng
+  var hints = {};
+  function hintCount(k) { hints[k] = (hints[k] || 0) + 1; return hints[k] - 1; }
+  // Chỉ ra quân đang chặn: quân đè lên trên, hoặc quân kẹp cả hai bên trái phải
+  function showBlockers(i) {
+    var lk = G.lv.links, on = G.on, up = lk.up[i].filter(function (j) { return on[j]; }), list, msg;
+    if (up.length) { list = up; msg = 'Quân này đang bị quân khác đè lên'; }
+    else {
+      list = lk.left[i].filter(function (j) { return on[j]; }).concat(lk.right[i].filter(function (j) { return on[j]; }));
+      msg = 'Quân này bị kẹp cả bên trái lẫn bên phải';
+    }
+    list.forEach(function (j) {
+      var b = els[j]; if (!b) return;
+      b.classList.remove('blocker'); void b.offsetWidth; b.classList.add('blocker');
+      setTimeout(function () { b.classList.remove('blocker'); }, 900);
+    });
+    if (hintCount('chan') < 4) toast(msg);
   }
   function comboWindow() { return G.d === 'thuong' ? 5 : G.d === 'kho' ? 4.5 : 4; }
   function match(a, b) {
