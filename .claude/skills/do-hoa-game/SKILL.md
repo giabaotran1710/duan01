@@ -47,7 +47,7 @@ Có thể trộn: nền canvas + nhân vật sprite + HUD DOM/SVG là mẫu ph�
 
 ## 3. Three.js / WebGL (3D thật)
 
-- **Dùng ở:** Mạt chược Ao Sen (`matchuoc/matchuoc-3d.js`, WebGL2), Bida (`game-bida/replay3d.js`), Block jump, Trượt tuyết 3D.
+- **Dùng ở:** Mạt chược Ao Sen (`matchuoc/matchuoc-3d.js`, WebGL2), Bida (`game-bida/replay3d.js`), Block jump, Trượt tuyết 3D, Xây tháp, Vật thể xuyên tường, Bowling, Phi tiêu trăng rằm, Phá gạch (mỗi game một tệp `game/<id>/<id>-3d.js`, bản 2D cũ giữ làm dự phòng với `?2d`).
 - Dùng bản vendor `game/game-bida/vendor/three.module.min.js` (chạy offline); không thêm link CDN mới.
 - **Ưu:** chiều sâu, camera, ánh sáng, đổ bóng.
 - **Nhược:** nặng nhất cho máy yếu, cần nhánh dự phòng khi không có WebGL, kiểm bằng ảnh chụp tốn lượt. Chỉ chọn khi lối chơi thật sự cần 3D.
