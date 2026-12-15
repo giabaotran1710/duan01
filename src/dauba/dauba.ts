@@ -2244,10 +2244,10 @@
   // ---------- Nội lực ----------
   // đầu trận đầy 30 (cổ vật Kinh Mạch Đồ: 35/40). Lá 3 năng lượng tốn 5 (Xoá 3, Loại bỏ 1), lá 4 năng lượng trở lên tốn 10 (Xoá 7, Loại bỏ 4), lá 0-2 năng lượng không tốn.
   // Nhận lại: mỗi đòn bị đánh +3, mỗi lượt +2 (Đan Điền Ngọc: 5/7), mỗi lá rút từ thẻ có Rút +2, thẻ có nội lực.
-  const NL0 = 30, NL_HIT = 3, NL_DRAW = 2;
+  const NL0 = 30, NL_HIT = 3, NL_DRAW = 2, NL_X = 2; // NL_X: hệ số nội lực tiêu hao (15/12/2026: x2)
   const nlMax = () => NL0 + rv('kinhmach', 5, 10);
   const nlRegen = () => hasR('dantien') ? rv('dantien', 5, 7) : 2;
-  const nlNeed = (c, e?) => { if (!c || c.dr || c.xc || (c.curse && !c.use)) return 0; const v = e == null ? c.c : e; return v >= 4 ? (c.gone ? 4 : c.exh ? 7 : 10) : v === 3 ? (c.gone ? 1 : c.exh ? 3 : 5) : 0; };
+  const nlNeed = (c, e?) => { if (!c || c.dr || c.xc || (c.curse && !c.use)) return 0; const v = e == null ? c.c : e; return NL_X * (v >= 4 ? (c.gone ? 4 : c.exh ? 7 : 10) : v === 3 ? (c.gone ? 1 : c.exh ? 3 : 5) : 0); };
   const nlCostOf = c => nlNeed(c, costOf(c));
   const nlInit = () => { if (C && C.nl == null) { C.nlMax = nlMax(); C.nl = C.nlMax; } };
   function nlFx(v) {
