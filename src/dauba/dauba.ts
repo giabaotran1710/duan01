@@ -3161,6 +3161,8 @@
   function show(id) {
     for (const s of document.querySelectorAll('.ov')) s.classList.toggle('show', s.id === id);
     $('menu').classList.toggle('show', id === 'menu');
+    // Đang đánh (không có lớp phủ nào) thì cất nút Trang chủ nổi để không đè nút tạm dừng; vào Tạm nghỉ là nút hiện lại.
+    document.body.classList.toggle('dau-tran', id == null);
   }
 
   // ================= LUẬT, NÚT =================
