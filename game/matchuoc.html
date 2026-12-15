@@ -115,9 +115,8 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
 .tile .f::before{content:"";position:absolute;inset:calc(var(--tw)*.07);border-radius:calc(var(--tw)*.11);border:1px solid rgba(217,154,53,.35)}
 .tile .f::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 32%);pointer-events:none}
 .tile img{width:72%;height:auto;position:relative;filter:drop-shadow(0 1.5px 0 rgba(90,60,20,.25));pointer-events:none;transition:transform .25s}
-.dim2 .tile.blk .f{filter:brightness(.58) saturate(.5) sepia(.25)}
-.dim1 .tile.blk .f{filter:brightness(.74) saturate(.7)}
-.dim0 .tile.blk .f{filter:brightness(.9) saturate(.9)}
+/* Quân bị chặn (bị đè hoặc bị kẹp hai bên) tối hẳn ở mọi mức khó, để nhìn là biết chưa ghép được */
+.dim2 .tile.blk .f,.dim1 .tile.blk .f,.dim0 .tile.blk .f{filter:brightness(.56) saturate(.45) sepia(.2)}
 .tile.bad .f{box-shadow:inset 0 1.5px 0 #fff,0 0 0 2.5px var(--red),0 0 14px 3px rgba(255,107,107,.6),var(--dz) var(--dz) 0 0 #3aa287,var(--dz) var(--dz) 0 1px #1b5e52}
 .tile.bad{animation:shake .32s}
 .tile.blocker .f{animation:blocker .9s ease-out}
@@ -274,10 +273,10 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
     <h2 id="hT">Cách chơi</h2>
     <ul class="help">
       <li><span>1</span><div>Chạm hai quân <b>giống nhau</b> để ghép và dọn chúng khỏi bàn.</div></li>
-      <li><span>2</span><div>Chỉ ghép được quân <b>đang mở</b>: không bị quân nào đè lên và trống ít nhất một bên trái hoặc phải. Quân bị chặn hiện tối hơn, chạm vào sẽ thấy quân nào đang chặn.</div></li>
+      <li><span>2</span><div>Chỉ ghép được quân <b>đang mở</b>: không bị quân nào đè lên và trống ít nhất một bên trái hoặc phải. Quân chưa mở hiện tối, chạm vào sẽ thấy quân nào đang chặn.</div></li>
       <li><span>3</span><div>Ghép nhanh liên tiếp để có <b>liên hoàn</b>, điểm nhân lên tới ×5.</div></li>
       <li><span>4</span><div>Mỗi quân có 2 hoặc 4 bản. Ghép nhầm cặp có thể làm bàn bế tắc, lúc đó dùng <b>Hoàn tác</b> hoặc <b>Xáo</b>.</div></li>
-      <li><span>5</span><div><b>Rất khó</b> có đồng hồ đếm ngược, không hoàn tác và quân bị chặn chỉ hơi tối.</div></li>
+      <li><span>5</span><div><b>Rất khó</b> có đồng hồ đếm ngược và không hoàn tác.</div></li>
     </ul>
     <div class="btns"><button class="btn pri" id="hOk" data-no-scene>Đã hiểu</button></div>
   </div></div>
@@ -473,7 +472,7 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
   }
 
   // ===== Menu =====
-  var DESC = { thuong: 'Bàn nhỏ, quân bị chặn hiện mờ', kho: 'Nhiều tầng, ít lượt hoàn tác', ratkho: 'Bàn lớn, đếm ngược, không hoàn tác' };
+  var DESC = { thuong: 'Bàn nhỏ, nhiều lượt hoàn tác', kho: 'Nhiều tầng, ít lượt hoàn tác', ratkho: 'Bàn lớn, đếm ngược, không hoàn tác' };
   var DICON = { thuong: ['leaf', '#ffffff,#e6fff4'], kho: ['flower', '#ffffff,#fff1d6'], ratkho: ['lantern', '#ffffff,#ffe3ee'] };
   function starTotal(d) { var s = 0, o = st.stars[d]; Object.keys(o).forEach(function (k) { s += o[k] || 0; }); return s; }
   function renderMenu() {
@@ -658,14 +657,14 @@ h1.title span{font:800 54px/1 var(--head);background:linear-gradient(180deg,#ffe
     if (up.length) { list = up; msg = 'Quân này đang bị quân khác đè lên'; }
     else {
       list = lk.left[i].filter(function (j) { return on[j]; }).concat(lk.right[i].filter(function (j) { return on[j]; }));
-      msg = 'Quân này bị kẹp cả bên trái lẫn bên phải';
+      msg = 'Bị kẹp hai bên: cần trống bên trái hoặc bên phải mới ghép được';
     }
     list.forEach(function (j) {
       var b = els[j]; if (!b) return;
       b.classList.remove('blocker'); void b.offsetWidth; b.classList.add('blocker');
       setTimeout(function () { b.classList.remove('blocker'); }, 900);
     });
-    if (hintCount('chan') < 4) toast(msg);
+    toast(msg);
   }
   function comboWindow() { return G.d === 'thuong' ? 5 : G.d === 'kho' ? 4.5 : 4; }
   function match(a, b) {
