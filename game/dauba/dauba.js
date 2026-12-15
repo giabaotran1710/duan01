@@ -6927,11 +6927,17 @@
     function newRun() {
         clearRun();
         C = null;
-        R = { deck: STARTER.map(k => inst(k)), hp: 80, max: 80, gold: 60, relics: [], stage: 0, rmCost: 40, at: { t: 'start', ks: shuffle(POOL.slice()).slice(0, 12) }, nodes: null };
+        R = { deck: STARTER.map(k => inst(k)), hp: 80, max: 80, gold: 60, relics: [], stage: 0, rmCost: 40, at: { t: 'start', ks: startChoices(12) }, nodes: null };
         saveRun();
         startPick();
     }
-    // khởi đầu: chọn 2 trong 10 lá ngẫu nhiên
+    // Bài khởi đầu: đa số là lá thường, tối đa 2 lá hiếm, để mấy tầng đầu không quá dễ.
+    const START_COMMON = POOL.filter(k => CARDS[k].r === 1), START_RARE = POOL.filter(k => CARDS[k].r >= 2);
+    function startChoices(n) {
+        const rare = shuffle(START_RARE.slice()).slice(0, 2);
+        return shuffle(shuffle(START_COMMON.slice()).slice(0, n - rare.length).concat(rare));
+    }
+    // khởi đầu: chọn 2 trong 12 lá ngẫu nhiên
     function startPick() {
         mode = 'busy';
         R.at.ks = R.at.ks.slice();
@@ -6994,7 +7000,7 @@
             R.at.rr = 1;
             lock();
             const used = new Set(R.at.ks);
-            const fresh = shuffle(POOL.filter(k => !used.has(k)));
+            const fresh = shuffle(START_COMMON.filter(k => !used.has(k)));
             R.at.ks = R.at.ks.map((k, i) => taken.has(i) ? k : (fresh.shift() || k));
             saveRun();
             paint();
