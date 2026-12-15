@@ -5,6 +5,7 @@
 <script src="../shared/js/maintenance.js?v=20261214m" data-game="xepnuoc"></script>
 <script src="../shared/js/scene.js" data-game="xepnuoc"></script>
 <script src="../shared/js/fx.js?v=20261112a"></script>
+<script src="../shared/js/gsap.min.js?v=20261215a"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Rót &amp; pha chế</title>
 <style>
@@ -137,6 +138,7 @@ function setRecipes(recs){
 const S={bottles:[],init:[],sel:-1,moves:0,hist:[],busy:false,sound:true,won:false,mix:false,fog:false,diff:'normal',recs:[],hints:3,lb:1,last:null,hintT:0};
 const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const GS=()=>window.gsap&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const clone=o=>JSON.parse(JSON.stringify(o));
 function shuffle(a){
   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
@@ -467,9 +469,13 @@ async function pour(a,b){
   if(dir<0&&tcx+.43*h>innerWidth-8)dir=1;
   const cx=tcx-dir*.43*h,cy=tt+.17*h;
   clearHint();
-  ea.style.zIndex=20;ea.style.transition='transform .32s ease';
+  const G=GS();
+  ea.style.zIndex=20;
+  if(G){ea.style.transition='none';gsap.killTweensOf(ea);
+    await new Promise(r=>gsap.timeline({onComplete:r}).to(ea,{y:(cy-scy)*.3-h*.12,duration:.11,ease:'power2.out'}).to(ea,{x:cx-scx,y:cy-scy,rotation:dir*60,duration:.27,ease:'power2.inOut'}))}
+  else{ea.style.transition='transform .32s ease';
   ea.style.transform='translate('+(cx-scx)+'px,'+(cy-scy)+'px) rotate('+dir*60+'deg)';
-  await wait(340);
+  await wait(340);}
   const mY=cy-.25*h,sY=tt+h-5-((S.bottles[b].length+n)/CFG.CAP)*(h*.93-10);
   const st=$('st');
   const sw=Math.max(7,w*.15);
@@ -486,6 +492,7 @@ async function pour(a,b){
     FX.burst(tcx,sY,{n:8,colors:[colHex,'#ffffff'],shapes:['drop','circle'],speed:130,spread:2.6,angle:-1.57,gravity:520,size:6,life:.5});
     for(let k=0;k<3;k++)setTimeout(()=>FX.burst(tcx+(Math.random()-.5)*w*.5,sY,{n:3,colors:['#ffffffcc',colHex],shape:'circle',speed:50,spread:1.2,angle:-1.57,gravity:-120,drag:1.5,size:6,life:.7}),k*(40+n*40));
   }catch(e){}
+  if(G)gsap.to(ea,{rotation:dir*74,duration:(130+n*120)/1000,ease:'none'});
   await wait(130+n*120);
   const topC=S.bottles[b].length?S.bottles[b][S.bottles[b].length-1]:undefined;
   const mixed=S.mix&&topC!==undefined&&topC!==col?MIX[col+','+topC]:undefined;
@@ -512,8 +519,9 @@ async function pour(a,b){
     [880,1175,1568].forEach((f,k)=>setTimeout(()=>tone(f,.22,'triangle',.1),k*70));
   }
   st.style.display='none';
-  ea.style.transform='';
-  await wait(340);
+  if(G){await new Promise(r=>gsap.to(ea,{x:0,y:0,rotation:0,duration:.42,ease:'back.out(1.7)',clearProps:'transform',onComplete:r}))}
+  else{ea.style.transform='';
+  await wait(340);}
   ea.style.zIndex='';ea.style.transition='';
   S.moves++;S.busy=false;hud();
   if(isSolved(S.bottles))win();
