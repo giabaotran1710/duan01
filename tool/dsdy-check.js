@@ -47,6 +47,8 @@ const late = () => Date.now() - T0 > HAN;
   const errs = new Set();
   const rows = [];
   const ctx = await browser.newContext({ viewport: { width: R.w, height: R.h }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  // hộp chọn tên chung của bảng xếp hạng che cả màn: coi như đã đặt tên
+  await ctx.addInitScript(() => { try { localStorage.setItem('player_name', 'kiemtra01'); localStorage.setItem('lb_name_asked', '1'); } catch (e) {} });
   const page = await ctx.newPage();
   page.setDefaultTimeout(30000);
   page.on('pageerror', (e) => errs.add(String(e.message).slice(0, 240)));
@@ -97,20 +99,18 @@ const late = () => Date.now() - T0 > HAN;
       });
       let arena = false;
       await step('đấu trường', async () => {
-        await ev(() => { window.__dsdy.warp('a1'); window.__dsdy.steer(6); window.__dsdy.move(0, 1); });
-        for (let i = 0; i < 25 && !arena; i++) { await sleep(400); arena = (await ev(() => window.__dsdy.state())).phase === 'arena'; }
-        await ev(() => window.__dsdy.move(null));
-        await sleep(2000);
+        await ev(() => window.__dsdy.enter('a1'));
+        arena = (await ev(() => window.__dsdy.state())).phase === 'arena';
+        await sleep(4000);
         await ev(() => { window.__dsdy.hunt(); window.__dsdy.attack(); });
         await sleep(400); await shot('ch' + ch + '-dau-truong');
         await ev(() => window.__dsdy.skill()); await sleep(600); await shot('ch' + ch + '-tuyet-ky');
       });
       let boss = false;
       await step('trùm', async () => {
-        await ev(() => { window.__dsdy.killAll(); window.__dsdy.warp('boss'); window.__dsdy.steer(6); window.__dsdy.move(0, 1); });
-        for (let i = 0; i < 30 && !boss; i++) { await sleep(400); boss = (await ev(() => window.__dsdy.state())).phase === 'boss'; }
-        await ev(() => window.__dsdy.move(null));
-        await sleep(2500); await shot('ch' + ch + '-trum');
+        await ev(() => { window.__dsdy.killAll(); window.__dsdy.enter('boss'); });
+        boss = (await ev(() => window.__dsdy.state())).phase === 'boss';
+        await sleep(4000); await shot('ch' + ch + '-trum');
       });
       const st = await ev(() => window.__dsdy.state(), null, 15000).catch(() => ({}));
       rows.push({ ch, backend: st.backend, q: st.q, fps: fps.toFixed(1), arena, boss, hp: st.hp });

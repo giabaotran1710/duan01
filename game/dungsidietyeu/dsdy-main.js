@@ -1547,6 +1547,9 @@ window.__dsdy = {
   attack: () => startAttack(), roll: () => startRoll(), skill: () => { P.sp = 100; useSkill(); }, setEl: (e) => setElement(e),
   warp: (k) => { const i = k === 'a1' ? 0 : k === 'a2' ? 1 : 2, a = W.arenas[i]; placePlayer(arenaEntry(a)); },
   goto: (s) => placePlayer(clamp(s, 1, W.len - 2)),
+  enter: (k) => { const i = k === 'a1' ? 0 : k === 'a2' ? 1 : 2, a = W.arenas[i]; placePlayer(clamp(a.s - 6, 1, W.len - 2));
+    const dx = a.x - P.pos.x, dz = a.z - P.pos.z, d = Math.hypot(dx, dz) || 1; P.pos.x = a.x - dx / d * (a.r * 0.45); P.pos.z = a.z - dz / d * (a.r * 0.45); P.pos.y = hgt(P.pos.x, P.pos.z);
+    P.yaw = cam.yaw = Math.atan2(dx, dz); HERO.root.position.copy(P.pos); if (i === 2) startBoss(i); else startArena(i); },
   killAll: () => { for (const e of ENS.slice()) if (e.st !== 'dead' && e.st !== 'spawn') { e.hp = 1; hurtEnemy(e, 9999, { raw: true, kb: 0 }); } },
   god: (v) => { P.iT = v ? 1e9 : 0; },
   unlockAll: () => { S.unl = 5; for (let c = 1; c <= 4; c++) S.done[c] = 1; save(); },
