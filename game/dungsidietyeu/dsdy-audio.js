@@ -1,5 +1,5 @@
 /* Dũng sĩ diệt yêu: tiếng động và nhạc nền tự tổng hợp bằng Web Audio (không cần tải file).
-   Nhạc theo ngũ cung, tiếng đàn gảy kiểu đàn tranh, trống khi vào trận. A.mode('explore'|'battle'|'boss'|'menu'|'off'). */
+   Nhạc theo thang năm cung, tiếng đàn gảy kiểu đàn tranh, trống khi vào trận. A.mode('explore'|'battle'|'boss'|'menu'|'off'). */
 (function () {
   'use strict';
   var ctx = null, master, sfxBus, musBus, verb, noiseBuf;
@@ -104,14 +104,27 @@
     ui: function () { var t = ctx.currentTime; tone('triangle', 880, t, 0.003, 0.08, 0.08); },
     win: function () { var t = ctx.currentTime; [60, 64, 67, 72, 76, 79, 84].forEach(function (m, i) { pluck(m, t + i * 0.09, 0.2, 1.6); }); },
     lose: function () { var t = ctx.currentTime; [67, 64, 60, 55].forEach(function (m, i) { pluck(m, t + i * 0.22, 0.18, 1.4); }); },
-    skill: function (el) {
+    // tuyệt kỹ theo lớp vũ khí: cận chiến (lốc kiếm), tầm xa (mưa tên), ma pháp (thiên thạch)
+    skill: function (c) {
       var t = ctx.currentTime;
-      if (el === 'kim') { for (var i = 0; i < 6; i++) tone('triangle', hz(84 + i * 2), t + i * 0.04, 0.003, 0.08, 0.4, 0, 0, 1); noise(t, 0.5, 0.25, 'highpass', 4000, 9000, 1); }
-      else if (el === 'moc') { [60, 67, 72, 76].forEach(function (m, i) { tone('sine', hz(m), t + i * 0.08, 0.02, 0.14, 0.8, 0, 0, 1); }); noise(t, 0.6, 0.2, 'bandpass', 600, 1800, 2); }
-      else if (el === 'thuy') { noise(t, 1.0, 0.5, 'lowpass', 300, 2500, 1); tone('sine', 200, t, 0.05, 0.3, 0.8, 0, 90, 1); }
-      else if (el === 'hoa') { tone('sawtooth', 90, t, 0.01, 0.5, 0.7, 0, 40); noise(t, 0.9, 0.55, 'lowpass', 4000, 200, 0.7, 0, 1); }
-      else { tone('sine', 55, t, 0.005, 0.9, 0.7, 0, 30); noise(t, 0.6, 0.5, 'lowpass', 1400, 150, 1, 0, 1); }
-    }
+      if (c === 'can') { for (var i = 0; i < 6; i++) tone('triangle', hz(84 + i * 2), t + i * 0.04, 0.003, 0.08, 0.4, 0, 0, 1); noise(t, 0.7, 0.3, 'bandpass', 700, 3000, 1.5); }
+      else if (c === 'xa') { for (var j = 0; j < 8; j++) noise(t + j * 0.06, 0.12, 0.18, 'bandpass', 2400 - j * 120, 900, 3); tone('triangle', hz(79), t, 0.005, 0.1, 0.5, 0, 0, 1); }
+      else { tone('sawtooth', 90, t, 0.3, 0.35, 0.9, 0, 40, 1); noise(t, 1.1, 0.35, 'lowpass', 300, 2500, 0.7, 0, 1); }
+    },
+    bow: function () { if (lim('bow', 50)) return; var t = ctx.currentTime; tone('triangle', 260, t, 0.002, 0.18, 0.12, 0, 120); noise(t, 0.12, 0.22, 'highpass', 2500, 6000, 1); },
+    bolt: function () { var t = ctx.currentTime; tone('square', 140, t, 0.002, 0.16, 0.1, 0, 70); noise(t, 0.08, 0.35, 'bandpass', 1800, 600, 2); },
+    cast: function (k) {
+      if (lim('cast', 60)) return; var t = ctx.currentTime;
+      if (k === 'hoa') { noise(t, 0.35, 0.35, 'bandpass', 600, 2200, 1); tone('sawtooth', 160, t, 0.02, 0.1, 0.3, 0, 320); }
+      else if (k === 'bang') { [91, 96].forEach(function (m, i) { tone('sine', hz(m), t + i * 0.03, 0.003, 0.1, 0.35, 0, 0, 1); }); noise(t, 0.2, 0.18, 'highpass', 5000, 0, 1); }
+      else { noise(t, 0.25, 0.4, 'highpass', 3000, 9000, 0.8); tone('square', 1200, t, 0.002, 0.06, 0.12, 0, 300); }
+    },
+    boom: function () { if (lim('boom', 70)) return; var t = ctx.currentTime; tone('sine', 90, t, 0.004, 0.55, 0.35, 0, 35); noise(t, 0.4, 0.4, 'lowpass', 2500, 200, 0.8, 0, 1); },
+    // tiếng nhặt đồ: phẩm càng cao càng nhiều nốt
+    loot: function (r) { var t = ctx.currentTime, ns = [[76], [76, 83], [76, 81, 88], [72, 79, 84, 91], [72, 76, 79, 84, 88, 91]][r || 0]; ns.forEach(function (m, i) { tone('triangle', hz(m), t + i * 0.055, 0.004, 0.12, 0.45 + r * 0.1, 0, 0, 1); }); },
+    drop: function (r) { var t = ctx.currentTime; if (r >= 4) { [60, 67, 72, 79, 84].forEach(function (m, i) { pluck(m, t + i * 0.08, 0.2, 1.8); }); tone('sine', hz(96), t, 0.02, 0.08, 1.4, 0, 0, 1); } else { [67, 74, 79].forEach(function (m, i) { tone('sine', hz(m + r * 2), t + i * 0.07, 0.01, 0.1, 0.7, 0, 0, 1); }); } },
+    equip: function () { var t = ctx.currentTime; noise(t, 0.12, 0.3, 'bandpass', 1500, 700, 1.5); tone('triangle', hz(79), t + 0.04, 0.003, 0.1, 0.25); tone('triangle', hz(86), t + 0.1, 0.003, 0.1, 0.3, 0, 0, 1); },
+    salv: function () { var t = ctx.currentTime; noise(t, 0.25, 0.3, 'bandpass', 900, 3500, 2); [84, 88].forEach(function (m, i) { tone('triangle', hz(m), t + 0.1 + i * 0.05, 0.003, 0.1, 0.3, 0, 0, 1); }); }
   };
   var A = {
     init: init,

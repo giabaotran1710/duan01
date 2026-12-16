@@ -1,0 +1,36 @@
+# Dũng sĩ diệt yêu: chơi thử ở màn điện thoại xoay ngang và chụp ảnh từng cảnh (xem tool/dsdy-check.js).
+# Chỉ chạy khi pull request đụng tới game này, vì máy CI không có GPU nên vẽ 3D rất chậm.
+# Ảnh tải về ở mục Artifacts "dsdy" của lần chạy.
+name: Kiểm tra Dũng sĩ diệt yêu
+on:
+  pull_request:
+    paths:
+      - 'game/dungsidietyeu.html'
+      - 'game/dungsidietyeu/**'
+      - 'tool/dsdy-check.js'
+      - '.github/workflows/dsdy-check.yml'
+  workflow_dispatch:
+jobs:
+  dsdy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save playwright@1.48.2
+      - run: npx playwright install --with-deps chromium
+      - run: node tool/dsdy-check.js
+        timeout-minutes: 14
+        env:
+          ANH_LOG: '1'
+          HAN_PHUT: '11'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dsdy
+          path: tool-out/dsdy
+          if-no-files-found: ignore
