@@ -42,15 +42,52 @@
     brute: { name: 'Cự yêu',   hp: 170, spd: 2.3, dmg: 18, range: 2.6, wind: 0.85, cd: 2.0, r: 0.9, stones: [3, 5], mass: 3 }
   };
 
-  // Mỗi chương: nhóm quái trên đường và đợt trong hai đấu trường. Số là lượng quái mỗi loại.
-  function waves(ch) {
-    var k = ch - 1;
+  // Mỗi vùng có 10 ải. Cấp quái = (vùng - 1) * 10 + ải; Tháp Yêu: cấp quái bằng số tầng
+  var STAGES = 10, LV_MAX = 80;
+  function ml(ch, st) { return (ch - 1) * STAGES + st; }
+  function hpM(L) { return (1 + (L - 1) * 0.11) * Math.pow(1.008, L - 1); }
+  function dmM(L) { return 1 + (L - 1) * 0.08; }
+  function armorK(L) { return 150 * (1 + (L - 1) * 0.06); }
+  function eliteP(L) { return Math.min(0.22, 0.06 + L * 0.0035); }
+  function xpNeed(lv) { return Math.round(60 * Math.pow(lv, 1.25) + 40); }
+  function xpFor(type, elite, boss, L) { return Math.round((boss ? 90 : { imp: 5, wisp: 5, brute: 14 }[type]) * (elite ? 3 : 1) * (1 + L * 0.25)); }
+  // máu trùm: ải 1 đến 9 gặp phân thân, ải 10 gặp chân thân
+  function bossHp(ch, L, kind) { return Math.round(1000 * (0.9 + ch * 0.06) * hpM(L) * (kind === 'chan' ? 1.25 : kind === 'thap' ? 0.9 : 0.65)); }
+
+  // Nhóm quái trên đường (z là đoạn đường) và các đợt trong hai đấu trường. Ải càng cao càng đông.
+  function waves(ch, st, floor) {
+    var k = ch - 1, s = st || 1, e = Math.floor((s - 1) / 3);
+    if (floor) {
+      var f = floor, t = Math.min(5, Math.floor(f / 4)), w = [{ imp: 3 + t, wisp: 1 }, { imp: 2 + t, wisp: 2 + (t >> 1), brute: f >= 3 ? 1 : 0 }, { imp: 3 + t, brute: 1 + (f >= 8 ? 1 : 0), wisp: 1 + (t >> 1) }];
+      if (f >= 6) w.push({ imp: 4 + t, wisp: 2, brute: 1 + (f >= 12 ? 1 : 0) });
+      if (f >= 15) w.push({ imp: 5 + t, wisp: 3, brute: 2 });
+      return { groups: [], a1: w, a2: w };
+    }
+    var a1 = [{ imp: 3 + k + e }, { imp: 2 + k, wisp: 2 + e }, { imp: 2 + e, wisp: 1 + (k > 1 ? 1 : 0), brute: 1 }];
+    var a2 = [{ imp: 3 + k + e, wisp: 1 }, { wisp: 2 + (k > 2 ? 1 : 0) + e, brute: 1 }, { imp: 3 + e, brute: 1 + (k > 2 ? 1 : 0), wisp: 1 }];
+    if (s >= 4) a1.push({ imp: 4 + e, brute: 1, wisp: 1 + e });
+    if (s >= 7) a2.push({ imp: 3 + e, wisp: 2 + e, brute: 2 });
     return {
-      groups: [{ z: 34, imp: 2 + (k > 1 ? 1 : 0) }, { z: 58, imp: 2, wisp: k > 0 ? 1 : 0 }, { z: 118, imp: 2, wisp: 1 + (k > 2 ? 1 : 0) }, { z: 142, imp: 2 + (k > 2 ? 1 : 0), brute: k > 1 ? 1 : 0 }],
-      a1: [{ imp: 3 + k }, { imp: 2 + k, wisp: 2 }, { imp: 2, wisp: 1 + (k > 1 ? 1 : 0), brute: 1 }],
-      a2: [{ imp: 3 + k, wisp: 1 }, { wisp: 2 + (k > 2 ? 1 : 0), brute: 1 }, { imp: 3, brute: 1 + (k > 2 ? 1 : 0), wisp: 1 }]
+      groups: [{ z: 30, imp: 2 + e }, { z: 50, imp: 2 + (s > 5 ? 1 : 0), wisp: k > 0 || s > 2 ? 1 : 0 }, { z: 66, imp: 1 + e, brute: s >= 4 ? 1 : 0 },
+        { z: 118, imp: 2, wisp: 1 + (k > 2 || s > 6 ? 1 : 0) }, { z: 136, imp: 2 + e, brute: k > 1 || s > 2 ? 1 : 0 }, { z: 196, imp: 2 + e, wisp: 1 + e, brute: s >= 7 ? 1 : 0 }],
+      a1: a1, a2: a2
     };
   }
+  // Tiềm năng: mỗi lần lên cấp được 3 điểm
+  var TN = {
+    str: { name: 'Sức mạnh', tip: '+1% sát thương' },
+    vit: { name: 'Thể chất', tip: '+14 máu' },
+    agi: { name: 'Thân pháp', tip: '+0.4% chí mạng, +0.6% tốc độ đánh' },
+    spi: { name: 'Linh lực', tip: '+1.5% nạp tuyệt kỹ, +0.15 hồi máu' }
+  };
+  // Phép của yêu quái tinh anh
+  var AFX = {
+    cuong: { name: 'Cuồng Bạo', tip: 'chạy nhanh, đánh dồn' },
+    thach: { name: 'Thạch Giáp', tip: 'chỉ nhận nửa sát thương' },
+    bo:    { name: 'Bộc Phá', tip: 'nổ tung khi chết' },
+    phan:  { name: 'Phân Thân', tip: 'tách ra tiểu yêu khi còn nửa máu' },
+    hut:   { name: 'Hút Hồn', tip: 'tự hồi máu' }
+  };
 
   // ================= trang bị =================
   // Phẩm: màu chữ, hệ số chỉ số chính, số dòng chỉ số phụ, bảng màu thay cho màu khoá của mô hình
@@ -167,8 +204,8 @@
   function salvage(it) { return Math.round([2, 5, 12, 30, 80][it.r] * (1 + it.lv * 0.08) * (1 + it.p * 0.35)); }
   function upCost(it) { return Math.round((it.p + 1) * (8 + it.lv * 1.6) * (1 + it.r * 0.45)); }
   var UP_MAX = 10;
-  function itemLv(ch, R) { return Math.max(1, ch * 5 - 3 + Math.floor((R || Math.random)() * 4)); }
+  function itemLv(L, R) { return Math.max(1, Math.round(L) + Math.floor((R || Math.random)() * 3)); }
 
-  window.DSDY_D = { CH: CH, EN: EN, waves: waves, RAR: RAR, SLOTS: SLOTS, ARMOR: ARMOR, WEAP: WEAP, WEAP_ORDER: WEAP_ORDER, CLS: CLS, AFF: AFF, LEG: LEG,
+  window.DSDY_D = { CH: CH, EN: EN, waves: waves, STAGES: STAGES, LV_MAX: LV_MAX, ml: ml, hpM: hpM, dmM: dmM, eliteP: eliteP, armorK: armorK, bossHp: bossHp, xpNeed: xpNeed, xpFor: xpFor, TN: TN, AFX: AFX, RAR: RAR, SLOTS: SLOTS, ARMOR: ARMOR, WEAP: WEAP, WEAP_ORDER: WEAP_ORDER, CLS: CLS, AFF: AFF, LEG: LEG,
     rollRar: rollRar, makeItem: makeItem, armorBase: armorBase, mainVal: mainVal, salvage: salvage, upCost: upCost, UP_MAX: UP_MAX, itemLv: itemLv };
 })();
