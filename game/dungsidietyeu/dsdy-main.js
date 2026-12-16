@@ -60,6 +60,7 @@ async function boot() {
     renderer = new THREE.WebGPURenderer(opt);
     await renderer.init();
     backend = renderer.backend && renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL 2';
+  console.info('[dsdy] vẽ bằng ' + backend);
   } catch (e) { console.error('Dũng sĩ diệt yêu: không mở được WebGPU/WebGL2', e); fail(); return; }
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
