@@ -39,7 +39,7 @@ Có thể trộn: nền canvas + nhân vật sprite + HUD DOM/SVG là mẫu ph�
 
 ## 2. Blender dựng mô hình → ảnh sprite hoặc lưới nén
 
-- **Dùng ở:** Bowling (`bowling/pin.webp`, `ball.webp` 16 khung lăn), Đập quái (`dapquai/chars.webp`), Dế mèn (`demech/frog.webp`), Gà năng động (`ganangdong/atlas.js`), Bida (bàn), Block jump và Trượt tuyết 3D (lưới nén `meshpack`).
+- **Dùng ở:** Bowling (`bowling/pin.webp`, `ball.webp` 16 khung lăn), Đập quái (`dapquai/chars.webp`), Dế mèn (`demech/frog.webp`), Gà năng động (`ganangdong/atlas.js`), Bida (bàn), Block jump và Trượt tuyết 3D (lưới nén `meshpack`), Dũng sĩ diệt yêu (`tool/blender/dsdy_models.py` sinh `game/dungsidietyeu/dsdy-models.js`, nhân vật ghép từng khớp để tự hoạt ảnh).
 - **Công cụ:** `tool/blender/` (`lib.py` hàm dựng chung, mỗi game một script, `pack.py` nén lưới). Máy ảo không có sẵn Blender: `pip install bpy` rồi `python3 tool/blender/<script>.py <thư mục ra>`.
 - **Hai đầu ra:** (a) render ra ảnh webp/atlas cho game 2D canvas; (b) nén lưới (Int16 vị trí, Int8 pháp tuyến, bảng màu) để `shared/js/meshpack.js` dựng thành `THREE.Mesh`.
 - **Ưu:** khối, bóng, ánh sáng thật; nhiều góc/khung từ một mô hình.
@@ -48,6 +48,7 @@ Có thể trộn: nền canvas + nhân vật sprite + HUD DOM/SVG là mẫu ph�
 ## 3. Three.js / WebGL (3D thật)
 
 - **Dùng ở:** Mạt chược Ao Sen (`matchuoc/matchuoc-3d.js`, WebGL2), Bida (`game-bida/replay3d.js`), Block jump, Trượt tuyết 3D, Xây tháp, Vật thể xuyên tường, Bowling, Phi tiêu trăng rằm, Phá gạch (mỗi game một tệp `game/<id>/<id>-3d.js`, bản 2D cũ giữ làm dự phòng với `?2d`).
+- **WebGPU:** Dũng sĩ diệt yêu dùng `three/webgpu` r187 (`game/dungsidietyeu/vendor/three.webgpu.min.js`, có cả TSL và bloom), tự chạy WebGL2 khi máy không có WebGPU, `?webgl` ép WebGL2. Vật liệu đặc biệt (nước, dung nham) viết bằng TSL; không dùng `ShaderMaterial`/`onBeforeCompile`/`PointsMaterial` vì không chạy trên bộ dựng này. Kiểm bằng `tool/dsdy-check.js`.
 - Dùng bản vendor `game/game-bida/vendor/three.module.min.js` (chạy offline); không thêm link CDN mới.
 - **Ưu:** chiều sâu, camera, ánh sáng, đổ bóng.
 - **Nhược:** nặng nhất cho máy yếu, cần nhánh dự phòng khi không có WebGL, kiểm bằng ảnh chụp tốn lượt. Chỉ chọn khi lối chơi thật sự cần 3D.
