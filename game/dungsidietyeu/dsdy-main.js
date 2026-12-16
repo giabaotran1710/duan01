@@ -119,6 +119,8 @@ async function boot() {
   const sc = sun.shadow.camera; sc.left = -26; sc.right = 26; sc.top = 26; sc.bottom = -26; sc.near = 1; sc.far = 120;
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
   scene.add(sun); scene.add(sun.target);
+  // đèn viền ngược nắng: tách nhân vật, quái khỏi nền, viền sáng theo màu trời của chương
+  rim = new THREE.DirectionalLight(0xffffff, 1.3); scene.add(rim); scene.add(rim.target);
   setupPipeline();
   resize(); addEventListener('resize', resize);
   setLoad(0.65, 'Đang dựng nhân vật');
@@ -146,7 +148,7 @@ function setupPipeline() {
     pipeline = p;
   } catch (e) { console.warn('bloom tắt', e); pipeline = null; }
 }
-let pxr = 1, autoDrop = 0;
+let pxr = 1, autoDrop = 0, rim = null;
 function resize() {
   const w = innerWidth, h = innerHeight;
   pxr = Math.min(devicePixelRatio || 1, S.q === 0 ? 1 : S.q === 1 ? 1.5 : 2) * (1 - autoDrop * 0.2);
@@ -414,6 +416,7 @@ function buildWorld(ch) {
   scene.background = new THREE.Color(C.sky[2]);
   hemi.color.set(C.hemi[0]); hemi.groundColor.set(C.hemi[1]); hemi.intensity = 1.15;
   sun.color.set(C.sun); sun.intensity = C.sunI;
+  rim.color.set(C.tint && C.tint.glow ? C.tint.glow : C.sky[1]).lerp(new THREE.Color('#ffffff'), 0.45); rim.intensity = 1.25;
   W.sunDir = new THREE.Vector3(-0.45, 0.8, -0.38).normalize();
   makeEnv(C);
   makeSky(C);
@@ -1998,6 +2001,7 @@ function updCam(dt) {
   if (W.sky) W.sky.position.copy(camera.position);
   if (W.sunDisk) { W.sunDisk.position.copy(camera.position).addScaledVector(W.sunDir, 300); W.sunDisk.lookAt(camera.position); }
   sun.position.set(P.pos.x + W.sunDir.x * 60, P.pos.y + W.sunDir.y * 60, P.pos.z + W.sunDir.z * 60); sun.target.position.copy(P.pos);
+  if (rim) { rim.position.set(P.pos.x - W.sunDir.x * 50, P.pos.y + 18, P.pos.z - W.sunDir.z * 50); rim.target.position.copy(P.pos); }
 }
 function updAmbient(dt) {
   W.decoT = (W.decoT || 0) + dt * (S.q === 0 ? 10 : 22);
