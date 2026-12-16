@@ -1768,12 +1768,27 @@ function updLootLabels() {
   const w = innerWidth, h = innerHeight; let k = 0;
   const near = LOOT.filter((L) => L.land && Math.hypot(L.root.position.x - P.pos.x, L.root.position.z - P.pos.z) < 13).slice(0, 10);
   for (const L of LOOT) if (L.lbl && near.indexOf(L) < 0) { L.lbl.remove(); L.lbl = null; }
+  const pl = [];
   for (const L of near) {
     _lv.copy(L.root.position); _lv.y += 0.75; _lv.project(camera);
     if (_lv.z > 1) { if (L.lbl) L.lbl.style.display = 'none'; continue; }
-    if (!L.lbl) { const d = document.createElement('div'); d.className = 'll r' + L.it.r; d.innerHTML = esc(L.it.n) + (better(L.it) ? ' <i>▲</i>' : ''); box.appendChild(d); L.lbl = d; }
-    L.lbl.style.display = ''; L.lbl.style.transform = 'translate(' + (((_lv.x * 0.5 + 0.5) * w) | 0) + 'px,' + (((-_lv.y * 0.5 + 0.5) * h) | 0) + 'px) translate(-50%,-100%)';
+    if (!L.lbl) { const d = document.createElement('div'); d.className = 'll r' + L.it.r; d.innerHTML = esc(L.it.n) + (better(L.it) ? ' <i>▲</i>' : ''); box.appendChild(d); L.lbl = d; L.lw = 0; }
+    L.lbl.style.display = '';
+    if (!L.lw) L.lw = L.lbl.offsetWidth || 90;
+    pl.push({ L, x: (_lv.x * 0.5 + 0.5) * w, y: (-_lv.y * 0.5 + 0.5) * h });
     k++;
+  }
+  // xếp nhãn không đè nhau: nhãn ở gần (thấp hơn trên màn) giữ chỗ, nhãn sau đẩy lên trên
+  pl.sort((a, b) => b.y - a.y);
+  const LH = 21, done = [];
+  for (const q of pl) {
+    let y = q.y;
+    for (let t = 0; t < 8; t++) {
+      const hit = done.find((o) => Math.abs(o.x - q.x) < (o.L.lw + q.L.lw) / 2 + 4 && Math.abs(o.y - y) < LH);
+      if (!hit) break; y = hit.y - LH;
+    }
+    q.y = y; done.push(q);
+    q.L.lbl.style.transform = 'translate(' + (q.x | 0) + 'px,' + (y | 0) + 'px) translate(-50%,-100%)';
   }
 }
 function collectAll() { for (const L of LOOT.slice()) pickLoot(L); }
@@ -2154,7 +2169,7 @@ function drawDetail() {
   if (it.s === 'vk') { const Wd = D.WEAP[it.b]; h += '<div class="cl">' + D.CLS[Wd.cls].name + ' · ' + Wd.name + ' · Tuyệt kỹ ' + D.CLS[Wd.cls].skill + '</div><p class="tp">' + Wd.tip + '</p>'; }
   h += '<div class="mv">' + mainText(it) + '</div><ul class="af">' + Object.keys(it.a).map((k) => '<li>' + affText(k, it.a[k]) + '</li>').join('') + '</ul>';
   if (it.l) h += '<div class="lg"><b>' + D.LEG[it.l].name + '</b><span>' + D.LEG[it.l].tip + '</span></div>';
-  if (!eq) { const d = power(it) - power(cur); h += '<div class="cmp ' + (d >= 0 ? 'up' : 'dn') + '">' + (cur ? 'So với ' + esc(cur.n) + ': ' + (d >= 0 ? '+' : '') + d + ' sức mạnh' : 'Ô ' + slot + ' đang trống') + '</div>'; }
+  if (!eq) { const d = power(it) - power(cur); h += '<div class="cmp ' + (d >= 0 ? 'cu' : 'cd') + '">' + (cur ? 'So với ' + esc(cur.n) + ': ' + (d >= 0 ? '+' : '') + d + ' sức mạnh' : 'Ô ' + slot + ' đang trống') + '</div>'; }
   else h += '<div class="cmp eq">Đang mặc · sức mạnh ' + power(it) + '</div>';
   const maxed = it.p >= D.UP_MAX, cost = D.upCost(it), sv = D.salvage(it);
   h += '<div class="acts">' +
