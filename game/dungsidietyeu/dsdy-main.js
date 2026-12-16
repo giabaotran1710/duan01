@@ -2266,9 +2266,9 @@ function drawBag() {
       (it ? itemIco(it, 26) + (it.p ? '<em>+' + it.p + '</em>' : '') : ico(SLOT_ICO[s.id], 24)) + '<small>' + s.name + '</small></button>';
   }).join('');
   const legs = Object.keys(P.leg || {});
-  $('bgStats').innerHTML = statRows().map((r) => '<div>' + ico(r[0], 14) + '<span>' + r[1] + '</span><b>' + r[2] + '</b></div>').join('') +
+  $('bgStats').innerHTML = tnBox() + statRows().map((r) => '<div>' + ico(r[0], 14) + '<span>' + r[1] + '</span><b>' + r[2] + '</b></div>').join('') +
     '<div>' + ico(WEAP_ICO[P.wk], 14) + '<span>Tuyệt kỹ</span><b>' + D.CLS[P.cls].skill + '</b></div>' +
-    legs.map((k) => '<div class="lg"><span>' + D.LEG[k].name + '</span><small>' + D.LEG[k].tip + '</small></div>').join('') + tnBox();
+    legs.map((k) => '<div class="lg"><span>' + D.LEG[k].name + '</span><small>' + D.LEG[k].tip + '</small></div>').join('');
   // bộ lọc và lưới đồ
   $('bgFlt').innerHTML = [['all', 'Tất cả'], ['vk', 'Vũ khí'], ['giap', 'Giáp']].map((f) => '<button data-f="' + f[0] + '" class="' + (BG.flt === f[0] ? 'on' : '') + '" data-no-scene>' + f[1] + '</button>').join('');
   const shown = list.filter((it) => BG.flt === 'all' || (BG.flt === 'vk' ? it.s === 'vk' : it.s !== 'vk')).sort((a, b) => b.r - a.r || power(b) - power(a));
@@ -2335,7 +2335,7 @@ function goMenu(first) {
   $('mPlaySub').textContent = 'Chương ' + n.ch + ' · Ải ' + n.st;
   $('mTower').classList.toggle('lock', !towerOpen());
   $('mTowerSub').textContent = towerOpen() ? (S.tower ? 'Kỷ lục tầng ' + S.tower : 'Tầng 1') : 'Qua ải 3 để mở';
-  $('mLv').textContent = 'Cấp ' + S.lv;
+  $('mLv').textContent = 'Cấp ' + S.lv + (S.pt ? ' · ' + S.pt + ' điểm' : '');
   $('mGem').textContent = S.gems;
   show('menu', true); A.mode('menu');
 }

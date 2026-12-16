@@ -86,7 +86,7 @@ const late = () => Date.now() - T0 > HAN;
     await step('tiềm năng', async () => { await page.click('#mBag'); await sleep(600); await shot('tiem-nang'); await page.click('#bgX'); await sleep(300); });
     await step('Tháp Yêu', async () => {
       await ev(async () => { await window.__dsdy.tower(5); window.__dsdy.god(true); }, null, 120000);
-      await sleep(4500); const st = await ev(() => window.__dsdy.state()); log('tháp', JSON.stringify(st));
+      let st = {}; for (let k = 0; k < 30; k++) { await sleep(1000); st = await ev(() => window.__dsdy.state()); if (st.phase === 'boss') break; } log('tháp', JSON.stringify(st));
       if (st.phase !== 'boss') throw new Error('tầng 5 của Tháp Yêu không vào trận trùm');
       await ev(() => { window.__dsdy.hunt(); window.__dsdy.attack(); }); await sleep(800); await shot('thap-yeu-tang-5');
     });
