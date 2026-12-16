@@ -82,12 +82,20 @@ const late = () => Date.now() - T0 > HAN;
     for (const [btn, scr, close] of [['mChap', 'chuong', 'chX'], ['mBag', 'tui-do', 'bgX'], ['mHelp', 'huong-dan', 'hpX']]) {
       await step('màn ' + scr, async () => { await page.click('#' + btn); await sleep(600); await shot(scr); await page.click('#' + close); await sleep(300); });
     }
+    await step('màn chọn ải', async () => { await ev(() => { window.__dsdy.unlockStages(1, 4); window.__dsdy.setLv(9); window.__dsdy.menu(); }); await sleep(300); await shot('menu-thap-yeu'); await page.click('#mChap'); await sleep(400); await page.click('.chap'); await sleep(500); await shot('chon-ai'); await page.click('#chX'); await sleep(300); });
+    await step('tiềm năng', async () => { await page.click('#mBag'); await sleep(600); await shot('tiem-nang'); await page.click('#bgX'); await sleep(300); });
+    await step('Tháp Yêu', async () => {
+      await ev(async () => { await window.__dsdy.tower(5); window.__dsdy.god(true); }, null, 120000);
+      let st = {}; for (let k = 0; k < 30; k++) { await sleep(1000); st = await ev(() => window.__dsdy.state()); if (st.phase === 'boss') break; } log('tháp', JSON.stringify(st));
+      if (st.phase !== 'boss') throw new Error('tầng 5 của Tháp Yêu không vào trận trùm');
+      await ev(() => { window.__dsdy.hunt(); window.__dsdy.attack(); }); await sleep(800); await shot('thap-yeu-tang-5');
+    });
     for (const ch of chs) {
       let fps = 0;
       // mỗi chương một lối đánh: chương 1 kiếm, chương 3 cung, chương 4 trượng lửa; mặc đủ bộ đồ để thấy nhân vật đổi theo trang bị
       const wk = { 1: 'kiem', 2: 'riu', 3: 'cung', 4: 'hoa', 5: 'sam' }[ch] || 'kiem';
       await step('vào chương ' + ch, async () => {
-        const st = await ev(async (a) => { await window.__dsdy.start(a.c); window.__dsdy.dressAll(a.c === 1 ? 4 : 3); window.__dsdy.wear(a.w, a.c === 1 ? 4 : 3); return window.__dsdy.state(); }, { c: ch, w: wk }, 120000);
+        const st = await ev(async (a) => { await window.__dsdy.start(a.c, a.c === 1 ? 1 : 6); window.__dsdy.dressAll(a.c === 1 ? 4 : 3); window.__dsdy.wear(a.w, a.c === 1 ? 4 : 3); return window.__dsdy.state(); }, { c: ch, w: wk }, 120000);
         log('trạng thái', JSON.stringify(st));
         await sleep(2000);
         fps = await ev(() => new Promise((res) => { let n = 0; const t0 = performance.now(); (function f() { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(n / ((performance.now() - t0) / 1000)); })(); }), null, 30000);
