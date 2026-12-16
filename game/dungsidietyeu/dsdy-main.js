@@ -593,7 +593,7 @@ function makeEnemy(type, el, boss) {
 }
 
 /* ================= người chơi ================= */
-const P = { pos: null, vel: null, yaw: 0, hp: 100, max: 100, sp: 0, el: 'kim', st: 'idle', t: 0, combo: 0, queued: false, iT: 0, shield: 0, swords: 0, walk: 0, rollDir: 0, dead: false, hitList: null, swapT: 0, lastHit: 0 };
+const P = { pos: null, vel: null, yaw: 0, hp: 100, max: 100, sp: 0, el: 'kim', st: 'idle', t: 0, combo: 0, queued: false, iT: 0, shield: 0, swords: 0, walk: 0, rollDir: 0, dead: false, hitList: null, swapT: 0, lastHit: 0, god: false };
 let HERO;
 function heroStats() { P.max = 100 + S.up.hp * 20; P.atk = 12 * (1 + S.up.atk * 0.12); P.spMul = 1 + S.up.sp * 0.15; }
 function setElement(el, quiet) {
@@ -1008,7 +1008,7 @@ function updFx(dt) {
 
 /* ================= người chơi trúng đòn ================= */
 function hurtPlayer(dmg, e, yaw, kb) {
-  if (P.dead || P.iT > 0 || G.phase === 'won') return false;
+  if (P.dead || P.god || P.iT > 0 || G.phase === 'won') return false;
   const diff = D.DIFF[S.diff];
   let d = dmg * diff.dmg;
   if (e) { if (D.EL[e.el].khac === P.el) d *= 1.5; else if (D.EL[P.el].khac === e.el) d *= 0.75; }
@@ -1176,7 +1176,7 @@ async function startChapter(ch) {
   ['menu', 'sChap', 'sShrine', 'sRes', 'sPause', 'sHelp', 'sSet'].forEach((id) => show(id, false));
   show('load', true); setLoad(0.3, 'Đang dựng ' + D.CH[ch - 1].name);
   await new Promise((r) => setTimeout(r, 30));
-  clearActors();
+  clearActors(); G.boss = null; show('boss', false);
   buildWorld(ch);
   S.last = ch; save();
   heroStats();
@@ -1551,7 +1551,7 @@ window.__dsdy = {
     const dx = a.x - P.pos.x, dz = a.z - P.pos.z, d = Math.hypot(dx, dz) || 1; P.pos.x = a.x - dx / d * (a.r * 0.45); P.pos.z = a.z - dz / d * (a.r * 0.45); P.pos.y = hgt(P.pos.x, P.pos.z);
     P.yaw = cam.yaw = Math.atan2(dx, dz); HERO.root.position.copy(P.pos); if (i === 2) startBoss(i); else startArena(i); },
   killAll: () => { for (const e of ENS.slice()) if (e.st !== 'dead' && e.st !== 'spawn') { e.hp = 1; hurtEnemy(e, 9999, { raw: true, kb: 0 }); } },
-  god: (v) => { P.iT = v ? 1e9 : 0; },
+  god: (v) => { P.god = !!v; P.iT = 0; },
   unlockAll: () => { S.unl = 5; for (let c = 1; c <= 4; c++) S.done[c] = 1; save(); },
   look: (yaw) => { cam.yaw = yaw; },
   hunt: () => { const e = nearestEnemy(P.pos.x, P.pos.z, 99); if (!e) return -1; cam.yaw = Math.atan2(e.pos.x - P.pos.x, e.pos.z - P.pos.z); return Math.hypot(e.pos.x - P.pos.x, e.pos.z - P.pos.z) - e.rad; },
