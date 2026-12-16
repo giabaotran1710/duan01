@@ -1,5 +1,6 @@
 // Kiểm tra Dũng sĩ diệt yêu trong trình duyệt thật (Chromium của Playwright, vẽ bằng SwiftShader nên chạy nhánh WebGL2):
-// mở game ở màn điện thoại xoay ngang, vào một chương, đi đường, đánh ở đấu trường, gặp trùm, chụp ảnh từng cảnh.
+// mở game ở màn điện thoại xoay ngang, vào một chương với một loại vũ khí (cận chiến, tầm xa, ma pháp), đi đường, đánh ở đấu trường,
+// cho rơi đồ, mở túi đồ, gặp trùm, chụp ảnh từng cảnh.
 // Máy CI không có GPU nên mỗi khung hình rất chậm: mọi bước đều có hạn giờ, cả lượt chạy dừng sau HAN_PHUT phút.
 //
 // Chạy:  node tool/dsdy-check.js            (ảnh lưu ở tool-out/dsdy/)
@@ -78,13 +79,15 @@ const late = () => Date.now() - T0 > HAN;
   });
   if (ready) {
     await sleep(1500); await shot('menu');
-    for (const [btn, scr, close] of [['mChap', 'chuong', 'chX'], ['mShrine', 'mieu', 'shX'], ['mHelp', 'huong-dan', 'hpX']]) {
+    for (const [btn, scr, close] of [['mChap', 'chuong', 'chX'], ['mBag', 'tui-do', 'bgX'], ['mHelp', 'huong-dan', 'hpX']]) {
       await step('màn ' + scr, async () => { await page.click('#' + btn); await sleep(600); await shot(scr); await page.click('#' + close); await sleep(300); });
     }
     for (const ch of chs) {
       let fps = 0;
+      // mỗi chương một lối đánh: chương 1 kiếm, chương 3 cung, chương 4 trượng lửa; mặc đủ bộ đồ để thấy nhân vật đổi theo trang bị
+      const wk = { 1: 'kiem', 2: 'riu', 3: 'cung', 4: 'hoa', 5: 'sam' }[ch] || 'kiem';
       await step('vào chương ' + ch, async () => {
-        const st = await ev(async (c) => { await window.__dsdy.start(c); return window.__dsdy.state(); }, ch, 120000);
+        const st = await ev(async (a) => { await window.__dsdy.start(a.c); window.__dsdy.dressAll(a.c === 1 ? 4 : 3); window.__dsdy.wear(a.w, a.c === 1 ? 4 : 3); return window.__dsdy.state(); }, { c: ch, w: wk }, 120000);
         log('trạng thái', JSON.stringify(st));
         await sleep(2000);
         fps = await ev(() => new Promise((res) => { let n = 0; const t0 = performance.now(); (function f() { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(n / ((performance.now() - t0) / 1000)); })(); }), null, 30000);
@@ -105,6 +108,15 @@ const late = () => Date.now() - T0 > HAN;
         await ev(() => { window.__dsdy.hunt(); window.__dsdy.attack(); });
         await sleep(400); await shot('ch' + ch + '-dau-truong');
         await ev(() => window.__dsdy.skill()); await sleep(600); await shot('ch' + ch + '-tuyet-ky');
+      });
+      await step('đồ rơi', async () => {
+        await ev(() => { window.__dsdy.killAll(); window.__dsdy.drop({ r: 4 }); window.__dsdy.drop({ r: 3 }); window.__dsdy.drop({ r: 2 }); window.__dsdy.move(null); });
+        await sleep(1800); await shot('ch' + ch + '-do-roi');
+      });
+      if (ch === chs[0]) await step('túi đồ', async () => {
+        await ev(() => { window.__dsdy.collect(); window.__dsdy.bag(true); });
+        await sleep(700); await shot('tui-do-trong-game');
+        await ev(() => window.__dsdy.bag(false)); await sleep(300);
       });
       let boss = false;
       await step('trùm', async () => {
