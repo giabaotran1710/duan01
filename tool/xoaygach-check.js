@@ -34,6 +34,7 @@ function serve() {
 
 // chạm từng ô (bằng ngón tay giả lập) cho tới khi khớp lời giải
 async function solve(page) {
+  const rep = {};
   for (let guard = 0; guard < 2000; guard++) {
     const p = await page.evaluate(() => {
       const B = window.__xg.B; if (!B || window.__xg.st !== 'play') return null;
@@ -45,6 +46,11 @@ async function solve(page) {
       return { done: 1 };
     });
     if (!p || p.done) return;
+    const k = p.x + ',' + p.y; rep[k] = (rep[k] || 0) + 1;
+    if (rep[k] === 8) console.log('  kẹt ở', JSON.stringify(await page.evaluate(([x, y]) => { const B = window.__xg.B, el = document.elementFromPoint(x, y), cv = document.querySelector('canvas#cv') || el, r = (document.getElementById('cv') || el).getBoundingClientRect();
+      let i = -1; for (let j = 0; j < B.R * B.C; j++) { const q = window.__xg.cellXY(j); if (q.x === x && q.y === y) i = j; }
+      return { x, y, i, cur: B.cur[i], sol: B.sol[i], heavy: B.heavy[i], link: B.link[i], rev: B.rev[i], el: el && (el.tagName + '#' + el.id + '.' + el.className), cv: [r.left, r.top, r.width, r.height].map(Math.round), vh: innerHeight, vw: innerWidth };
+    }, [p.x, p.y])));
     await page.touchscreen.tap(p.x, p.y);
   }
 }
