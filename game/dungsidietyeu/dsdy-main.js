@@ -2299,7 +2299,7 @@ function drawDetail() {
   const box = $('bgDet'), it = BG.sel != null ? itemById(BG.sel) : null;
   if (!it) { box.innerHTML = '<p class="empty">Chọn một món để xem.</p>'; return; }
   const R = D.RAR[it.r], eq = isEq(it), cur = eqItem(it.s), slot = D.SLOTS.find((s) => s.id === it.s).name;
-  let h = '<div class="dh r' + it.r + '">' + itemIco(it, 34) + '<div><b style="color:' + R.col + '">' + esc(it.n) + (it.p ? ' +' + it.p : '') + '</b><small>' + slot + ' · ' + R.name + ' · Cấp đồ ' + it.lv + '</small></div></div>';
+  let h = '<div class="dh r' + it.r + '">' + itemIco(it, 34) + '<div><b>' + esc(it.n) + (it.p ? ' +' + it.p : '') + '</b><small>' + slot + ' · ' + R.name + ' · Cấp đồ ' + it.lv + '</small></div></div>';
   if (it.s === 'vk') { const Wd = D.WEAP[it.b]; h += '<div class="cl">' + D.CLS[Wd.cls].name + ' · ' + Wd.name + ' · Tuyệt kỹ ' + D.CLS[Wd.cls].skill + '</div><p class="tp">' + Wd.tip + '</p>'; }
   h += '<div class="mv">' + mainText(it) + '</div><ul class="af">' + Object.keys(it.a).map((k) => '<li>' + affText(k, it.a[k]) + '</li>').join('') + '</ul>';
   if (it.l) h += '<div class="lg"><b>' + D.LEG[it.l].name + '</b><span>' + D.LEG[it.l].tip + '</span></div>';
@@ -2340,28 +2340,32 @@ function goMenu(first) {
   show('menu', true); A.mode('menu');
 }
 function openChap() {
-  const box = $('chaps'); box.className = 'chaps';
+  const box = $('chaps'); box.className = 'route';
   $('chT').textContent = 'Chọn chương';
   box.innerHTML = D.CH.map((c) => {
-    const lock = c.id > S.unl, st = stageOf(c.id);
-    return '<button class="chap' + (lock ? ' lock' : '') + '" data-ch="' + c.id + '" style="background:linear-gradient(170deg,' + c.sky[0] + ',' + c.sky[2] + ' 70%);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)" data-no-scene>' +
-      '<span class="elx" style="color:' + c.tint.glow + '">' + gi('demon', { size: 22 }) + '</span><span class="n">Chương ' + c.id + '</span><span class="nm">' + c.name + '</span>' +
-      '<span class="lv">Quái cấp ' + D.ml(c.id, 1) + ' đến ' + D.ml(c.id, D.STAGES) + '</span><span class="pg"><i style="width:' + st * 10 + '%"></i></span>' +
-      '<span class="badge">' + (lock ? gi('lock', { size: 13 }) + 'Chưa mở' : st >= D.STAGES ? gi('check', { size: 13 }) + 'Đã hạ chân thân' : gi('flag', { size: 13 }) + 'Ải ' + st + '/' + D.STAGES) + '</span></button>';
+    const lock = c.id > S.unl, st = stageOf(c.id), done = st >= D.STAGES, cur = !lock && !done;
+    return '<button class="chap node' + (lock ? ' lock' : '') + (done ? ' done' : '') + (cur ? ' cur' : '') + '" data-ch="' + c.id + '" data-no-scene>' +
+      '<span class="orb" style="--a:' + c.sky[0] + ';--b:' + c.sky[2] + '">' + (lock ? gi('lock', { size: 22 }) : c.id) + '</span>' +
+      '<span class="nm">' + c.name + '</span><span class="lv">Quái cấp ' + D.ml(c.id, 1) + ' đến ' + D.ml(c.id, D.STAGES) + '</span>' +
+      '<span class="pg">' + (lock ? 'Chưa mở' : done ? 'Đã hạ chân thân' : 'Ải ' + st + '/' + D.STAGES) + '</span></button>';
   }).join('');
+  let k = 1; while (k <= 5 && stageOf(k) >= D.STAGES) k++;
+  box.style.setProperty('--d', (k > 5 ? 1 : Math.min(1, (k - 1 + stageOf(k) / D.STAGES) / 4)).toFixed(3));
   box.querySelectorAll('.chap').forEach((b) => b.onclick = () => { const ch = +b.dataset.ch; A.play('ui'); if (ch > S.unl) { toast('Qua ải ' + D.STAGES + ' của chương ' + (ch - 1) + ' để mở chương này'); return; } openStages(ch); });
   show('sChap', true);
 }
 function openStages(ch) {
   const box = $('chaps'), C = D.CH[ch - 1], cur = stageOf(ch);
-  box.className = 'stgs';
+  box.className = 'route ai10';
+  box.style.setProperty('--d', (Math.min(cur, D.STAGES - 1) / (D.STAGES - 1)).toFixed(3));
   $('chT').textContent = 'Chương ' + ch + ': ' + C.name;
   let h = '';
   for (let st = 1; st <= D.STAGES; st++) {
-    const lock = !canStage(ch, st), done = st <= cur, bt = S.best[ch + '-' + st];
-    h += '<button class="stg' + (lock ? ' lock' : '') + (done ? ' done' : '') + (st === D.STAGES ? ' fin' : '') + (st === cur + 1 ? ' cur' : '') + '" data-st="' + st + '" data-no-scene>' +
-      '<span class="n">Ải ' + st + '</span><span class="lv">Quái cấp ' + D.ml(ch, st) + '</span>' +
-      '<span class="bd">' + (lock ? gi('lock', { size: 13 }) : done ? gi('check', { size: 13 }) + (bt ? fmtS(bt) : '') : st === D.STAGES ? gi('crown', { size: 13 }) + 'Chân thân' : gi('demon', { size: 13 }) + 'Phân thân') + '</span></button>';
+    const lock = !canStage(ch, st), done = st <= cur, bt = S.best[ch + '-' + st], fin = st === D.STAGES;
+    h += '<button class="stg node' + (lock ? ' lock' : '') + (done ? ' done' : '') + (fin ? ' fin' : '') + (st === cur + 1 ? ' cur' : '') + '" data-st="' + st + '" aria-label="Ải ' + st + '" data-no-scene>' +
+      '<span class="orb">' + (fin ? gi('crown', { size: 22 }) : st) + '</span>' +
+      (fin ? '<span class="nm">Chân thân</span>' : '') + '<span class="lv">Quái cấp ' + D.ml(ch, st) + '</span>' +
+      '<span class="pg">' + (lock ? '' : done ? (bt ? fmtS(bt) : 'Đã qua') : 'Tiếp theo') + '</span></button>';
   }
   box.innerHTML = h + '<button class="stgback" id="stBack" data-no-scene>' + gi('map', { size: 16 }) + 'Về danh sách chương</button>';
   box.querySelectorAll('.stg').forEach((b) => b.onclick = () => { const st = +b.dataset.st; A.play('ui'); if (!canStage(ch, st)) { toast('Qua ải ' + (st - 1) + ' để mở ải này'); return; } show('sChap', false); play(ch, st); });
