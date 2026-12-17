@@ -63,7 +63,7 @@ async function solve(page) {
   let bad = 0;
   for (const sz of SIZES) {
     const ctx = await browser.newContext({ viewport: { width: sz.w, height: sz.h }, isMobile: !sz.desk, hasTouch: true, deviceScaleFactor: 1 });
-    await ctx.addInitScript(() => { try { localStorage.setItem('player_name', 'kiemtra01'); localStorage.setItem('lb_name_asked', '1'); localStorage.setItem('xoaygach_v1', JSON.stringify({ snd: 0 })); } catch (e) {} });
+    await ctx.addInitScript(() => { try { localStorage.setItem('player_name', 'kiemtra01'); localStorage.setItem('lb_name_asked', '1'); localStorage.setItem('lb_name_claimed', 'kiemtra01'); localStorage.setItem('xoaygach_v1', JSON.stringify({ snd: 0 })); } catch (e) {} });
     const page = await ctx.newPage();
     const errs = new Set();
     page.on('pageerror', e => errs.add(String(e.message).slice(0, 160)));
