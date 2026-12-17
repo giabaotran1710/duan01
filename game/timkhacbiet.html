@@ -48,6 +48,9 @@
   .ib { width: 42px; height: 42px; border-radius: 12px; background: var(--card); border: 1.5px solid var(--line); font-size: 19px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; position: relative; flex: none; }
   .ib:active { transform: scale(.92); }
   .ib:disabled { opacity: .38; }
+  .ib[aria-pressed="true"] { background: rgba(255,180,84,.2); border-color: var(--accent2); }
+  /* số lượt gợi ý còn lại */
+  .ib .badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--accent2); color: #2a1305; font: 800 11px/18px sans-serif; text-align: center; pointer-events: none; }
 
   /* ---------- Menu ---------- */
   .home { position: absolute; z-index: 3; top: calc(var(--sat) + 10px); left: calc(var(--sal) + 12px); text-decoration: none; color: var(--ink); font-size: 22px; }
@@ -64,9 +67,14 @@
   .card h3 { font-size: 13px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--accent2); margin-bottom: 10px; }
   .lives3 { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 30px; color: var(--bad); letter-spacing: 4px; text-shadow: 0 0 18px rgba(255,77,109,.4); }
   .note { color: var(--dim); font-size: 13.5px; line-height: 1.5; text-align: center; margin-top: 10px; }
-  .stats { display: flex; justify-content: space-around; text-align: center; gap: 6px; }
-  .stats b { display: block; font-size: 22px; color: var(--ink); }
-  .stats span { font-size: 12px; color: var(--dim); }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); text-align: center; gap: 6px; }
+  .stats b { display: block; font-size: 21px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .stats span { display: block; font-size: 11.5px; line-height: 1.3; color: var(--dim); }
+  .stats .sao b { color: var(--t1); }
+  /* nút thử thách hôm nay: hai dòng (tên nút + tình trạng hôm nay) */
+  .btn.day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding-top: 6px; padding-bottom: 6px; }
+  .btn.day small { font-size: 12.5px; font-weight: 700; color: var(--dim); letter-spacing: 0; }
+  .btn.day small.ok { color: var(--ok); }
   .stack { display: flex; flex-direction: column; gap: 10px; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .how { color: var(--dim); font-size: 15px; line-height: 1.55; text-align: center; }
@@ -87,6 +95,10 @@
   #sFound { color: var(--ok); }
   #tbar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); margin: 8px 2px 8px; flex: none; overflow: hidden; }
   #tfill { display: block; height: 100%; width: 100%; background: var(--ok); border-radius: 3px; transition: background .3s; transform-origin: left; }
+  /* nhanh tay: thanh thời gian loé xanh */
+  #tbar.bonus { animation: tflash .8s ease-out; }
+  #tbar.bonus #tfill { background: var(--ok) !important; }
+  #sTime.bonus { color: var(--ok) !important; }
   #stage { flex: 1; min-height: 0; position: relative; }
   #loading { position: absolute; inset: 0; z-index: 4; display: none; align-items: center; justify-content: center; gap: 12px; font-weight: 700; color: var(--dim); }
   #loading.on { display: flex; }
@@ -95,6 +107,15 @@
   #pair { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
   .pic { position: relative; border-radius: 10px; background: #111; box-shadow: 0 0 0 4px #fff3e3, 0 10px 28px rgba(0,0,0,.55); overflow: hidden; cursor: crosshair; flex: none; touch-action: manipulation; }
   .pic canvas { display: block; width: 100%; height: 100%; }
+  /* lớp phóng to: canvas + vòng khoanh + dấu ✕ cùng phóng/kéo như nhau ở cả hai ảnh; nhãn A/B nằm ngoài nên đứng yên */
+  .zl { position: absolute; inset: 0; transform-origin: 0 0; }
+  #pair.zoom .pic { touch-action: none; cursor: grab; }
+  #pair.zoom .pic.drag { cursor: grabbing; }
+  #pair.anim .zl { transition: transform .22s ease-out; }
+  /* vòng gợi ý: mềm, nhấp nháy nhẹ */
+  .hint { transform-box: fill-box; transform-origin: center; animation: hintp .9s ease-in-out infinite alternate; }
+  .hint .f { fill: rgba(255,210,63,.17); }
+  .hint .s { fill: none; stroke: #ffd23f; stroke-dasharray: 7 6; }
   .pic .tag { position: absolute; left: 6px; top: 6px; width: 22px; height: 22px; border-radius: 11px; background: rgba(0,0,0,.55); color: #fff; font: 800 12px/22px sans-serif; text-align: center; pointer-events: none; }
   /* vòng khoanh vẽ tay: nét bút mỏng, hơi méo, đầu và cuối nét không khít nhau */
   .rings { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
@@ -111,6 +132,10 @@
   #ovIcon { font-size: 54px; line-height: 1; } #ovTitle { font-size: 26px; font-weight: 900; margin: 8px 0 4px; }
   #ovBody { color: var(--dim); font-size: 15px; line-height: 1.55; margin-bottom: 14px; } #ovBody b { color: var(--ink); }
   #ovBtns { display: flex; flex-direction: column; gap: 10px; }
+  .stars { display: flex; justify-content: center; gap: 8px; font-size: 40px; line-height: 1; margin: 0 0 10px; }
+  .stars span { color: rgba(255,255,255,.15); }
+  .stars span.on { color: var(--t1); text-shadow: 0 0 16px rgba(255,210,63,.55); animation: starpop .45s cubic-bezier(.3,1.6,.5,1) backwards; }
+  #ovBody small { display: block; font-size: 12.5px; line-height: 1.4; margin-top: 8px; opacity: .85; }
   .score { font-size: 46px; font-weight: 900; color: var(--accent2); line-height: 1; margin: 2px 0 8px; text-shadow: 0 0 18px rgba(255,180,84,.45); }
 
   footer { position: fixed; bottom: calc(var(--sab) + 3px); left: calc(var(--sal) + 10px); z-index: 2; font-size: 10px; color: #aaa; opacity: .7; font-family: Tahoma, sans-serif; pointer-events: none; }
@@ -122,9 +147,15 @@
   @keyframes rise2 { from { transform: translateY(14px) scale(.97); opacity: 0; } }
   @keyframes shake { 20%,60% { transform: translateX(-5px); } 40%,80% { transform: translateX(5px); } }
   @keyframes blink { 50% { opacity: .45; } }
-  @media (max-width: 520px) { .stat { padding: 0 9px; font-size: 15px; height: 38px; } .ib { width: 38px; height: 38px; } #ttl { flex-basis: calc(100% - 100px); } }
-  @media (max-height: 460px) { #hud { gap: 6px; } .stat, .ib { height: 34px; } .ib { width: 34px; } #tbar { margin: 5px 2px; } #ovCard { padding: 12px; } #ovIcon { font-size: 32px; } #ovTitle { font-size: 20px; } #ovBody { margin-bottom: 8px; font-size: 13px; } }
-  @media (prefers-reduced-motion: reduce) { .hand, .xmark, #ovCard { animation-duration: .01s !important; } #sTime.low { animation: none; } }
+  @keyframes hintp { from { opacity: .5; transform: scale(.94); } to { opacity: 1; transform: scale(1.04); } }
+  @keyframes tflash { from { box-shadow: 0 0 0 0 rgba(55,214,122,.9); } to { box-shadow: 0 0 0 7px rgba(55,214,122,0); } }
+  @keyframes starpop { from { transform: scale(0) rotate(-40deg); opacity: 0; } }
+  @media (max-width: 520px) { .stat { padding: 0 9px; font-size: 15px; height: 38px; } .ib { width: 38px; height: 38px; } #ttl { flex-basis: calc(100% - 196px); } }
+  @media (max-width: 380px) { #ttl b { font-size: 15px; } }
+  @media (max-width: 340px) { .stats { grid-template-columns: 1fr 1fr; row-gap: 10px; } }
+  @media (max-height: 460px) { #hud { gap: 6px; } .stat, .ib { height: 34px; } .ib { width: 34px; } #tbar { margin: 5px 2px; } #ttl { flex-basis: 90px; } #ttl b { font-size: 15px; } .stat { font-size: 15px; padding: 0 9px; }
+    .stars { font-size: 28px; margin-bottom: 6px; } .score { font-size: 34px; margin-bottom: 4px; } #ovBody small { margin-top: 4px; } #ovCard { padding: 12px; } #ovIcon { font-size: 32px; } #ovTitle { font-size: 20px; } #ovBody { margin-bottom: 8px; font-size: 13px; } }
+  @media (prefers-reduced-motion: reduce) { .hand, .xmark, #ovCard { animation-duration: .01s !important; } #sTime.low, .hint, #tbar.bonus, .stars span.on { animation: none; } #pair.anim .zl { transition: none; } }
 </style>
 <link rel="stylesheet" href="../shared/css/footer.css?v=20261027174003">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -148,14 +179,16 @@
     </div>
 
     <button class="btn" id="bPlay">▶ Chơi</button>
+    <button class="btn ghost day" id="bDay"><span><i class="fa-solid fa-calendar-day" aria-hidden="true"></i> Thử thách hôm nay</span><small id="dayInfo">Chưa chơi · Chuỗi 0 ngày</small></button>
 
     <div class="card stats">
-      <div><b id="stBest">0</b><span>kỷ lục (tranh / lượt)</span></div>
+      <div><b id="stBest">0</b><span>kỷ lục (tranh/lượt)</span></div>
       <div><b id="stSolved">0</b><span>tranh đã giải</span></div>
       <div><b id="stRuns">0</b><span>lượt đã chơi</span></div>
+      <div class="sao"><b id="stSao">0</b><span>★ sao đã nhận</span></div>
     </div>
 
-    <div class="card how">Mỗi tranh có <b>8 điểm khác biệt</b> và bạn có <b>3 phút</b> để tìm ra chúng.</div>
+    <div class="card how">Mỗi tranh có <b>8 điểm khác biệt</b> và bạn có <b>3 phút</b> để tìm ra chúng. Bí thì bấm <b>kính lúp</b> để được gợi ý; mỗi ngày còn có một <b>thử thách 3 tranh</b> mới.</div>
   </div>
 </section>
 
@@ -167,6 +200,10 @@
       <button class="ib" id="bPause" aria-label="Tạm dừng"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
     </div>
     <div id="ttl"><b id="tN">Bức tranh số 1</b></div>
+    <div class="ctl">
+      <button class="ib" id="bHint" aria-label="Gợi ý" title="Gợi ý"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span class="badge" id="hintN">2</span></button>
+      <button class="ib" id="bZoom" aria-label="Phóng to" title="Phóng to" aria-pressed="false"><i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i></button>
+    </div>
     <div class="stat" id="sLives" title="Mạng còn lại"></div>
     <div class="stat" id="sTime" title="Thời gian còn lại">0:00</div>
     <div class="stat" id="sFound">Đã tìm thấy 0/0</div>
@@ -175,8 +212,8 @@
   <div id="stage">
     <div id="loading">Đang tải ảnh…</div>
     <div id="pair">
-      <div class="pic" id="picA"><canvas id="cA"></canvas><svg class="rings" viewBox="0 0 800 600" preserveAspectRatio="none" aria-hidden="true"></svg><span class="tag">A</span></div>
-      <div class="pic" id="picB"><canvas id="cB"></canvas><svg class="rings" viewBox="0 0 800 600" preserveAspectRatio="none" aria-hidden="true"></svg><span class="tag">B</span></div>
+      <div class="pic" id="picA"><div class="zl"><canvas id="cA"></canvas><svg class="rings" viewBox="0 0 800 600" preserveAspectRatio="none" aria-hidden="true"></svg></div><span class="tag">A</span></div>
+      <div class="pic" id="picB"><div class="zl"><canvas id="cB"></canvas><svg class="rings" viewBox="0 0 800 600" preserveAspectRatio="none" aria-hidden="true"></svg></div><span class="tag">B</span></div>
     </div>
   </div>
 </section>
@@ -195,12 +232,21 @@
 <script src="timkhacbiet/timkhacbiet-meta.js?v=20261113b"></script>
 <script src="timkhacbiet/timkhacbiet-levels.js?v=20261113b"></script>
 <script src="timkhacbiet/timkhacbiet-photo.js?v=20261113b"></script>
+<script src="../shared/js/fx.js?v=20261112a"></script>
 <script>
 (function () {
   'use strict';
   var TKB = window.TKB, W = TKB.W, H = TKB.H;
   var LIVES = 3, WRONG_COOLDOWN = 350;
+  var HINTS_START = 2, HINTS_MAX = 3, HINT_MS = 3000;   // gợi ý: mỗi lượt có 2, giải tranh không sai được +1, tối đa 3
+  var QUICK_MS = 5000, QUICK_BONUS = 5000;              // nhanh tay: tìm điểm kế tiếp trong 5 giây
+  var ZOOM = 2, TAP_MOVE = 8, TAP_MS = 500;             // phóng to 2 lần; lúc phóng: chạm = nhấc tay khi chưa kéo quá 8 px, dưới 0,5 giây
+  var DAY_PICS = 3, DAY_TIME = 180, DAY_PENALTY = 15000; // thử thách hôm nay: 3 tranh, 3 phút mỗi tranh, mỗi lần bấm sai cộng 15 giây
+  var STAR_NOTE = '<small>★ giải xong · ★ không bấm sai · ★ xong trong nửa thời gian</small>';
   function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function reduced() { return !!(RM && RM.matches); }
 
   /* ---------- lưu trữ ---------- */
   var LS = {
@@ -208,8 +254,33 @@
     set: function (k, v) { try { localStorage.setItem('timkhacbiet:' + k, JSON.stringify(v)); } catch (e) {} }
   };
   var cfg = { muted: !!LS.get('muted', false) };
-  var prog = { best: LS.get('kyluc', 0) | 0, solved: LS.get('dagiai', 0) | 0, runs: LS.get('soluot', 0) | 0 };
-  function saveProg() { LS.set('kyluc', prog.best); LS.set('dagiai', prog.solved); LS.set('soluot', prog.runs); }
+  var prog = { best: LS.get('kyluc', 0) | 0, solved: LS.get('dagiai', 0) | 0, runs: LS.get('soluot', 0) | 0, sao: LS.get('sao', 0) | 0 };
+  function saveProg() { LS.set('kyluc', prog.best); LS.set('dagiai', prog.solved); LS.set('soluot', prog.runs); LS.set('sao', prog.sao); }
+
+  /* ---------- ngày (giờ trên máy) cho thử thách hôm nay ---------- */
+  var clock = { now: function () { return new Date(); } };   // bài kiểm tra có thể thay để giả ngày
+  function dayKey(d) { var m = d.getMonth() + 1, n = d.getDate(); return '' + d.getFullYear() + (m < 10 ? '0' : '') + m + (n < 10 ? '0' : '') + n; }
+  function todayKey() { return dayKey(clock.now()); }
+  function prevKey(k) { return dayKey(new Date(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8) - 1)); }
+  function mulberry32(a) {
+    return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  /* 3 tranh của một ngày: cùng ngày luôn ra cùng 3 chủ đề khác nhau + cùng hạt giống (không bao giờ dùng ảnh chụp) */
+  function dailyPlan(key) {
+    var r = mulberry32((parseInt(key, 10) ^ 0x5eed1234) >>> 0), ids = TKB.THEMES.map(function (t) { return t.id; }), out = [], i, j, t;
+    for (i = ids.length - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
+    for (i = 0; i < DAY_PICS; i++) out.push({ theme: ids[i], seed: Math.floor(r() * 4294967296) >>> 0 });
+    return out;
+  }
+  function dailyPicture(p) {
+    for (var k = 0; k < 5; k++) { try { return TKB.buildPicture(p.theme, (p.seed + k * 104729) >>> 0); } catch (e) {} }
+    return picker.next();
+  }
+  function streakNow() {
+    var c = LS.get('chuoi', null), k = todayKey();
+    if (!c || !c.last) return 0;
+    return c.last === k || c.last === prevKey(k) ? c.n | 0 : 0;   // bỏ qua một ngày là chuỗi về 0
+  }
 
   /* ---------- âm thanh ---------- */
   var AC = window.AudioContext || window.webkitAudioContext, ac = null;
@@ -226,12 +297,16 @@
     bad: function () { tone(180, .25, 'sawtooth', .1, 0, 90); },
     win: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, .22, 'triangle', .15, i * .11); }); },
     lose: function () { [392, 330, 262, 196].forEach(function (f, i) { tone(f, .3, 'triangle', .13, i * .16); }); },
-    tick: function () { tone(1000, .04, 'square', .04); }
+    tick: function () { tone(1000, .04, 'square', .04); },
+    hint: function () { tone(880, .12, 'sine', .1); tone(1320, .2, 'sine', .08, .08); },
+    quick: function () { tone(1175, .1, 'triangle', .12, .1); tone(1568, .16, 'triangle', .1, .17); }
   };
 
   /* ---------- trạng thái ---------- */
-  var S = { run: null, no: 0, lv: null, found: {}, nFound: 0, mistakes: 0, total: 0, rem: 0, running: false, paused: false, last: 0, raf: 0, lastWrong: -1e9, lastTick: -1 };
+  var S = { mode: 'normal', run: null, no: 0, lv: null, found: {}, nFound: 0, mistakes: 0, total: 0, rem: 0, el: 0, running: false, paused: false, last: 0, raf: 0, lastWrong: -1e9, lastTick: -1,
+    streak: 0, lastFind: -1, hint: null, lastHit: null };
   var cA = $('cA'), cB = $('cB'), picA = $('picA'), picB = $('picB');
+  var zl = [picA.querySelector('.zl'), picB.querySelector('.zl')];
   var picker = new TKB.Picker();
 
   function show(id) { ['menu', 'play'].forEach(function (s) { $(s).classList.toggle('on', s === id); }); if (id === 'play') layout(true); }
@@ -240,6 +315,7 @@
   /* Tranh tiếp theo: nếu đã có ảnh chụp (tool/timkhacbiet-photo) thì xen ngẫu nhiên ảnh chụp với tranh vẽ */
   var photoBag = [];
   function nextPicture() {
+    if (S.mode === 'daily') return Promise.resolve(dailyPicture(S.run.day.plan[S.no]));
     var list = window.TKBPhoto ? TKBPhoto.list() : Promise.resolve([]);
     return list.then(function (ns) {
       if (ns.length && Math.random() < .5) {
@@ -252,16 +328,28 @@
 
   /* ---------- menu ---------- */
   function refreshMenu() {
-    $('stBest').textContent = prog.best; $('stSolved').textContent = prog.solved; $('stRuns').textContent = prog.runs;
+    $('stBest').textContent = prog.best; $('stSolved').textContent = prog.solved; $('stRuns').textContent = prog.runs; $('stSao').textContent = prog.sao;
+    var g = LS.get('ngay', null), today = g && g.d === todayKey() ? g : null, el = $('dayInfo');
+    el.textContent = (today ? (today.done ? 'Đã xong · ' + fmt(today.best) : 'Chưa xong') : 'Chưa chơi') + ' · Chuỗi ' + streakNow() + ' ngày';
+    el.classList.toggle('ok', !!(today && today.done));
     var lv = new TKB.Picker().next();
     TKB.renderTo($('hA'), lv, 'A'); TKB.renderTo($('hB'), lv, 'B');
   }
   $('bPlay').onclick = function () { audio(); startRun(); };
+  $('bDay').onclick = function () { audio(); startDaily(); };
 
   /* ---------- một lượt chơi: 3 mạng, tranh siêu khó ngẫu nhiên liên tục ---------- */
   function startRun() {
-    S.run = { lives: LIVES, score: 0 }; S.no = 0;
+    S.mode = 'normal'; S.run = { lives: LIVES, score: 0, hints: HINTS_START, stars: 0 }; S.no = 0;
     prog.runs++; saveProg();
+    closeOv(); show('play'); loadNext();
+  }
+  /* ---------- thử thách hôm nay: 3 tranh cố định theo ngày, 3 mạng cho cả thử thách (qua tranh không hồi mạng), 1 gợi ý ---------- */
+  function startDaily() {
+    var key = todayKey(), g = LS.get('ngay', null);
+    if (!g || g.d !== key) LS.set('ngay', { d: key, best: 0, done: false });
+    S.mode = 'daily'; S.no = 0;
+    S.run = { lives: LIVES, score: 0, hints: 1, stars: 0, day: { key: key, plan: dailyPlan(key), used: 0, mistakes: 0 } };
     closeOv(); show('play'); loadNext();
   }
 
@@ -270,12 +358,16 @@
     for (i = 0; i < LIVES; i++) h += '<span class="' + (i < r.lives ? '' : 'lost') + '">❤</span>';
     el.innerHTML = h; el.title = 'Mạng còn lại: ' + r.lives;
   }
+  function renderSnd() {
+    var b = $('bSnd'), t = cfg.muted ? 'Bật âm thanh' : 'Tắt âm thanh';
+    b.innerHTML = '<i class="fa-solid ' + (cfg.muted ? 'fa-volume-xmark' : 'fa-volume-high') + '" aria-hidden="true"></i>';
+    b.title = t; b.setAttribute('aria-label', t);
+  }
   function renderHud() {
     var lv = S.lv;
-    $('tN').textContent = 'Bức tranh số ' + S.no;
+    $('tN').textContent = S.mode === 'daily' ? 'Thử thách · ' + S.no + '/' + DAY_PICS : 'Bức tranh số ' + S.no;
     $('sFound').textContent = 'Đã tìm thấy ' + S.nFound + '/' + lv.diffs.length;
-    $('bSnd').textContent = cfg.muted ? '🔇' : '🔊';
-    renderHearts(); renderTime();
+    renderSnd(); renderHearts(); renderTime(); renderHintBtn(); renderZoomBtn();
   }
   function renderTime() {
     var f = S.rem / S.total, el = $('sTime');
@@ -285,7 +377,7 @@
     el.classList.toggle('low', S.rem <= 10000 && S.running);
   }
 
-  function clearMarks() { [picA, picB].forEach(function (p) { p.querySelector('.rings').innerHTML = ''; Array.prototype.slice.call(p.querySelectorAll('.xmark')).forEach(function (e) { e.remove(); }); }); }
+  function clearMarks() { endHint(); [picA, picB].forEach(function (p) { p.querySelector('.rings').innerHTML = ''; Array.prototype.slice.call(p.querySelectorAll('.xmark')).forEach(function (e) { e.remove(); }); }); }
   var drawn = { id: null, w: 0 }, loadTok = 0;
   function loadNext() {
     var tok = ++loadTok;
@@ -298,9 +390,9 @@
     });
   }
   function beginPicture(lv) {
-    S.no++; S.lv = lv; S.found = {}; S.nFound = 0; S.mistakes = 0;
-    S.total = lv.time * 1000; S.rem = S.total; S.paused = false; S.running = true; S.last = 0; S.lastTick = -1;
-    clearMarks(); drawn.id = null; layout(true); renderHud(); closeOv();
+    S.no++; S.lv = lv; S.found = {}; S.nFound = 0; S.mistakes = 0; S.el = 0; S.streak = 0; S.lastFind = -1; S.lastHit = null;
+    S.total = (S.mode === 'daily' ? DAY_TIME : lv.time) * 1000; S.rem = S.total; S.paused = false; S.running = true; S.last = 0; S.lastTick = -1;
+    clearMarks(); setZoom(false, true); drawn.id = null; layout(true); renderHud(); closeOv();
     cancelAnimationFrame(S.raf); S.raf = requestAnimationFrame(loop);
   }
 
@@ -312,7 +404,8 @@
     var row = w1 >= w2, w = Math.floor(Math.max(w1, w2) - 8), h = Math.floor(w / a);
     $('pair').style.flexDirection = row ? 'row' : 'column';
     picA.style.width = picB.style.width = w + 'px'; picA.style.height = picB.style.height = h + 'px';
-    var dpr = Math.min(window.devicePixelRatio || 1, 2), px = Math.min(Math.round(w * dpr), 1600);
+    // lúc phóng to vẽ canvas gấp đôi điểm ảnh để ảnh vẫn nét
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), px = Z.on ? Math.min(Math.round(w * dpr * ZOOM), 2048) : Math.min(Math.round(w * dpr), 1600);
     if (force || drawn.w !== px || drawn.id !== S.lv) {
       cA.width = cB.width = px; cA.height = cB.height = Math.round(px / a);
       TKB.renderTo(cA, S.lv, 'A'); TKB.renderTo(cB, S.lv, 'B');
@@ -330,10 +423,56 @@
   function loop(now) {
     if (!S.running || S.paused) return;
     var dt = S.last ? Math.min(now - S.last, 250) : 0;
-    S.last = now; S.rem -= dt;
+    S.last = now; S.rem -= dt; S.el += dt;   // S.el: thời gian đã chơi tranh này (không trừ phần thưởng nhanh tay)
     if (S.rem <= 10000 && Math.ceil(S.rem / 1000) !== S.lastTick) { S.lastTick = Math.ceil(S.rem / 1000); if (S.rem > 0) SFX.tick(); }
     if (S.rem <= 0) { S.rem = 0; renderTime(); timeUp(); return; }
     renderTime(); S.raf = requestAnimationFrame(loop);
+  }
+
+  /* ---------- phóng to: cùng một phép biến đổi cho cả hai ảnh ---------- */
+  /* fx, fy: độ dời của lớp theo tỉ lệ cạnh ảnh (0 .. -(ZOOM-1)); điểm trên màn = fx + ZOOM * điểm gốc */
+  var Z = { on: false, fx: 0, fy: 0, t: 0 }, drag = null;
+  function applyZoom() {
+    var m = -(ZOOM - 1);
+    if (!Z.on) Z.fx = Z.fy = 0;
+    Z.fx = clamp(Z.fx, m, 0); Z.fy = clamp(Z.fy, m, 0);
+    var tf = Z.on ? 'translate(' + (Z.fx * 100).toFixed(3) + '%,' + (Z.fy * 100).toFixed(3) + '%) scale(' + ZOOM + ')' : '';
+    zl.forEach(function (e) { e.style.transform = tf; });
+  }
+  function setZoom(on, instant) {
+    on = !!on;
+    var changed = on !== Z.on;
+    if (drag) { drag.pic.classList.remove('drag'); drag = null; }
+    if (changed) {
+      Z.on = on; Z.fx = Z.fy = on ? -(ZOOM - 1) / 2 : 0;   // phóng vào giữa ảnh
+      var pr = $('pair');
+      pr.classList.toggle('zoom', on);
+      clearTimeout(Z.t); pr.classList.remove('anim');
+      if (!instant && !reduced()) { pr.classList.add('anim'); Z.t = setTimeout(function () { pr.classList.remove('anim'); }, 260); }
+      // xoá dấu ✕ đang mờ dần (cỡ chữ của nó tính theo mức phóng cũ)
+      Array.prototype.slice.call(document.querySelectorAll('#pair .xmark')).forEach(function (e) { e.remove(); });
+    }
+    applyZoom(); renderZoomBtn();
+    if (changed && S.lv && $('play').classList.contains('on')) layout(false);
+  }
+  function renderZoomBtn() {
+    var b = $('bZoom'), t = Z.on ? 'Thu nhỏ' : 'Phóng to';
+    b.innerHTML = '<i class="fa-solid ' + (Z.on ? 'fa-magnifying-glass-minus' : 'fa-magnifying-glass-plus') + '" aria-hidden="true"></i>';
+    b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', Z.on ? 'true' : 'false');
+    b.disabled = !(S.running && !S.paused);
+  }
+  $('bZoom').onclick = function () { if (S.running && !S.paused) setZoom(!Z.on); };
+
+  /* toạ độ màn hình -> toạ độ tranh 800x600 (tính cả phóng to & kéo) */
+  function picPoint(pic, cx, cy, fx, fy) {
+    var r = pic.getBoundingClientRect(), s = Z.on ? ZOOM : 1;
+    if (!Z.on) fx = fy = 0; else if (fx == null) { fx = Z.fx; fy = Z.fy; }
+    return { x: ((cx - r.left) / r.width - fx) / s * W, y: ((cy - r.top) / r.height - fy) / s * H };
+  }
+  /* toạ độ tranh -> toạ độ màn hình (cho hiệu ứng) */
+  function screenPoint(pic, x, y) {
+    var r = pic.getBoundingClientRect(), s = Z.on ? ZOOM : 1;
+    return { x: r.left + (Z.fx + s * x / W) * r.width, y: r.top + (Z.fy + s * y / H) * r.height };
   }
 
   /* ---------- chạm ---------- */
@@ -366,96 +505,240 @@
       }
     });
   }
-  function onTap(e) {
+  /* chạm vào điểm (cx, cy) trên màn hình; fx/fy: độ dời phóng to lúc bắt đầu chạm */
+  function tapAt(pic, cx, cy, fx, fy) {
     if (!S.running || S.paused) return;
-    var pic = e.currentTarget, r = pic.getBoundingClientRect();
-    var x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H, i, d;
-    e.preventDefault(); audio();
     // ngay sau một lần chạm sai: bỏ qua MỌI lần chạm (cả chạm trúng) để không thể úp cả bàn tay dò đáp án
     if (performance.now() - S.lastWrong < WRONG_COOLDOWN) return;
+    var p = picPoint(pic, cx, cy, fx, fy), i, d;
+    if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) return;
     for (i = 0; i < S.lv.diffs.length; i++) {
       d = S.lv.diffs[i];
-      if (x >= d.hit.x0 && x < d.hit.x1 && y >= d.hit.y0 && y < d.hit.y1) {
+      if (p.x >= d.hit.x0 && p.x < d.hit.x1 && p.y >= d.hit.y0 && p.y < d.hit.y1) {
         if (S.found[d.id]) return;
-        return foundDiff(d);
+        return foundDiff(d, cx, cy);
       }
     }
-    wrongTap(pic, e.clientX - r.left, e.clientY - r.top);
+    wrongTap(pic, p.x, p.y);
   }
-  picA.addEventListener('pointerdown', onTap); picB.addEventListener('pointerdown', onTap);
+  /* chưa phóng: chạm là tính ngay khi đặt tay (như cũ). Đang phóng: kéo để dời cả hai ảnh, chạm nhanh không kéo mới tính */
+  function onDown(e) {
+    if (!S.running || S.paused) return;
+    e.preventDefault(); audio();
+    var pic = e.currentTarget;
+    if (!Z.on) return tapAt(pic, e.clientX, e.clientY);
+    if (drag) return;   // chỉ theo một ngón tay
+    drag = { id: e.pointerId, pic: pic, x: e.clientX, y: e.clientY, t: performance.now(), fx: Z.fx, fy: Z.fy, moved: false };
+    pic.classList.add('drag');
+    try { pic.setPointerCapture(e.pointerId); } catch (er) {}
+  }
+  function onMove(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var r = drag.pic.getBoundingClientRect(), dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && dx * dx + dy * dy >= TAP_MOVE * TAP_MOVE) drag.moved = true;
+    Z.fx = drag.fx + dx / r.width; Z.fy = drag.fy + dy / r.height; applyZoom();
+    e.preventDefault();
+  }
+  function onUp(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var d = drag; drag = null; d.pic.classList.remove('drag');
+    // chạm tính ở chỗ đặt tay, theo vị trí ảnh lúc đặt tay
+    if (!d.moved && performance.now() - d.t < TAP_MS) tapAt(d.pic, d.x, d.y, d.fx, d.fy);
+  }
+  function onCancel(e) { if (drag && e.pointerId === drag.id) { drag.pic.classList.remove('drag'); drag = null; } }
+  [picA, picB].forEach(function (p) {
+    p.addEventListener('pointerdown', onDown); p.addEventListener('pointermove', onMove);
+    p.addEventListener('pointerup', onUp); p.addEventListener('pointercancel', onCancel); p.addEventListener('lostpointercapture', onCancel);
+  });
 
-  function foundDiff(d) {
-    S.found[d.id] = 1; S.nFound++; addRing(d); SFX.ok();
+  function flashBonus() {
+    var tb = $('tbar'), st = $('sTime');
+    [tb, st].forEach(function (el) { el.classList.remove('bonus'); void el.offsetWidth; el.classList.add('bonus'); });
+    clearTimeout(flashBonus.t); flashBonus.t = setTimeout(function () { tb.classList.remove('bonus'); st.classList.remove('bonus'); }, 800);
+  }
+  function foundDiff(d, cx, cy) {
+    S.found[d.id] = 1; S.nFound++; S.lastHit = d; addRing(d); SFX.ok();
+    if (S.hint && S.hint.d === d) endHint();
+    // nhanh tay: tìm trong 5 giây kể từ điểm trước; từ lần nhanh tay thứ 2 liên tiếp được +5 giây
+    S.streak = S.lastFind >= 0 && S.el - S.lastFind <= QUICK_MS ? S.streak + 1 : 0;
+    S.lastFind = S.el;
     $('sFound').textContent = 'Đã tìm thấy ' + S.nFound + '/' + S.lv.diffs.length;
-    if (S.nFound >= S.lv.diffs.length) winPicture();
+    if (S.nFound >= S.lv.diffs.length) return winPicture();
+    if (S.streak >= 2) {
+      S.rem = Math.min(S.total, S.rem + QUICK_BONUS); renderTime(); flashBonus(); SFX.quick();
+      if (window.FX) FX.text(cx, cy - 34, 'Nhanh tay! +5 giây', { color: '#37d67a', font: '900 20px system-ui,sans-serif', shadow: '0 2px 0 rgba(0,0,0,.5), 0 0 10px rgba(0,0,0,.4)' });
+    }
+    renderHintBtn();
   }
   function loseLife() {
     S.run.lives--; renderHearts();
     var el = $('sLives'); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
   }
-  function wrongTap(pic, px, py) {
+  /* x, y: toạ độ tranh 800x600; dấu ✕ đặt trong lớp phóng to nên đứng đúng chỗ dù đang phóng hay không */
+  function wrongTap(pic, x, y) {
     var now = performance.now();
     if (now - S.lastWrong < WRONG_COOLDOWN) return;
-    S.lastWrong = now; S.mistakes++;
-    var m = document.createElement('div'); m.className = 'xmark'; m.textContent = '✕'; m.style.left = px + 'px'; m.style.top = py + 'px';
-    pic.appendChild(m); setTimeout(function () { m.remove(); }, 750);
+    S.lastWrong = now; S.mistakes++; S.streak = 0; S.lastFind = -1;
+    var m = document.createElement('div'); m.className = 'xmark'; m.textContent = '✕';
+    m.style.left = (x / W * 100) + '%'; m.style.top = (y / H * 100) + '%'; m.style.fontSize = (38 / (Z.on ? ZOOM : 1)) + 'px';
+    pic.querySelector('.zl').appendChild(m); setTimeout(function () { m.remove(); }, 750);
     SFX.bad(); loseLife();
     if (S.run.lives <= 0) endRun('lives');
   }
 
+  /* ---------- gợi ý: vòng mờ quanh VÙNG có một điểm chưa tìm (điểm nằm trong vòng nhưng không ở chính giữa) ---------- */
+  function hintReady() { return !!(S.run && S.running && !S.paused && !S.hint && S.run.hints > 0 && S.lv && S.nFound < S.lv.diffs.length); }
+  function renderHintBtn() {
+    var b = $('bHint'), n = S.run ? S.run.hints : 0, t = 'Gợi ý (còn ' + n + ')';
+    $('hintN').textContent = n; b.disabled = !hintReady(); b.title = t; b.setAttribute('aria-label', t);
+  }
+  function useHint() {
+    if (!hintReady()) return null;
+    var left = S.lv.diffs.filter(function (d) { return !S.found[d.id]; }), d = left[Math.floor(Math.random() * left.length)], h = d.hit;
+    var big = Math.max(h.x1 - h.x0, h.y1 - h.y0), R = Math.max(70, 1.1 * big);        // bán kính ≈ 2,2 lần nửa cạnh vùng chạm
+    var room = Math.max(0, R - .6 * big), off = room * (.3 + Math.random() * .6), a = Math.random() * Math.PI * 2;
+    var cx = clamp(d.cx + Math.cos(a) * off, 0, W), cy = clamp(d.cy + Math.sin(a) * off, 0, H);
+    S.hint = { d: d, cx: cx, cy: cy, r: R, els: [], t: 0 };
+    [picA, picB].forEach(function (p) {
+      var svg = p.querySelector('.rings'), g = document.createElementNS(SVGNS, 'g'), lw = Math.max(2, 3 * W / Math.max(p.clientWidth, 200));
+      g.setAttribute('class', 'hint');
+      ['f', 's'].forEach(function (k) {
+        var c = document.createElementNS(SVGNS, 'circle');
+        c.setAttribute('cx', cx.toFixed(1)); c.setAttribute('cy', cy.toFixed(1)); c.setAttribute('r', R.toFixed(1)); c.setAttribute('class', k);
+        if (k === 's') c.setAttribute('stroke-width', lw.toFixed(2));
+        g.appendChild(c);
+      });
+      svg.insertBefore(g, svg.firstChild); S.hint.els.push(g);
+    });
+    S.run.hints--; S.hint.t = setTimeout(endHint, HINT_MS);
+    SFX.hint(); renderHintBtn();
+    return { id: d.id, cx: cx, cy: cy, r: R };
+  }
+  function endHint() {
+    if (!S.hint) return;
+    clearTimeout(S.hint.t); S.hint.els.forEach(function (g) { g.remove(); }); S.hint = null;
+    renderHintBtn();
+  }
+  $('bHint').onclick = function () { audio(); useHint(); };
+
   /* ---------- kết thúc tranh / lượt ---------- */
-  function stopClock() { S.running = false; cancelAnimationFrame(S.raf); $('sTime').classList.remove('low'); }
+  function stopClock() { S.running = false; cancelAnimationFrame(S.raf); $('sTime').classList.remove('low'); if (drag) { drag.pic.classList.remove('drag'); drag = null; } renderHintBtn(); renderZoomBtn(); }
   function bestLine() { return 'Lượt này đã giải <b>' + S.run.score + '</b> tranh · kỷ lục <b>' + prog.best + '</b>'; }
+  function starsHtml(n) {
+    var h = '<div class="stars" role="img" aria-label="' + n + ' trên 3 sao">', i;
+    for (i = 0; i < 3; i++) h += '<span class="' + (i < n ? 'on' : '') + '" style="animation-delay:' + (.15 + i * .17).toFixed(2) + 's" aria-hidden="true">★</span>';
+    return h + '</div>';
+  }
+  /* pháo hoa nhỏ ở điểm vừa tìm (cả hai ảnh) */
+  function celebrate() {
+    if (!window.FX) return;
+    var d = S.lastHit, cols = ['#ffd23f', '#ff7a59', '#37d67a', '#fff4ea', '#b86bff'];
+    [picA, picB].forEach(function (p) {
+      var pt = d ? screenPoint(p, d.cx, d.cy) : FX.center(p);
+      FX.ring(pt.x, pt.y, '#ffd23f', 90, 5);
+      FX.burst(pt.x, pt.y, { n: 26, colors: cols, shapes: ['star', 'circle', 'square'], speed: 300, size: 7, life: 1.1, gravity: 300 });
+    });
+  }
   function winPicture() {
-    stopClock();
-    var used = S.total - S.rem;
-    S.run.score++; prog.solved++;
-    if (S.run.score > prog.best) prog.best = S.run.score;
-    S.run.lives = LIVES; renderHearts();        // qua tranh: hồi phục toàn bộ mạng
-    saveProg(); SFX.win();
+    stopClock(); endHint();
+    var r = S.run, used = S.el, gotHint = false;
+    var stars = 1 + (S.mistakes === 0 ? 1 : 0) + (used <= S.total / 2 ? 1 : 0);   // 1 sao giải xong, +1 không sai, +1 dùng chưa quá nửa thời gian
+    r.score++; r.stars += stars; prog.sao += stars;
+    SFX.win(); celebrate();
+    if (S.mode === 'daily') {
+      r.day.used += used; r.day.mistakes += S.mistakes; saveProg();
+      if (r.score >= DAY_PICS) return dailyDone(stars);
+      return showOv({
+        icon: '🎯', title: 'Xong tranh ' + r.score + '/' + DAY_PICS + '!',
+        html: starsHtml(stars) + 'Mất <b>' + fmt(used) + '</b> · bấm sai <b>' + S.mistakes + '</b> lần<br>Còn <b>' + r.lives + '</b> mạng — thử thách không hồi mạng giữa các tranh' + STAR_NOTE,
+        btns: [{ t: 'Tranh tiếp theo ▶', fn: loadNext }, { t: 'Về menu', cls: 'ghost', fn: toMenu }]
+      });
+    }
+    prog.solved++;
+    if (r.score > prog.best) prog.best = r.score;
+    r.lives = LIVES; renderHearts();        // qua tranh: hồi phục toàn bộ mạng
+    if (S.mistakes === 0 && r.hints < HINTS_MAX) { r.hints++; gotHint = true; }
+    saveProg();
     showOv({
       icon: '🎉', title: 'Tìm đủ ' + S.lv.diffs.length + ' điểm!',
-      html: 'Mất <b>' + fmt(used) + '</b> · bấm sai <b>' + S.mistakes + '</b> lần<br>Đã hồi phục đủ <b>' + LIVES + ' mạng</b><br>' + bestLine(),
+      html: starsHtml(stars) + 'Mất <b>' + fmt(used) + '</b> · bấm sai <b>' + S.mistakes + '</b> lần<br>Đã hồi phục đủ <b>' + LIVES + ' mạng</b>' + (gotHint ? ' · thưởng <b>+1 gợi ý</b>' : '') + '<br>' + bestLine() + STAR_NOTE,
       btns: [{ t: 'Tranh tiếp theo ▶', fn: loadNext }, { t: 'Về menu', cls: 'ghost', fn: toMenu }]
     });
   }
+  /* xong cả 3 tranh: kết quả = tổng thời gian đã chơi + 15 giây mỗi lần bấm sai; giữ kết quả tốt nhất của ngày và chuỗi ngày liên tiếp */
+  function dailyDone(stars) {
+    var dd = S.run.day, res = Math.round(dd.used + dd.mistakes * DAY_PENALTY), key = dd.key, g = LS.get('ngay', null), rec = false, c;
+    if (!g || g.d !== key) g = { d: key, best: 0, done: false };
+    if (!g.done || res < g.best) { rec = g.done; g.best = res; }
+    g.done = true; LS.set('ngay', g);
+    c = LS.get('chuoi', null) || { last: '', n: 0 };
+    if (c.last !== key) { c.n = c.last === prevKey(key) ? (c.n | 0) + 1 : 1; c.last = key; LS.set('chuoi', c); }
+    S.run.result = res;
+    showOv({
+      icon: '🏆', title: 'Xong thử thách hôm nay!',
+      html: starsHtml(stars) + '<div class="score">' + fmt(res) + '</div>Thời gian <b>' + fmt(dd.used) + '</b> + bấm sai <b>' + dd.mistakes + '</b> lần × 15 giây<br>' +
+        (rec ? '<b>Kỷ lục mới của hôm nay!</b>' : 'Tốt nhất hôm nay <b>' + fmt(g.best) + '</b>') + '<br>Sao: <b>' + S.run.stars + '/' + DAY_PICS * 3 + '</b> · Chuỗi <b>' + c.n + ' ngày</b>',
+      btns: [{ t: 'Chơi lại thử thách', fn: startDaily }, { t: 'Về menu', cls: 'ghost', fn: toMenu }]
+    });
+  }
   function timeUp() {
-    stopClock(); loseLife(); SFX.lose();
+    stopClock(); endHint(); loseLife(); SFX.lose();
     if (S.run.lives <= 0) return endRun('time');
+    if (S.mode === 'daily') {
+      // thử thách: phải giải đủ 3 tranh, nên hết giờ là mất 1 mạng và chơi tiếp chính tranh này với 3 phút mới (thời gian vẫn tính)
+      return showOv({
+        icon: '⏰', title: 'Hết giờ!', html: 'Bạn mất <b>1 mạng</b>, còn <b>' + S.run.lives + '</b> mạng.<br>Tranh này được thêm <b>3 phút</b> để tìm nốt <b>' + (S.lv.diffs.length - S.nFound) + '</b> điểm, thời gian vẫn tính tiếp.',
+        btns: [{ t: 'Chơi tiếp ▶', fn: continuePicture }, { t: 'Về menu', cls: 'ghost', fn: toMenu }]
+      });
+    }
     showOv({
       icon: '⏰', title: 'Hết giờ!', html: 'Bạn mất <b>1 mạng</b>, còn <b>' + S.run.lives + '</b> mạng. Đã tìm <b>' + S.nFound + '/' + S.lv.diffs.length + '</b> điểm.<br>' + bestLine(),
       btns: [{ t: 'Tranh tiếp theo ▶', fn: loadNext }, { t: 'Về menu', cls: 'ghost', fn: toMenu }]
     });
   }
+  function continuePicture() {
+    closeOv(); S.rem = S.total; S.running = true; S.paused = false; S.last = 0; S.lastTick = -1; S.streak = 0; S.lastFind = -1;
+    renderHud(); cancelAnimationFrame(S.raf); S.raf = requestAnimationFrame(loop);
+  }
   function endRun(why) {
     if (S.running) stopClock();
+    endHint();
     if (why === 'lives') SFX.lose();
     saveProg();
+    if (S.mode === 'daily') {
+      return showOv({
+        icon: '💔', title: 'Hết mạng!',
+        html: 'Thử thách hôm nay dừng ở tranh <b>' + S.no + '/' + DAY_PICS + '</b>.<br>Thử lại ngay nhé, kết quả chỉ tính khi giải đủ ' + DAY_PICS + ' tranh.',
+        btns: [{ t: 'Thử lại', fn: startDaily }, { t: 'Về menu', cls: 'ghost', fn: toMenu }]
+      });
+    }
     showOv({
       icon: '💔', title: 'Hết mạng!',
       html: '<div class="score">' + S.run.score + '</div>tranh đã giải trong lượt này (kỷ lục: <b>' + prog.best + '</b>)',
       btns: [{ t: 'Chơi lại', fn: startRun }, { t: 'Về menu', cls: 'ghost', fn: toMenu }]
     });
   }
-  function toMenu() { loadTok++; stopClock(); closeOv(); refreshMenu(); show('menu'); }
+  function toMenu() { loadTok++; stopClock(); endHint(); setZoom(false, true); closeOv(); refreshMenu(); show('menu'); }
 
   /* ---------- tạm dừng ---------- */
   function pause() {
     if (!S.running || S.paused) return;
-    S.paused = true; cancelAnimationFrame(S.raf);
+    S.paused = true; cancelAnimationFrame(S.raf); renderHintBtn(); renderZoomBtn();
     showOv({ icon: '⏸', title: 'Tạm dừng', html: 'Trò chơi đang tạm dừng',
       btns: [{ t: '▶ Tiếp tục', fn: resume }, { t: 'Về menu', cls: 'ghost', fn: toMenu }] });
   }
   window.addEventListener('rotatelock', function (e) { if (e.detail.locked) pause(); });
-  function resume() { if (!S.paused) return; closeOv(); S.paused = false; S.last = 0; S.raf = requestAnimationFrame(loop); }
+  function resume() { if (!S.paused) return; closeOv(); S.paused = false; S.last = 0; renderHintBtn(); renderZoomBtn(); S.raf = requestAnimationFrame(loop); }
   $('bPause').onclick = pause;
-  $('bSnd').onclick = function () { cfg.muted = !cfg.muted; LS.set('muted', cfg.muted); $('bSnd').textContent = cfg.muted ? '🔇' : '🔊'; if (!cfg.muted) SFX.ok(); };
+  $('bSnd').onclick = function () { cfg.muted = !cfg.muted; LS.set('muted', cfg.muted); renderSnd(); if (!cfg.muted) SFX.ok(); };
   document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); });
   window.addEventListener('pagehide', pause);
   document.addEventListener('keydown', function (e) {
     if (!$('play').classList.contains('on')) return;
     if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { e.preventDefault(); S.paused ? resume() : pause(); }
     else if (e.key === 'm' || e.key === 'M') $('bSnd').click();
+    else if (e.key === 'h' || e.key === 'H') useHint();
+    else if (e.key === 'z' || e.key === 'Z') $('bZoom').click();
   });
 
   /* ---------- lớp phủ ---------- */
@@ -474,8 +757,9 @@
   function closeOv() { $('ov').classList.remove('on'); }
 
   /* ---------- khởi động ---------- */
-  window.__tkb = { S: S, TKB: TKB, startRun: startRun, loadNext: loadNext, prog: prog };
-  refreshMenu();
+  window.__tkb = { S: S, TKB: TKB, Z: Z, LS: LS, clock: clock, prog: prog, startRun: startRun, startDaily: startDaily, loadNext: loadNext,
+    useHint: useHint, setZoom: setZoom, picPoint: picPoint, screenPoint: screenPoint, dailyPlan: dailyPlan, todayKey: todayKey, refreshMenu: refreshMenu };
+  renderSnd(); refreshMenu();
 })();
 </script>
 <script src="../shared/js/activity.js?v=20261103ban" defer></script>
