@@ -92,3 +92,11 @@ Sau khi tự test, giao cho subagent trong `.claude/agents/` (mỗi agent một 
 - `performance-auditor`: đo FPS, thời gian khung hình, số đối tượng.
 
 Mỗi phát hiện phải tự kiểm lại trước khi sửa (có thể agent sai). Báo cáo cho người dùng ghi rõ cái nào đã sửa, cái nào bỏ qua và vì sao.
+
+### Thử game trên nhiều điện thoại bằng AI (mobile-agent-testers)
+Khi người dùng yêu cầu **chạy quy trình thử game** (nhiều người chơi giả, nhiều kiểu điện thoại, báo cáo lỗi có ảnh), dùng công cụ https://github.com/pierridotite/mobile-agent-testers. Chế độ phù hợp với kho này là **Test a website on phones**: các "người chơi" AI mở game trong trình duyệt điện thoại thật (Android/iOS giả lập) và viết báo cáo lỗi kèm ảnh.
+- Công cụ chạy trên GitHub Actions của **một repo riêng tạo từ mẫu** của nó, không chạy trong kho này: `gh repo create my-testers --public --template pierridotite/mobile-agent-testers --clone`, rồi `./setup.sh` (tạo cặp khoá, secrets và token Claude). Bước này cần tài khoản GitHub và token Claude của chủ dự án; Claude không tự làm được.
+- Chạy thử một game (chỉ web, bỏ Android/iOS): `gh workflow run agent-testers.yml -f web_url=https://giabao1710.click/game/<id>.html -f web_personas=all -f android_personas=none -f ios_personas=none`, rồi `bash scripts/collect.sh <run id>` để giải mã báo cáo. Thêm `-f model=haiku` nếu muốn rẻ hơn.
+- Mỗi máy tốn khoảng 0,15 đến 0,55 USD tiền model. Hỏi người dùng trước khi chạy số lượng lớn.
+- Kho `giabaotran1710/duan01` không có sẵn repo thử này. Nếu người dùng chưa tạo, đưa cho họ đúng các lệnh trên, không tự tạo repo hay đặt secrets thay họ.
+- Cần nghiên cứu chi tiết: mở docs/configuration.md và briefs/ trong kho công cụ (clone nông bằng `GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1`).
