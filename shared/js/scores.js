@@ -34,6 +34,7 @@
     { id: 'neonreflex', name: 'Neon Reflex' },
     { id: 'cachepvuotthac', name: 'Cá chép vượt thác', fmt: v => v.toLocaleString('vi-VN') + ' điểm' },
     { id: 'dapquai', name: 'Đập chuột chũi' },
+    { id: 'dapquai60', name: 'Đập chuột chũi (60 giây)' },
     { id: 'comet', name: 'Trốn khỏi thiên thạch' },
     { id: 'ganangdong', name: 'Gà năng động' },
     { id: 'dieukhiengiaolo', name: 'Điều khiển giao lộ' },
