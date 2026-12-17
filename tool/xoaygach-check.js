@@ -74,7 +74,7 @@ async function solve(page) {
     for (const m of ['tut', 'kho', 'rkho', 'skho']) {
       await page.evaluate(m => m === 'tut' ? window.__xg.startTut(0) : window.__xg.startMode(m), m);
       await page.waitForTimeout(700);
-      if (m === 'tut') { await page.screenshot({ path: path.join(OUT, tag + '-tut-intro.png') }); await page.click('#mdB .cb'); await page.waitForTimeout(300); }
+      if (m === 'tut') { await page.screenshot({ path: path.join(OUT, tag + '-tut-intro.png') }); try { await page.click('#mdB .cb', { timeout: 8000 }); } catch (e) { bad++; console.log(tag, 'không bấm được Vào bàn', JSON.stringify(await page.evaluate(() => ({ st: window.__xg.st, on: document.getElementById('modal').className, b: document.getElementById('mdB').innerHTML.slice(0, 120), top: (el => el && el.tagName + '#' + el.id)(document.elementFromPoint(innerWidth / 2, innerHeight / 2)) }))), [...errs]); await page.evaluate(() => { const b = document.querySelector('#mdB .cb'); b && b.onclick(); }); } await page.waitForTimeout(300); }
       await page.screenshot({ path: path.join(OUT, tag + '-' + m + '.png') });
       const t0 = Date.now(); await solve(page); await page.waitForTimeout(900);
       const st = await page.evaluate(() => window.__xg.st);
