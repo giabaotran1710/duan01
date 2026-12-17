@@ -331,6 +331,8 @@ button{font-family:inherit}
 }
 /* Đang bay: khung bật nhảy (dựng bằng Blender) */
 .frog.air{background-position:-70px 0}
+/* Ếch vàng (màn đếm ếch vàng) */
+.frog.gold{filter:hue-rotate(-62deg) saturate(1.9) brightness(1.12) drop-shadow(0 0 6px rgba(255,214,70,.75)) drop-shadow(0 6px 5px rgba(10,50,40,.25))}
 
 .splash{
   position:absolute;
@@ -505,6 +507,18 @@ button{font-family:inherit}
   white-space:nowrap;
 }
 .roundBanner.show{animation:bannerIn 1.25s ease-out forwards}
+.roundBanner .tag{display:none;margin:0 auto 6px;width:max-content;padding:4px 12px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a3d00;background:linear-gradient(180deg,#fff2a8,#ffc94a);box-shadow:0 3px 0 #c98a1e}
+.roundBanner.rule .tag{display:block}
+.roundBanner.rule .sub{background:#fff6cf;color:#7a3d00;box-shadow:0 0 0 3px #ffc94a}
+.roundBanner.rule.show{animation:bannerIn 2.3s ease-out forwards}
+.lives svg.gain{animation:heartGain .7s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes heartGain{0%{transform:scale(.3);filter:brightness(2)}55%{transform:scale(1.45)}100%{transform:scale(1)}}
+.streakTag{position:absolute;z-index:30;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);padding:6px 14px;border-radius:999px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(180deg,#5fd88a,#27a95a);box-shadow:0 4px 0 #1b7a40,0 10px 20px rgba(10,48,66,.2);pointer-events:none;opacity:0}
+.streakTag.show{animation:streakIn 1.4s ease-out forwards}
+@keyframes streakIn{0%{opacity:0;transform:translate(-50%,-10px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}25%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-6px)}}
+.petal{position:absolute;z-index:31;width:12px;height:18px;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;pointer-events:none;background:linear-gradient(180deg,#ffd3e1,#ff8fb4)}
+.leafWrap.cheer .leaf{animation:leafCheer .6s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes leafCheer{0%{transform:scale(1)}35%{transform:scale(1.12,.9)}70%{transform:scale(.96,1.05)}100%{transform:scale(1)}}
 @keyframes bannerIn{
   0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}
   18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
@@ -804,6 +818,7 @@ button{font-family:inherit}
 }
 @media (prefers-reduced-motion:reduce){
   .cloud,.dragonfly,.water::before,.reeds,.miniPad,.sun,.logo{animation:none}
+  .leafWrap.cheer .leaf,.lives svg.gain{animation:none}
 }
 </style>
 <link rel="stylesheet" href="../shared/css/footer.css?v=20261027174003">
@@ -918,9 +933,11 @@ button{font-family:inherit}
   </div>
 
   <div class="roundBanner" id="roundBanner">
+    <div class="tag">Luật mới</div>
     <div class="big" id="roundBannerText">MÀN 1</div>
-    <div class="sub">Đếm ếch đáp lá sen an toàn</div>
+    <div class="sub" id="roundBannerSub">Đếm ếch đáp lá sen an toàn</div>
   </div>
+  <div class="streakTag" id="streakTag"></div>
 
   <div class="toast glass hidden" id="footerNote"><span class="dot"></span><span id="footerText">Tập trung quan sát!</span></div>
 
@@ -964,6 +981,8 @@ button{font-family:inherit}
         <li><span class="ic good"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Ếch đáp lá sen rồi nhảy đi an toàn: <b>được tính</b></span></li>
         <li><span class="ic bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>Nhảy trượt lá hoặc rơi xuống nước: <b>không tính</b></span></li>
         <li><span class="ic time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span><span>10 giây để trả lời. Sai hoặc hết giờ mất 1 mạng</span></li>
+        <li><span class="ic good"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></span><span>Từ màn 3 có <b>luật đếm mới</b>, đọc kỹ dòng chữ đầu màn</span></li>
+        <li><span class="ic good"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.6 1.3 4.3 2.5h2c.7-1.2 2.1-2.5 4.3-2.5 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg></span><span>Đúng <b>5</b> màn liền nhau được hồi 1 mạng</span></li>
       </ul>
       <div class="bestLine">Kỷ lục của bạn: <b id="introBest">0</b> điểm</div>
       <button class="bigBtn" id="startButton" type="button">Bắt đầu chơi</button>
@@ -1004,6 +1023,8 @@ button{font-family:inherit}
   const startButton = document.getElementById('startButton');
   const roundBanner = document.getElementById('roundBanner');
   const roundBannerText = document.getElementById('roundBannerText');
+  const roundBannerSub = document.getElementById('roundBannerSub');
+  const streakTag = document.getElementById('streakTag');
   const answerPanel = document.getElementById('answerPanel');
   const answerTitle = document.getElementById('answerTitle');
   const answerSub = document.getElementById('answerSub');
@@ -1040,8 +1061,32 @@ button{font-family:inherit}
     timerId: null,
     timerLeft: ANSWER_TIME,
     frogs: [],
-    stopped: true
+    stopped: true,
+    rule: 'safe',
+    lastRule: 'safe',
+    seenRules: [],
+    streak: 0,
+    points: 1
   };
+
+  // Luật đếm của từng màn. Màn 1-2 luôn là luật thường.
+  const RULES = {
+    safe:  { banner: 'Đếm ếch đáp lá sen an toàn', question: 'Có bao nhiêu con ếch?', sub: 'Đáp lá sen rồi nhảy tiếp, không rơi xuống nước.', result: n => `Có ${n} con ếch đáp lá sen an toàn.`, watch: 'Đang quan sát… đếm ếch an toàn' },
+    water: { banner: 'Đếm ếch rơi xuống nước', question: 'Có bao nhiêu ếch rơi xuống nước?', sub: 'Tính cả ếch nhảy trượt và ếch rơi sau khi đáp lá.', result: n => `Có ${n} con ếch rơi xuống nước.`, watch: 'Đang quan sát… đếm ếch rơi xuống nước' },
+    gold:  { banner: 'Chỉ đếm ếch vàng an toàn', question: 'Có bao nhiêu ếch vàng an toàn?', sub: 'Ếch vàng đáp lá sen rồi nhảy đi, không rơi.', result: n => `Có ${n} con ếch vàng đáp lá sen an toàn.`, watch: 'Đang quan sát… chỉ đếm ếch vàng' },
+    rtl:   { banner: 'Đếm ếch an toàn nhảy từ phải sang', question: 'Bao nhiêu ếch an toàn từ phải sang?', sub: 'Chỉ tính ếch xuất phát từ bên phải màn hình.', result: n => `Có ${n} con ếch an toàn nhảy từ phải sang.`, watch: 'Đang quan sát… đếm ếch đi từ bên phải' }
+  };
+  const SPECIAL_RULES = ['water', 'gold', 'rtl'];
+  function pickRule(round){
+    if (round < 3) return 'safe';
+    const chance = state.lastRule === 'safe' ? 0.55 : 0.3;
+    if (Math.random() >= chance) return 'safe';
+    const unseen = SPECIAL_RULES.filter(r => !state.seenRules.includes(r) && r !== state.lastRule);
+    const pool = unseen.length ? unseen : SPECIAL_RULES.filter(r => r !== state.lastRule);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  // Tốc độ ếch tăng dần theo màn (tối đa nhanh hơn khoảng 38%)
+  function speedFactor(){ return Math.max(0.62, 1 - (state.round - 1) * 0.025); }
 
   const frogW = 70;
   const frogH = 55;
@@ -1087,6 +1132,11 @@ button{font-family:inherit}
     [...heartsRow.children].forEach((h, i) => {
       const on = i < state.lives;
       h.classList.toggle('off', !on);
+      if (on && i >= shownLives) {
+        h.classList.remove('gain', 'lost');
+        void h.getBoundingClientRect();
+        h.classList.add('gain');
+      }
       if (!on && i < shownLives) {
         h.classList.remove('lost');
         void h.getBoundingClientRect();
@@ -1116,7 +1166,9 @@ button{font-family:inherit}
 
   function showRoundBanner(){
     roundBannerText.textContent = 'MÀN ' + state.round;
+    roundBannerSub.textContent = RULES[state.rule].banner;
     roundBanner.classList.remove('show');
+    roundBanner.classList.toggle('rule', state.rule !== 'safe');
     void roundBanner.offsetWidth;
     roundBanner.classList.add('show');
   }
@@ -1246,8 +1298,8 @@ button{font-family:inherit}
     state.answerOpen = true;
     state.answerLocked = false;
     resetAnswerStyles();
-    answerTitle.textContent = 'Có bao nhiêu con ếch?';
-    answerSub.textContent = 'Đáp lá sen rồi nhảy tiếp, không rơi xuống nước.';
+    answerTitle.textContent = RULES[state.rule].question;
+    answerSub.textContent = RULES[state.rule].sub;
     freezeAnswers(false);
     answerPanel.classList.add('active');
     setFooter('', false);
@@ -1262,13 +1314,20 @@ button{font-family:inherit}
     freezeAnswers(false);
   }
 
-  function makePlan(){
-    const safeCount = randi(10, 20);          // số ếch đúng trong màn
-    const fallAfterLeafCount = randi(0, 10);  // chạm lá rồi rơi
-    const missCount = randi(2, 8);            // trượt hoàn toàn
+  function makePlan(rule){
+    // Độ khó tăng dần: nhiều ếch hơn, đợt ếch dày hơn
+    const L = state.round - 1;
+    let safeCount = randi(Math.min(5 + L, 18), Math.min(9 + Math.floor(L * 1.4), 28)); // ếch an toàn
+    let fallAfterLeafCount = randi(Math.min(Math.floor(L / 2), 3), Math.min(2 + L, 9)); // chạm lá rồi rơi
+    let missCount = randi(1 + Math.min(Math.floor(L / 3), 3), Math.min(3 + Math.floor(L / 1.5), 8)); // trượt hoàn toàn
+    if (rule === 'water' && fallAfterLeafCount + missCount < 4) missCount += 4 - (fallAfterLeafCount + missCount);
+    if (rule === 'gold' || rule === 'rtl') safeCount = Math.max(safeCount, 6);
 
     const frogs = [];
-    const randomDirection = () => Math.random() < 0.25 ? 'rtl' : 'ltr';
+    const randomDirection = () => {
+      if (rule === 'rtl') return Math.random() < 0.5 ? 'rtl' : 'ltr';
+      return Math.random() < 0.25 ? 'rtl' : 'ltr';
+    };
 
     for (let i = 0; i < safeCount; i++) {
       frogs.push({ success: true, postLeaf: 'safe', direction: randomDirection() });
@@ -1286,27 +1345,45 @@ button{font-family:inherit}
       });
     }
 
+    const safeFrogs = frogs.filter(f => f.success && f.postLeaf === 'safe');
+    const badFrogs = frogs.filter(f => !(f.success && f.postLeaf === 'safe'));
+    let expected = safeCount;
+    if (rule === 'water') {
+      expected = badFrogs.length;
+    } else if (rule === 'gold') {
+      // một phần ếch an toàn là ếch vàng, thêm vài ếch vàng nhảy hỏng để đánh lừa
+      const goldSafe = randi(2, Math.max(3, Math.floor(safeCount * 0.5)));
+      shuffle(safeFrogs).slice(0, goldSafe).forEach(f => { f.gold = true; });
+      shuffle(badFrogs).slice(0, randi(1, Math.min(3, badFrogs.length))).forEach(f => { f.gold = true; });
+      expected = goldSafe;
+    } else if (rule === 'rtl') {
+      const rtlSafe = randi(2, Math.max(3, Math.floor(safeCount * 0.55)));
+      shuffle(safeFrogs).forEach((f, i) => { f.direction = i < rtlSafe ? 'rtl' : 'ltr'; });
+      expected = rtlSafe;
+    }
+
     shuffle(frogs);
 
+    const maxWave = Math.min(3 + Math.floor(L / 2), 7);
     const waves = [];
     const rest = frogs.slice();
     while (rest.length) {
-      const take = randi(1, Math.min(randi(1, 6), rest.length));
+      const take = randi(1, Math.min(randi(1, maxWave), rest.length));
       waves.push(rest.splice(0, take));
     }
 
-    return { total: frogs.length, safeCount, waves };
+    return { total: frogs.length, expected, waves };
   }
 
-  function createFrog(){
+  function createFrog(gold){
     const el = document.createElement('div');
-    el.className = 'frog';
+    el.className = gold ? 'frog gold' : 'frog';
     scene.appendChild(el);
     return el;
   }
 
   function launchFrog(frog, delayMs, token){
-    const el = createFrog();
+    const el = createFrog(frog.gold);
     const r = leafRect();
     const leafLeft = r.left;
     const leafRight = r.right;
@@ -1326,9 +1403,9 @@ button{font-family:inherit}
     const trackY = Math.round(r.top + r.height / 2 - frogH / 2) + record.laneOffset;
     const startX = frog.direction === 'rtl' ? window.innerWidth + 90 : -90;
 
-    const duration = frog.success
+    const duration = (frog.success
       ? rand(2400, 3200)
-      : (frog.failType === 'short' ? rand(1100, 1600) : rand(1700, 2400));
+      : (frog.failType === 'short' ? rand(1100, 1600) : rand(1700, 2400))) * speedFactor();
 
     state.frogs.push(record);
 
@@ -1508,34 +1585,39 @@ button{font-family:inherit}
     state.roundToken += 1;
 
     const token = state.roundToken;
-    const plan = makePlan();
+    state.rule = pickRule(state.round);
+    if (state.rule !== 'safe' && !state.seenRules.includes(state.rule)) state.seenRules.push(state.rule);
+    state.lastRule = state.rule;
+    state.points = state.rule === 'safe' ? 1 : 2;
+    const plan = makePlan(state.rule);
     state.total = plan.total;
-    state.expected = plan.safeCount;
+    state.expected = plan.expected;
     buildAnswers(state.expected);
     updateHUD();
 
     showRoundBanner();
     setFooter('Chuẩn bị…');
 
-    // đợi banner "MÀN X" rồi mới thả ếch
-    const startDelay = 1100;
+    // đợi banner "MÀN X" rồi mới thả ếch (màn có luật mới đợi lâu hơn để kịp đọc)
+    const startDelay = state.rule === 'safe' ? 1100 : 2100;
+    const sp = speedFactor();
     let schedule = startDelay;
     let maxEnd = 0;
 
     setTimeout(() => {
       if (state.stopped || state.roundToken !== token) return;
-      setFooter('Đang quan sát… đếm ếch an toàn');
+      setFooter(RULES[state.rule].watch);
     }, startDelay);
 
     plan.waves.forEach(wave => {
       wave.forEach((frog, idx) => {
-        const d = schedule + idx * rand(120, 180);
+        const d = schedule + idx * rand(120, 180) * sp;
         launchFrog(frog, d, token);
 
-        const dur = frog.success ? 2800 : (frog.failType === 'short' ? 1300 : 2050);
+        const dur = (frog.success ? 3200 : (frog.failType === 'short' ? 1600 : 2400)) * sp;
         maxEnd = Math.max(maxEnd, d + dur + 250);
       });
-      schedule += wave.length * rand(130, 190) + rand(480, 900);
+      schedule += (wave.length * rand(130, 190) + rand(480, 900)) * sp;
     });
 
     setTimeout(() => {
@@ -1544,11 +1626,11 @@ button{font-family:inherit}
     }, maxEnd + 1200);
   }
 
-  function floatPoint(){
+  function floatPoint(n){
     const r = scoreText.getBoundingClientRect();
     const f = document.createElement('div');
     f.className = 'floatPoint';
-    f.textContent = '+1';
+    f.textContent = '+' + (n || 1);
     f.style.left = (r.left + r.width / 2 - 16) + 'px';
     f.style.top = (r.bottom + 6) + 'px';
     document.getElementById('game').appendChild(f);
@@ -1558,6 +1640,40 @@ button{font-family:inherit}
       { transform: 'translateY(-10px) scale(1)', opacity: 0 }
     ], { duration: 900, easing: 'ease-out', fill: 'forwards' });
     setTimeout(() => f.remove(), 950);
+  }
+
+  function showStreak(msg){
+    streakTag.textContent = msg;
+    streakTag.classList.remove('show');
+    void streakTag.offsetWidth;
+    streakTag.classList.add('show');
+  }
+
+  function cheer(){
+    leafWrap.classList.remove('cheer');
+    void leafWrap.offsetWidth;
+    leafWrap.classList.add('cheer');
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = leafRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height * 0.4;
+    const host = document.getElementById('game');
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      p.style.left = cx + 'px';
+      p.style.top = cy + 'px';
+      host.appendChild(p);
+      const a = rand(-Math.PI * 0.95, -Math.PI * 0.05);
+      const dist = rand(60, 150);
+      const dx = Math.cos(a) * dist, dy = Math.sin(a) * dist;
+      const spin = rand(-260, 260);
+      p.animate([
+        { transform: 'translate(-50%,-50%) rotate(0deg) scale(.5)', opacity: 1 },
+        { offset: .45, transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${spin * .5}deg) scale(1)`, opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx * 1.2}px), calc(-50% + ${dy + 90}px)) rotate(${spin}deg) scale(.8)`, opacity: 0 }
+      ], { duration: rand(900, 1300), easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' });
+      setTimeout(() => p.remove(), 1400);
+    }
   }
 
   function nextRound(delay){
@@ -1572,18 +1688,24 @@ button{font-family:inherit}
   function settleCorrect(){
     playSound('correct');
     state.answerLocked = true;
-    state.score += 1;
+    state.score += state.points;
+    state.streak += 1;
+    let healed = false;
+    if (state.streak % 5 === 0 && state.lives < 3) { state.lives += 1; healed = true; }
     if (state.score > state.best) {
       state.best = state.score;
       saveBest(state.best);
     }
     updateHUD();
     popValue(scoreText);
-    floatPoint();
+    floatPoint(state.points);
+    cheer();
+    if (healed) showStreak(`Đúng ${state.streak} màn liền! +1 mạng`);
+    else if (state.streak >= 3) showStreak(`Chuỗi đúng x${state.streak}`);
 
     answerTitle.textContent = 'Chính xác!';
     answerTitle.classList.add('good');
-    answerSub.textContent = `Có ${state.expected} con ếch đáp lá sen an toàn.`;
+    answerSub.textContent = RULES[state.rule].result(state.expected);
 
     stopTimer();
     nextRound(1100);
@@ -1595,6 +1717,7 @@ button{font-family:inherit}
     state.answerLocked = true;
     freezeAnswers(true);
     state.lives -= 1;
+    state.streak = 0;
     updateHUD();
     setShake();
 
@@ -1603,7 +1726,7 @@ button{font-family:inherit}
 
     answerTitle.textContent = isTimeout ? 'Hết giờ!' : 'Sai rồi!';
     answerTitle.classList.add('bad');
-    answerSub.textContent = `Đáp án đúng là ${state.expected} con ếch.`;
+    answerSub.textContent = RULES[state.rule].result(state.expected).replace(/^Có/, 'Đáp án đúng: có');
 
     stopTimer();
 
@@ -1645,6 +1768,10 @@ button{font-family:inherit}
     state.score = 0;
     state.lives = 3;
     shownLives = 3;
+    state.streak = 0;
+    state.rule = 'safe';
+    state.lastRule = 'safe';
+    state.seenRules = [];
     state.bestAtStart = state.best;
     state.roundToken += 1;
     state.answerOpen = false;
