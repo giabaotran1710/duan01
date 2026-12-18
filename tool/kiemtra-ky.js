@@ -139,7 +139,15 @@ async function testDayhop(browser, base, solve) {
   res.tong.soBuoc3Sao = { manCoSan: PRE.length, thuThachNgay: DAILY.length, lech: parBad, giay: (Date.now() - t0) / 1000 };
   const DIR = { L: [0, -1, 'ArrowLeft'], R: [0, 1, 'ArrowRight'], U: [-1, 0, 'ArrowUp'], D: [1, 0, 'ArrowDown'] };
   const SELS = ['.game-header', '.title', '#levelSelector', '#movesSelector', '#starTargets', '#challengePanel', '.board-wrapper', '#board', '#btnUndo', '#btnReset', '#btnChallenge', '#btnShare', '.hb-home', '.tbFooter'];
-  const ready = (page) => page.waitForFunction(() => document.querySelectorAll('#board .cell').length > 0 && !document.getElementById('loading').classList.contains('show'), null, { timeout: 60000 });
+  // scene.js che màn khi vào trang và khi bấm "Chơi lại"/"Màn tiếp", rồi mới chạy cú bấm thật.
+  // Đợi màn che xuất hiện (nếu có) rồi mở hẳn, kẻo bước vuốt rơi vào lớp che và bị mất.
+  const sceneIdle = async (page) => {
+    const vis = () => page.evaluate(() => { const h = document.querySelector('scene-transition'); return !!h && getComputedStyle(h).visibility === 'visible'; });
+    for (let i = 0; i < 8 && !(await vis()); i++) await page.waitForTimeout(100);
+    await page.waitForFunction(() => { const h = document.querySelector('scene-transition'); return !h || getComputedStyle(h).visibility !== 'visible'; }, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(150);
+  };
+  const ready = async (page) => { await sceneIdle(page); await page.waitForFunction(() => document.querySelectorAll('#board .cell').length > 0 && !document.getElementById('loading').classList.contains('show'), null, { timeout: 60000 }); await sceneIdle(page); };
   const moves = (page) => page.$eval('#movesDisplay', e => +e.textContent);
 
   // đi theo chuỗi bước; ghi lại bước nào không ăn (số bước không tăng) để biết vuốt bị mất
