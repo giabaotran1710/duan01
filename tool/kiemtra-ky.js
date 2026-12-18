@@ -286,7 +286,7 @@ async function testDayhop(browser, base, solve) {
       await page.click('#btnChallenge'); await page.waitForFunction(() => document.getElementById('levelLabel').textContent.includes('Thử thách'), null, { timeout: 20000 }); await ready(page);
       await page.waitForTimeout(400);
       await shot(page, `dayhop-${sz.tag}-5-thu-thach-ngay`);
-      const map = await page.evaluate(() => { const day = (() => { const d = new Date(Date.now() + 7 * 3600 * 1000); const y = d.getUTCFullYear(), m = d.getUTCMonth(), dd = d.getUTCDate(); return Math.round((Date.UTC(y, m, dd) - Date.UTC(y, 0, 1)) / 86400000); })(); return day; });
+      const map = await page.evaluate(() => { const day = (() => { const d = new Date(Date.now() + 7 * 3600 * 1000); const y = d.getUTCFullYear(), m = d.getUTCMonth(), dd = d.getUTCDate(); return (Math.round((Date.UTC(y, m, dd) - Date.UTC(y, 0, 1)) / 86400000) + y * 37) % 365; })(); return day; });   // cùng công thức với vnToday() của game
       // xác định màn hôm nay bằng cách so bàn trên trang với từng màn
       const cells = await page.$eval('#board', b => b.children.length);
       const p = solve(DAILY[map % DAILY.length].map);
