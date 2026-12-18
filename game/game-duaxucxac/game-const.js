@@ -149,5 +149,7 @@ const AI_ITEM_USE_THRESHOLD=75;
 /* =====================================================
    HELPERS
 ===================================================== */
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// Mỗi lần chơi lại tăng gameEpoch; chuỗi lượt của ván cũ đang chờ sleep sẽ dừng hẳn, không chạy lẫn sang ván mới
+let gameEpoch=0;
+const sleep=ms=>{const e=gameEpoch;return new Promise(r=>setTimeout(()=>{if(e===gameEpoch)r();},ms));};
 

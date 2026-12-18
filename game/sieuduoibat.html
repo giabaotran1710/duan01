@@ -105,9 +105,11 @@ canvas{
   text-align:center;
   color:white;
   padding:28px;
+  overflow-y:auto; /* màn thấp (xoay ngang): cuộn được để thấy hết thẻ chọn chế độ */
 }
 
 .modeBox{
+  margin:auto; /* căn giữa mà không bị cắt phần trên khi thẻ cao hơn màn */
   width:min(360px, 92vw);
   padding:28px 22px;
   border-radius:24px;
@@ -452,6 +454,9 @@ function releasePointer(e){
 }
 canvas.addEventListener("pointerup",releasePointer);
 canvas.addEventListener("pointercancel",releasePointer);
+// nhả chuột ngoài khung chơi (trên bảng giờ, la bàn, ngoài cửa sổ) cũng phải thả lái
+window.addEventListener("pointerup",releasePointer);
+window.addEventListener("blur",()=>{ activePointers.clear(); applyPointers(); });
 
 let player, camera, police, rocks, particles, explosions;
 // Chống chạy vòng tại chỗ: lưu vết đường đi để nhận ra tàu cứ quay vòng
@@ -626,8 +631,9 @@ function exitGame(){
   location.href = "https://giabao1710.click";
 }
 
+function posMod(v, m){ return ((v % m) + m) % m; } // % của JS giữ dấu âm, làm lớp nước trôi ra ngoài màn
 function loop(t){
-  const dt = Math.min((t - lastTime) / 16.67, 2);
+  const dt = Math.max(0, Math.min((t - lastTime) / 16.67, 2));
   lastTime = t;
 
   if(gameStarted && !gameOver && !deviceBlocked){
@@ -1440,10 +1446,10 @@ function drawSea(){
 
   for(let i = 0; i < 20; i++){
     const px =
-      ((i * 173 + waveOffset * 38 - camera.x * 0.04) % (W + 180)) - 90;
+      (posMod((i * 173 + waveOffset * 38 - camera.x * 0.04), W + 180)) - 90;
 
     const py =
-      ((i * 97 + Math.sin(waveOffset + i) * 30 - camera.y * 0.03) % (H + 160)) - 80;
+      (posMod((i * 97 + Math.sin(waveOffset + i) * 30 - camera.y * 0.03), H + 160)) - 80;
 
     const g = ctx.createRadialGradient(px, py, 0, px, py, 70);
     g.addColorStop(0, "rgba(160,255,255,0.22)");
@@ -1465,10 +1471,10 @@ function drawSea(){
 
   for(let i = 0; i < 3; i++){
     const px =
-      ((i * 241 - waveOffset * 22 + camera.x * 0.03) % (W + 220)) - 110;
+      (posMod((i * 241 - waveOffset * 22 + camera.x * 0.03), W + 220)) - 110;
 
     const py =
-      ((i * 131 + camera.y * 0.025) % (H + 200)) - 100;
+      (posMod((i * 131 + camera.y * 0.025), H + 200)) - 100;
 
     ctx.beginPath();
     ctx.ellipse(px, py, 95, 28, Math.cos(i) * 0.7, 0, Math.PI * 2);
