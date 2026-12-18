@@ -1,5 +1,6 @@
 """Mô hình cho Dũng sĩ diệt yêu: dũng sĩ (rời từng khớp để game tự cử động), 3 loại yêu quái, vương miện trùm và đồ cảnh 5 vùng.
-Chạy: python3 tool/blender/dsdy_models.py <thư mục ra> [--preview]
+Chạy: python3 tool/blender/dsdy_models.py <thư mục ra> [tên phần ...] [--merge] [--preview]
+(--merge: chỉ dựng lại các phần kể tên rồi gộp vào dsdy-models.js sẵn có)
 Ra: <thư mục ra>/dsdy-models.js (window.DSDY_M = { tên: lưới nén meshpack }), và ảnh xem trước nếu có --preview.
 Quy ước: mỗi phần dựng quanh gốc toạ độ = khớp xoay của nó; nhân vật nhìn về -Y của Blender (= +Z của three.js).
 Màu khoá (#ff00ff chính, #800080 tối, #00ffff phát sáng, #ffff00 viền) được game thay bằng màu của chương (yêu quái) hoặc màu của phẩm trang bị."""
@@ -446,6 +447,485 @@ def w_sach():   # quyển sấm cầm tay
     bevel_box('clasp', (0.1, 0, 0.14), (0.015, 0.1, 0.05), M(Q4), 0.004)
     return done()
 
+# ================= TRANG BỊ THÊM: mũ, giáp, găng, giáp chân, giày mới, nhẫn, dây chuyền =================
+STRAW = '#d9c27a'; STRAWD = '#b39a55'; FUR = '#d8c8a6'; FURD = '#9a8462'; CORD = '#3b2416'; JADE = '#7fc8a0'
+
+def half_torus(name, loc, R, r, m, rot=(0, 0, 0), keep=lambda co: co.z >= 0, seg=24):
+    bpy.ops.mesh.primitive_torus_add(major_segments=seg, minor_segments=6, major_radius=R, minor_radius=r, location=(0, 0, 0))
+    o = bpy.context.object; o.name = name
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    gone = [v for v in bm.verts if not keep(v.co)]
+    bmesh.ops.delete(bm, geom=gone, context='VERTS'); bm.to_mesh(o.data); bm.free()
+    o.location = loc; o.rotation_euler = rot; o.data.materials.append(m); bpy.ops.object.shade_smooth()
+    return o
+
+def a_mu4():   # nón lá chiến: nón lá vành rộng, viền kim loại, quai đỏ
+    fresh()
+    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.3, radius2=0.0, depth=0.22, location=(0, 0.01, 0.28))
+    o = bpy.context.object; o.data.materials.append(M(STRAW)); bpy.ops.object.shade_smooth()
+    md = o.modifiers.new('s', 'SOLIDIFY'); md.thickness = 0.01
+    for k in range(12):   # nan nón chạy từ chóp xuống vành
+        a = k / 12 * math.pi * 2
+        tube('rib', (math.cos(a) * 0.006, 0.01 + math.sin(a) * 0.006, 0.388), (math.cos(a) * 0.298, 0.01 + math.sin(a) * 0.298, 0.172), 0.004, M(STRAWD), verts=4)
+    bpy.ops.mesh.primitive_torus_add(major_segments=32, minor_segments=6, major_radius=0.3, minor_radius=0.013, location=(0, 0.01, 0.17))
+    bpy.context.object.data.materials.append(M(Q1)); bpy.ops.object.shade_smooth()
+    bpy.ops.mesh.primitive_torus_add(major_segments=28, minor_segments=5, major_radius=0.166, minor_radius=0.008, location=(0, 0.01, 0.27))
+    bpy.context.object.data.materials.append(M(Q4)); bpy.ops.object.shade_smooth()
+    tube('band', (0, 0.005, 0.13), (0, 0.005, 0.19), 0.135, M(Q2), verts=20)
+    ico('knob', (0, 0.01, 0.395), 0.022, M(Q4), sub=1)
+    ico('gem', (0, -0.134, 0.165), 0.022, M(Q3), sub=1, smooth=False)
+    for s in (-1, 1): tube('strap', (s * 0.12, 0.0, 0.15), (0, -0.095, 0.03), 0.006, M(RED), verts=5)
+    ico('tie', (0, -0.098, 0.028), 0.016, M(RED), sub=1)
+    return done()
+
+def a_mu5():   # kim khôi rồng: mũ cao, sống lưng vảy rồng, hai vây, mắt ngọc
+    fresh()
+    dome('dome', (0, 0.005, 0.15), 0.165, M(Q1), (0.98, 1.02, 1.1), 0.08)
+    bpy.ops.mesh.primitive_torus_add(major_segments=24, minor_segments=6, major_radius=0.162, minor_radius=0.018, location=(0, 0.005, 0.1))
+    o = bpy.context.object; o.scale = (0.98, 1.02, 1.0); o.data.materials.append(M(Q4)); bpy.ops.object.shade_smooth()
+    for k in range(8):   # vảy sống lưng từ trán ra sau gáy
+        t = k / 7; y = -0.13 + t * 0.3
+        z = 0.15 + math.sqrt(max(0.0, 0.168 ** 2 - (y * 0.98) ** 2)) * 1.1 + 0.01
+        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.032 - t * 0.012, depth=0.09 - t * 0.03, location=(0, y, z + 0.03), rotation=(-0.5 - t * 0.6, 0, 0))
+        bpy.context.object.data.materials.append(M(Q4 if k % 2 else Q2))
+    for s in (-1, 1):   # vây rồng hai bên
+        f = blade_mesh('fin', [(0.0, 0.05, 0.008), (0.08, 0.045, 0.007), (0.16, 0.02, 0.005), (0.2, 0.0, 0.0)], M(Q2))
+        f.location = (s * 0.16, 0.03, 0.17); f.rotation_euler = (0.6, s * 0.75, 0)
+        bevel_box('cheek', (s * 0.14, -0.05, 0.05), (0.026, 0.11, 0.13), M(Q1), 0.008, rot=(0, s * 0.2, 0))
+        ico('eye', (s * 0.04, -0.168, 0.25), 0.014, M(Q3), sub=1, smooth=False)
+    bevel_box('snout', (0, -0.165, 0.215), (0.11, 0.035, 0.05), M(Q2), 0.012, rot=(0.25, 0, 0))
+    for s in (-1, 1):
+        bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=0.014, depth=0.08, location=(s * 0.05, -0.15, 0.29), rotation=(-0.7, s * 0.35, 0))
+        bpy.context.object.data.materials.append(M(Q4))
+    return done()
+
+def a_giap3():   # đạo bào: áo vải giao lĩnh, đai lưng thắt nút, vạt trước
+    fresh()
+    ico('robe', (0, 0.0, 0.28), 0.212, M(Q1), sub=3, scale=(1.05, 0.79, 1.18))
+    for s in (-1, 1):
+        bevel_box('lapel', (s * 0.045, -0.15, 0.31), (0.05, 0.03, 0.3), M(Q4), 0.008, rot=(0, s * -0.5, 0))
+    tube('sash', (0, 0, 0.06), (0, 0, 0.12), 0.205, M(Q2), verts=22, r2=0.2)
+    bpy.context.object.scale = (1.06, 0.82, 1)
+    ico('knot', (0.05, -0.175, 0.09), 0.026, M(Q4), sub=1, scale=(1.2, 0.7, 1))
+    for k, x in enumerate((0.04, 0.07)):
+        bevel_box('ribbon', (x, -0.182, -0.02), (0.025, 0.01, 0.18), M(Q2), 0.004, rot=(0, 0.12 * (k * 2 - 1), 0))
+    bevel_box('flap', (0, -0.19, -0.06), (0.12, 0.018, 0.26), M(Q2), 0.008, rot=(0.08, 0, 0))
+    bevel_box('flapT', (0, -0.197, -0.18), (0.12, 0.02, 0.03), M(Q4), 0.005, rot=(0.08, 0, 0))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=0.035, depth=0.012, location=(-0.07, -0.168, 0.33), rotation=(math.pi / 2, 0, 0))
+    bpy.context.object.data.materials.append(M(Q4))
+    ico('gem', (-0.07, -0.176, 0.33), 0.018, M(Q3), sub=1, smooth=False, scale=(1, 0.5, 1))
+    tube('collar', (0, 0, 0.43), (0, 0, 0.5), 0.11, M(Q4), verts=18, r2=0.088)
+    return done()
+
+def a_giap4():   # giáp da thú: áo da, giáp ngực kim loại, cổ lông
+    fresh()
+    ico('vest', (0, 0.0, 0.29), 0.212, M(LEATH), sub=3, scale=(1.06, 0.79, 1.14))
+    bevel_box('plate', (0, -0.158, 0.3), (0.2, 0.04, 0.2), M(Q1), 0.03)
+    for k in range(3):   # ba vết vuốt khắc trên giáp ngực
+        bevel_box('claw', (-0.05 + k * 0.05, -0.181, 0.3), (0.012, 0.008, 0.15), M(Q2), 0.003, rot=(0, 0.35, 0))
+    for s in (-1, 1):
+        bevel_box('strap', (s * 0.1, -0.13, 0.25), (0.03, 0.06, 0.45), M(Q4), 0.006, rot=(0, s * 0.18, 0))
+        for z in (0.16, 0.42): ico('stud', (s * 0.11, -0.168, z), 0.012, M(Q4), sub=1)
+    tube('belt', (0, 0, 0.07), (0, 0, 0.12), 0.208, M(CORD), verts=22)
+    bpy.context.object.scale = (1.06, 0.82, 1)
+    bevel_box('buckle', (0, -0.18, 0.095), (0.06, 0.02, 0.05), M(Q4), 0.006)
+    ico('gem', (0, -0.18, 0.31), 0.024, M(Q3), sub=1, smooth=False)
+    for k in range(14):   # cổ lông thú
+        a = k / 14 * math.pi * 2
+        ico('fur', (math.cos(a) * 0.11, math.sin(a) * 0.1, 0.45 + (0.02 if math.sin(a) > 0 else 0)), 0.045, M(FUR if k % 2 else FURD), sub=1, jag=0.35, seed=k, smooth=False)
+    return done()
+
+def a_vai3(s):   # tay áo rộng của đạo bào
+    fresh()
+    tube('sleeve', (0, 0, 0.03), (0, 0, -0.26), 0.072, M(Q1), verts=14, r2=0.11)
+    tube('cuff', (0, 0, -0.24), (0, 0, -0.27), 0.112, M(Q4), verts=14)
+    ico('cap', (s * 0.015, 0, 0.02), 0.08, M(Q1), sub=2, scale=(1, 1, 0.7))
+    return done()
+
+def a_vai4(s):   # vai lông thú, chỏm kim loại
+    fresh()
+    ico('fur', (s * 0.02, 0, 0.0), 0.1, M(FUR), sub=2, scale=(1.15, 1.1, 0.8), jag=0.3, seed=3 + s, smooth=False)
+    dome('cap', (s * 0.035, 0, 0.03), 0.07, M(Q1), (1.1, 1.0, 0.75), 0.0)
+    tube('strap', (s * 0.035, -0.07, -0.02), (s * 0.035, 0.07, -0.02), 0.01, M(Q4), verts=6)
+    ico('gem', (s * 0.1, -0.01, 0.03), 0.016, M(Q3), sub=1, smooth=False)
+    return done()
+
+def a_gang2(s):   # bao tay du hiệp: băng da quấn cẳng tay, găng hở ngón
+    fresh()
+    tube('wrap', (0, 0, -0.03), (0, 0, -0.215), 0.052, M(LEATH), verts=12, r2=0.045)
+    for k in range(3):
+        z = -0.06 - k * 0.055
+        tube('band', (0, 0, z), (0, 0, z - 0.012), 0.055 - k * 0.003, M(Q1), verts=12)
+        p = bpy.context.object; p.rotation_euler = (0.18 * (1 if k % 2 else -1), 0, 0)
+    bevel_box('buckle', (s * 0.06, 0, -0.1), (0.012, 0.03, 0.03), M(Q4), 0.004)
+    bpy.ops.mesh.primitive_torus_add(major_segments=16, minor_segments=5, major_radius=0.05, minor_radius=0.014, location=(0, -0.005, -0.255))
+    o = bpy.context.object; o.scale = (0.9, 1.05, 1.4); o.data.materials.append(M(Q2)); bpy.ops.object.shade_smooth()
+    bevel_box('plate', (0, -0.052, -0.26), (0.06, 0.012, 0.05), M(Q1), 0.006)
+    ico('gem', (s * 0.058, -0.01, -0.035), 0.014, M(Q3), sub=1, smooth=False)
+    return done()
+
+def a_gang3(s):   # hổ trảo: bao tay gai, ba vuốt thép
+    fresh()
+    tube('bracer', (0, 0, -0.04), (0, 0, -0.2), 0.07, M(Q2), verts=12, r2=0.06)
+    tube('cuff', (0, 0, -0.04), (0, 0, -0.065), 0.076, M(Q4), verts=12)
+    for k in range(3):
+        bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=0.014, depth=0.06, location=(s * 0.075, 0.0, -0.08 - k * 0.045), rotation=(0, s * math.pi / 2, 0))
+        bpy.context.object.data.materials.append(M(Q4))
+    ico('glove', (0, -0.005, -0.268), 0.06, M(Q1), sub=2, scale=(0.92, 1.05, 1.12))
+    for k in (-1, 0, 1):
+        tube('claw', (k * 0.024, -0.05, -0.3), (k * 0.03, -0.13, -0.38), 0.009, M(Q4), verts=5, r2=0.001)
+    ico('gem', (0, -0.058, -0.24), 0.016, M(Q3), sub=1, smooth=False)
+    return done()
+
+def a_quan2(s):   # xà cạp lính: vải quấn từng vòng, dây buộc
+    fresh()
+    for k in range(6):
+        z = -0.04 - k * 0.055
+        r = 0.097 - k * 0.003
+        tube('wrap', (0, 0, z), (0, 0, z - 0.05), r, M(Q1 if k % 2 == 0 else Q2), verts=14, r2=r - 0.004)
+        bpy.context.object.rotation_euler = (0.16 * (1 if k % 2 else -1), 0.05 * s, 0)
+    tube('tie', (0, 0, -0.03), (0, 0, -0.045), 0.102, M(Q4), verts=14)
+    tube('cord', (s * 0.098, -0.02, -0.04), (s * 0.11, -0.05, -0.14), 0.006, M(Q4), verts=5)
+    ico('bead', (s * 0.11, -0.05, -0.15), 0.014, M(Q3), sub=1)
+    return done()
+
+def a_quan3(s):   # giáp lá: bốn lớp lá giáp chồng lên nhau, tấm ốp ngoài
+    fresh()
+    for k in range(4):
+        z = -0.03 - k * 0.085
+        tube('lame', (0, 0, z), (0, 0, z - 0.095), 0.104 - k * 0.005, M(Q1 if k % 2 == 0 else Q2), verts=14, r2=0.092 - k * 0.005)
+    bevel_box('side', (s * 0.1, 0, -0.18), (0.025, 0.08, 0.28), M(Q4), 0.008)
+    for z in (-0.08, -0.18, -0.28): ico('rivet', (s * 0.115, -0.03, z), 0.011, M(Q4), sub=1)
+    ico('gem', (s * 0.02, -0.105, -0.12), 0.016, M(Q3), sub=1, smooth=False)
+    return done()
+
+def a_giay2(s):   # giày gió: giày thấp mũi cong, vây cánh ở mắt cá
+    fresh()
+    tube('shoe', (0, 0, -0.27), (0, 0, -0.39), 0.074, M(Q1), verts=12, r2=0.078)
+    tube('cuff', (0, 0, -0.255), (0, 0, -0.28), 0.08, M(Q4), verts=12)
+    ico('toe', (0, -0.08, -0.385), 0.078, M(Q1), sub=2, scale=(0.82, 1.55, 0.5))
+    tube('curl', (0, -0.18, -0.39), (0, -0.215, -0.35), 0.016, M(Q4), verts=6, r2=0.006)
+    bevel_box('sole', (0, -0.05, -0.425), (0.13, 0.27, 0.025), M('#2a1a10'), 0.01)
+    for k in range(3):   # ba lông cánh xoè ra sau
+        w = blade_mesh('wing', [(0.0, 0.024, 0.006), (0.07, 0.022, 0.005), (0.14 - k * 0.025, 0.0, 0.0)], M(Q4 if k == 0 else Q2))
+        w.location = (s * 0.078, 0.03, -0.29); w.rotation_euler = (0.95 + k * 0.4, s * 0.3, 0)
+    ico('gem', (s * 0.08, 0.0, -0.3), 0.016, M(Q3), sub=1, smooth=False)
+    return done()
+
+def a_giay3(s):   # hài cỏ: đế rơm, quai chéo, xà cạp ở mắt cá, chuỗi hạt
+    fresh()
+    bevel_box('sole', (0, -0.05, -0.425), (0.14, 0.28, 0.035), M(STRAW), 0.012)
+    for k in range(3):
+        y = -0.13 + k * 0.06
+        tube('strap', (-0.07, y, -0.405), (0.07, y + 0.04 * (1 if k % 2 else -1), -0.36), 0.008, M(Q2), verts=5)
+    for k in range(3):
+        z = -0.27 - k * 0.035
+        tube('wrap', (0, 0, z), (0, 0, z - 0.028), 0.072, M(Q1), verts=12)
+        bpy.context.object.rotation_euler = (0.2 * (1 if k % 2 else -1), 0, 0)
+    for k in range(4): ico('bead', (s * 0.074, -0.02 + k * 0.018, -0.34 - k * 0.01), 0.011, M(Q4), sub=1)
+    ico('gem', (s * 0.076, 0.055, -0.38), 0.015, M(Q3), sub=1, smooth=False)
+    return done()
+
+def nhan1():   # nhẫn ngọc: đai trơn, ổ đỡ bốn chấu, viên ngọc to
+    fresh()
+    bpy.ops.mesh.primitive_torus_add(major_segments=28, minor_segments=8, major_radius=0.03, minor_radius=0.0065, location=(0, 0, 0), rotation=(math.pi / 2, 0, 0))
+    bpy.context.object.data.materials.append(M(Q1)); bpy.ops.object.shade_smooth()
+    tube('seat', (0, 0, 0.032), (0, 0, 0.042), 0.013, M(Q4), verts=10, r2=0.016)
+    for k in range(4):
+        a = k / 4 * math.pi * 2 + math.pi / 4
+        tube('prong', (math.cos(a) * 0.012, math.sin(a) * 0.012, 0.04), (math.cos(a) * 0.012, math.sin(a) * 0.012, 0.056), 0.0028, M(Q4), verts=4)
+    ico('gem', (0, 0, 0.052), 0.015, M(Q3), sub=2, smooth=False, scale=(1, 1, 0.85))
+    return done()
+
+def nhan2():   # nhẫn long xà: rồng cuộn tròn làm đai, đầu rồng có mắt ngọc
+    fresh()
+    n = 18
+    for k in range(n):
+        a = math.pi / 2 + 0.55 + k / n * math.pi * 1.85
+        r = 0.0095 - k * 0.0003
+        ico('coil', (math.cos(a) * 0.03, 0, math.sin(a) * 0.03), r, M(Q1 if k % 3 else Q2), sub=1)
+    ico('head', (0, -0.012, 0.036), 0.014, M(Q1), sub=2, scale=(1, 1.4, 0.9))
+    for s in (-1, 1):
+        ico('eye', (s * 0.008, -0.022, 0.042), 0.004, M(Q3), sub=1, smooth=False)
+        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.003, depth=0.016, location=(s * 0.006, -0.002, 0.048), rotation=(0.7, s * 0.3, 0))
+        bpy.context.object.data.materials.append(M(Q4))
+    ico('pearl', (0, -0.032, 0.03), 0.007, M(Q3), sub=1)
+    return done()
+
+def nhan3():   # nhẫn ấn: đai dày, mặt ấn vuông khảm ngọc
+    fresh()
+    bpy.ops.mesh.primitive_torus_add(major_segments=28, minor_segments=8, major_radius=0.03, minor_radius=0.008, location=(0, 0, 0), rotation=(math.pi / 2, 0, 0))
+    bpy.context.object.data.materials.append(M(Q2)); bpy.ops.object.shade_smooth()
+    bevel_box('seal', (0, 0, 0.04), (0.034, 0.034, 0.012), M(Q1), 0.003)
+    bevel_box('frame', (0, 0, 0.047), (0.038, 0.038, 0.004), M(Q4), 0.001)
+    bevel_box('inlay', (0, 0, 0.049), (0.018, 0.018, 0.004), M(Q3), 0.001, rot=(0, 0, math.pi / 4))
+    return done()
+
+def dc1():   # ngọc bội: dây đỏ, đĩa ngọc có lỗ giữa, tua rua
+    fresh()
+    bpy.ops.mesh.primitive_torus_add(major_segments=32, minor_segments=5, major_radius=0.125, minor_radius=0.005, location=(0, -0.02, 0.43), rotation=(0.45, 0, 0))
+    bpy.context.object.data.materials.append(M(RED)); bpy.ops.object.shade_smooth()
+    tube('thread', (0, -0.13, 0.385), (0, -0.2, 0.36), 0.004, M(RED), verts=4)
+    bpy.ops.mesh.primitive_torus_add(major_segments=24, minor_segments=8, major_radius=0.026, minor_radius=0.014, location=(0, -0.205, 0.33), rotation=(math.pi / 2, 0, 0))
+    o = bpy.context.object; o.scale = (1, 1, 0.55); o.data.materials.append(M(Q1)); bpy.ops.object.shade_smooth()
+    bpy.ops.mesh.primitive_torus_add(major_segments=24, minor_segments=4, major_radius=0.041, minor_radius=0.003, location=(0, -0.205, 0.33), rotation=(math.pi / 2, 0, 0))
+    bpy.context.object.data.materials.append(M(Q4))
+    ico('gem', (0, -0.207, 0.33), 0.011, M(Q3), sub=1, smooth=False)
+    ico('knotT', (0, -0.205, 0.29), 0.008, M(Q4), sub=1)
+    for k in (-1, 0, 1): tube('tassel', (k * 0.004, -0.205, 0.285), (k * 0.012, -0.21, 0.22), 0.0035, M(RED), verts=4)
+    return done()
+
+def dc2():   # chuỗi bồ đề: vòng hạt, hạt cái phát sáng, tua kim loại
+    fresh()
+    n = 22
+    for k in range(n):
+        a = k / n * math.pi * 2
+        x, y = math.sin(a) * 0.12, -math.cos(a) * 0.115 - 0.02
+        z = 0.44 - (math.cos(a) + 1) * 0.5 * 0.07
+        ico('bead', (x, y, z), 0.014, M(Q2 if k % 2 else Q4), sub=1)
+    ico('big', (0, -0.15, 0.355), 0.022, M(Q3), sub=2)
+    tube('stem', (0, -0.152, 0.335), (0, -0.155, 0.31), 0.006, M(Q4), verts=6)
+    bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.016, radius2=0.004, depth=0.07, location=(0, -0.155, 0.27), rotation=(math.pi, 0, 0))
+    bpy.context.object.data.materials.append(M(Q1))
+    return done()
+
+def dc3():   # bùa nanh hổ: dây da, ba chiếc nanh, đĩa kim loại khảm ngọc
+    fresh()
+    bpy.ops.mesh.primitive_torus_add(major_segments=32, minor_segments=5, major_radius=0.125, minor_radius=0.006, location=(0, -0.02, 0.43), rotation=(0.45, 0, 0))
+    bpy.context.object.data.materials.append(M(CORD)); bpy.ops.object.shade_smooth()
+    for k, (x, ang) in enumerate(((-0.045, 0.35), (0.045, -0.35))):
+        bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.012, radius2=0.002, depth=0.075, location=(x, -0.185, 0.335), rotation=(math.pi + 0.15, ang, 0))
+        bpy.context.object.data.materials.append(M(BONE)); bpy.ops.object.shade_smooth()
+    bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=0.03, depth=0.01, location=(0, -0.2, 0.35), rotation=(math.pi / 2, 0, 0))
+    bpy.context.object.data.materials.append(M(Q1))
+    bpy.ops.mesh.primitive_torus_add(major_segments=20, minor_segments=4, major_radius=0.03, minor_radius=0.0035, location=(0, -0.2, 0.35), rotation=(math.pi / 2, 0, 0))
+    bpy.context.object.data.materials.append(M(Q4))
+    ico('gem', (0, -0.207, 0.35), 0.013, M(Q3), sub=1, smooth=False)
+    bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.014, radius2=0.002, depth=0.09, location=(0, -0.2, 0.29), rotation=(math.pi, 0, 0))
+    bpy.context.object.data.materials.append(M(BONE)); bpy.ops.object.shade_smooth()
+    return done()
+
+# ---------- vũ khí biến thể (cùng cách cầm với vũ khí gốc) ----------
+def w_kiem2():   # trảm mã kiếm: lưỡi rộng bản, chuôi vòng, chắn tay hình trăng
+    fresh(); grip(-0.1, 0.08, 0.024)
+    bpy.ops.mesh.primitive_torus_add(major_segments=16, minor_segments=5, major_radius=0.035, minor_radius=0.009, location=(0, 0, -0.14), rotation=(math.pi / 2, 0, 0))
+    bpy.context.object.data.materials.append(M(Q4))
+    half_torus('guard', (0, 0, 0.12), 0.1, 0.016, M(Q4), rot=(math.pi / 2, 0, 0), keep=lambda co: co.y <= 0.02)
+    bevel_box('guardC', (0, 0, 0.1), (0.07, 0.05, 0.04), M(Q2), 0.01)
+    ico('gem', (0, -0.03, 0.1), 0.019, M(Q3), sub=1, smooth=False)
+    ico('gemB', (0, 0.03, 0.1), 0.019, M(Q3), sub=1, smooth=False)
+    blade_mesh('blade', [(0.11, 0.045, 0.01), (0.4, 0.05, 0.01), (0.72, 0.055, 0.009), (0.9, 0.05, 0.007), (1.0, 0.02, 0.004), (1.05, -0.03, 0.0)], M(Q1))
+    blade_mesh('edge', [(0.14, 0.01, 0.0112), (0.8, 0.01, 0.0112), (0.9, 0.0, 0.0112)], M(Q2), curve=lambda z: -0.02)
+    return done()
+
+def w_riu2():   # chuỳ gai: cán gỗ, quả chuỳ tròn đầy gai
+    fresh()
+    tube('haft', (0, 0, -0.2), (0, 0, 0.72), 0.026, M(WOOD), verts=8)
+    for k in range(3): tube('wrap', (0, 0, -0.08 + k * 0.05), (0, 0, -0.06 + k * 0.05), 0.029, M(LEATH), verts=8)
+    tube('cap', (0, 0, -0.23), (0, 0, -0.18), 0.032, M(Q4), verts=8)
+    tube('collar', (0, 0, 0.64), (0, 0, 0.7), 0.045, M(Q2), verts=10, r2=0.06)
+    ico('head', (0, 0, 0.8), 0.11, M(Q1), sub=2)
+    for i in range(12):
+        a = i / 12 * math.pi * 2; e = 0.55 if i % 2 else -0.45
+        d = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)))
+        bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=0.025, depth=0.09, location=(d.x * 0.13, d.y * 0.13, 0.8 + d.z * 0.13))
+        c = bpy.context.object; c.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); c.data.materials.append(M(Q4))
+    bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=0.025, depth=0.1, location=(0, 0, 0.94)); bpy.context.object.data.materials.append(M(Q4))
+    bpy.ops.mesh.primitive_torus_add(major_segments=20, minor_segments=5, major_radius=0.112, minor_radius=0.012, location=(0, 0, 0.8))
+    bpy.context.object.data.materials.append(M(Q2))
+    for s in (-1, 1): ico('gem', (0, s * 0.11, 0.8), 0.022, M(Q3), sub=1, smooth=False)
+    return done()
+
+def w_dao2():   # song câu: lưỡi thẳng có móc câu ở đầu, chắn tay trăng khuyết
+    fresh(); grip(-0.08, 0.07, 0.02)
+    bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.018, depth=0.08, location=(0, 0, -0.12), rotation=(math.pi, 0, 0))
+    bpy.context.object.data.materials.append(M(Q4))
+    half_torus('moon', (0.0, 0, 0.1), 0.075, 0.01, M(Q4), rot=(math.pi / 2, 0, 0), keep=lambda co: co.y >= -0.01)
+    blade_mesh('blade', [(0.09, 0.022, 0.007), (0.4, 0.024, 0.007), (0.66, 0.022, 0.006), (0.7, 0.02, 0.006)], M(Q1))
+    half_torus('hook', (-0.045, 0, 0.7), 0.05, 0.016, M(Q1), rot=(math.pi / 2, 0, 0), keep=lambda co: co.y <= 0.005)
+    bpy.context.object.scale = (1, 1, 0.45)
+    blade_mesh('back', [(0.1, 0.005, 0.0075), (0.6, 0.005, 0.0075), (0.66, 0.0, 0.0075)], M(Q2), curve=lambda z: -0.015)
+    ico('gem', (0, -0.012, 0.09), 0.014, M(Q3), sub=1, smooth=False)
+    return done()
+
+def w_giao2():   # đại đao: cán dài, lưỡi đao bản to cong vút, miệng rồng ngậm lưỡi
+    fresh()
+    tube('shaft', (0, 0, -0.6), (0, 0, 1.2), 0.022, M(WOODD), verts=8)
+    bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.026, depth=0.12, location=(0, 0, -0.65), rotation=(math.pi, 0, 0))
+    bpy.context.object.data.materials.append(M(Q2))
+    ico('mouth', (0, 0, 1.22), 0.05, M(Q4), sub=2, scale=(0.9, 0.9, 1.3))
+    cv = lambda z: 0.16 * ((z - 1.22) / 0.72) ** 2 + 0.02
+    blade_mesh('blade', [(1.24, 0.06, 0.012), (1.38, 0.12, 0.012), (1.55, 0.15, 0.011), (1.72, 0.13, 0.009), (1.86, 0.07, 0.006), (1.95, 0.0, 0.0)], M(Q1), curve=cv)
+    blade_mesh('spine', [(1.26, 0.01, 0.0135), (1.8, 0.01, 0.0135), (1.86, 0.0, 0.0135)], M(Q2), curve=lambda z: cv(z) - 0.1 * min(1, (z - 1.22) / 0.4))
+    bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.022, depth=0.09, location=(-0.07, 0, 1.4), rotation=(0, -1.0, 0))
+    bpy.context.object.data.materials.append(M(Q2))
+    for k in range(6):
+        a = k / 6 * math.pi * 2
+        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.016, depth=0.15, location=(math.cos(a) * 0.022, math.sin(a) * 0.022, 1.1), rotation=(math.pi + math.sin(a) * 0.25, math.cos(a) * 0.25, 0))
+        bpy.context.object.data.materials.append(M(RED))
+    ico('gem', (0.03, -0.035, 1.24), 0.016, M(Q3), sub=1, smooth=False)
+    ico('gemB', (0.03, 0.035, 1.24), 0.016, M(Q3), sub=1, smooth=False)
+    return done()
+
+def w_cung2():   # cung sừng: cánh cong về phía dây rồi uốn ngược ở hai đầu, chóp sừng, dây ở phía +Y
+    fresh()
+    N = 24
+    pts = []
+    for k in range(N + 1):
+        t = (k / N) * 2 - 1
+        z = t * 0.6; y = 0.2 * t * t - 0.03 * (1 - t * t) - 2.6 * max(0.0, abs(t) - 0.74) ** 2
+        pts.append((y, z))
+    rad = lambda k: 0.017 + 0.013 * (1 - abs(((k + 0.5) / N) * 2 - 1))
+    for k in range(N):
+        (y0, z0), (y1, z1) = pts[k], pts[k + 1]
+        tube('limb', (0, y0, z0), (0, y1, z1), rad(k), M(Q2 if 7 < k < 16 else Q1), verts=8, r2=rad(k) * 0.95)
+    # dây nằm sát mặt trong đoạn uốn ngược rồi căng thẳng giữa hai điểm tì
+    top = max(range(N // 2, N + 1), key=lambda k: pts[k][0]); bot = N - top
+    def belly(k, s):
+        (ya, za), (yb, zb) = pts[max(0, k - 1)], pts[min(N, k + 1)]
+        dy, dz = yb - ya, zb - za; n = math.hypot(dy, dz) or 1
+        ny, nz = dz / n, -dy / n
+        if ny < 0: ny, nz = -ny, -nz
+        r = rad(min(k, N - 1)) + 0.004
+        return (0, pts[k][0] + ny * r, pts[k][1] + nz * r)
+    tube('string', belly(bot, -1), belly(top, 1), 0.004, M(STRING), verts=4)
+    for k in range(top, N):
+        tube('string', belly(k, 1), belly(k + 1, 1), 0.004, M(STRING), verts=4)
+        tube('string', belly(N - k, -1), belly(N - k - 1, -1), 0.004, M(STRING), verts=4)
+    for s in (-1, 1):
+        a, b = (N - 1, N) if s > 0 else (1, 0)
+        dy, dz = pts[b][0] - pts[a][0], pts[b][1] - pts[a][1]; n = math.hypot(dy, dz)
+        th = math.atan2(-dy, dz)
+        bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.02, depth=0.09, location=(0, pts[b][0] + dy / n * 0.04, pts[b][1] + dz / n * 0.04), rotation=(th, 0, 0))
+        bpy.context.object.data.materials.append(M(BONE))
+        k0, k1 = (3, 4) if s < 0 else (N - 3, N - 4)
+        tube('nock', (0, pts[k0][0], pts[k0][1]), (0, pts[k1][0], pts[k1][1]), 0.025, M(Q4), verts=8)
+    tube('gripw', (0, -0.03, -0.08), (0, -0.03, 0.08), 0.031, M(LEATH), verts=8)
+    ico('gem', (0, -0.064, 0.0), 0.02, M(Q3), sub=1, smooth=False)
+    return done()
+
+def w_no2():   # nỏ liên châu: hộp tên trên báng, cần kéo, cánh nỏ ngắn dày
+    fresh()
+    bevel_box('stock', (0, 0.0, 0.17), (0.055, 0.065, 0.6), M(WOOD), 0.012)
+    bevel_box('rail', (0, -0.036, 0.27), (0.024, 0.02, 0.5), M(Q2), 0.005)
+    bevel_box('mag', (0, -0.085, 0.3), (0.06, 0.08, 0.2), M(Q2), 0.01)
+    bevel_box('magT', (0, -0.128, 0.3), (0.064, 0.008, 0.21), M(Q4), 0.003)
+    tube('lever', (0, -0.06, 0.4), (0, -0.16, 0.08), 0.01, M(Q4), verts=6)
+    tube('pivot', (-0.04, -0.06, 0.4), (0.04, -0.06, 0.4), 0.014, M(Q1), verts=8)
+    pts = []
+    for k in range(9):
+        t = k / 8 * 2 - 1
+        pts.append((t * 0.24, 0.47 - 0.05 * t * t))
+    for k in range(8):
+        (x0, z0), (x1, z1) = pts[k], pts[k + 1]
+        tube('prod', (x0, -0.03, z0), (x1, -0.03, z1), 0.022, M(Q1), verts=8)
+    for s in (-1, 1): tube('string', (s * 0.24, -0.03, 0.42), (0, -0.03, 0.22), 0.004, M(STRING), verts=4)
+    bevel_box('trigger', (0, 0.048, 0.02), (0.015, 0.04, 0.05), M(Q4), 0.004)
+    ico('gem', (0.032, -0.085, 0.3), 0.017, M(Q3), sub=1, smooth=False)
+    return done()
+
+def w_hoa2():   # trượng phượng hoàng: vòng cánh ôm ngọc lửa, đầu chim, đuôi lông xoè
+    fresh()
+    tube('shaft', (0, 0, -0.6), (0, 0, 0.92), 0.021, M(WOODD), verts=8, r2=0.026)
+    for z in (-0.55, 0.3, 0.86): tube('ring', (0, 0, z), (0, 0, z + 0.035), 0.03, M(Q4), verts=10)
+    bpy.ops.mesh.primitive_torus_add(major_segments=24, minor_segments=6, major_radius=0.11, minor_radius=0.016, location=(0, 0, 1.06), rotation=(math.pi / 2, 0, 0))
+    bpy.context.object.data.materials.append(M(Q1)); bpy.ops.object.shade_smooth()
+    ico('orb', (0, 0, 1.06), 0.06, M(Q3), sub=3)
+    ico('head', (0, -0.01, 1.2), 0.035, M(Q1), sub=2, scale=(0.8, 1.2, 1))
+    bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.014, depth=0.06, location=(0, -0.055, 1.2), rotation=(math.pi / 2, 0, 0))
+    bpy.context.object.data.materials.append(M(Q4))
+    for k in range(5):   # lông đuôi xoè hai bên vòng
+        a = -1.1 + k * 0.55
+        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.022, depth=0.14, location=(math.sin(a) * 0.17, 0, 1.06 + math.cos(a) * 0.17 * 0.3 - 0.06), rotation=(0, a + math.pi / 2 * (1 if a > 0 else -1) * 0.6, 0))
+        bpy.context.object.data.materials.append(M(Q4 if k % 2 else Q2))
+    tube('cup', (0, 0, 0.9), (0, 0, 0.96), 0.045, M(Q2), verts=12, r2=0.03)
+    return done()
+
+def w_bang2():   # trượng tuyết liên: đài sen băng nở trên đỉnh, nhuỵ tinh thể
+    fresh()
+    tube('shaft', (0, 0, -0.6), (0, 0, 0.95), 0.021, M(WOODD), verts=8, r2=0.026)
+    for z in (-0.55, 0.3, 0.88): tube('ring', (0, 0, z), (0, 0, z + 0.035), 0.03, M(Q4), verts=10)
+    tube('cup', (0, 0, 0.93), (0, 0, 1.0), 0.03, M(Q2), verts=12, r2=0.05)
+    for k in range(8):   # cánh sen
+        a = k / 8 * math.pi * 2
+        o = ico('petal', (math.cos(a) * 0.065, math.sin(a) * 0.065, 1.06), 0.06, M(Q1 if k % 2 else Q4), sub=2, scale=(0.45, 0.22, 1.0))
+        o.rotation_euler = (0, 0.55, a); o.rotation_euler.rotate_axis('Z', 0)
+        o.rotation_euler = Vector((math.cos(a), math.sin(a), 0)).to_track_quat('X', 'Z').to_euler()
+        o.rotation_euler.rotate_axis('Y', -0.5)
+    for k, (x, y, h) in enumerate([(0, 0, 0.16), (0.025, 0.015, 0.1), (-0.025, 0.01, 0.09), (0.0, -0.028, 0.08)]):
+        bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.022, depth=h, location=(x, y, 1.04 + h / 2))
+        bpy.context.object.data.materials.append(M(Q3))
+    return done()
+
+def w_sach2():   # lôi phù: cuộn trục mở dở, giấy vẽ chữ sấm phát sáng
+    fresh()
+    for x in (-0.11, 0.11):
+        tube('roll', (x, 0, 0.0), (x, 0, 0.28), 0.018, M(Q2), verts=10)
+        for z in (-0.01, 0.29): tube('cap', (x, 0, z - 0.012), (x, 0, z + 0.012), 0.024, M(Q4), verts=10)
+    bevel_box('paper', (0, 0, 0.14), (0.21, 0.006, 0.25), M('#efe6cc'), 0.002)
+    for k, (z, ang) in enumerate([(0.21, 0.6), (0.16, -0.6), (0.11, 0.6), (0.065, -0.4)]):
+        bevel_box('bolt', (0.0 + (0.012 if k % 2 else -0.012), -0.006, z), (0.012, 0.004, 0.06), M(Q3), 0.001, rot=(0, ang, 0))
+    bevel_box('border', (0, -0.005, 0.255), (0.19, 0.004, 0.012), M(Q1), 0.001)
+    bevel_box('border2', (0, -0.005, 0.025), (0.19, 0.004, 0.012), M(Q1), 0.001)
+    tube('tassel', (0.11, 0, -0.03), (0.13, -0.01, -0.12), 0.006, M(RED), verts=5)
+    return done()
+
+# ---------- bình máu và nguyên liệu tăng bậc ----------
+def m_pot():   # bình máu: bầu máu phát sáng, vệt sáng giả mặt kính, cổ kính, nút gỗ
+    fresh()
+    ico('liquid', (0, 0, 0.1), 0.092, M(Q3), sub=3)
+    ico('shine', (-0.035, -0.07, 0.135), 0.026, M('#fff4f0'), sub=2, scale=(0.7, 0.35, 1.2))
+    tube('ring', (0, 0, 0.165), (0, 0, 0.185), 0.062, M('#e8dcd2'), verts=16, r2=0.04)
+    tube('neck', (0, 0, 0.18), (0, 0, 0.25), 0.03, M('#e8dcd2'), verts=12)
+    tube('lip', (0, 0, 0.245), (0, 0, 0.262), 0.037, M('#d6c6b8'), verts=12)
+    tube('cork', (0, 0, 0.255), (0, 0, 0.3), 0.027, M('#8a5a2e'), verts=10, r2=0.032)
+    tube('cord', (0, 0, 0.2), (0, 0, 0.215), 0.034, M(Q4), verts=12)
+    return done()
+
+def m_xt():   # xích tinh: cụm tinh thể đỏ mọc trên đá
+    fresh()
+    ico('rock', (0, 0, 0.02), 0.09, M('#5a4a44'), sub=1, scale=(1.2, 1, 0.5), jag=0.25, seed=2, smooth=False)
+    for k, (x, y, h, tx, ty) in enumerate([(0, 0, 0.22, 0, 0), (0.05, 0.02, 0.15, 0.35, 0.1), (-0.05, 0.01, 0.13, -0.4, 0.15), (0.0, -0.05, 0.11, 0.1, -0.45)]):
+        cyl('prism', (x, y, 0.04 + h / 2), 0.03, h, M(Q3), verts=6)
+        p = bpy.context.object; p.rotation_euler = (ty, tx, 0)
+        bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.03, depth=0.05, location=(x + math.sin(tx) * h / 2, y - math.sin(ty) * h / 2, 0.04 + h + 0.02), rotation=(ty, tx, 0))
+        bpy.context.object.data.materials.append(M(Q3))
+    return done()
+
+def m_dh():   # đào hoa tinh: hoa đào năm cánh, nhuỵ vàng
+    fresh()
+    for k in range(5):
+        a = k / 5 * math.pi * 2
+        o = ico('petal', (math.cos(a) * 0.055, math.sin(a) * 0.055, 0.03), 0.052, M(Q3), sub=2, scale=(1.0, 0.75, 0.28))
+        o.rotation_euler = (0, -0.25, a)
+    ico('heart', (0, 0, 0.05), 0.024, M('#ffe28a'), sub=2)
+    for k in range(6):
+        a = k / 6 * math.pi * 2 + 0.3
+        tube('sta', (0, 0, 0.05), (math.cos(a) * 0.03, math.sin(a) * 0.03, 0.085), 0.0025, M('#ffd36a'), verts=4)
+    o = ico('leaf', (0.07, -0.07, 0.0), 0.04, M('#4f8f3c'), sub=1, scale=(1.4, 0.6, 0.2))
+    o.rotation_euler = (0, 0, -0.8)
+    return done()
+
+def m_kl():   # kim long lân: mảnh vảy rồng, các vảy nhỏ xếp lớp thành tam giác ngược trên tấm đế
+    fresh()
+    def scale(loc, r, m):
+        o = ico('scale', loc, r, m, sub=2, scale=(1.0, 0.3, 1.1))
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        for v in bm.verts:
+            if v.co.z < 0: v.co.x *= max(0.0, 1 + v.co.z / r * 0.85)
+        bm.to_mesh(o.data); bm.free(); o.rotation_euler = (0.22, 0, 0)
+        return o
+    rows = [(0.2, (-0.07, 0.0, 0.07)), (0.13, (-0.035, 0.035)), (0.06, (0.0,))]
+    for j, (z, xs) in enumerate(rows):
+        for k, x in enumerate(xs):
+            scale((x, -0.012 * j, z), 0.042, M(Q3 if (j + k) % 2 == 0 else Q1))
+    o = ico('base', (0, 0.02, 0.15), 0.12, M(Q2), sub=2, scale=(0.95, 0.12, 0.95))
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    for v in bm.verts:
+        if v.co.z < 0: v.co.x *= max(0.0, 1 + v.co.z / 0.12 * 0.8)
+    bm.to_mesh(o.data); bm.free()
+    return done()
+
 # ================= YÊU QUÁI (màu khoá) =================
 K1 = '#ff00ff'; K2 = '#800080'; K3 = '#00ffff'; BONE = '#efe3c4'; CLAW = '#2a2222'; MOUTH = '#3a0c10'
 
@@ -843,6 +1323,15 @@ PARTS = {
     'p_crystal': lambda: crystal('#bfe6ff', '#8ab8e0'), 'p_crystalG': lambda: crystal('#ffe08a', '#e0b050'),
     'p_dead': deadtree, 'p_spike': lambda: spike('#5a1e14'), 'p_pillar': pillar, 'p_mesa': mesa,
     'p_chest': chest, 'p_gem': gem, 'p_well': well,
+    'a_mu4': a_mu4, 'a_mu5': a_mu5, 'a_giap3': a_giap3, 'a_giap4': a_giap4,
+    'a_vai3_L': lambda: a_vai3(1), 'a_vai3_R': lambda: a_vai3(-1), 'a_vai4_L': lambda: a_vai4(1), 'a_vai4_R': lambda: a_vai4(-1),
+    'a_gang2_L': lambda: a_gang2(1), 'a_gang2_R': lambda: a_gang2(-1), 'a_gang3_L': lambda: a_gang3(1), 'a_gang3_R': lambda: a_gang3(-1),
+    'a_quan2_L': lambda: a_quan2(1), 'a_quan2_R': lambda: a_quan2(-1), 'a_quan3_L': lambda: a_quan3(1), 'a_quan3_R': lambda: a_quan3(-1),
+    'a_giay2_L': lambda: a_giay2(1), 'a_giay2_R': lambda: a_giay2(-1), 'a_giay3_L': lambda: a_giay3(1), 'a_giay3_R': lambda: a_giay3(-1),
+    'j_nhan1': nhan1, 'j_nhan2': nhan2, 'j_nhan3': nhan3, 'j_dc1': dc1, 'j_dc2': dc2, 'j_dc3': dc3,
+    'w_kiem2': w_kiem2, 'w_riu2': w_riu2, 'w_dao2': w_dao2, 'w_giao2': w_giao2, 'w_cung2': w_cung2, 'w_no2': w_no2,
+    'w_hoa2': w_hoa2, 'w_bang2': w_bang2, 'w_sach2': w_sach2,
+    'm_pot': m_pot, 'm_xt': m_xt, 'm_dh': m_dh, 'm_kl': m_kl,
 }
 
 if __name__ == '__main__':
@@ -855,6 +1344,11 @@ if __name__ == '__main__':
         packed[name] = pack(d)
         print(name, 'verts', len(d['p']) // 3, 'tris', len(d['i']) // 3)
         json.dump(d, open(os.path.join(OUT, name + '.json'), 'w'), separators=(',', ':')) if PREVIEW else None
+    if '--merge' in sys.argv:
+        # giữ các mô hình cũ, chỉ thay hoặc thêm phần vừa dựng (để khỏi dựng lại toàn bộ)
+        src = open(os.path.join(OUT, 'dsdy-models.js')).read()
+        old = json.loads(src[src.index('=') + 1:src.rindex(';')])
+        old.update(packed); packed = old
     js = '/* Sinh bởi tool/blender/dsdy_models.py, đừng sửa tay. */\nwindow.DSDY_M=' + json.dumps(packed, separators=(',', ':')) + ';\n'
     open(os.path.join(OUT, 'dsdy-models.js'), 'w').write(js)
     print('bytes', len(js))
