@@ -953,6 +953,10 @@ canvas#sf{display:none}
 .modal-coins{margin:0; padding:14px 20px 4px; font:700 .95rem 'Baloo 2',sans-serif; color:var(--dim); text-align:center}
 .modal-coins.win,.modal-coins.lose{color:var(--dim)}
 .rs-actions{display:flex; gap:10px; padding:10px 14px 16px}
+/* màn thấp (xoay ngang): ghim hàng nút ở đáy bảng kết quả để luôn thấy Chơi lại / Menu */
+@media (max-height:560px){.rs-actions{position:sticky; bottom:0; z-index:2; background:var(--ink2); box-shadow:0 -8px 14px var(--ink2)}}
+/* màn dọc thấp: đồng hồ ván nằm đè lên quạt bài của máy phía trên, đưa nó lên trên cho khỏi bị che */
+@media (orientation:portrait) and (max-height:700px){#tbl-time{z-index:40}}
 .modal-btn{flex:1; margin:0; padding:0 12px; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:1.05rem; border-radius:14px; min-height:50px; background:var(--ink3); color:var(--txt); box-shadow:inset 0 0 0 2px var(--line)}
 #m-again{background:var(--c-yellow); color:#2a1c00; box-shadow:0 4px 0 #a67c00}
 @media (max-height:560px){.modal-box{width:min(92vw,560px)}.modal-box h2{padding-top:8px}.rs-hero{margin-top:6px;padding:10px 14px}.rs-badge{width:44px;height:64px}.rs-badge i{width:30px;height:44px;font-size:1.3rem}.rs-money{font-size:1.5rem}.rs-list{margin-top:4px}.rs-row{padding:4px 8px}.rs-chip{width:28px;height:28px}.rs-actions{padding:6px 14px 10px}.modal-btn{min-height:42px}.modal-coins{padding:6px 20px 0}}
@@ -1210,6 +1214,22 @@ function loadNumber(key, def){
 
 function saveCoins(){
   localStorage.setItem('uno_coins', coins);
+  try{ localStorage.removeItem('uno_pending'); }catch(e){}
+}
+// Ván đang dở: ghi số điểm trên tay để nếu tải lại trang giữa ván vẫn bị tính thua như người về chót
+function savePending(){
+  if(gOver || !gHands || !gHands[0]) return;
+  try{ localStorage.setItem('uno_pending', JSON.stringify({ s: totalHandScore(gHands[0]), m: betMultiplier })); }catch(e){}
+}
+function settlePending(){
+  try{
+    var p = JSON.parse(localStorage.getItem('uno_pending') || 'null');
+    localStorage.removeItem('uno_pending');
+    if(!p || !(p.s > 0) || !(p.m > 0)) return 0;
+    var lost = Math.min(coins, Math.round(p.s * p.m));
+    coins -= lost; localStorage.setItem('uno_coins', coins);
+    return lost;
+  }catch(e){ return 0; }
 }
 
 function saveDiamonds(){
@@ -1218,6 +1238,8 @@ function saveDiamonds(){
 
 var coins=loadNumber('uno_coins', 1000);
 var diamonds=loadNumber('uno_diamonds', 100);
+var gPendingLost=settlePending();
+if(gPendingLost) setTimeout(function(){ showToast('Bỏ dở ván trước: -'+formatMoney(gPendingLost)+' xu', 3600); }, 900);
 
 var betAmount=10;
 var betMultiplier=1;
@@ -1672,7 +1694,7 @@ function randomizeAINames(){
   $('pzone-left').querySelector('.pz-name').textContent  = NAMES[3];
 }
 var gDeck,gDiscard,gHands,gCur,gDir,gDrawStack;
-var gOver,gWaitColor,gHasDrawn,gAiTimer,gUnoCalled,gColorCb,gDiscardRots;
+var gOver,gWaitColor,gHasDrawn,gAiTimer,gUnoCalled,gColorCb,gDiscardRots,gDrawLock=false;
 var gGameTimer=null;
 var gTimeLeft=180;
 var gEndModalTimer=null;
@@ -2149,6 +2171,7 @@ function startColorTimer(){
   }, gColorDuration);
 }
 
+function hideColorPicker(){ var cp=$('color-picker'); if(cp) cp.style.display='none'; gWaitColor=false; }
 function cancelColorTimer(){
 
   if(gColorTimer){
@@ -2934,7 +2957,7 @@ function startGame(){
   gForceDrawing=false;
   gEndDone=false;
   cancelIdleTimer();
-  gOver=false;gWaitColor=false;gHasDrawn=false;clearTimeout(gAiTimer);gColorCb=null;
+  gOver=false;gWaitColor=false;gHasDrawn=false;clearTimeout(gAiTimer);gColorCb=null;hideColorPicker();gDrawLock=false;
   gUnoCalled=[false,false,false,false];
   gAnimating=false;
   $('deck-pile').classList.remove('locked');
@@ -4872,11 +4895,10 @@ if(amt > 0){
 
 gDrawStack = 0;
 
-  reshuf();
-
   var drawn = [];
 
 for(var i = 0; i < amt; i++){
+  if(!gDeck.length) reshuf(); // chồng rút cạn giữa chừng thì xáo chồng đã đánh rồi rút tiếp
   if(gDeck.length){
     drawn.push(gDeck.pop());
   }
@@ -5256,6 +5278,7 @@ function totalHandScore(hand){
 }
   
   function timeoutFinish(){
+    hideColorPicker();
     if(isTeamMode()){
   timeoutFinishTeam();
   return;
@@ -5327,6 +5350,7 @@ delayedScoreModal(results, deltaMap, true);
   }
   
   function timeoutFinishTeam(){
+  hideColorPicker();
 
   cancelColorTimer();
   cancelIdleTimer();
@@ -5338,15 +5362,8 @@ delayedScoreModal(results, deltaMap, true);
 
   clearTimeout(gAiTimer);
 
-  var team0Score = Math.min(
-  totalHandScore(gHands[0]),
-  totalHandScore(gHands[2])
-);
-
-var team1Score = Math.min(
-  totalHandScore(gHands[1]),
-  totalHandScore(gHands[3])
-);
+  var team0Score = totalTeamScore(0); // đội ít điểm hơn (tính cả hai người) thắng, khớp cách chia xu
+var team1Score = totalTeamScore(1);
 
 var winningTeam;
 
@@ -5632,7 +5649,7 @@ spawnActIcon(
 /* ── HUMAN DRAW ── */
 $('deck-pile').onclick=function(){
 
-  if(gOver || gCur!==0 || gWaitColor || gAnimating || gAutoResolving || gForceDrawing) return;
+  if(gOver || gCur!==0 || gWaitColor || gAnimating || gAutoResolving || gForceDrawing || gDrawLock) return;
 
   cancelIdleTimer();
 
@@ -5666,11 +5683,16 @@ $('deck-pile').onclick=function(){
   reshuf();
 
   if(!gDeck.length){
+    // không còn lá nào để rút: qua lượt luôn, không để ván đứng
     showToast('Bộ bài hết!');
+    gCur=nextPlayer(0);
+    renderAll();
+    if(gCur!==0) schedAI(); else startIdleTimer();
     return;
   }
 
   var drawn=gDeck.pop();
+  gDrawLock=true; // chạm đúp không rút thêm lá, không đánh chen lúc đang rút
 
   var hw=$('hand-wrap');
   var hr=hw.getBoundingClientRect();
@@ -5690,6 +5712,7 @@ $('deck-pile').onclick=function(){
     sortHand(gHands[0]);
 
     renderAll();
+    gDrawLock=false;
 
     /*
      * Tìm đúng vị trí lá vừa rút sau khi sort
@@ -5739,10 +5762,11 @@ $('deck-pile').onclick=function(){
 
       $('pass-btn').classList.remove('show');
 
-      
+      gDrawLock=true;
 
       setTimeout(function(){
 
+        gDrawLock=false;
         if(gOver || gCur!==0) return;
 
         gCur=nextPlayer(0);
@@ -5909,7 +5933,7 @@ function checkUnoWindow(){
     setTimeout(function(){
       if(!gOver&&gHands[0].length===1&&!gUnoCalled[0]){
         showToast('Quên hô UNO! Phạt 2 bài!',2400);
-        reshuf();for(var i=0;i<2;i++)if(gDeck.length)gHands[0].push(gDeck.pop());gUnoCalled[0]=false;
+        for(var i=0;i<2;i++){if(!gDeck.length)reshuf();if(gDeck.length)gHands[0].push(gDeck.pop());}gUnoCalled[0]=false;
         renderAll();
       }
       $('uno-btn').style.display='none';
@@ -5919,7 +5943,7 @@ function checkUnoWindow(){
 
 function humanPlay(idx){
 
-  if(gOver || gCur !== 0 || gWaitColor || gAnimating || gAutoResolving) return;
+  if(gOver || gCur !== 0 || gWaitColor || gAnimating || gAutoResolving || gDrawLock) return;
 
   cancelIdleTimer();
 
@@ -5994,6 +6018,7 @@ function humanPlay(idx){
 
 function endGame(w){
   if(gEndDone) return;
+  hideColorPicker();
   if(isTeamMode()){
     endTeamGame(w);
     return;
@@ -6161,6 +6186,7 @@ function setTableColor(){
 /* ── RENDER ── */
 function renderAll(){
   if(!gHands)return;
+  savePending();
   [['pzone-bottom',0],['pzone-right',1],['pzone-top',2],['pzone-left',3]].forEach(function(x){
     var el=$(x[0]);if(el)el.classList.toggle('active',x[1]===gCur);
   });

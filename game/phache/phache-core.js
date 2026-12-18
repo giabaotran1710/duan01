@@ -628,7 +628,7 @@
     START_KNOWN.forEach(function (i) { if (s.known.indexOf(i) < 0) s.known.push(i); });
     ['xu', 'day', 'served', 'inDay', 'dayXu', 'dayStars', 'total'].forEach(function (k) { s[k] = Math.max(0, Math.floor(+s[k]) || 0); });
     if (s.day < 1) s.day = 1;
-    if (s.inDay >= DAY_LEN) s.inDay = 0;
+    if (s.inDay > DAY_LEN) s.inDay = DAY_LEN; // đủ khách mà chưa bấm qua ngày: giữ nguyên để vào quán là hiện bảng Hết ngày
     if (!s.made || typeof s.made !== 'object' || Array.isArray(s.made)) s.made = {};
     s.dayNew = s.dayNew.filter(function (i) { return RBY[i]; });
     if (!validOrder(s.order, s)) s.order = null;
