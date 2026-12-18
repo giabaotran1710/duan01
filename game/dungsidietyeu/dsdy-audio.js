@@ -121,9 +121,15 @@
     },
     boom: function () { if (lim('boom', 70)) return; var t = ctx.currentTime; tone('sine', 90, t, 0.004, 0.55, 0.35, 0, 35); noise(t, 0.4, 0.4, 'lowpass', 2500, 200, 0.8, 0, 1); },
     // tiếng nhặt đồ: phẩm càng cao càng nhiều nốt
-    loot: function (r) { var t = ctx.currentTime, ns = [[76], [76, 83], [76, 81, 88], [72, 79, 84, 91], [72, 76, 79, 84, 88, 91]][r || 0]; ns.forEach(function (m, i) { tone('triangle', hz(m), t + i * 0.055, 0.004, 0.12, 0.45 + r * 0.1, 0, 0, 1); }); },
+    loot: function (r) { r = Math.min(r || 0, 7); var t = ctx.currentTime, ns = [[76], [76, 83], [76, 81, 88], [72, 79, 84, 91], [72, 76, 79, 84, 88, 91], [72, 76, 79, 84, 88, 91, 96], [74, 79, 83, 86, 91, 95, 98], [72, 76, 79, 84, 88, 91, 96, 100]][r]; if (r >= 5) tone('sine', hz(96 + r), t + 0.3, 0.02, 0.07, 1.2, 0, 0, 1); ns.forEach(function (m, i) { tone('triangle', hz(m), t + i * 0.055, 0.004, 0.12, 0.45 + r * 0.1, 0, 0, 1); }); },
     drop: function (r) { var t = ctx.currentTime; if (r >= 4) { [60, 67, 72, 79, 84].forEach(function (m, i) { pluck(m, t + i * 0.08, 0.2, 1.8); }); tone('sine', hz(96), t, 0.02, 0.08, 1.4, 0, 0, 1); } else { [67, 74, 79].forEach(function (m, i) { tone('sine', hz(m + r * 2), t + i * 0.07, 0.01, 0.1, 0.7, 0, 0, 1); }); } },
     equip: function () { var t = ctx.currentTime; noise(t, 0.12, 0.3, 'bandpass', 1500, 700, 1.5); tone('triangle', hz(79), t + 0.04, 0.003, 0.1, 0.25); tone('triangle', hz(86), t + 0.1, 0.003, 0.1, 0.3, 0, 0, 1); },
+    // tăng bậc: tiếng búa gõ đe rồi chuỗi nốt ngân lên
+    tier: function (r) { var t = ctx.currentTime; noise(t, 0.16, 0.5, 'bandpass', 2600, 1400, 4); tone('square', hz(55), t, 0.002, 0.18, 0.3, 0, 0, 1); tone('triangle', hz(88), t, 0.002, 0.14, 0.9, 0, 0, 1); [72, 76, 79, 84, 88, 91, 96].forEach(function (m, i) { pluck(m + (r >= 7 ? 2 : 0), t + 0.22 + i * 0.06, 0.18, 1.6); }); tone('sine', hz(100), t + 0.6, 0.06, 0.08, 1.6, 0, 0, 1); },
+    // nhặt nguyên liệu: tiếng pha lê
+    mat: function () { if (lim('mat', 50)) return; var t = ctx.currentTime, k = (Math.random() * 3 | 0) * 3; tone('sine', hz(93 + k), t, 0.002, 0.13, 0.35, 0, 0, 1); tone('sine', hz(100 + k), t + 0.05, 0.002, 0.07, 0.4, 0, 0, 1); },
+    // bình máu: tiếng nước óc ách
+    pot: function () { var t = ctx.currentTime; noise(t, 0.16, 0.18, 'lowpass', 700, 300, 1); [0, 0.08, 0.15].forEach(function (d, i) { tone('sine', 260 + i * 80, t + d, 0.004, 0.2, 0.09, 0, 560 + i * 140); }); },
     salv: function () { var t = ctx.currentTime; noise(t, 0.25, 0.3, 'bandpass', 900, 3500, 2); [84, 88].forEach(function (m, i) { tone('triangle', hz(m), t + 0.1 + i * 0.05, 0.003, 0.1, 0.3, 0, 0, 1); }); }
   };
   var A = {
