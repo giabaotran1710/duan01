@@ -202,7 +202,7 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
 </section>
 
 <script src="../shared/js/scores.js?v=20261116a"></script>
-<script src="thuthachiq/iq-core.js?v=20261219a"></script>
+<script src="thuthachiq/iq-core.js?v=20261219b"></script>
 <script>
 (function () {
 'use strict';
@@ -412,6 +412,64 @@ function drawCode(stem) {
   return '<div class="codeBox"><div><b>' + stem.w1 + '</b><i>→</i><b>' + stem.c1 + '</b></div><div><b>' + stem.w2 + '</b><i>→</i><b class="q">?</b></div></div>';
 }
 function drawLogic(stem) { return '<ol class="clues">' + stem.lines.map(l => '<li>' + l + '</li>').join('') + '</ol>'; }
+/* ---- kiểu đề theo ảnh mẫu ---- */
+const T = (x, y, txt, fs, col) => '<text x="' + x.toFixed(1) + '" y="' + (y + fs * .35).toFixed(1) + '" text-anchor="middle" font-family="Patrick Hand" font-size="' + fs + '" fill="' + (col || INK) + '">' + txt + '</text>';
+function drawPyramid(stem) {
+  const R = stem.rows, L = R[0].length, W = 62, H = 46; let s = '';
+  R.forEach((row, lv) => { const y = (L - 1 - lv) * H, x0 = lv * W / 2; row.forEach((v, i) => { const x = x0 + i * W; s += '<rect x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '" fill="' + (v === null ? '#fff8d6' : lv % 2 ? '#e3f4e8' : '#f3fbf5') + '" stroke="' + INK + '" stroke-width="1.8"/>' + T(x + W / 2, y + H / 2, v === null ? '?' : v, v !== null && String(v).length > 2 ? 24 : 30, v === null ? RED : INK); }); });
+  return '<div style="width:min(' + (L * 84) + 'px,100%)">' + wrap('-2 -2 ' + (L * W + 4) + ' ' + (L * H + 4), s) + '</div>';
+}
+function drawPolygon(stem) {
+  const n = stem.shapes[0].c.length, Rr = 62, gap = 22; let s = '';
+  stem.shapes.forEach((sh, k) => {
+    const cx = k * (2 * Rr + gap) + Rr + 8, cy = Rr + 8;
+    const pts = [], lab = [];
+    for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / n + (n === 4 ? Math.PI / 4 : 0); pts.push((cx + Rr * Math.cos(a)).toFixed(1) + ',' + (cy + Rr * Math.sin(a)).toFixed(1)); lab.push([cx + Rr * .7 * Math.cos(a), cy + Rr * .7 * Math.sin(a)]); }
+    s += '<polygon points="' + pts.join(' ') + '" fill="#fff" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/>';
+    sh.c.forEach((v, i) => { s += T(lab[i][0], lab[i][1], v === null ? '?' : v, 22, v === null ? RED : INK); });
+    if (sh.m !== undefined) s += '<circle cx="' + cx + '" cy="' + cy + '" r="17" fill="#f5f1e4" stroke="' + INK + '" stroke-width="1.4"/>' + T(cx, cy, sh.m === null ? '?' : sh.m, sh.m !== null && String(sh.m).length > 2 ? 17 : 22, sh.m === null ? RED : INK);
+  });
+  return '<div style="width:min(600px,100%)">' + wrap('0 0 ' + (3 * (2 * Rr + gap) - gap + 16) + ' ' + (2 * Rr + 16), s) + '</div>';
+}
+const DICE_C = [['#3fd6b4', '#1f8f76'], ['#f05a78', '#a3293f'], ['#f2c230', '#9a6a08']];
+function dieG(c, S) {
+  const [f, b] = DICE_C[c.c], u = S * .26;
+  let g = '<rect x="' + (-S / 2) + '" y="' + (-S / 2) + '" width="' + S + '" height="' + S + '" rx="' + S * .16 + '" fill="' + f + '" stroke="' + b + '" stroke-width="2.4"/>';
+  for (const [px, py] of PIPS[c.v + 1]) g += '<circle cx="' + px * u + '" cy="' + py * u + '" r="' + S * .085 + '" fill="#141a2b"/>';
+  return g;
+}
+function drawCellGrid(G, cellFn, S) {
+  const gap = 8; let s = '';
+  for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) {
+    const cx = x * (S + gap) + S / 2, cy = y * (S + gap) + S / 2, c = G[y][x];
+    s += '<g transform="translate(' + cx + ',' + cy + ')">' + (c ? cellFn(c, S) : '<rect x="' + (-S / 2) + '" y="' + (-S / 2) + '" width="' + S + '" height="' + S + '" rx="8" fill="#fff8d6" stroke="' + INK + '" stroke-width="2.2" stroke-dasharray="7 5"/>' + T(0, 0, '?', 44, RED)) + '</g>';
+  }
+  const W = 3 * S + 2 * gap; return '<div style="width:min(340px,70vw)">' + wrap('-4 -4 ' + (W + 8) + ' ' + (W + 8), s) + '</div>';
+}
+function qSym(k, r) {
+  switch (k) {
+    case 0: return '<circle r="' + r * .8 + '" fill="#fff" stroke="' + INK + '" stroke-width="1.8"/>';
+    case 1: { let p = ''; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, rr = i % 2 ? r * .62 : r * .9; p += (rr * Math.cos(a)).toFixed(1) + ',' + (rr * Math.sin(a)).toFixed(1) + ' '; } return '<polygon points="' + p + '" fill="#fff" stroke="' + INK + '" stroke-width="1.5"/>'; }
+    case 2: return '<rect x="' + -r * .7 + '" y="' + -r * .7 + '" width="' + r * 1.4 + '" height="' + r * 1.4 + '" fill="url(#blk)"/>';
+    case 3: return '<polygon points="' + star(r) + '" fill="url(#blk)"/>';
+    case 4: return '<polygon points="' + poly(3, r * .95, -Math.PI / 2) + '" fill="url(#blk)" transform="translate(0,' + r * .12 + ')"/>';
+    case 5: return '<circle r="' + r * .8 + '" fill="' + RED + '"/>';
+  }
+  return '';
+}
+function quadG(c, S) {
+  const h = S / 2 - 3; let g = '';
+  if (c.box === 'circle') g += '<circle r="' + h + '" fill="#fff" stroke="' + INK + '" stroke-width="2"/><line x1="' + -h + '" x2="' + h + '" stroke="' + INK + '" stroke-width="1.5"/><line y1="' + -h + '" y2="' + h + '" stroke="' + INK + '" stroke-width="1.5"/>';
+  else if (c.box === 'square') g += '<rect x="' + -h * .9 + '" y="' + -h * .9 + '" width="' + h * 1.8 + '" height="' + h * 1.8 + '" fill="#fff" stroke="' + INK + '" stroke-width="2"/><line x1="' + -h * .9 + '" x2="' + h * .9 + '" stroke="' + INK + '" stroke-width="1.5"/><line y1="' + -h * .9 + '" y2="' + h * .9 + '" stroke="' + INK + '" stroke-width="1.5"/>';
+  else g += '<rect x="' + -h * .28 + '" y="' + -h * .28 + '" width="' + h * .56 + '" height="' + h * .56 + '" fill="#fff" stroke="' + INK + '" stroke-width="1.8"/>';
+  const A = c.box === 'cross' ? [0, 90, 180, 270] : [315, 45, 135, 225], d = c.box === 'cross' ? h * .7 : (c.box === 'circle' ? h * .45 : h * .45);
+  c.s.forEach((k, i) => { const a = A[i] * Math.PI / 180; g += '<g transform="translate(' + (Math.sin(a) * d * (c.box === 'cross' ? 1 : 1.414)).toFixed(1) + ',' + (-Math.cos(a) * d * (c.box === 'cross' ? 1 : 1.414)).toFixed(1) + ')">' + qSym(k, S * .1) + '</g>'; });
+  return g;
+}
+function miniG(cell, S, n, colFn) { const u = (S - 8) / n; let g = '<rect x="' + (-S / 2 + 2) + '" y="' + (-S / 2 + 2) + '" width="' + (S - 4) + '" height="' + (S - 4) + '" fill="#fff" stroke="' + INK + '" stroke-width="1.6"/>'; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const f = colFn(y, x); g += '<rect x="' + (-S / 2 + 4 + x * u).toFixed(1) + '" y="' + (-S / 2 + 4 + y * u).toFixed(1) + '" width="' + (u - 1).toFixed(1) + '" height="' + (u - 1).toFixed(1) + '" fill="' + (f || '#fff') + '" stroke="#b9b4a5" stroke-width=".8"/>'; } return g; }
+const cmG = (c, S) => miniG(c, S, 3, (y, x) => c.findIndex(p => p[0] === y && p[1] === x) === 0 ? INK : c.findIndex(p => p[0] === y && p[1] === x) === 1 ? RED : null);
+const ovG = (str, S) => { const n = Math.round(Math.sqrt(str.length)); return miniG(null, S, n, (y, x) => str[y * n + x] === '1' ? INK : null); };
+function wrapOne(inner) { return wrap('-46 -46 92 92', inner); }
 function drawStem(q) {
   switch (q.kind) {
     case 'series': return drawSeries(q);
@@ -429,6 +487,12 @@ function drawStem(q) {
     case 'balance': return '<div style="width:min(560px,100%)">' + drawBalance(q.stem) + '</div>';
     case 'code': return drawCode(q.stem);
     case 'logic': return drawLogic(q.stem);
+    case 'pyramid': return drawPyramid(q.stem);
+    case 'polygon': return drawPolygon(q.stem);
+    case 'dice': return drawCellGrid(q.stem.grid, dieG, 84);
+    case 'quad': return drawCellGrid(q.stem.grid, quadG, 84);
+    case 'cellmove': return drawCellGrid(q.stem.grid, cmG, 84);
+    case 'overlay': return drawCellGrid(q.stem.rows, ovG, 84);
   }
   return '';
 }
@@ -442,13 +506,18 @@ function drawOpt(q, o) {
     case 'domino': return wrap('-34 -58 68 116', dominoG(o, 108));
     case 'mirror': return drawGridOpt(o);
     case 'net': return drawNetOpt(o);
+    case 'pyramid': case 'polygon': return String(o);
+    case 'dice': return wrapOne(dieG(o, 70));
+    case 'quad': return wrapOne(quadG(o, 84));
+    case 'cellmove': return wrapOne(cmG(o, 80));
+    case 'overlay': return wrapOne(ovG(o, 80));
     case 'matrix': return drawCellOpt(o);
     case 'rotate': case 'odd': return drawPoly(o, 100);
     case 'motion': return wrap('-46 -46 92 92', frameG(q.stem.kinds, o, 84));
   }
   return '';
 }
-const KIND_NAME = { series: 'DÃY', matrix: 'MA TRẬN', rotate: 'XOAY HÌNH', odd: 'KHÁC LOẠI', motion: 'DÃY HÌNH', algebra: 'PHÉP TÍNH HÌNH', grid: 'BẢNG SỐ', clock: 'ĐỒNG HỒ', domino: 'DOMINO', cubes: 'ĐẾM KHỐI', mirror: 'SOI GƯƠNG', net: 'GẤP HÌNH', balance: 'CÂN', code: 'MÃ HOÁ', logic: 'SUY LUẬN' };
+const KIND_NAME = { series: 'DÃY', matrix: 'MA TRẬN', rotate: 'XOAY HÌNH', odd: 'KHÁC LOẠI', motion: 'DÃY HÌNH', algebra: 'PHÉP TÍNH HÌNH', grid: 'BẢNG SỐ', clock: 'ĐỒNG HỒ', domino: 'DOMINO', cubes: 'ĐẾM KHỐI', mirror: 'SOI GƯƠNG', net: 'GẤP HÌNH', balance: 'CÂN', code: 'MÃ HOÁ', logic: 'SUY LUẬN', pyramid: 'THÁP SỐ', polygon: 'ĐA GIÁC SỐ', dice: 'XÚC XẮC', quad: 'XOAY LẬT', cellmove: 'Ô DI CHUYỂN', overlay: 'CHỒNG HÌNH' };
 function pencilSVG() { return '<svg viewBox="0 0 20 62"><polygon points="4,14 16,14 16,52 10,61 4,52" fill="#f2b632" stroke="#8a5a0e" stroke-width="1"/><rect x="4" y="14" width="4" height="38" fill="#fbd572" opacity=".8"/><polygon points="4,52 16,52 10,61" fill="#f4d9b0"/><polygon points="8.4,58.5 11.6,58.5 10,61" fill="#2a2a2a"/><rect x="4" y="8" width="12" height="7" fill="#b9bcc4"/><rect x="4" y="1" width="12" height="8" rx="3" fill="#e9887e"/></svg>'; }
 
 /* ---------- vòng chơi ---------- */
@@ -535,11 +604,11 @@ $('menuBtn').addEventListener('click', () => { sfx('tap'); toMenu(); });
 $('sndBtn').addEventListener('click', () => { save.snd = save.snd ? 0 : 1; store(); sndIcon(); sfx('tap'); });
 document.addEventListener('keydown', e => { if (st !== 'play' || !cur) return; const k = 'abcdefgh'.indexOf(e.key.toLowerCase()); const d = '12345678'.indexOf(e.key); const i = k >= 0 ? k : d; if (i >= 0 && i < cur.opts.length) pick(i); });
 sndIcon(); $('best').textContent = save.best;
-window.__iq = { get q() { return cur; }, get st() { return st; }, pick };
+window.__iq = { get q() { return cur; }, get st() { return st; }, pick, draw: q => drawStem(q) + q.opts.map(o => drawOpt(q, o)).join('') };
 })();
 </script>
 <script src="../shared/js/activity.js?v=20261103ban" defer></script>
 <script src="../shared/js/home-btn.js?v=20261201a" defer data-pos="lt" data-pos-land="lb" data-shape="square" data-color="#1d2433e6" data-ink="#f5e04a"></script>
-<footer class="tbFooter">Version: D20261219001000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<footer class="tbFooter">Version: D20261219003000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 </body>
 </html>
