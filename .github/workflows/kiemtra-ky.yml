@@ -9,6 +9,8 @@ on:
       - 'game/dungsidietvirus.html'
       - 'tool/kiemtra-ky.js'
       - '.github/workflows/kiemtra-ky.yml'
+  push:
+    branches: ['claude/kiemtra-ky-thu-**']   # nhánh tạm ghép bản sửa lỗi với bài kiểm tra, để chạy lại trên game đã sửa
   workflow_dispatch:
 permissions:
   contents: write
@@ -46,4 +48,4 @@ jobs:
           cd tool-out/kiemtra-ky
           git init -q && git checkout -q -b kq && git add -A
           git -c user.name=kiemtra-ky -c user.email=kiemtra-ky@users.noreply.github.com commit -qm "Kết quả kiểm tra ${{ matrix.game }}"
-          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" kq:kiemtra-ky-ket-qua-${{ matrix.game }}
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" kq:kiemtra-ky-ket-qua-${{ matrix.game }}${{ github.event_name == 'push' && '-sua' || '' }}

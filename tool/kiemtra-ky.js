@@ -202,9 +202,11 @@ async function testDayhop(browser, base, solve) {
         const b0 = await moves(page);
         if (sz.mob) { const wr = await page.$eval('.board-wrapper', e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); await swipe(pg.cdp, wr.x, wr.y, -60, 0); }
         else await page.keyboard.press('ArrowLeft');
-        await page.click('#btnUndo'); await page.waitForTimeout(200);
+        await page.waitForTimeout(200);
+        const hienLai = !!(await page.$('#winOverlay'));
+        if (!hienLai) { await page.click('#btnUndo'); await page.waitForTimeout(200); }
         const b1 = await moves(page);
-        R.chamNenBangThang = { bangConKhong: !!conBang, buocTruoc: b0, buocSauKhiDiVaHoanTac: b1, ketBan: !conBang && b0 === b1 };
+        R.chamNenBangThang = { bangConKhong: !!conBang, bangHienLaiKhiDi: hienLai, buocTruoc: b0, buocSauKhiDiVaHoanTac: b1, ketBan: !conBang && !hienLai && b0 === b1 };
         await shot(page, `dayhop-${sz.tag}-3-sau-cham-nen`);
       }
       // 4) chơi lại, đi 6 bước, hoàn tác 6 lần: bàn về như cũ
