@@ -1083,8 +1083,14 @@ function spreadNum(q, r) {
   return q;
 }
 function tierOf(n) { return Math.min(8, 1 + Math.floor((n - 1) / 4)); } // n: câu thứ mấy (1…)
-const MIN_TIER = { series: 1, matrix: 1, rotate: 1, motion: 1, algebra: 1, clock: 1, cubes: 1, mirror: 1, grid: 2, domino: 2, balance: 2, code: 2, logic: 2, net: 3, dice: 1, cellmove: 1, pyramid: 2, polygon: 2, quad: 3, overlay: 3 };
-function kindsFor(t) { return Object.keys(MIN_TIER).filter(k => MIN_TIER[k] <= t); }
+/* Dải bậc của mỗi kiểu đề [từ bậc, đến bậc]: kiểu dễ chỉ ra ở đầu ván, kiểu khó để về sau. */
+const TIER_RANGE = {
+  mirror: [1, 3], clock: [1, 4], domino: [2, 5], cubes: [1, 5], motion: [1, 6], rotate: [1, 6], dice: [1, 6], cellmove: [1, 6],
+  series: [1, 8], matrix: [1, 8], algebra: [2, 8], code: [2, 8], logic: [3, 8], balance: [3, 8], grid: [3, 8], pyramid: [3, 8],
+  polygon: [4, 8], net: [4, 8], quad: [5, 8], overlay: [5, 8]
+};
+const MIN_TIER = Object.fromEntries(Object.entries(TIER_RANGE).map(([k, v]) => [k, v[0]]));
+function kindsFor(t) { return Object.keys(TIER_RANGE).filter(k => TIER_RANGE[k][0] <= t && t <= TIER_RANGE[k][1]); }
 function make(n, seed, recent) { // recent: kiểu đề vừa ra (chuỗi hoặc mảng) để không lặp lại
   const r = rng(seed);
   const t = tierOf(n);
@@ -1099,6 +1105,6 @@ function make(n, seed, recent) { // recent: kiểu đề vừa ra (chuỗi hoặ
 }
 function timeFor(t) { return 40 + t * 5; }
 
-const API = { rng, make, verify, tierOf, timeFor, SHAPES, FILLS, GEN, keyOf, rotN, foldNet, ROT24, NETS, kindsFor };
+const API = { rng, make, verify, tierOf, timeFor, SHAPES, FILLS, GEN, keyOf, rotN, foldNet, ROT24, NETS, kindsFor, TIER_RANGE };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.IQC = API;
 })(typeof self !== 'undefined' ? self : this);
