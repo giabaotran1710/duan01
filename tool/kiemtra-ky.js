@@ -208,6 +208,7 @@ async function testDayhop(browser, base, solve) {
         const b1 = await moves(page);
         R.chamNenBangThang = { bangConKhong: !!conBang, bangHienLaiKhiDi: hienLai, buocTruoc: b0, buocSauKhiDiVaHoanTac: b1, ketBan: !conBang && !hienLai && b0 === b1 };
         await shot(page, `dayhop-${sz.tag}-3-sau-cham-nen`);
+        if (await page.$('#winOverlay')) { await page.click('#btnWinRetry'); await ready(page); }   // bảng thắng hiện lại thì đóng bằng Chơi lại
       }
       // 4) chơi lại, đi 6 bước, hoàn tác 6 lần: bàn về như cũ
       await page.click('#btnReset'); await ready(page); await page.waitForTimeout(300);
