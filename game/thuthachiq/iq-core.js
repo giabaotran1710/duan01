@@ -637,26 +637,46 @@ function verifyDomino(q) {
 }
 
 /* =============== 9. ĐẾM KHỐI =============== */
-/* Bản đồ độ cao h[y][x] ≥ 1; hàng y lớn và cột x lớn ở gần người nhìn, không cao hơn khối phía sau nên mọi khối đều suy ra được. */
+/* Khối xếp trên một bàn R×C (bàn có vẽ ô nên đọc được vị trí). Bản đồ độ cao h[y][x] ≥ 0; hàng y lớn và cột x lớn ở gần
+   người nhìn, không cao hơn ô phía sau ("bậc thang"), nên đỉnh mọi cột đều thấy và chiều cao mỗi cột đọc ra được.
+   Khối nằm dưới đỉnh mà bị cột phía trước che hết vẫn phải có (không khối nào lơ lửng), nên số khối suy ra duy nhất.
+   tool/thuthachiq-geo-test.js vẽ mọi bản đồ độ cao trên bàn nhỏ để kiểm: không cách xếp nào khác cho cùng hình mà khác số khối. */
+const CUBE_DIM = [[2, 2, 2], [2, 3, 3], [3, 3, 3], [3, 3, 4], [3, 4, 4], [4, 4, 5], [4, 5, 5]]; // [R, C, H] theo bậc
+function cubeHidden(h) { // số khối không thấy mặt nào (người nhìn ở phía +x, +y, +z)
+  const R = h.length, C = h[0].length, M = Math.max(R, C, ...h.flat()) + 2;
+  const occ = (x, y, z) => x >= 0 && y >= 0 && x < C && y < R && z >= 0 && z < h[y][x];
+  let n = 0;
+  for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) for (let z = 0; z < h[y][x]; z++) {
+    // trọng tâm 6 tam giác của 3 mặt thấy được; tia về phía người nhìn đi qua ô nào thì ô đó che
+    const tri = [[x + 1 / 3, y + 1 / 3, z + 1], [x + 2 / 3, y + 2 / 3, z + 1], [x + 2 / 3, y + 1, z + 1 / 3], [x + 1 / 3, y + 1, z + 2 / 3], [x + 1, y + 2 / 3, z + 1 / 3], [x + 1, y + 1 / 3, z + 2 / 3]];
+    const seen = tri.some(([a, b, c]) => { for (let k = 0; k < 3 * M; k++) { const d = 1 / 6 + k / 3; if (occ(Math.floor(a + d), Math.floor(b + d), Math.floor(c + d))) return false; } return true; });
+    if (!seen) n++;
+  }
+  return n;
+}
 function genCubes(r, t) {
-  for (let tries = 0; tries < 200; tries++) {
-    const R = Math.min(4, 2 + Math.floor(t / 3)), C = Math.min(4, 2 + Math.floor((t + 1) / 3)), H = Math.min(4, 2 + Math.floor(t / 2));
+  const [R, C, H] = CUBE_DIM[Math.min(t, CUBE_DIM.length) - 1], lo = t >= 4 ? 0 : 1, needHid = t >= 6 ? 4 : t >= 4 ? 2 : 0;
+  for (let tries = 0; tries < 300; tries++) {
     const h = [];
-    for (let y = 0; y < R; y++) { h.push([]); for (let x = 0; x < C; x++) { let mx = H; if (y > 0) mx = Math.min(mx, h[y - 1][x]); if (x > 0) mx = Math.min(mx, h[y][x - 1]); h[y].push(r.int(1, mx)); } }
-    const ans = h.flat().reduce((a, b) => a + b, 0);
-    if (ans < 4) continue;
-    const tops = R * C;
-    const pool = [...new Set([ans - 1, ans + 1, ans - 2, ans + 2, tops + 2, ans - 3, ans + 3].filter(x => x > 0 && x !== ans))];
-    r.shuffle(pool);
-    const opts = r.shuffle([ans].concat(pool.slice(0, 3)));
-    const q = { kind: 'cubes', tier: t, ask: 'Có bao nhiêu khối lập phương? (không khối nào lơ lửng)', stem: { h }, opts, ans: opts.indexOf(ans) };
+    for (let y = 0; y < R; y++) { h.push([]); for (let x = 0; x < C; x++) {
+      let mx = H; if (y > 0) mx = Math.min(mx, h[y - 1][x]); if (x > 0) mx = Math.min(mx, h[y][x - 1]);
+      h[y].push(y + x === 0 ? r.int(H - 1, H) : Math.max(lo, mx - r.pick(t >= 5 ? [0, 0, 1, 1, 2] : [0, 1, 1, 2]))); } }
+    if (h[R - 1][0] < 1 || h[0][C - 1] < 1) continue;           // bàn dùng hết bề ngang, bề sâu
+    const ans = h.flat().reduce((a, b) => a + b, 0), hid = cubeHidden(h);
+    if (ans < 4 || hid < needHid) continue;
+    const nOpt = t >= 6 ? 5 : 4;
+    const pool = [...new Set([ans - hid, ans - 1, ans + 1, ans - 2, ans + 2, ans + 3, ans - 3].filter(x => x > 0 && x !== ans))];
+    const first = hid ? [ans - hid] : []; // lỗi hay gặp: chỉ đếm khối nhìn thấy
+    const rest = r.shuffle(pool.filter(x => !first.includes(x)));
+    const opts = r.shuffle([ans].concat(first, rest).slice(0, nOpt));
+    const q = { kind: 'cubes', tier: t, ask: 'Có bao nhiêu khối lập phương trên bàn? (không khối nào lơ lửng)', stem: { h }, opts, ans: opts.indexOf(ans) };
     if (verify(q)) return q;
   }
   return null;
 }
 function verifyCubes(q) {
-  const h = q.stem.h;
-  for (let y = 0; y < h.length; y++) for (let x = 0; x < h[0].length; x++) { if (h[y][x] < 1) return false; if (y && h[y][x] > h[y - 1][x]) return false; if (x && h[y][x] > h[y][x - 1]) return false; }
+  const h = q.stem.h; if (!h.length || !h[0].length || h[0][0] < 1) return false;
+  for (let y = 0; y < h.length; y++) for (let x = 0; x < h[0].length; x++) { if (!(h[y][x] >= 0)) return false; if (y && h[y][x] > h[y - 1][x]) return false; if (x && h[y][x] > h[y][x - 1]) return false; }
   const v = h.flat().reduce((a, b) => a + b, 0);
   const good = q.opts.map((x, i) => x === v ? i : -1).filter(i => i >= 0);
   return good.length === 1 && good[0] === q.ans && new Set(q.opts).size === q.opts.length;
@@ -737,6 +757,61 @@ const ROT24 = (() => { // 24 hướng: liệt kê (trên, trước, phải) theo
   }
   return out;
 })();
+/* Gấp có hướng (bậc 6 trở lên mỗi ô có mũi tên). Toạ độ thật: tấm bìa trên bàn z=0, mặt in hướng lên +z, x sang phải,
+   y = lên trên màn hình (ô (cx, cy) của lưới, cy tăng xuống dưới). Ô gốc đứng yên, ô con gập quanh cạnh chung xuống phía
+   dưới (mặt in ra ngoài): phép quay H_e đưa hướng e (từ cha sang con) → −z và z → e. Quay của ô = quay của cha · H_e. */
+const v3dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const v3crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const v3neg = a => a.map(v => -v || 0);
+const v3eq = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+function foldNet3(cells) { // → mỗi ô { n: pháp tuyến ngoài, r: hướng "phải" của ô, u: hướng "lên" của ô } sau khi gấp
+  const at = new Map(cells.map((p, i) => [p.join(), i]));
+  const app = (M, v) => [0, 1, 2].map(k => M[0][k] * v[0] + M[1][k] * v[1] + M[2][k] * v[2]); // M: ảnh của x, y, z
+  const Z = [0, 0, 1];
+  const rot = [[[1, 0, 0], [0, 1, 0], [0, 0, 1]]], st = [0];
+  while (st.length) {
+    const i = st.pop(), [x, y] = cells[i];
+    for (const [dx, dy, e] of [[1, 0, [1, 0, 0]], [-1, 0, [-1, 0, 0]], [0, 1, [0, -1, 0]], [0, -1, [0, 1, 0]]]) {
+      const j = at.get((x + dx) + ',' + (y + dy)); if (j === undefined || rot[j]) continue;
+      const a = v3crs(Z, e);
+      const He = v => { const pa = v3dot(v, a), pe = v3dot(v, e), pz = v3dot(v, Z); return [0, 1, 2].map(k => pa * a[k] - pe * Z[k] + pz * e[k]); };
+      rot[j] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(b => app(rot[i], He(b))); st.push(j);
+    }
+  }
+  if (rot.filter(Boolean).length !== 6 || cells.length !== 6) return null;
+  const out = rot.map(M => ({ n: M[2], r: M[0], u: M[1] }));
+  if (new Set(out.map(o => o.n.join())).size !== 6) return null;
+  return out;
+}
+const ROTS24 = (() => { // 24 phép quay của khối: ma trận hoán vị có dấu, định thức +1 (theo hàng)
+  const out = [];
+  for (const p of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) for (let sg = 0; sg < 8; sg++) {
+    const M = p.map((c, i) => { const row = [0, 0, 0]; row[c] = sg >> i & 1 ? -1 : 1; return row; });
+    if (v3dot(v3crs(M[0], M[1]), M[2]) === 1) out.push(M);
+  }
+  return out;
+})();
+/* Hình vẽ (isoCube): toạ độ vẽ (X, Y, Z) chiếu ra ((X−Y)a, (X+Y)b − Zc); mặt trên +Z, mặt trước (trái-dưới) +Y, mặt phải +X.
+   Đây là camera thật nhìn từ (1,1,1) với x ↔ y đổi chỗ: mặt +x thật hiện bên trái, +y thật hiện bên phải.
+   Khung 2D của từng mặt để vẽ mũi tên (trong toạ độ vẽ): hướng k = 0 lên (−down), 1 phải, 2 xuống, 3 trái. */
+const NET_FRAMES = { top: { right: [1, 0, 0], down: [0, 1, 0] }, front: { right: [1, 0, 0], down: [0, 0, -1] }, right: { right: [0, -1, 0], down: [0, 0, -1] } };
+function netViews(stem) { // mọi hình nhìn được: [màu trên, màu trước, màu phải] (+ [hướng trên, trước, phải] nếu có mũi tên)
+  const F = foldNet3(stem.cells); if (!F) return null;
+  const out = [];
+  const dirIn = (face, w) => { const f = NET_FRAMES[face]; return v3eq(w, v3neg(f.down)) ? 0 : v3eq(w, f.right) ? 1 : v3eq(w, f.down) ? 2 : v3eq(w, v3neg(f.right)) ? 3 : -1; };
+  for (const M of ROTS24) {
+    const Qv = v => M.map(row => v3dot(row, v) || 0);
+    const find = w => F.findIndex(f => v3eq(Qv(f.n), w));
+    const cell = [find([0, 0, 1]), find([1, 0, 0]), find([0, 1, 0])]; // trên, trước-trái (+x thật), phải (+y thật)
+    const v = cell.map(i => stem.cols[i]);
+    if (stem.dirs) ['top', 'front', 'right'].forEach((face, k) => {
+      const f = F[cell[k]], a = [f.u, f.r, v3neg(f.u), v3neg(f.r)][stem.dirs[cell[k]]], p = Qv(a);
+      v.push(dirIn(face, [p[1], p[0], p[2]])); // toạ độ thật → toạ độ vẽ (đổi x ↔ y)
+    });
+    out.push(v);
+  }
+  return out;
+}
 function genNet(r, t) {
   for (let tries = 0; tries < 100; tries++) {
     let cells = r.pick(NETS).map(p => p.slice());
@@ -745,31 +820,51 @@ function genNet(r, t) {
     const mx = Math.min(...cells.map(p => p[0])), my = Math.min(...cells.map(p => p[1]));
     cells = cells.map(([x, y]) => [x - mx, y - my]);
     const cols = r.shuffle([0, 1, 2, 3, 4, 5]);           // màu của từng ô
-    const face = foldNet(cells);                           // mặt → ô
-    if (Object.keys(face).length !== 6) continue;
-    const col = f => cols[face[f]];
-    const valid = ROT24.map(([a, b, c]) => [col(a), col(b), col(c)]);
+    const stem = { cells, cols };
+    if (t >= 6) stem.dirs = cells.map(() => r.int(0, 3));  // mũi tên trên từng ô
+    const valid = netViews(stem); if (!valid) continue;
     const vk = new Set(valid.map(v => v.join()));
     const ans = r.pick(valid);
-    const opp = { U: 'D', D: 'U', N: 'S', S: 'N', E: 'W', W: 'E' };
-    const pairs = Object.keys(opp).map(f => [col(f), col(opp[f])]);
     const pool = new Map();
-    for (let i = 0; i < 60 && pool.size < 4; i++) {
-      let c;
-      if (r() < .5) { const v = r.pick(valid); c = [v[0], v[2], v[1]]; }            // ngược chiều (ảnh gương)
-      else { const [a, b] = r.pick(pairs); const o = cols.filter(x => x !== a && x !== b); c = r.shuffle([a, b, r.pick(o)]); } // có hai mặt đối diện
-      const ky = c.join(); if (vk.has(ky) || pool.has(ky)) continue; pool.set(ky, c);
+    const nOpt = t >= 5 ? 5 : 4;
+    if (stem.dirs) {
+      // nhiễu: mỗi phương án là một cách nhìn đúng màu khác nhau, nhưng có mặt bị xoay sai (bậc 7–8 chỉ sai một mặt, lệch 90°)
+      const others = r.shuffle(valid.filter(v => v.slice(0, 3).join() !== ans.slice(0, 3).join()));
+      for (const v of others) {
+        if (pool.size >= nOpt - 1) break;
+        const c = v.slice(), faces = r.shuffle([0, 1, 2]).slice(0, t >= 7 ? 1 : r.int(1, 2));
+        for (const f of faces) c[3 + f] = (c[3 + f] + (t >= 7 ? r.pick([1, 3]) : r.int(1, 3))) % 4;
+        const ky = c.join(); if (vk.has(ky) || pool.has(ky)) continue; pool.set(ky, c);
+      }
+    } else {
+      const face = foldNet(cells); if (Object.keys(face).length !== 6) continue;
+      const col = f => cols[face[f]];
+      const opp = { U: 'D', D: 'U', N: 'S', S: 'N', E: 'W', W: 'E' };
+      const pairs = Object.keys(opp).map(f => [col(f), col(opp[f])]);
+      for (let i = 0; i < 60 && pool.size < 4; i++) {
+        let c;
+        if (r() < .5) { const v = r.pick(valid); c = [v[0], v[2], v[1]]; }            // ngược chiều (ảnh gương)
+        else { const [a, b] = r.pick(pairs); const o = cols.filter(x => x !== a && x !== b); c = r.shuffle([a, b, r.pick(o)]); } // có hai mặt đối diện
+        const ky = c.join(); if (vk.has(ky) || pool.has(ky)) continue; pool.set(ky, c);
+      }
     }
-    const nOpt = t >= 5 ? 5 : 4; if (pool.size < nOpt - 1) continue;
+    if (pool.size < nOpt - 1) continue;
     const opts = r.shuffle([ans].concat([...pool.values()].slice(0, nOpt - 1)));
-    const q = { kind: 'net', tier: t, ask: 'Gấp tấm bìa thành hình lập phương. Hình nào có thể là nó?', stem: { cells, cols }, opts, ans: opts.indexOf(ans) };
+    const q = { kind: 'net', tier: t, ask: stem.dirs ? 'Gấp tấm bìa thành hình lập phương (để ý hướng mũi tên). Hình nào có thể là nó?' : 'Gấp tấm bìa thành hình lập phương. Hình nào có thể là nó?', stem, opts, ans: opts.indexOf(ans) };
     if (verify(q)) return q;
   }
   return null;
 }
 function verifyNet(q) {
-  const face = foldNet(q.stem.cells); if (Object.keys(face).length !== 6) return false;
-  const vk = new Set(ROT24.map(tr => tr.map(f => q.stem.cols[face[f]]).join()));
+  const views = netViews(q.stem); if (!views) return false;
+  const L = q.stem.dirs ? 6 : 3;
+  if (q.opts.some(o => o.length !== L)) return false;
+  const vk = new Set(views.map(v => v.join()));
+  if (!q.stem.dirs) { // đối chiếu với cách gấp cũ (lăn xúc xắc)
+    const face = foldNet(q.stem.cells); if (Object.keys(face).length !== 6) return false;
+    const old = new Set(ROT24.map(tr => tr.map(f => q.stem.cols[face[f]]).join()));
+    if (old.size !== vk.size || [...vk].some(k => !old.has(k))) return false;
+  }
   const good = q.opts.map((o, i) => vk.has(o.join()) ? i : -1).filter(i => i >= 0);
   return good.length === 1 && good[0] === q.ans && new Set(q.opts.map(o => o.join())).size === q.opts.length;
 }
@@ -1380,7 +1475,7 @@ function spreadNum(q, r) {
 function tierOf(n) { return Math.min(8, 1 + Math.floor((n - 1) / 4)); } // n: câu thứ mấy (1…)
 /* Dải bậc của mỗi kiểu đề [từ bậc, đến bậc]: kiểu dễ chỉ ra ở đầu ván, kiểu khó để về sau. */
 const TIER_RANGE = {
-  mirror: [1, 3], clock: [1, 4], domino: [2, 5], cubes: [1, 5], motion: [1, 6], rotate: [1, 6], dice: [1, 6], cellmove: [1, 6],
+  mirror: [1, 3], clock: [1, 4], domino: [2, 5], cubes: [1, 7], motion: [1, 6], rotate: [1, 6], dice: [1, 6], cellmove: [1, 6],
   series: [1, 8], matrix: [1, 8], algebra: [2, 8], code: [2, 8], logic: [3, 8], balance: [3, 8], grid: [3, 8], pyramid: [3, 8],
   polygon: [4, 8], net: [4, 8], quad: [5, 8], overlay: [5, 8]
 };
@@ -1400,6 +1495,6 @@ function make(n, seed, recent) { // recent: kiểu đề vừa ra (chuỗi hoặ
 }
 function timeFor(t) { return 40 + t * 5; }
 
-const API = { rng, make, verify, tierOf, timeFor, SHAPES, FILLS, GEN, keyOf, rotN, foldNet, ROT24, NETS, kindsFor, TIER_RANGE };
+const API = { rng, make, verify, tierOf, timeFor, SHAPES, FILLS, GEN, keyOf, rotN, foldNet, ROT24, NETS, NET_FRAMES, netViews, foldNet3, cubeHidden, kindsFor, TIER_RANGE };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.IQC = API;
 })(typeof self !== 'undefined' ? self : this);

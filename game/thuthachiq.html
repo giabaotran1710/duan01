@@ -375,22 +375,43 @@ function isoCube(x, y, z, a, b, c, cols) {
 }
 function drawCubes(h) {
   const s = 30, a = s * .866, b = s * .5, c = s, R = h.length, C = h[0].length;
-  const cells = []; for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) cells.push([x, y]);
-  cells.sort((p, q) => p[0] + p[1] - q[0] - q[1]);
-  let g = '';
-  for (const [x, y] of cells) for (let z = 0; z < h[y][x]; z++) g += isoCube(x, y, z, a, b, c, ['#f4efe2', '#9aa6bd', '#5d6a85']);
-  const minX = -R * a - 4, maxX = C * a + 4, maxY = (R + C) * b + 4, top = -Math.max(...h.flat()) * c - 4;
-  return wrap(minX + ' ' + top + ' ' + (maxX - minX) + ' ' + (maxY - top), g);
+  const P = (X, Y, Z) => ((X - Y) * a).toFixed(1) + ',' + ((X + Y) * b - Z * c).toFixed(1);
+  let g = '<polygon points="' + [P(0, 0, 0), P(C, 0, 0), P(C, R, 0), P(0, R, 0)].join(' ') + '" fill="#e7dcc0" stroke="' + INK + '" stroke-width="1.6" stroke-linejoin="round"/>'; // mặt bàn có kẻ ô
+  for (let x = 1; x < C; x++) g += '<line x1="' + P(x, 0, 0).split(',')[0] + '" y1="' + P(x, 0, 0).split(',')[1] + '" x2="' + P(x, R, 0).split(',')[0] + '" y2="' + P(x, R, 0).split(',')[1] + '" stroke="#a89a78" stroke-width="1"/>';
+  for (let y = 1; y < R; y++) g += '<line x1="' + P(0, y, 0).split(',')[0] + '" y1="' + P(0, y, 0).split(',')[1] + '" x2="' + P(C, y, 0).split(',')[0] + '" y2="' + P(C, y, 0).split(',')[1] + '" stroke="#a89a78" stroke-width="1"/>';
+  const cubes = []; for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) for (let z = 0; z < h[y][x]; z++) cubes.push([x, y, z]);
+  cubes.sort((p, q) => p[0] + p[1] + p[2] - q[0] - q[1] - q[2]); // xa vẽ trước, gần vẽ sau
+  for (const [x, y, z] of cubes) g += isoCube(x, y, z, a, b, c, ['#f4efe2', '#9aa6bd', '#5d6a85']);
+  const minX = -R * a - 4, maxX = C * a + 4, maxY = (R + C) * b + 4, top = -Math.max(1, ...h.flat()) * c - 4;
+  return wrap(minX.toFixed(1) + ' ' + top.toFixed(1) + ' ' + (maxX - minX).toFixed(1) + ' ' + (maxY - top).toFixed(1), g);
 }
 const NET_C = ['#d9483b', '#2f74c8', '#f2c230', '#33a36a', '#8a55c7', '#f4efe2'];
 const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = v => Math.max(0, Math.min(255, Math.round(v * k))); return 'rgb(' + f(n >> 16) + ',' + f((n >> 8) & 255) + ',' + f(n & 255) + ')'; };
+// Mũi tên trên một mặt: khung 2D (phải, xuống) của mặt → toạ độ màn hình; k = 0 lên, 1 phải, 2 xuống, 3 trái
+const ARROW = [[0, .4], [.27, .08], [.1, .08], [.1, -.36], [-.1, -.36], [-.1, .08], [-.27, .08]]; // (ngang, dọc theo mũi)
+function arrowG(k, map) {
+  const fw = [[0, -1], [1, 0], [0, 1], [-1, 0]][k], sd = [-fw[1], fw[0]];
+  const pts = ARROW.map(([sx, f]) => map(sx * sd[0] + f * fw[0], sx * sd[1] + f * fw[1]));
+  return '<polygon points="' + pts.join(' ') + '" fill="#fffdf6" stroke="#0b0f18" stroke-width="1.6" stroke-linejoin="round"/>';
+}
 function drawNet(stem) {
   const u = 44; let g = '';
-  stem.cells.forEach(([x, y], i) => { g += '<rect x="' + x * u + '" y="' + y * u + '" width="' + u + '" height="' + u + '" fill="' + NET_C[stem.cols[i]] + '" stroke="' + INK + '" stroke-width="2"/>'; });
+  stem.cells.forEach(([x, y], i) => {
+    g += '<rect x="' + x * u + '" y="' + y * u + '" width="' + u + '" height="' + u + '" fill="' + NET_C[stem.cols[i]] + '" stroke="' + INK + '" stroke-width="2"/>';
+    if (stem.dirs) g += arrowG(stem.dirs[i], (p, q) => ((x + .5 + p * .9) * u).toFixed(1) + ',' + ((y + .5 + q * .9) * u).toFixed(1));
+  });
   const W = (Math.max(...stem.cells.map(p => p[0])) + 1) * u, H = (Math.max(...stem.cells.map(p => p[1])) + 1) * u;
   return wrap('-3 -3 ' + (W + 6) + ' ' + (H + 6), g);
 }
-function drawNetOpt(o) { const s = 46; return wrap('-44 -50 88 92', isoCube(-.5, -.5, -.5, s * .866, s * .5, s, [NET_C[o[0]], shade(NET_C[o[1]], .82), shade(NET_C[o[2]], .66)])); }
+function drawNetOpt(o) {
+  const s = 46, a = s * .866, b = s * .5, c = s;
+  let g = isoCube(-.5, -.5, -.5, a, b, c, [NET_C[o[0]], shade(NET_C[o[1]], .82), shade(NET_C[o[2]], .66)]);
+  if (o.length === 6) [['top', [0, 0, .5]], ['front', [0, .5, 0]], ['right', [.5, 0, 0]]].forEach(([f, ctr], i) => {
+    const fr = IQC.NET_FRAMES[f]; // cùng khung với máy sinh đề; chiếu như isoCube
+    g += arrowG(o[3 + i], (p, q) => { const v = [0, 1, 2].map(k => ctr[k] + .9 * (p * fr.right[k] + q * fr.down[k])); return ((v[0] - v[1]) * a).toFixed(1) + ',' + ((v[0] + v[1]) * b - v[2] * c).toFixed(1); });
+  });
+  return wrap('-44 -50 88 92', g);
+}
 const MIR_C = ['#fff', INK, RED, '#2f74c8'];
 function gridG(g, u) { let s = ''; g.forEach((row, y) => row.forEach((v, x) => { s += '<rect x="' + x * u + '" y="' + y * u + '" width="' + u + '" height="' + u + '" fill="' + MIR_C[v] + '" stroke="#9a9484" stroke-width="1"/>'; })); return s + '<rect width="' + g.length * u + '" height="' + g.length * u + '" fill="none" stroke="' + INK + '" stroke-width="2"/>'; }
 function drawMirror(stem) {
