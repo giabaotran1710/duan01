@@ -23,7 +23,7 @@ html,body{height:100%;margin:0;background:var(--bg2)}
 body{color:var(--ink);font:500 15px/1.45 var(--body);overflow:hidden;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;background:#0e2a2f;will-change:transform}
 .vig{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 40%,transparent 35%,rgba(4,14,16,.75) 100%)}
 .scr{position:fixed;inset:0;z-index:1;display:none;flex-direction:column;align-items:center;padding:max(12px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
 .scr.on{display:flex}
@@ -344,22 +344,32 @@ function tileSprite(a, s, kind) {
 /* ---------- nền: gạch trôi chậm, thỉnh thoảng một viên tự xoay ---------- */
 const bg = $('bg'), bx = bg.getContext('2d');
 const BGT = [[1, 0, 1, 0], [1, 1, 0, 0], [2, 2, 2, 2], [1, 1, 1, 0], [2, 0, 2, 0], [3, 3, 0, 0], [1, 2, 1, 2], [0, 0, 0, 0]];
-let bgCells = [], bgS = 96, bgOff = 0;
+let bgCells = [], bgS = 96, bgOff = 0, bgSpin = [];
+// nền chỉ để trang trí (mờ 13%): vẽ gạch một lần vào canvas nền, trôi bằng transform CSS (card đồ họa lo), mỗi khung chỉ vẽ lại ô đang tự xoay
+const BDPR = Math.min(1.25, DPR);
+function bgTile(q, ang) {
+  const x = q.c * bgS, y = q.r * bgS; bx.clearRect(x, y, bgS, bgS);
+  bx.save(); bx.beginPath(); bx.rect(x, y, bgS, bgS); bx.clip(); bx.translate(x + bgS / 2, y + bgS / 2); bx.rotate((ang == null ? q.a : ang) * Math.PI / 2); bx.drawImage(tileSprite(q.t, bgS, 'tile'), -bgS / 2, -bgS / 2, bgS, bgS); bx.restore();
+}
 function bgLayout() {
-  bg.width = innerWidth * DPR; bg.height = innerHeight * DPR; bgS = Math.max(80, Math.round(Math.min(innerWidth, innerHeight) / 4));
-  const cols = Math.ceil(innerWidth / bgS) + 2, rows = Math.ceil(innerHeight / bgS) + 2; bgCells = [];
+  bgS = Math.max(80, Math.round(Math.min(innerWidth, innerHeight) / 4));
+  const cols = Math.ceil(innerWidth / bgS) + 2, rows = Math.ceil(innerHeight / bgS) + 2; bgCells = []; bgSpin = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) bgCells.push({ r, c, t: BGT[(r * 7 + c * 3 + (r * c) % 5) % BGT.length], a: (r + c) % 4, s: (r + c) % 4, spin: 0 });
+  bg.width = Math.round(cols * bgS * BDPR); bg.height = Math.round(rows * bgS * BDPR);
+  bg.style.cssText = `inset:auto;left:${-bgS}px;top:${-bgS}px;width:${cols * bgS}px;height:${rows * bgS}px`;
+  bx.setTransform(BDPR, 0, 0, BDPR, 0, 0); bx.globalAlpha = .13;
+  for (const q of bgCells) bgTile(q);
 }
 function bgDraw(dt) {
   bgOff = (bgOff + dt * .006) % bgS;
-  if (Math.random() < dt / 900) { const q = bgCells[(Math.random() * bgCells.length) | 0]; if (q && !q.spin) { q.spin = 1; q.from = q.a; q.a = (q.a + 1) % 4; q.k = 0; } }
-  bx.setTransform(DPR, 0, 0, DPR, 0, 0); bx.fillStyle = '#0e2a2f'; bx.fillRect(0, 0, innerWidth, innerHeight); bx.globalAlpha = .13;
-  for (const q of bgCells) {
-    let ang = q.a; if (q.spin) { q.k += dt / 600; const e = Math.min(1, q.k), o = 1 + 2.4 * Math.pow(e - 1, 3) + 1.4 * Math.pow(e - 1, 2); ang = q.from + o; if (e >= 1) q.spin = 0; }
-    const x = (q.c - 1) * bgS + bgOff, y = (q.r - 1) * bgS + bgOff * .6;
-    bx.save(); bx.translate(x + bgS / 2, y + bgS / 2); bx.rotate(ang * Math.PI / 2); bx.drawImage(tileSprite(q.t, bgS, 'tile'), -bgS / 2, -bgS / 2, bgS, bgS); bx.restore();
+  bg.style.transform = `translate3d(${bgOff.toFixed(2)}px,${(bgOff * .6).toFixed(2)}px,0)`;
+  if (Math.random() < dt / 900) { const q = bgCells[(Math.random() * bgCells.length) | 0]; if (q && !q.spin) { q.spin = 1; q.from = q.a; q.a = (q.a + 1) % 4; q.k = 0; bgSpin.push(q); } }
+  if (!bgSpin.length) return;
+  for (const q of bgSpin) {
+    q.k += dt / 600; const e = Math.min(1, q.k), o = 1 + 2.4 * Math.pow(e - 1, 3) + 1.4 * Math.pow(e - 1, 2);
+    if (e >= 1) { q.spin = 0; bgTile(q); } else bgTile(q, q.from + o);
   }
-  bx.globalAlpha = 1;
+  bgSpin = bgSpin.filter(q => q.spin);
 }
 addEventListener('resize', bgLayout); bgLayout();
 // gạch nhỏ trên nút
@@ -373,7 +383,7 @@ const cv = $('cv'), ctx = cv.getContext('2d');
 function show(id) { for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id); }
 function newBoard(m, seed) {
   B = GB.generate(m, seed); GB.start(B); B.left = Infinity; ang = B.q.slice(); pulse = new Array(B.R * B.C).fill(0);
-  st = 'ready'; shine = -1; wave = null; hover = -1; focus = -1; darken = 0; dust = []; tLeft = LIMIT;
+  st = 'ready'; sig = ''; shine = -1; wave = null; hover = -1; focus = -1; darken = 0; dust = []; tLeft = LIMIT;
   $('mName').textContent = m[0] === 't' ? 'Học chơi' : GB.MODES[m].name; layout(); clock();
 }
 function clock() {
@@ -426,13 +436,15 @@ function draw(now) {
   if (shine >= 0) { const p = shine * (W + H) * 1.6 - H; const gr = g.createLinearGradient(p, 0, p + H * .6, H * .6); gr.addColorStop(0, 'rgba(255,250,220,0)'); gr.addColorStop(.5, wave ? 'rgba(255,250,220,.5)' : 'rgba(255,250,220,.13)'); gr.addColorStop(1, 'rgba(255,250,220,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
   if (darken > 0) { g.fillStyle = `rgba(10,6,3,${darken * .55})`; g.fillRect(0, 0, W, H); }
 }
-let last = 0, idle = 0, tickS = -1;
+let last = 0, idle = 0, tickS = -1, sig = '';
 function frame(t) {
   const dt = Math.min(50, t - (last || t)); last = t;
   bgDraw(dt);
+  let busy = false;
   if (B) {
     const k = Math.min(1, dt / 70);
-    for (let i = 0; i < ang.length; i++) { const d = B.q[i] - ang[i]; if (Math.abs(d) < .01) ang[i] = B.q[i]; else ang[i] += d * k + Math.sign(d) * Math.min(Math.abs(d), dt / 500); if (pulse[i] > 0) pulse[i] = Math.max(0, pulse[i] - dt / 160); }
+    for (let i = 0; i < ang.length; i++) { const d = B.q[i] - ang[i]; if (d !== 0) { busy = true; if (Math.abs(d) < .01) ang[i] = B.q[i]; else ang[i] += d * k + Math.sign(d) * Math.min(Math.abs(d), dt / 500); } if (pulse[i] > 0) { busy = true; pulse[i] = Math.max(0, pulse[i] - dt / 160); } }
+    if (dust.length || wave || shine >= 0 || (st === 'lost' && darken < 1)) busy = true;
     for (const p of dust) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += dt * .0006; p.l -= dt / 520; } dust = dust.filter(p => p.l > 0);
     if (wave) { wave.t += dt; if (wave.t > 2600) wave = null; }
     if (shine >= 0) { shine += dt / (wave ? 1300 : 2200); if (shine > 1) shine = -1; } else if (st === 'play' && Math.random() < dt / 7000) shine = 0;
@@ -443,7 +455,12 @@ function frame(t) {
       if (tLeft <= 0) { tLeft = 0; clock(); lose(); }
     }
   }
-  draw(t); requestAnimationFrame(frame);
+  if (B) {
+    // bàn chỉ vẽ lại khi có gì đổi (gạch đang xoay, hạt, hiệu ứng, con trỏ, đổi cỡ), đứng yên thì không tốn gì
+    const s2 = st + '|' + hover + '|' + focus + '|' + S + '|' + cv.width + '|' + cv.height + '|' + rotB;
+    if (busy || s2 !== sig) { sig = s2; draw(t); }
+  } else sig = '';
+  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
