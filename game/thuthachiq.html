@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<script src="../shared/js/maintenance.js?v=20261214m" data-game="thuthachiq"></script>
+<script src="../shared/js/scene.js" data-game="thuthachiq"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2b1e15">
+<title>Thử thách IQ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+/* Kế hoạch thiết kế: bàn thi gỗ tối, trên bàn là tờ đề giấy kẻ dòng (lề đỏ) và một phiếu trả lời tô ô tròn kiểu thi trắc nghiệm.
+   Bên trái là cây thước kẻ, vạch dạ quang dâng lên theo số câu đúng. Ba cây bút chì là ba lượt được sai: sai một lần gãy một cây.
+   Hình trong đề vẽ bằng nét mực như đề IQ in thật: đen, trắng, sọc xám. Chữ tay Patrick Hand cho phần viết, Be Vietnam Pro cho chữ in.
+   Khoảnh khắc chính: tô ô đáp án, mực loang ra, con dấu Đúng/Sai đóng xuống tờ đề. */
+:root{--desk:#2b1e15;--desk2:#1b120c;--paper:#fbf6e9;--paper2:#f1e8d2;--line:#c9d8e6;--margin:#e0827a;--ink:#1d2433;--ink2:#4a5468;--mute:#8a8574;
+  --hl:#f5e04a;--ok:#2f8f5b;--bad:#c8402f;--wood:#d9a866;--hand:'Patrick Hand',cursive;--body:'Be Vietnam Pro',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 90% at 50% 20%,#3a281b 0%,var(--desk) 50%,var(--desk2) 100%);color:var(--ink);font:500 15px/1.45 var(--body);overflow:hidden;user-select:none;-webkit-user-select:none}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.22;
+  background:repeating-linear-gradient(97deg,rgba(0,0,0,.0) 0 22px,rgba(0,0,0,.35) 23px 24px,rgba(0,0,0,0) 25px 61px),repeating-linear-gradient(93deg,rgba(255,220,170,.05) 0 7px,rgba(0,0,0,0) 8px 19px)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
+.scr{position:fixed;inset:0;display:none;padding:max(14px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom))}
+.scr.on{display:flex}
+
+/* ---------- bìa đề ---------- */
+#menu{align-items:center;justify-content:center}
+.cover{position:relative;width:min(440px,94vw);background:linear-gradient(#f6ecd3,#eadcb9);border-radius:6px 14px 14px 6px;padding:34px 30px 26px 44px;
+  box-shadow:0 24px 50px rgba(0,0,0,.55),inset 10px 0 0 #b8893f,inset 12px 0 0 rgba(0,0,0,.15);transform:rotate(-1.2deg);animation:drop .6s cubic-bezier(.2,.9,.3,1.15) both}
+.cover .seal{position:absolute;right:18px;top:16px;font:800 12px/1 var(--body);letter-spacing:.12em;color:var(--bad);border:2.5px solid var(--bad);border-radius:6px;padding:7px 9px;transform:rotate(9deg);opacity:.85}
+.cover small{display:block;font:700 12px/1 var(--body);letter-spacing:.2em;color:var(--ink2)}
+.cover h1{font:400 clamp(48px,13vw,66px)/1 var(--hand);margin:12px 0 6px;color:var(--ink)}
+.cover h1 b{font-weight:400;background:linear-gradient(transparent 58%,var(--hl) 58% 88%,transparent 88%);padding:0 4px}
+.cover .rules{margin:14px 0 18px;padding:0;list-style:none;font:400 20px/1.35 var(--hand);color:var(--ink2)}
+.cover .rules li{border-bottom:1px solid #d9c9a3;padding:3px 0}
+.cover .rules li span{color:var(--ink)}
+.best{font:600 13px var(--body);color:var(--ink2);margin-bottom:16px}
+.best b{font:400 24px var(--hand);color:var(--bad)}
+.open{display:block;width:100%;padding:14px;border-radius:10px;background:var(--ink);color:var(--paper);font:800 16px var(--body);letter-spacing:.06em;
+  box-shadow:0 4px 0 #0b0f18,0 8px 18px rgba(0,0,0,.3);transition:transform .12s,box-shadow .12s}
+.open:hover{transform:translateY(-2px)}.open:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0f18}
+.sndBtn{position:absolute;left:44px;bottom:-44px;color:#e9d6b3;font:600 13px var(--body);display:flex;gap:6px;align-items:center;opacity:.85}
+.sndBtn svg{width:18px;height:18px}
+
+/* ---------- bàn thi ---------- */
+#play{gap:14px;align-items:stretch;justify-content:center}
+.ruler{flex:0 0 50px;position:relative;border-radius:6px;background:linear-gradient(90deg,#e8c88e,#d9a866 60%,#b98a4c);box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.15);overflow:hidden}
+.ruler .fill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,rgba(245,224,74,.85),rgba(245,224,74,.55));mix-blend-mode:multiply;transition:height .6s cubic-bezier(.2,.9,.3,1.2)}
+.ruler .ticks{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(40,25,10,.55) 9px 10px);-webkit-mask:linear-gradient(90deg,#000 0 30%,transparent 30%);mask:linear-gradient(90deg,#000 0 30%,transparent 30%)}
+.ruler .ticks2{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 49px,rgba(40,25,10,.7) 49px 51px);-webkit-mask:linear-gradient(90deg,#000 0 55%,transparent 55%);mask:linear-gradient(90deg,#000 0 55%,transparent 55%)}
+.ruler .iq{position:absolute;left:0;right:0;top:8px;text-align:center;font:800 10px/1.1 var(--body);color:#4a3217;letter-spacing:.05em}
+.ruler .iq b{display:block;font:400 22px/1 var(--hand);color:var(--ink)}
+
+.sheet{flex:1 1 auto;max-width:760px;position:relative;display:flex;flex-direction:column;background:var(--paper);border-radius:4px;padding:16px 18px 16px 56px;
+  box-shadow:0 18px 40px rgba(0,0,0,.5),0 1px 0 #fff inset;overflow:hidden;
+  background-image:linear-gradient(90deg,transparent 40px,var(--margin) 40px 41.5px,transparent 41.5px),repeating-linear-gradient(180deg,transparent 0 31px,var(--line) 31px 32px);background-position:0 0,0 14px}
+.sheet::after{content:'';position:absolute;left:12px;top:0;bottom:0;width:14px;background:radial-gradient(circle at 7px 50%,var(--desk2) 0 5px,transparent 5.5px) 0 0/14px 64px repeat-y;opacity:.85}
+.head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.qno{font:400 40px/1 var(--hand);color:var(--ink)}
+.qno small{font:700 12px var(--body);color:var(--mute);letter-spacing:.12em;margin-left:6px;vertical-align:6px}
+.tier{font:800 11px/1 var(--body);letter-spacing:.12em;color:#fff;background:var(--ink2);padding:5px 8px;border-radius:999px;margin-bottom:6px}
+.pencils{margin-left:auto;display:flex;gap:6px;margin-bottom:4px}
+.pencils svg{width:20px;height:62px;transition:transform .35s,opacity .35s;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.pencils svg.broken{transform:rotate(24deg) translateY(10px);opacity:.28}
+.timer{height:6px;margin:10px 0 4px;border-radius:3px;background:rgba(29,36,51,.08);overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--ink2),var(--ink));border-radius:3px;transform-origin:left;transition:background .3s}
+.timer.low i{background:var(--bad)}
+.ask{font:400 23px/1.25 var(--hand);color:var(--ink);margin:6px 0 4px}
+.fig{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px 0}
+.fig svg{max-width:100%;max-height:100%;overflow:visible}
+.oddRow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
+.oddRow>div{position:relative;width:min(118px,17vw);background:#fff;border:1.6px solid var(--ink);border-radius:8px;padding:6px}
+.oddRow b{position:absolute;left:6px;top:3px;font:800 11px var(--body);color:#c8574d}
+.stamp{position:absolute;right:26px;bottom:24px;font:800 26px/1 var(--body);letter-spacing:.1em;padding:8px 14px;border:4px solid currentColor;border-radius:10px;opacity:0;transform:scale(2.2) rotate(-14deg);pointer-events:none}
+.stamp.show{animation:stamp .45s cubic-bezier(.2,.9,.3,1.3) forwards}
+.stamp.ok{color:var(--ok)}.stamp.bad{color:var(--bad)}
+@keyframes stamp{to{opacity:.85;transform:scale(1) rotate(-14deg)}}
+
+.answers{flex:0 0 clamp(260px,30vw,360px);display:flex;flex-direction:column;background:#fffdf7;border-radius:4px;padding:12px;box-shadow:0 14px 30px rgba(0,0,0,.45);transform:rotate(.8deg)}
+.answers h3{margin:0 0 8px;font:800 11px/1 var(--body);letter-spacing:.2em;color:#b0423a;display:flex;justify-content:space-between}
+.answers h3 span{color:var(--mute)}
+.opts{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.opt{position:relative;display:flex;align-items:center;gap:8px;border:1.5px solid #e6d6c0;border-radius:10px;padding:6px 8px;background:#fff;min-height:64px;max-height:120px;transition:transform .12s,border-color .15s,box-shadow .15s}
+.opt:hover:not(:disabled){transform:translateY(-2px);border-color:var(--ink2);box-shadow:0 4px 10px rgba(29,36,51,.12)}
+.opt:active:not(:disabled){transform:scale(.97)}
+.opt .bub{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid #c8574d;color:#c8574d;font:800 12px/22px var(--body);text-align:center;position:relative;overflow:hidden}
+.opt .bub::after{content:'';position:absolute;inset:-2px;border-radius:50%;background:var(--ink);transform:scale(0);transition:transform .25s cubic-bezier(.2,.9,.3,1.3)}
+.opt.pick .bub::after{transform:scale(1)}
+.opt .pv{flex:1;display:flex;align-items:center;justify-content:center;font:400 30px/1 var(--hand);color:var(--ink);min-height:48px}
+.opt .pv svg{width:100%;max-width:104px;height:auto;max-height:96px}
+.opt.right{border-color:var(--ok);background:#eef8f0;box-shadow:0 0 0 3px rgba(47,143,91,.25)}
+.opt.wrong{border-color:var(--bad);background:#fbeceb;animation:shake .35s}
+.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.hint{margin-top:8px;font:400 17px/1.2 var(--hand);color:var(--mute);text-align:center;min-height:20px}
+
+/* ---------- phiếu điểm ---------- */
+#over{align-items:center;justify-content:center;background:rgba(10,6,3,.55);z-index:5}
+.card{width:min(400px,92vw);background:var(--paper);border-radius:6px;padding:24px 24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6);transform:rotate(1deg);animation:drop .5s cubic-bezier(.2,.9,.3,1.15) both;
+  background-image:repeating-linear-gradient(180deg,transparent 0 31px,var(--line) 31px 32px);background-position:0 6px}
+.card small{font:800 11px var(--body);letter-spacing:.2em;color:var(--ink2)}
+.card .score{position:relative;display:inline-block;margin:14px 0 4px;font:400 72px/1 var(--hand);color:var(--bad)}
+.card .score::after{content:'';position:absolute;inset:-12px -22px;border:3px solid var(--bad);border-radius:50%;transform:rotate(-8deg);opacity:.75}
+.card .lab{font:400 20px var(--hand);color:var(--ink2)}
+.card .iqv{margin:14px 0 4px;font:400 26px var(--hand)}
+.card .iqv b{font-weight:400;background:linear-gradient(transparent 55%,var(--hl) 55% 90%,transparent 90%)}
+.card .note{font:500 12px var(--body);color:var(--mute);margin-bottom:12px}
+.card .rec{font:700 13px var(--body);color:var(--ok);min-height:18px;margin-bottom:12px}
+.card .open{margin-top:6px}
+.card .menuBtn{margin-top:10px;font:600 14px var(--body);color:var(--ink2);text-decoration:underline}
+@keyframes drop{from{opacity:0;transform:translateY(-30px) rotate(-4deg)}}
+
+/* màn dọc: thước nằm ngang trên cùng, phiếu trả lời dưới tờ đề */
+@media (orientation:portrait),(max-width:760px){
+  #play{flex-direction:column;gap:10px;padding-top:max(10px,env(safe-area-inset-top))}
+  .ruler{flex:0 0 26px;order:0}
+  .ruler .fill{top:0;bottom:0;right:auto;width:0;height:auto!important;transition:width .6s cubic-bezier(.2,.9,.3,1.2)}
+  .ruler .ticks{background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(40,25,10,.55) 9px 10px);-webkit-mask:linear-gradient(180deg,#000 0 35%,transparent 35%);mask:linear-gradient(180deg,#000 0 35%,transparent 35%)}
+  .ruler .ticks2{background:repeating-linear-gradient(90deg,transparent 0 49px,rgba(40,25,10,.7) 49px 51px);-webkit-mask:linear-gradient(180deg,#000 0 60%,transparent 60%);mask:linear-gradient(180deg,#000 0 60%,transparent 60%)}
+  .ruler .iq{top:auto;bottom:4px;left:auto;right:8px;text-align:right}
+  .ruler .iq b{display:inline;font-size:17px;margin-left:4px}
+  .sheet{flex:1 1 52%;max-width:none;padding:10px 12px 10px 40px;background-image:linear-gradient(90deg,transparent 28px,var(--margin) 28px 29.5px,transparent 29.5px),repeating-linear-gradient(180deg,transparent 0 31px,var(--line) 31px 32px)}
+  .sheet::after{left:6px}
+  .qno{font-size:32px}
+  .pencils svg{width:15px;height:46px}
+  .ask{font-size:20px}
+  .answers{flex:0 0 auto;transform:none;padding:9px}
+  .opts{grid-template-columns:repeat(4,1fr);gap:6px}
+  .opts.n5,.opts.n6{grid-template-columns:repeat(3,1fr)}
+  .opts.n8{grid-template-columns:repeat(4,1fr)}
+  .opt{flex-direction:column;gap:3px;padding:5px;min-height:0}
+  .opt .bub{flex:0 0 20px;width:20px;height:20px;font-size:10px;line-height:16px;align-self:flex-start;position:absolute;left:4px;top:4px}
+  .opt .pv{min-height:44px;font-size:26px;width:100%;padding-left:12px}
+  .opt .pv svg{max-height:58px}
+  .oddRow{gap:6px}.oddRow>div{width:calc(33% - 6px)}
+  .hint{display:none}
+  .stamp{right:14px;bottom:14px;font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+<link rel="stylesheet" href="../shared/css/footer.css?v=20261027174003">
+</head>
+<body>
+
+<section class="scr on" id="menu">
+  <div class="cover">
+    <div class="seal">ĐỀ KÍN</div>
+    <small>BÀI KIỂM TRA TƯ DUY</small>
+    <h1>Thử thách <b>IQ</b></h1>
+    <ul class="rules">
+      <li>Dãy số, ma trận hình, xoay hình, <span>bảng số</span>…</li>
+      <li>Câu sau <span>khó hơn</span> câu trước.</li>
+      <li>Được sai <span>3</span> lần. Hết giờ cũng tính là sai.</li>
+    </ul>
+    <div class="best">Kỷ lục: <b id="best">0</b> câu đúng</div>
+    <button class="open" id="startBtn">MỞ ĐỀ</button>
+    <button class="sndBtn" id="sndBtn" aria-label="Bật tắt âm thanh"></button>
+  </div>
+</section>
+
+<section class="scr" id="play">
+  <div class="ruler" aria-hidden="true"><div class="fill" id="fill"></div><div class="ticks"></div><div class="ticks2"></div><div class="iq">IQ<b id="iqNow">—</b></div></div>
+  <div class="sheet">
+    <div class="head">
+      <div class="qno">Câu <span id="qn">1</span><small id="qkind"></small></div>
+      <div class="tier" id="tier">BẬC 1</div>
+      <div class="pencils" id="pencils" aria-label="Lượt được sai"></div>
+    </div>
+    <div class="timer" id="timer"><i id="timeBar"></i></div>
+    <div class="ask" id="ask"></div>
+    <div class="fig" id="fig"></div>
+    <div class="stamp" id="stamp"></div>
+  </div>
+  <div class="answers">
+    <h3>PHIẾU TRẢ LỜI <span id="score">0 đúng</span></h3>
+    <div class="opts" id="opts"></div>
+    <div class="hint" id="hint">Tô một ô để trả lời</div>
+  </div>
+</section>
+
+<section class="scr" id="over">
+  <div class="card">
+    <small>PHIẾU ĐIỂM</small><br>
+    <div class="score" id="oScore">0</div>
+    <div class="lab">câu trả lời đúng</div>
+    <div class="iqv">IQ ước lượng: <b id="oIq">100</b></div>
+    <div class="note">Con số chỉ để vui, không thay cho bài kiểm tra thật.</div>
+    <div class="rec" id="oRec"></div>
+    <button class="open" id="againBtn">LÀM ĐỀ MỚI</button>
+    <button class="menuBtn" id="menuBtn">Về bìa đề</button>
+  </div>
+</section>
+
+<script src="../shared/js/scores.js?v=20261116a"></script>
+<script src="thuthachiq/iq-core.js?v=20261218a"></script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const SAVE = 'thuthachiq_v1';
+let save = { best: 0, snd: 1 };
+try { const s = JSON.parse(localStorage.getItem(SAVE)); if (s) save = Object.assign(save, s); } catch (e) {}
+const store = () => { try { localStorage.setItem(SAVE, JSON.stringify(save)); } catch (e) {} };
+const INK = '#1d2433', RED = '#c8402f';
+
+/* ---------- âm thanh ---------- */
+let AC = null, master = null;
+function ac() { if (AC) return AC; try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .7; master.connect(AC.destination); } catch (e) { AC = null; } return AC; }
+function tone(t, f, type, peak, dec, f2) { const o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dec); const g = AC.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dec); o.connect(g); g.connect(master); o.start(t); o.stop(t + dec + .05); }
+const SND = {
+  tap() { tone(AC.currentTime, 520, 'triangle', .18, .08, 380); },
+  ok() { const t = AC.currentTime; [523.3, 659.3, 784].forEach((f, k) => tone(t + k * .07, f, 'triangle', .22, .35)); },
+  bad() { const t = AC.currentTime; tone(t, 220, 'sawtooth', .12, .3, 140); tone(t + .02, 165, 'triangle', .2, .4, 110); },
+  tick() { tone(AC.currentTime, 1400, 'sine', .07, .04); },
+  over() { const t = AC.currentTime; [392, 330, 262, 196].forEach((f, k) => tone(t + k * .16, f, 'triangle', .22, .5)); },
+  start() { const t = AC.currentTime; [392, 523.3, 659.3, 784, 1046.5].forEach((f, k) => tone(t + k * .06, f, 'sine', .16, .3)); }
+};
+function sfx(n) { if (!save.snd || !ac()) return; if (AC.state === 'suspended') AC.resume(); try { SND[n](); } catch (e) {} }
+function sndIcon() { $('sndBtn').innerHTML = (save.snd ? '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Âm thanh: bật' : '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Âm thanh: tắt'); }
+
+/* ---------- vẽ hình (SVG nét mực) ---------- */
+const PAT = '<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><line x1="0" y1="0" x2="0" y2="5" stroke="' + INK + '" stroke-width="2"/></pattern>' +
+  '<linearGradient id="blk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#39435a"/><stop offset="1" stop-color="#11151f"/></linearGradient>' +
+  '<linearGradient id="cellG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f4b66"/><stop offset="1" stop-color="#1d2433"/></linearGradient></defs>';
+function poly(n, r, rot) { const p = []; for (let i = 0; i < n; i++) { const a = rot + i * 2 * Math.PI / n; p.push((r * Math.cos(a)).toFixed(2) + ',' + (r * Math.sin(a)).toFixed(2)); } return p.join(' '); }
+function star(r) { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; p.push((rr * Math.cos(a)).toFixed(2) + ',' + (rr * Math.sin(a)).toFixed(2)); } return p.join(' '); }
+function shapeEl(sh, r, fill) {
+  const f = fill === 0 ? '#fff' : fill === 1 ? 'url(#hatch)' : 'url(#blk)';
+  const st = ' fill="' + f + '" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"';
+  switch (IQC.SHAPES[sh]) {
+    case 'circle': return '<circle r="' + r + '"' + st + '/>';
+    case 'tri': return '<polygon points="' + poly(3, r * 1.12, -Math.PI / 2) + '"' + st + ' transform="translate(0,' + (r * .14) + ')"/>';
+    case 'square': return '<rect x="' + (-r * .86) + '" y="' + (-r * .86) + '" width="' + (r * 1.72) + '" height="' + (r * 1.72) + '" rx="' + (r * .1) + '"' + st + '/>';
+    case 'diamond': return '<polygon points="' + poly(4, r * 1.08, -Math.PI / 2) + '"' + st + '/>';
+    case 'pent': return '<polygon points="' + poly(5, r * 1.04, -Math.PI / 2) + '"' + st + '/>';
+    case 'hex': return '<polygon points="' + poly(6, r, 0) + '"' + st + '/>';
+    case 'star': return '<polygon points="' + star(r * 1.15) + '"' + st + '/>';
+    case 'cross': { const a = r * .34, b = r * .95; return '<path d="M' + -a + ',' + -b + 'H' + a + 'V' + -a + 'H' + b + 'V' + a + 'H' + a + 'V' + b + 'H' + -a + 'V' + a + 'H' + -b + 'V' + -a + 'H' + -a + 'Z"' + st + '/>'; }
+  }
+  return '';
+}
+const LAY = [[[0, 0]], [[-.5, 0], [.5, 0]], [[0, -.48], [-.52, .4], [.52, .4]], [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]], [[-.55, -.55], [.55, -.55], [0, 0], [-.55, .55], [.55, .55]]];
+function cellG(c, S) { // vẽ một ô ma trận trong hộp S×S tâm (0,0)
+  const n = c.count + 1, sc = [.2, .27, .34][c.size] * (n === 1 ? 1.25 : n === 2 ? .82 : n <= 4 ? .66 : .55), spread = n === 1 ? 0 : S * .44;
+  let g = '';
+  for (const [x, y] of LAY[c.count]) g += '<g transform="translate(' + (x * spread).toFixed(1) + ',' + (y * spread).toFixed(1) + ') rotate(' + (c.rot * 90) + ')">' + shapeEl(c.shape, S * sc, c.fill) + '</g>';
+  return g;
+}
+function wrap(vb, inner, w) { return '<svg viewBox="' + vb + '" ' + (w ? 'width="' + w + '"' : '') + ' xmlns="http://www.w3.org/2000/svg">' + PAT + inner + '</svg>'; }
+function drawMatrix(G) {
+  const S = 90, gap = 6; let s = '';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    const x = c * (S + gap), y = r * (S + gap), cell = G[r][c];
+    s += '<rect x="' + x + '" y="' + y + '" width="' + S + '" height="' + S + '" rx="6" fill="' + (cell ? '#fff' : '#fff8d6') + '" stroke="' + INK + '" stroke-width="' + (cell ? 1.6 : 2.4) + '"' + (cell ? '' : ' stroke-dasharray="7 5"') + '/>';
+    s += '<g transform="translate(' + (x + S / 2) + ',' + (y + S / 2) + ')">' + (cell ? cellG(cell, S) : '<text y="16" text-anchor="middle" font-family="Patrick Hand" font-size="46" fill="' + RED + '">?</text>') + '</g>';
+  }
+  const W = 3 * S + 2 * gap; return wrap('-4 -4 ' + (W + 8) + ' ' + (W + 8), s);
+}
+function drawCellOpt(c) { return wrap('-48 -48 96 96', cellG(c, 90)); }
+function drawPoly(cells, box) {
+  const w = Math.max(...cells.map(p => p[0])) + 1, h = Math.max(...cells.map(p => p[1])) + 1, u = box / 4.4, ox = (box - w * u) / 2, oy = (box - h * u) / 2;
+  let s = '';
+  for (const [x, y] of cells) s += '<rect x="' + (ox + x * u + 1).toFixed(1) + '" y="' + (oy + y * u + 1).toFixed(1) + '" width="' + (u - 2).toFixed(1) + '" height="' + (u - 2).toFixed(1) + '" rx="3" fill="url(#cellG)" stroke="#0b0f18" stroke-width="1"/>' +
+    '<rect x="' + (ox + x * u + 3).toFixed(1) + '" y="' + (oy + y * u + 3).toFixed(1) + '" width="' + (u - 6).toFixed(1) + '" height="' + ((u - 6) * .35).toFixed(1) + '" rx="2" fill="#fff" opacity=".14"/>';
+  return wrap('0 0 ' + box + ' ' + box, s);
+}
+const POS8 = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
+function frameG(kinds, st, S) {
+  const h = S / 2 - 10;
+  let g = '<rect x="' + (-S / 2) + '" y="' + (-S / 2) + '" width="' + S + '" height="' + S + '" rx="6" fill="#fff" stroke="' + INK + '" stroke-width="1.8"/>';
+  for (const [x, y] of POS8) g += '<circle cx="' + x * h + '" cy="' + y * h + '" r="1.6" fill="#b9b4a5"/>';
+  kinds.forEach((k, i) => {
+    const p = st[i];
+    if (k === 'arrow') g += '<g transform="rotate(' + (p * 45) + ')"><path d="M0,' + (S * .2) + 'V' + (-S * .12) + '" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/><polygon points="0,' + (-S * .26) + ' ' + (-S * .1) + ',' + (-S * .08) + ' ' + (S * .1) + ',' + (-S * .08) + '" fill="' + INK + '"/></g>';
+    else { const [x, y] = POS8[p]; g += k === 'dot' ? '<circle cx="' + x * h + '" cy="' + y * h + '" r="' + S * .085 + '" fill="url(#blk)"/>' : '<circle cx="' + x * h + '" cy="' + y * h + '" r="' + S * .075 + '" fill="#fff" stroke="' + RED + '" stroke-width="3.2"/>'; }
+  });
+  return g;
+}
+function drawMotion(stem) {
+  const S = 84, gap = 14; let s = '';
+  stem.frames.forEach((st, i) => { s += '<g transform="translate(' + (i * (S + gap) + S / 2) + ',' + S / 2 + ')">' + frameG(stem.kinds, st, S) + '</g>'; });
+  const x = 4 * (S + gap);
+  s += '<rect x="' + x + '" y="0" width="' + S + '" height="' + S + '" rx="6" fill="#fff8d6" stroke="' + INK + '" stroke-width="2.2" stroke-dasharray="7 5"/><text x="' + (x + S / 2) + '" y="' + (S / 2 + 15) + '" text-anchor="middle" font-family="Patrick Hand" font-size="44" fill="' + RED + '">?</text>';
+  return wrap('-4 -4 ' + (5 * S + 4 * gap + 8) + ' ' + (S + 8), s);
+}
+const SYM_C = [['#d9483b', '#8e2a20'], ['#2f74c8', '#1b4785'], ['#e7a51c', '#9a6a08'], ['#33a36a', '#1d6a43'], ['#8a55c7', '#56318a'], ['#e0702a', '#934314']];
+function symG(k, r) {
+  const [a, b] = SYM_C[k], id = 'sg' + k;
+  const d = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs>';
+  const st = ' fill="url(#' + id + ')" stroke="' + b + '" stroke-width="1.5" stroke-linejoin="round"';
+  const shp = [() => '<circle r="' + r + '"' + st + '/>', () => '<polygon points="' + poly(3, r * 1.15, -Math.PI / 2) + '"' + st + ' transform="translate(0,' + r * .15 + ')"/>', () => '<rect x="' + -r * .88 + '" y="' + -r * .88 + '" width="' + r * 1.76 + '" height="' + r * 1.76 + '" rx="' + r * .25 + '"' + st + '/>',
+    () => '<polygon points="' + star(r * 1.2) + '"' + st + '/>', () => '<polygon points="' + poly(4, r * 1.12, -Math.PI / 2) + '"' + st + '/>', () => '<polygon points="' + poly(6, r * 1.02, 0) + '"' + st + '/>'][k]();
+  return d + shp + '<ellipse cx="' + -r * .25 + '" cy="' + -r * .4 + '" rx="' + r * .35 + '" ry="' + r * .18 + '" fill="#fff" opacity=".35"/>';
+}
+function drawAlgebra(stem) {
+  const R = 15, step = 40; let s = '', y = 22, maxW = 0;
+  const line = (items, right) => { let x = 18, g = ''; items.forEach((it, i) => { if (i) { g += '<text x="' + (x + 2) + '" y="' + (y + 9) + '" font-family="Patrick Hand" font-size="30" fill="' + INK + '" text-anchor="middle">' + it.op + '</text>'; x += 24; } g += '<g transform="translate(' + (x + 6) + ',' + y + ')">' + symG(it.k, R) + '</g>'; x += step; }); g += '<text x="' + (x - 2) + '" y="' + (y + 10) + '" font-family="Patrick Hand" font-size="32" fill="' + INK + '">= ' + right + '</text>'; maxW = Math.max(maxW, x + 60); s += g; y += 48; };
+  stem.eqs.forEach(e => { const items = []; e.c.forEach((n, i) => { for (let k = 0; k < n; k++) items.push({ k: stem.syms[i], op: '+' }); }); line(items, e.v); });
+  y += 4; s += '<line x1="8" x2="' + (maxW - 10) + '" y1="' + (y - 26) + '" y2="' + (y - 26) + '" stroke="' + INK + '" stroke-width="1.5" stroke-dasharray="4 4" opacity=".5"/>';
+  const ks = stem.qi.map(i => stem.syms[i]);
+  line([{ k: ks[0] }, { k: ks[1], op: stem.op === '-' ? '−' : stem.op }], '<tspan fill="' + RED + '">?</tspan>');
+  return wrap('0 0 ' + Math.max(maxW, 200) + ' ' + (y - 14), s);
+}
+const L26 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const fmtV = (q, v) => q.letters ? L26[v - 1] : String(v);
+function drawSeries(q) {
+  const a = q.stem.seq, W = 58, gap = 10, n = a.length + 1; let s = '';
+  a.concat([null]).forEach((v, i) => {
+    const x = i * (W + gap);
+    s += '<rect x="' + x + '" y="0" width="' + W + '" height="' + W + '" rx="8" fill="' + (v === null ? '#fff8d6' : '#fff') + '" stroke="' + INK + '" stroke-width="' + (v === null ? 2.2 : 1.6) + '"' + (v === null ? ' stroke-dasharray="7 5"' : '') + '/>';
+    const txt = v === null ? '?' : fmtV(q, v), fs = txt.length >= 4 ? 22 : txt.length === 3 ? 27 : 34;
+    s += '<text x="' + (x + W / 2) + '" y="' + (W / 2 + fs * .36) + '" text-anchor="middle" font-family="Patrick Hand" font-size="' + fs + '" fill="' + (v === null ? RED : INK) + '">' + txt + '</text>';
+  });
+  return wrap('-3 -3 ' + (n * (W + gap) - gap + 6) + ' ' + (W + 6), s);
+}
+function drawGrid(stem) {
+  const W = 70, H = 56; let s = '';
+  stem.rows.forEach((row, r) => row.forEach((v, c) => {
+    const x = c * W, y = r * H;
+    s += '<rect x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '" fill="' + (v === null ? '#fff8d6' : c === 2 ? '#f5f1e4' : '#fff') + '" stroke="' + INK + '" stroke-width="1.6"/>';
+    s += '<text x="' + (x + W / 2) + '" y="' + (y + H / 2 + 11) + '" text-anchor="middle" font-family="Patrick Hand" font-size="32" fill="' + (v === null ? RED : INK) + '">' + (v === null ? '?' : v) + '</text>';
+  }));
+  return wrap('-2 -2 ' + (3 * W + 4) + ' ' + (3 * H + 4), s);
+}
+function drawStem(q) {
+  switch (q.kind) {
+    case 'series': return drawSeries(q);
+    case 'matrix': return drawMatrix(q.stem.grid);
+    case 'rotate': return '<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="font:400 19px var(--hand);color:var(--ink2)">Hình mẫu</div><div style="width:min(200px,40vw);padding:8px;border:2px solid var(--ink);border-radius:10px;background:#fff">' + drawPoly(q.stem.base, 100) + '</div></div>';
+    case 'odd': return '<div class="oddRow">' + q.opts.map((o, i) => '<div><b>' + 'ABCDEFGH'[i] + '</b>' + drawPoly(o, 100) + '</div>').join('') + '</div>';
+    case 'motion': return drawMotion(q.stem);
+    case 'algebra': return drawAlgebra(q.stem);
+    case 'grid': return drawGrid(q.stem);
+  }
+  return '';
+}
+function drawOpt(q, o) {
+  switch (q.kind) {
+    case 'series': return fmtV(q, o);
+    case 'algebra': case 'grid': return String(o);
+    case 'matrix': return drawCellOpt(o);
+    case 'rotate': case 'odd': return drawPoly(o, 100);
+    case 'motion': return wrap('-46 -46 92 92', frameG(q.stem.kinds, o, 84));
+  }
+  return '';
+}
+const KIND_NAME = { series: 'DÃY', matrix: 'MA TRẬN', rotate: 'XOAY HÌNH', odd: 'KHÁC LOẠI', motion: 'DÃY HÌNH', algebra: 'PHÉP TÍNH HÌNH', grid: 'BẢNG SỐ' };
+function pencilSVG() { return '<svg viewBox="0 0 20 62"><polygon points="4,14 16,14 16,52 10,61 4,52" fill="#f2b632" stroke="#8a5a0e" stroke-width="1"/><rect x="4" y="14" width="4" height="38" fill="#fbd572" opacity=".8"/><polygon points="4,52 16,52 10,61" fill="#f4d9b0"/><polygon points="8.4,58.5 11.6,58.5 10,61" fill="#2a2a2a"/><rect x="4" y="8" width="12" height="7" fill="#b9bcc4"/><rect x="4" y="1" width="12" height="8" rx="3" fill="#e9887e"/></svg>'; }
+
+/* ---------- vòng chơi ---------- */
+const MAX_MISS = 3;
+let st = 'menu', n = 0, right = 0, miss = 0, cur = null, prevKind = null, tLeft = 0, tMax = 1, lastT = 0, lastTick = -1, raf = 0, nextTo = 0, seed0 = 0;
+const iqOf = c => Math.min(165, Math.round(85 + c * 2.6));
+function show(id) { for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id || (id === 'over' && s.id === 'play')); }
+function hud() {
+  $('score').textContent = right + ' đúng';
+  $('iqNow').textContent = right ? iqOf(right) : '—';
+  const pct = Math.min(100, right / 40 * 100) + '%';
+  const fill = $('fill'); if (matchMedia('(orientation:portrait),(max-width:760px)').matches) { fill.style.width = pct; fill.style.height = ''; } else { fill.style.height = pct; fill.style.width = ''; }
+  const ps = $('pencils').children; for (let i = 0; i < ps.length; i++) ps[i].classList.toggle('broken', i >= MAX_MISS - miss);
+}
+function start() {
+  ac(); sfx('start');
+  n = 0; right = 0; miss = 0; prevKind = null; seed0 = (Math.random() * 2 ** 31) >>> 0;
+  $('pencils').innerHTML = pencilSVG().repeat(MAX_MISS);
+  show('play'); st = 'play'; next();
+}
+function next() {
+  clearTimeout(nextTo);
+  n++;
+  let q = null;
+  for (let k = 0; k < 6 && !q; k++) q = IQC.make(n, (seed0 + n * 104729 + k * 7) >>> 0, prevKind);
+  if (!q) { n--; return gameOver(); }
+  cur = q; prevKind = q.kind;
+  $('qn').textContent = n; $('qkind').textContent = KIND_NAME[q.kind]; $('tier').textContent = 'BẬC ' + q.tier;
+  $('ask').textContent = q.ask;
+  $('fig').innerHTML = drawStem(q);
+  const box = $('opts'); box.className = 'opts n' + q.opts.length; box.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = '<span class="bub">' + 'ABCDEFGH'[i] + '</span><span class="pv">' + drawOpt(q, o) + '</span>';
+    b.setAttribute('aria-label', 'Đáp án ' + 'ABCDEFGH'[i]);
+    b.addEventListener('click', () => pick(i));
+    box.appendChild(b);
+  });
+  $('stamp').className = 'stamp';
+  $('hint').textContent = 'Tô một ô để trả lời';
+  tMax = tLeft = IQC.timeFor(q.tier); lastT = performance.now(); lastTick = -1; st = 'play';
+  hud(); loop();
+}
+function loop() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(function f(now) {
+    if (st !== 'play') return;
+    const dt = Math.min(.25, (now - lastT) / 1000); lastT = now;
+    tLeft -= dt;
+    $('timeBar').style.transform = 'scaleX(' + Math.max(0, tLeft / tMax) + ')';
+    $('timer').classList.toggle('low', tLeft < 8);
+    const s = Math.ceil(tLeft); if (s !== lastTick) { lastTick = s; if (s <= 5 && s > 0) sfx('tick'); }
+    if (tLeft <= 0) return pick(-1);
+    raf = requestAnimationFrame(f);
+  });
+}
+function pick(i) {
+  if (st !== 'play') return;
+  st = 'show'; cancelAnimationFrame(raf);
+  const btns = $('opts').children, ok = i === cur.ans;
+  for (const b of btns) b.disabled = true;
+  if (i >= 0) btns[i].classList.add('pick');
+  btns[cur.ans].classList.add('right');
+  const stp = $('stamp');
+  if (ok) { right++; sfx('ok'); stp.textContent = 'ĐÚNG'; stp.className = 'stamp ok show'; $('hint').textContent = 'Chính xác!'; }
+  else { miss++; sfx('bad'); if (i >= 0) btns[i].classList.add('wrong'); stp.textContent = i < 0 ? 'HẾT GIỜ' : 'SAI'; stp.className = 'stamp bad show'; $('hint').textContent = 'Đáp án đúng là ' + 'ABCDEFGH'[cur.ans]; }
+  hud();
+  nextTo = setTimeout(() => { if (miss >= MAX_MISS) gameOver(); else next(); }, ok ? 900 : 1900);
+}
+function gameOver() {
+  st = 'over'; cancelAnimationFrame(raf); clearTimeout(nextTo); sfx('over');
+  const rec = right > save.best; if (rec) { save.best = right; store(); }
+  try { if (window.Scores && right > 0) Scores.submit('thuthachiq', right); } catch (e) {}
+  $('oScore').textContent = right; $('oIq').textContent = iqOf(right);
+  $('oRec').textContent = rec ? 'Kỷ lục mới!' : 'Kỷ lục: ' + save.best + ' câu';
+  show('over');
+}
+function toMenu() { st = 'menu'; cancelAnimationFrame(raf); clearTimeout(nextTo); $('best').textContent = save.best; show('menu'); }
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden && st === 'play') { lastT = performance.now(); loop(); } });
+window.addEventListener('resize', () => { if (st !== 'menu') hud(); });
+$('startBtn').addEventListener('click', start);
+$('againBtn').addEventListener('click', start);
+$('menuBtn').addEventListener('click', () => { sfx('tap'); toMenu(); });
+$('sndBtn').addEventListener('click', () => { save.snd = save.snd ? 0 : 1; store(); sndIcon(); sfx('tap'); });
+document.addEventListener('keydown', e => { if (st !== 'play' || !cur) return; const k = 'abcdefgh'.indexOf(e.key.toLowerCase()); const d = '12345678'.indexOf(e.key); const i = k >= 0 ? k : d; if (i >= 0 && i < cur.opts.length) pick(i); });
+sndIcon(); $('best').textContent = save.best;
+window.__iq = { get q() { return cur; }, get st() { return st; }, pick };
+})();
+</script>
+<script src="../shared/js/activity.js?v=20261103ban" defer></script>
+<script src="../shared/js/home-btn.js?v=20261201a" defer data-pos="lt" data-pos-land="lb" data-shape="square" data-color="#1d2433e6" data-ink="#f5e04a"></script>
+<footer class="tbFooter">Version: D20261218110000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+</body>
+</html>
