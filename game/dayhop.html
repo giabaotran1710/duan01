@@ -842,7 +842,9 @@ body{
 .win-stats{color:#5a4428}
 
 /* Điện thoại xoay ngang: phiếu bên trái, khu hàng giữa cao hết màn, nút xếp dọc bên phải */
+.win-dialog{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto}
 @media (orientation:landscape) and (max-height:600px){
+  .win-dialog{padding:14px 18px}
   .game-container{max-width:none;grid-template-columns:minmax(190px,26%) minmax(0,1fr) 92px;grid-template-rows:minmax(0,1fr);
     grid-template-areas:"slip board btns";gap:12px;padding:2px}
   .slip{grid-template-columns:1fr;grid-template-areas:"head" "info" "stars";align-self:center;transform:rotate(-1deg);gap:8px}
@@ -1794,6 +1796,8 @@ else
       }
 
       function movePlayer(dr, dc) {
+        // đã chạm nền tối đóng bảng thắng: đi tiếp thì bảng hiện lại, để còn nút qua màn
+        if (gameWon && !levelLoading && !document.getElementById('winOverlay')) { showWinOverlay(); return; }
         if (gameWon || levelLoading) return;
 
         const pr = playerPos.r, pc = playerPos.c;
@@ -1892,7 +1896,7 @@ beep(170, 0.08, "square");
         updateInfo();
         if (!dailyMode && !isSharedLevel) pregenerateNext();
 
-        setTimeout(() => showWinOverlay(), 300);
+        setTimeout(() => { if (gameWon) showWinOverlay(); }, 300);   // bấm Chơi lại trong 0,3 giây thì không hiện bảng đè lên màn mới
     }
 }
       
@@ -2065,6 +2069,11 @@ function saveProgress() {
 }
       // ============ EVENT LISTENERS ============
       document.addEventListener('keydown', (e) => {
+        // bảng chọn màn đang mở: phím không đi nhân vật phía sau, Esc để đóng
+        if (document.getElementById('levelPopup').style.display === 'flex') {
+          if (e.key === 'Escape') { e.preventDefault(); hideLevelPopup(); }
+          return;
+        }
         switch (e.key) {
           case 'ArrowUp': case 'w': case 'W': e.preventDefault(); movePlayer(-1, 0); break;
           case 'ArrowDown': case 's': case 'S': e.preventDefault(); movePlayer(1, 0); break;
@@ -2501,7 +2510,8 @@ window.addEventListener("load", () => {
 
         <div id="levelList"
              style="
-             max-height:360px;
+             max-height:min(360px, calc(100vh - 210px));
+             max-height:min(360px, calc(100dvh - 210px));
              overflow:auto;
              margin-top:15px;">
         </div>
