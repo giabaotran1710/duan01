@@ -74,6 +74,13 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
 .oddRow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
 .oddRow>div{position:relative;width:min(118px,17vw);background:#fff;border:1.6px solid var(--ink);border-radius:8px;padding:6px}
 .oddRow b{position:absolute;left:6px;top:3px;font:800 11px var(--body);color:#c8574d}
+.codeBox{display:flex;flex-direction:column;gap:14px;font:400 clamp(30px,5vw,44px)/1 var(--hand);color:var(--ink)}
+.codeBox div{display:flex;align-items:center;gap:16px}
+.codeBox b{font-weight:400;letter-spacing:.14em;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:6px 12px;min-width:3.5em;text-align:center}
+.codeBox b.q{color:var(--bad);background:#fff8d6;border-style:dashed}
+.codeBox i{font-style:normal;color:var(--ink2)}
+.clues{margin:0;padding:0 0 0 1.4em;font:400 clamp(21px,3.2vw,27px)/1.6 var(--hand);color:var(--ink)}
+.opt .pv .tx{font-size:22px;letter-spacing:.06em}
 .stamp{position:absolute;right:26px;bottom:24px;font:800 26px/1 var(--body);letter-spacing:.1em;padding:8px 14px;border:4px solid currentColor;border-radius:10px;opacity:0;transform:scale(2.2) rotate(-14deg);pointer-events:none}
 .stamp.show{animation:stamp .45s cubic-bezier(.2,.9,.3,1.3) forwards}
 .stamp.ok{color:var(--ok)}.stamp.bad{color:var(--bad)}
@@ -195,7 +202,7 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
 </section>
 
 <script src="../shared/js/scores.js?v=20261116a"></script>
-<script src="thuthachiq/iq-core.js?v=20261218a"></script>
+<script src="thuthachiq/iq-core.js?v=20261219a"></script>
 <script>
 (function () {
 'use strict';
@@ -325,6 +332,86 @@ function drawGrid(stem) {
   }));
   return wrap('-2 -2 ' + (3 * W + 4) + ' ' + (3 * H + 4), s);
 }
+/* ---- kiểu đề mới ---- */
+function clockG(m, R) {
+  let g = '<circle r="' + R + '" fill="#fff" stroke="' + INK + '" stroke-width="' + (R * .07) + '"/><circle r="' + R * .86 + '" fill="none" stroke="#e6dcc6" stroke-width="1"/>';
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, r1 = R * (i % 3 ? .8 : .72); g += '<line x1="' + (Math.sin(a) * r1).toFixed(1) + '" y1="' + (-Math.cos(a) * r1).toFixed(1) + '" x2="' + (Math.sin(a) * R * .9).toFixed(1) + '" y2="' + (-Math.cos(a) * R * .9).toFixed(1) + '" stroke="' + INK + '" stroke-width="' + (i % 3 ? 1.4 : 2.6) + '"/>'; }
+  const ha = m / 720 * 360, ma = (m % 60) * 6;
+  g += '<line y2="' + (-R * .48) + '" stroke="' + INK + '" stroke-width="' + R * .1 + '" stroke-linecap="round" transform="rotate(' + ha + ')"/>';
+  g += '<line y2="' + (-R * .74) + '" stroke="' + RED + '" stroke-width="' + R * .055 + '" stroke-linecap="round" transform="rotate(' + ma + ')"/>';
+  return g + '<circle r="' + R * .08 + '" fill="' + INK + '"/>';
+}
+function rowWithQ(items, S, gap, draw, H) {
+  H = H || S;
+  let s = ''; items.forEach((v, i) => { s += '<g transform="translate(' + (i * (S + gap) + S / 2) + ',' + H / 2 + ')">' + draw(v) + '</g>'; });
+  const x = items.length * (S + gap);
+  s += '<rect x="' + x + '" y="0" width="' + S + '" height="' + H + '" rx="8" fill="#fff8d6" stroke="' + INK + '" stroke-width="2.2" stroke-dasharray="7 5"/><text x="' + (x + S / 2) + '" y="' + (H / 2 + 15) + '" text-anchor="middle" font-family="Patrick Hand" font-size="44" fill="' + RED + '">?</text>';
+  return s;
+}
+const PIPS = { 0: [], 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
+function dominoG(d, H) {
+  const W = H * .52, u = W * .26;
+  let g = '<rect x="' + (-W / 2) + '" y="' + (-H / 2) + '" width="' + W + '" height="' + H + '" rx="' + W * .14 + '" fill="#fffdf6" stroke="' + INK + '" stroke-width="2"/><line x1="' + (-W * .38) + '" x2="' + (W * .38) + '" stroke="' + INK + '" stroke-width="1.6"/>';
+  d.forEach((v, h) => { const cy = (h ? 1 : -1) * H / 4; for (const [px, py] of PIPS[v]) g += '<circle cx="' + px * u + '" cy="' + (cy + py * u) + '" r="' + W * .085 + '" fill="' + INK + '"/>'; });
+  return g;
+}
+function isoCube(x, y, z, a, b, c, cols) {
+  const P = (X, Y, Z) => ((X - Y) * a).toFixed(1) + ',' + ((X + Y) * b - Z * c).toFixed(1);
+  const pg = (pts, f) => '<polygon points="' + pts.join(' ') + '" fill="' + f + '" stroke="#0b0f18" stroke-width="1.2" stroke-linejoin="round"/>';
+  return pg([P(x, y, z + 1), P(x + 1, y, z + 1), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)], cols[0]) +
+    pg([P(x, y + 1, z + 1), P(x + 1, y + 1, z + 1), P(x + 1, y + 1, z), P(x, y + 1, z)], cols[1]) +
+    pg([P(x + 1, y, z + 1), P(x + 1, y + 1, z + 1), P(x + 1, y + 1, z), P(x + 1, y, z)], cols[2]);
+}
+function drawCubes(h) {
+  const s = 30, a = s * .866, b = s * .5, c = s, R = h.length, C = h[0].length;
+  const cells = []; for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) cells.push([x, y]);
+  cells.sort((p, q) => p[0] + p[1] - q[0] - q[1]);
+  let g = '';
+  for (const [x, y] of cells) for (let z = 0; z < h[y][x]; z++) g += isoCube(x, y, z, a, b, c, ['#f4efe2', '#9aa6bd', '#5d6a85']);
+  const minX = -R * a - 4, maxX = C * a + 4, maxY = (R + C) * b + 4, top = -Math.max(...h.flat()) * c - 4;
+  return wrap(minX + ' ' + top + ' ' + (maxX - minX) + ' ' + (maxY - top), g);
+}
+const NET_C = ['#d9483b', '#2f74c8', '#f2c230', '#33a36a', '#8a55c7', '#f4efe2'];
+const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = v => Math.max(0, Math.min(255, Math.round(v * k))); return 'rgb(' + f(n >> 16) + ',' + f((n >> 8) & 255) + ',' + f(n & 255) + ')'; };
+function drawNet(stem) {
+  const u = 44; let g = '';
+  stem.cells.forEach(([x, y], i) => { g += '<rect x="' + x * u + '" y="' + y * u + '" width="' + u + '" height="' + u + '" fill="' + NET_C[stem.cols[i]] + '" stroke="' + INK + '" stroke-width="2"/>'; });
+  const W = (Math.max(...stem.cells.map(p => p[0])) + 1) * u, H = (Math.max(...stem.cells.map(p => p[1])) + 1) * u;
+  return wrap('-3 -3 ' + (W + 6) + ' ' + (H + 6), g);
+}
+function drawNetOpt(o) { const s = 46; return wrap('-44 -50 88 92', isoCube(-.5, -.5, -.5, s * .866, s * .5, s, [NET_C[o[0]], shade(NET_C[o[1]], .82), shade(NET_C[o[2]], .66)])); }
+const MIR_C = ['#fff', INK, RED, '#2f74c8'];
+function gridG(g, u) { let s = ''; g.forEach((row, y) => row.forEach((v, x) => { s += '<rect x="' + x * u + '" y="' + y * u + '" width="' + u + '" height="' + u + '" fill="' + MIR_C[v] + '" stroke="#9a9484" stroke-width="1"/>'; })); return s + '<rect width="' + g.length * u + '" height="' + g.length * u + '" fill="none" stroke="' + INK + '" stroke-width="2"/>'; }
+function drawMirror(stem) {
+  const u = 30, N = stem.g.length, L = N * u; let s = gridG(stem.g, u);
+  if (stem.axis === 'v') s += '<rect x="' + (L + 12) + '" y="-8" width="9" height="' + (L + 16) + '" fill="#bfe3f2" stroke="' + INK + '" stroke-width="1.5"/><text x="' + (L + 30) + '" y="' + (L / 2) + '" font-family="Patrick Hand" font-size="18" fill="' + INK + '" transform="rotate(90 ' + (L + 30) + ' ' + L / 2 + ')" text-anchor="middle">gương</text>';
+  else s += '<rect x="-8" y="' + (L + 12) + '" width="' + (L + 16) + '" height="9" fill="#bfe3f2" stroke="' + INK + '" stroke-width="1.5"/><text x="' + L / 2 + '" y="' + (L + 42) + '" font-family="Patrick Hand" font-size="18" fill="' + INK + '" text-anchor="middle">gương</text>';
+  return wrap('-10 -10 ' + (L + 50) + ' ' + (L + 52), s);
+}
+function drawGridOpt(g) { const u = 18; return wrap('-2 -2 ' + (g.length * u + 4) + ' ' + (g.length * u + 4), gridG(g, u)); }
+function panG(items, cx, y, R) { let s = ''; const w = items.length * R * 2.1; items.forEach((k, i) => { s += '<g transform="translate(' + (cx - w / 2 + R * 1.05 + i * R * 2.1) + ',' + (y - R) + ')">' + (k === -1 ? '<text y="' + R * .7 + '" text-anchor="middle" font-family="Patrick Hand" font-size="' + R * 2.4 + '" fill="' + RED + '">?</text>' : symG(k, R)) + '</g>'; }); return s; }
+function scaleG(L, Rr, x0, y0) {
+  const R = 11, span = 210;
+  let s = '<g transform="translate(' + x0 + ',' + y0 + ')"><path d="M' + (span / 2 - 14) + ',70 L' + (span / 2) + ',22 L' + (span / 2 + 14) + ',70 Z" fill="#c9a24a" stroke="#6e4b0c" stroke-width="1.5"/>' +
+    '<rect x="8" y="18" width="' + (span - 16) + '" height="6" rx="3" fill="#6e4b0c"/><circle cx="' + span / 2 + '" cy="21" r="4" fill="#f2c46a"/>' +
+    '<path d="M4,30 Q' + 50 + ',44 ' + 96 + ',30" fill="#e3c47e" stroke="#6e4b0c" stroke-width="1.5"/><path d="M' + (span - 96) + ',30 Q' + (span - 50) + ',44 ' + (span - 4) + ',30" fill="#e3c47e" stroke="#6e4b0c" stroke-width="1.5"/>';
+  s += panG(L.slice(0, 4), 50, 30, L.length > 4 ? 8 : R) + panG(Rr.slice(0, 4), span - 50, 30, Rr.length > 4 ? 8 : R);
+  if (L.length > 4) s += panG(L.slice(4), 50, 14, 8); if (Rr.length > 4) s += panG(Rr.slice(4), span - 50, 14, 8);
+  return s + '</g>';
+}
+function drawBalance(stem) {
+  const list = c => { const o = []; c.forEach((n, i) => { for (let k = 0; k < n; k++) o.push(stem.syms[i]); }); return o; };
+  const sc = stem.eqs.map(e => [list(e.L), list(e.R)]);
+  sc.push([Array(stem.k).fill(stem.syms[stem.a]), [-1, stem.syms[stem.b]]]);
+  let s = ''; const perRow = innerWidth < innerHeight && innerWidth < 600 ? 1 : 2;
+  sc.forEach(([L, R], i) => { const last = i === sc.length - 1; s += (last ? '<rect x="' + ((i % perRow) * 230 - 6) + '" y="' + (Math.floor(i / perRow) * 92 - 18) + '" width="222" height="96" rx="10" fill="#fff8d6" stroke="' + RED + '" stroke-dasharray="6 4" stroke-width="1.5"/>' : '') + scaleG(L, R, (i % perRow) * 230, Math.floor(i / perRow) * 92); });
+  const rows = Math.ceil(sc.length / perRow);
+  return wrap('-10 -22 ' + (Math.min(sc.length, perRow) * 230 + 6) + ' ' + (rows * 92 + 10), s);
+}
+function drawCode(stem) {
+  return '<div class="codeBox"><div><b>' + stem.w1 + '</b><i>→</i><b>' + stem.c1 + '</b></div><div><b>' + stem.w2 + '</b><i>→</i><b class="q">?</b></div></div>';
+}
+function drawLogic(stem) { return '<ol class="clues">' + stem.lines.map(l => '<li>' + l + '</li>').join('') + '</ol>'; }
 function drawStem(q) {
   switch (q.kind) {
     case 'series': return drawSeries(q);
@@ -334,25 +421,39 @@ function drawStem(q) {
     case 'motion': return drawMotion(q.stem);
     case 'algebra': return drawAlgebra(q.stem);
     case 'grid': return drawGrid(q.stem);
+    case 'clock': return '<div style="width:min(520px,100%)">' + wrap('-4 -4 ' + (5 * 96 - 12 + 8) + ' 92', rowWithQ(q.stem.seq, 84, 12, m => clockG(m, 40))) + '</div>';
+    case 'domino': return '<div style="width:min(400px,100%)">' + wrap('-4 -4 ' + (5 * 70 - 14 + 8) + ' 118', rowWithQ(q.stem.seq, 56, 14, d => dominoG(d, 104), 108)) + '</div>';
+    case 'cubes': return '<div style="width:min(330px,62vw)">' + drawCubes(q.stem.h) + '</div>';
+    case 'mirror': return '<div style="width:min(240px,46vw)">' + drawMirror(q.stem) + '</div>';
+    case 'net': return '<div style="width:min(260px,52vw)">' + drawNet(q.stem) + '</div>';
+    case 'balance': return '<div style="width:min(560px,100%)">' + drawBalance(q.stem) + '</div>';
+    case 'code': return drawCode(q.stem);
+    case 'logic': return drawLogic(q.stem);
   }
   return '';
 }
 function drawOpt(q, o) {
   switch (q.kind) {
     case 'series': return fmtV(q, o);
-    case 'algebra': case 'grid': return String(o);
+    case 'algebra': case 'grid': case 'cubes': case 'balance': return String(o);
+    case 'code': return '<span class="tx">' + o + '</span>';
+    case 'logic': return '<span class="tx">' + o + '</span>';
+    case 'clock': return wrap('-46 -46 92 92', clockG(o, 42));
+    case 'domino': return wrap('-34 -58 68 116', dominoG(o, 108));
+    case 'mirror': return drawGridOpt(o);
+    case 'net': return drawNetOpt(o);
     case 'matrix': return drawCellOpt(o);
     case 'rotate': case 'odd': return drawPoly(o, 100);
     case 'motion': return wrap('-46 -46 92 92', frameG(q.stem.kinds, o, 84));
   }
   return '';
 }
-const KIND_NAME = { series: 'DÃY', matrix: 'MA TRẬN', rotate: 'XOAY HÌNH', odd: 'KHÁC LOẠI', motion: 'DÃY HÌNH', algebra: 'PHÉP TÍNH HÌNH', grid: 'BẢNG SỐ' };
+const KIND_NAME = { series: 'DÃY', matrix: 'MA TRẬN', rotate: 'XOAY HÌNH', odd: 'KHÁC LOẠI', motion: 'DÃY HÌNH', algebra: 'PHÉP TÍNH HÌNH', grid: 'BẢNG SỐ', clock: 'ĐỒNG HỒ', domino: 'DOMINO', cubes: 'ĐẾM KHỐI', mirror: 'SOI GƯƠNG', net: 'GẤP HÌNH', balance: 'CÂN', code: 'MÃ HOÁ', logic: 'SUY LUẬN' };
 function pencilSVG() { return '<svg viewBox="0 0 20 62"><polygon points="4,14 16,14 16,52 10,61 4,52" fill="#f2b632" stroke="#8a5a0e" stroke-width="1"/><rect x="4" y="14" width="4" height="38" fill="#fbd572" opacity=".8"/><polygon points="4,52 16,52 10,61" fill="#f4d9b0"/><polygon points="8.4,58.5 11.6,58.5 10,61" fill="#2a2a2a"/><rect x="4" y="8" width="12" height="7" fill="#b9bcc4"/><rect x="4" y="1" width="12" height="8" rx="3" fill="#e9887e"/></svg>'; }
 
 /* ---------- vòng chơi ---------- */
 const MAX_MISS = 3;
-let st = 'menu', n = 0, right = 0, miss = 0, cur = null, prevKind = null, tLeft = 0, tMax = 1, lastT = 0, lastTick = -1, raf = 0, nextTo = 0, seed0 = 0;
+let st = 'menu', n = 0, right = 0, miss = 0, cur = null, recent = [], tLeft = 0, tMax = 1, lastT = 0, lastTick = -1, raf = 0, nextTo = 0, seed0 = 0;
 const iqOf = c => Math.min(165, Math.round(85 + c * 2.6));
 function show(id) { for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id || (id === 'over' && s.id === 'play')); }
 function hud() {
@@ -364,7 +465,7 @@ function hud() {
 }
 function start() {
   ac(); sfx('start');
-  n = 0; right = 0; miss = 0; prevKind = null; seed0 = (Math.random() * 2 ** 31) >>> 0;
+  n = 0; right = 0; miss = 0; recent = []; seed0 = (Math.random() * 2 ** 31) >>> 0;
   $('pencils').innerHTML = pencilSVG().repeat(MAX_MISS);
   show('play'); st = 'play'; next();
 }
@@ -372,9 +473,9 @@ function next() {
   clearTimeout(nextTo);
   n++;
   let q = null;
-  for (let k = 0; k < 6 && !q; k++) q = IQC.make(n, (seed0 + n * 104729 + k * 7) >>> 0, prevKind);
+  for (let k = 0; k < 6 && !q; k++) q = IQC.make(n, (seed0 + n * 104729 + k * 7) >>> 0, recent);
   if (!q) { n--; return gameOver(); }
-  cur = q; prevKind = q.kind;
+  cur = q; recent = [q.kind].concat(recent).slice(0, 4);
   $('qn').textContent = n; $('qkind').textContent = KIND_NAME[q.kind]; $('tier').textContent = 'BẬC ' + q.tier;
   $('ask').textContent = q.ask;
   $('fig').innerHTML = drawStem(q);
@@ -439,6 +540,6 @@ window.__iq = { get q() { return cur; }, get st() { return st; }, pick };
 </script>
 <script src="../shared/js/activity.js?v=20261103ban" defer></script>
 <script src="../shared/js/home-btn.js?v=20261201a" defer data-pos="lt" data-pos-land="lb" data-shape="square" data-color="#1d2433e6" data-ink="#f5e04a"></script>
-<footer class="tbFooter">Version: D20261218110000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<footer class="tbFooter">Version: D20261219001000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 </body>
 </html>
