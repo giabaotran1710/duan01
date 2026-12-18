@@ -1,0 +1,37 @@
+# Kiểm tra kỹ Đẩy hộp và Bắn phá virus ở nhiều khổ màn hình (xem tool/kiemtra-ky.js).
+# Chỉ đo và chụp ảnh, không báo đỏ vì lỗi game; kết quả ở mục Artifacts "kiemtra-ky" của lần chạy.
+name: Kiểm tra kỹ Đẩy hộp và Bắn phá virus
+on:
+  pull_request:
+    paths:
+      - 'game/dayhop.html'
+      - 'game/level-worker.js'
+      - 'game/dungsidietvirus.html'
+      - 'tool/kiemtra-ky.js'
+      - '.github/workflows/kiemtra-ky.yml'
+  workflow_dispatch:
+jobs:
+  kiemtra-ky:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [dayhop, virus]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save playwright@1.48.2
+      - run: npx playwright install --with-deps chromium
+      - run: node tool/kiemtra-ky.js ${{ matrix.game }}
+        timeout-minutes: 32
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kiemtra-ky-${{ matrix.game }}
+          path: tool-out/kiemtra-ky
+          if-no-files-found: ignore
