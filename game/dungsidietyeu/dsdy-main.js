@@ -1883,8 +1883,9 @@ function updLoot(dt) {
 }
 function pickLoot(L) {
   if (bagItems().length >= BAG_MAX) {
-    // túi đầy: tự bán một món Cơ bản yếu nhất (không khoá) để lấy chỗ
-    const low = bagItems().filter((x) => x.r === 0 && !x.k).sort((a, b) => power(a) - power(b))[0];
+    // túi đầy: tự bán một món yếu nhất không khoá để lấy chỗ (món rơi từ Hiếm trở lên được bán cả đồ Thường)
+    const cap = L.it.r >= 2 ? 1 : 0;
+    const low = bagItems().filter((x) => x.r <= cap && !x.k).sort((a, b) => a.r - b.r || power(a) - power(b))[0];
     if (low) { removeItem(low); S.gems += D.salvage(low); }
     else { if (performance.now() - bagFullT > 4000) { bagFullT = performance.now(); toast('Túi đồ đã đầy. Mở túi để bán bớt'); } return; }
   }
@@ -2141,6 +2142,7 @@ function bossDown(e) {
     dropItem(e.pos.x, e.pos.y + 1.5, e.pos.z, { luck: 1.4, fly: true });
     for (let k = 0; k < 2; k++) dropPot(e.pos.x + rnd(-1.5, 1.5), e.pos.y + 1.2, e.pos.z + rnd(-1.5, 1.5));
     const tw = G.mode === 'tower';
+    if (tw && G.floor % 10 === 0) dropItem(e.pos.x, e.pos.y + 1.5, e.pos.z, { r: 4, fly: true });
     dropMats(D.matDrop(tw ? 'thap' : G.st === D.STAGES ? 'chan' : 'phan', tw ? G.floor : G.ml), e.pos.x, e.pos.y + 1.2, e.pos.z);
     burst(e.pos.x, e.pos.y + 1, e.pos.z, 80, { sp: 7, life: 1, s: 0.5, c: _c.set(W.T.glow), dr: 2 });
     banner('Đã hạ ' + e.name, 'Nhặt chiến lợi phẩm', 2000);
@@ -2343,6 +2345,7 @@ function hookInput() {
   $('bBag').addEventListener('click', () => { if (G.on && !G.paused) openBag(); });
   document.addEventListener('pointerdown', () => A.init(), { once: false, passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden && G.on && !G.paused && !G.bag) togglePause(); });
+  addEventListener('pagehide', save);
   addEventListener('rotatelock', (e) => { if (e.detail && e.detail.locked && G.on && !G.paused && !G.bag) togglePause(); });
 }
 function togglePause() { if (!G.on || P.dead && !G.paused || G.bag) return; G.paused = !G.paused; G.atkHeld = false; show('sPause', G.paused); if (G.paused) show('sSet', false); A.play('ui'); }
@@ -2470,8 +2473,10 @@ function costHtml(c) {
   const row = (have, need, icoH, nm) => '<span class="' + (have >= need ? 'ok' : 'no') + '">' + icoH + '<b>' + have + '/' + need + '</b><small>' + nm + '</small></span>';
   return '<div class="cost">' + Object.keys(D.MAT).filter((k) => c[k]).map((k) => row(S.mat[k], c[k], matIco(k, 22), D.MAT[k].name)).join('') + row(S.gems, c.gem, gi('gem', { size: 18, grad: 'vang' }), 'Linh thạch') + '</div>';
 }
+let detSel;
 function drawDetail() {
   const box = $('bgDet');
+  if (detSel !== BG.sel) { detSel = BG.sel; box.scrollTop = 0; }
   if (BG.sel === 'pot') {
     const c = D.potCost(S.lv), full = S.pot >= D.POT.max;
     box.innerHTML = '<div class="dh r1">' + potIco(56) + '<div><b>Bình máu</b><small>Đang mang ' + S.pot + '/' + D.POT.max + ' bình</small></div></div>' +
@@ -2517,6 +2522,7 @@ function drawDetail() {
 /* ================= menu ================= */
 function nextStage() { for (let c = 1; c <= Math.min(5, S.unl); c++) if (stageOf(c) < D.STAGES) return { ch: c, st: stageOf(c) + 1 }; return { ch: 5, st: D.STAGES }; }
 function goMenu(first) {
+  save();
   G.on = false; G.paused = false; G.phase = 'menu'; G.atkHeld = false;
   ['hud', 'ctl', 'sPause', 'sRes', 'boss'].forEach((id) => show(id, false));
   if (!first) { clearActors(); }

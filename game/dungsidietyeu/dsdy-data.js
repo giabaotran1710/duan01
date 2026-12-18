@@ -266,7 +266,7 @@
     if (it.ap) it.ap = Math.max(it.ap + 1, Math.round(it.ap * k));
     if (it.def) it.def = Math.round(it.def * k);
     if (it.hp) it.hp = Math.round(it.hp * k);
-    for (var key in it.a) { var v = it.a[key] * 1.15; it.a[key] = AFF[key].dec ? Math.round(v * 10) / 10 : Math.max(it.a[key] + 1, Math.round(v)); }
+    for (var key in it.a) { var v = it.a[key] * 1.15; it.a[key] = AFF[key].dec ? Math.max(Math.round((it.a[key] + 0.1) * 10) / 10, Math.round(v * 10) / 10) : Math.max(it.a[key] + 1, Math.round(v)); }
     var pool = POOL[it.s].filter(function (x) { return !(x in it.a); }), need = RAR[r1].aff - RAR[r0].aff;
     for (var i = 0; i < need && pool.length; i++) { var j = Math.floor(R() * pool.length) % pool.length, nk = pool.splice(j, 1)[0]; it.a[nk] = affVal(nk, it.lv, r1, R); }
     if (r1 === 7 && !it.l2) { var lg = Object.keys(LEG).filter(function (x) { return x !== it.l; }); it.l2 = pick(lg, R); }
