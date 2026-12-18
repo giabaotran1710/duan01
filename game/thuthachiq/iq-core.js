@@ -101,6 +101,13 @@ function verifySeries(q) {
   return true;
 }
 
+/* Phương án nhiễu cân bằng (kiểu Raven): đổi k thuộc tính giữa giá trị đúng và một giá trị khác, lấy đủ mọi tổ hợp.
+   Mỗi giá trị đúng xuất hiện ở đúng nửa số phương án nên không thể đoán bằng cách chọn hình "giống nhiều hình khác nhất". */
+function balancedOpts(ans, alts, make) { // alts: [[khoá, giá trị khác]], make(base, khoá, giá trị) -> bản sao đã đổi
+  let out = [ans];
+  for (const [key, alt] of alts) out = out.concat(out.map(o => make(o, key, alt)));
+  return out;
+}
 /* =============== 2. MA TRẬN HÌNH 3×3 (kiểu Raven) =============== */
 const SHAPES = ['circle', 'tri', 'square', 'diamond', 'pent', 'hex', 'star', 'cross'];
 const FILLS = ['w', 'g', 'b'];          // trắng, xám (sọc), đen
@@ -176,23 +183,12 @@ function genMatrix(r, t) {
     // không để 8 ô y hệt nhau
     const keys = new Set(grid.flat().map(cellKey)); if (keys.size < 3) continue;
     // phương án nhiễu: đổi 1 (hoặc 2) thuộc tính
-    const nOpt = t <= 2 ? 6 : 8;
-    const pool = new Map();
-    const varyAt = ATTRS.filter(a => a !== 'rot' || varying.includes('rot'));
-    for (let k = 0; k < 80 && pool.size < nOpt - 1; k++) {
-      const c = Object.assign({}, ansCell);
-      const m = r() < (t >= 4 ? .45 : .2) ? 2 : 1;
-      const prefer = r() < .75 ? varying : varyAt;
-      const chosen = r.shuffle(prefer.slice()).slice(0, m);
-      for (const at of chosen) {
-        const seen = grid.flat().map(x => x[at]).filter(v => v !== ansCell[at]);
-        c[at] = seen.length && r() < .7 ? r.pick(seen) : r.int(0, ATTR[at] - 1);
-      }
-      if (!cellOk(c)) continue;
-      const ky = cellKey(c); if (ky === cellKey(ansCell) || pool.has(ky)) continue;
-      pool.set(ky, c);
-    }
-    if (pool.size < nOpt - 1) continue;
+    const nAlt = t <= 2 ? 2 : 3;
+    const cand = r.shuffle(varying.slice()).concat(r.shuffle(ATTRS.filter(a => !varying.includes(a) && a !== 'rot')));
+    const alts = cand.slice(0, nAlt).map(at => { const seen = [...new Set(grid.flat().map(x => x[at]).filter(v => v !== ansCell[at]))]; let v = seen.length ? r.pick(seen) : r.int(0, ATTR[at] - 1); if (v === ansCell[at]) v = (v + 1) % ATTR[at]; return [at, v]; });
+    const all = balancedOpts(ansCell, alts, (o, k, v) => Object.assign({}, o, { [k]: v }));
+    if (all.some(c => !cellOk(c)) || new Set(all.map(cellKey)).size !== all.length) continue;
+    const pool = new Map(all.slice(1).map(c => [cellKey(c), c]));
     const opts = r.shuffle([ansCell].concat([...pool.values()]));
     const stem = grid.map((row, rr) => row.map((c, cc) => rr === 2 && cc === 2 ? null : c));
     const q = { kind: 'matrix', tier: t, rules: usedRules, ask: 'Hình nào điền vào ô trống?', stem: { grid: stem }, opts, ans: opts.indexOf(ansCell) };
@@ -253,8 +249,23 @@ function genRotate(r, t) {
       const nOpt = t >= 4 ? 5 : 4;
       const k = r.int(1, 3);
       const items = [{ cells: rotN(poly, k), m: 0 }];
-      const ms = r.shuffle([0, 1, 2, 3]);
-      for (let i = 0; i < nOpt - 1; i++) items.push({ cells: rotN(mirror(poly), ms[i % 4]), m: 1 });
+      // Nhiễu: một ảnh gương và vài hình gần giống (dời một ô), mỗi phương án là một hình khác nhau
+      // để không còn cảnh "ba hình giống nhau, chọn hình còn lại".
+      const cls = c => [0, 1, 2, 3].map(j => keyOf(rotN(c, j))).sort()[0];
+      const used = new Set([cls(poly)]);
+      const mi = rotN(mirror(poly), r.int(0, 3)); items.push({ cells: mi, m: 1 }); used.add(cls(mi));
+      for (let g = 0; g < 60 && items.length < nOpt; g++) {
+        const c = poly.map(p => p.slice()); const i = r.int(0, c.length - 1);
+        const set = new Set(c.map(p => p.join())); const nb = []; for (const p of c) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q2 = [p[0] + dx, p[1] + dy]; if (!set.has(q2.join())) nb.push(q2); }
+        c.splice(i, 1); c.push(r.pick(nb));
+        const ks = new Set(c.map(p => p.join())); if (ks.size !== c.length) continue;
+        const seen = new Set([c[0].join()]), st2 = [c[0]]; while (st2.length) { const p = st2.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k2 = [p[0] + dx, p[1] + dy].join(); if (ks.has(k2) && !seen.has(k2)) { seen.add(k2); st2.push(k2.split(',').map(Number)); } } }
+        if (seen.size !== c.length) continue;
+        const nc = norm(c); const w2 = Math.max(...nc.map(p => p[0])) + 1, h2 = Math.max(...nc.map(p => p[1])) + 1; if (w2 > 4 || h2 > 4) continue;
+        const cc = cls(nc); const cm = cls(mirror(nc)); if (used.has(cc) || used.has(cm)) continue;
+        used.add(cc); used.add(cm); items.push({ cells: rotN(nc, r.int(0, 3)), m: 1 });
+      }
+      if (items.length < nOpt) continue;
       if (new Set(items.map(i => keyOf(i.cells))).size !== items.length) continue;
       r.shuffle(items);
       const q = { kind: 'rotate', tier: t, ask: 'Hình nào chính là hình mẫu sau khi xoay (không lật)?', stem: { base: poly }, opts: items.map(i => i.cells), ans: items.findIndex(i => i.m === 0) };
@@ -297,19 +308,12 @@ function genMotion(r, t) {
     const coll = f => { const s = state(f); const pos = objs.map((o, i) => o.kd === 'arrow' ? -1 : s[i]).filter(x => x >= 0); return new Set(pos).size !== pos.length; };
     let bad = false; for (let f = 0; f <= frames; f++) if (coll(f)) bad = true; if (bad) continue;
     const ans = state(frames);
-    const nOpt = t >= 3 ? 5 : 4;
-    const pool = new Map();
-    for (let k = 0; k < 60 && pool.size < nOpt - 1; k++) {
-      const s = ans.slice();
-      const i = r.int(0, nObj - 1);
-      s[i] = r() < .5 ? ((s[i] + r.pick([1, -1, 2, 4])) % 8 + 8) % 8 : state(frames - 1)[i];
-      if (nObj > 1 && r() < .3) { const j = (i + 1) % nObj; s[j] = ((s[j] + r.pick([1, -1])) % 8 + 8) % 8; }
-      const pos = s.filter((_, ii) => objs[ii].kd !== 'arrow');
-      if (new Set(pos).size !== pos.length) continue;
-      const ky = s.join(','); if (ky === ans.join(',') || pool.has(ky)) continue;
-      pool.set(ky, s);
-    }
-    if (pool.size < nOpt - 1) continue;
+    let all;
+    if (nObj === 1) { const ps = r.shuffle([0, 1, 2, 3, 4, 5, 6, 7].filter(p => p !== ans[0])); all = [ans].concat(ps.slice(0, t >= 3 ? 4 : 3).map(p => [p])); }
+    else all = balancedOpts(ans, objs.map((o, i) => [i, (ans[i] + r.pick([1, 2, 4, 6, 7])) % 8]), (o, k, v) => { const c = o.slice(); c[k] = v; return c; });
+    if (all.some(st => { const pos = st.filter((_, ii) => objs[ii].kd !== 'arrow'); return new Set(pos).size !== pos.length; })) continue;
+    if (new Set(all.map(x => x.join())).size !== all.length) continue;
+    const pool = new Map(all.slice(1).map(x => [x.join(), x]));
     const opts = r.shuffle([ans].concat([...pool.values()]));
     const q = { kind: 'motion', tier: t, ask: 'Hình nào tiếp theo trong dãy?', stem: { kinds: objs.map(o => o.kd), frames: [0, 1, 2, 3].map(state) }, opts, ans: opts.indexOf(ans) };
     if (verify(q)) return q;
@@ -882,14 +886,9 @@ function genDice(r, t) {
     const ok = ['v', 'c'].every(at => { const g = G.map(row => row.map(c => c ? c[at] : null)); const p = [...new Set(fitAttr(g))]; return p.length === 1 && p[0] === grid[2][2][at]; });
     if (!ok) continue;
     const ans = grid[2][2]; const key = c => c.v + '.' + c.c;
-    const pool = new Map();
-    for (let k = 0; k < 50 && pool.size < 3; k++) {
-      const c = { v: ans.v, c: ans.c };
-      if (r() < .5) c.v = r.pick(flat.map(x => x.v)); else c.c = r.int(0, nCol - 1);
-      if (r() < .25) c.v = r.int(0, 5);
-      const ky = key(c); if (ky === key(ans) || pool.has(ky)) continue; pool.set(ky, c);
-    }
-    if (pool.size < 3) continue;
+    const av = [...new Set(flat.map(x => x.v).filter(v => v !== ans.v))], ac = [...new Set(flat.map(x => x.c).filter(v => v !== ans.c))];
+    const all = balancedOpts(ans, [['v', av.length ? r.pick(av) : (ans.v + 1) % 6], ['c', ac.length ? r.pick(ac) : (ans.c + 1) % 3]], (o, k, v) => Object.assign({}, o, { [k]: v }));
+    const pool = new Map(all.slice(1).map(c => [key(c), c]));
     const opts = r.shuffle([ans].concat([...pool.values()]));
     const q = { kind: 'dice', tier: t, ask: 'Xúc xắc nào điền vào ô trống?', stem: { grid: G }, opts, ans: opts.indexOf(ans) };
     if (verify(q)) return q;
@@ -973,13 +972,12 @@ function genCellmove(r, t) {
     const S = G.map((row, y) => row.map((c, x) => y === 2 && x === 2 ? null : c));
     let ok = true; for (let m = 0; m < nm; m++) { const pr = cmPred(S, m); if (pr.some((s, k) => s.size !== 1 || !s.has(ans[m][k]))) ok = false; }
     if (!ok) continue;
-    const pool = new Map();
-    for (let k = 0; k < 60 && pool.size < 5; k++) {
-      const c = ans.map(p => p.slice()); const m = r.int(0, nm - 1); c[m] = [r.int(0, 2), r.int(0, 2)];
-      if (nm === 2 && c[0].join() === c[1].join()) continue;
-      const ky = JSON.stringify(c); if (ky === JSON.stringify(ans) || pool.has(ky)) continue; pool.set(ky, c);
-    }
-    const nOpt = t >= 3 ? 6 : 4; if (pool.size < nOpt - 1) continue;
+    const coords = r.shuffle([]. concat(...ans.map((p, m) => [[m, 0], [m, 1]]))).slice(0, nm === 1 ? 2 : 3);
+    const all = balancedOpts(ans, coords.map(([m, k]) => [[m, k], (ans[m][k] + r.int(1, 2)) % 3]), (o, mk, v) => { const c = o.map(p => p.slice()); c[mk[0]][mk[1]] = v; return c; });
+    if (nm === 2 && all.some(c => c[0].join() === c[1].join())) continue;
+    if (new Set(all.map(c => JSON.stringify(c))).size !== all.length) continue;
+    const nOpt = all.length;
+    const pool = new Map(all.slice(1).map(c => [JSON.stringify(c), c]));
     const opts = r.shuffle([ans].concat([...pool.values()].slice(0, nOpt - 1)));
     const q = { kind: 'cellmove', tier: t, ask: 'Hình nào điền vào ô trống?', stem: { grid: S, nm }, opts, ans: opts.findIndex(o => JSON.stringify(o) === JSON.stringify(ans)) };
     if (verify(q)) return q;
@@ -1054,6 +1052,36 @@ function verify(q) {
   }
   return false;
 }
+/* Đề có đáp án là số: dựng lại phương án nhiễu để đáp án đứng ở vị trí ngẫu nhiên khi xếp theo thứ tự
+   (trước đây phương án là đáp án ±1, ±2 nên cứ chọn số ở giữa là trúng). Giữ các phương án "lỗi hay gặp" khi được. */
+const NUM_KINDS = { clock: 1, series: 1, algebra: 1, grid: 1, cubes: 1, balance: 1, pyramid: 1, polygon: 1 };
+function spreadNum(q, r) {
+  const ans = q.opts[q.ans], n = q.opts.length;
+  const clk = q.kind === 'clock';
+  const lo = q.kind === 'series' ? (q.letters ? 1 : -99) : (q.kind === 'cubes' || q.kind === 'balance' ? 1 : 0), hi = q.letters ? 26 : clk ? 715 : 99999;
+  const shown = new Set(q.kind === 'series' || clk ? q.stem.seq : []);
+  const plaus = q.opts.filter(x => x !== ans);
+  const big = Math.abs(ans) >= 40;
+  for (let tries = 0; tries < 20; tries++) {
+    const k = r.int(0, n - 1); // số phương án nhỏ hơn đáp án
+    if (ans - k < lo || ans + (n - 1 - k) > hi) continue;
+    const pick = (dir, cnt) => {
+      const out = [];
+      const pl = r.shuffle(plaus.filter(x => dir < 0 ? x < ans : x > ans));
+      for (const x of pl) if (out.length < cnt && r() < .7) out.push(x);
+      const steps = r.shuffle(clk ? [5, 10, 15, 20, 30, 45, 60, 90] : big ? [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 20] : [1, 2, 3, 4, 5, 6]);
+      for (const d of steps) { if (out.length >= cnt) break; const v = ans + dir * d; if (v >= lo && v <= hi && !out.includes(v)) out.push(v); }
+      return out.length === cnt ? out : null;
+    };
+    const below = pick(-1, k), above = pick(1, n - 1 - k);
+    if (!below || !above) continue;
+    const opts = r.shuffle([ans].concat(below, above));
+    if (new Set(opts).size !== n || opts.some(x => x !== ans && shown.has(x) && (clk || r() < .5))) continue;
+    const nq = Object.assign({}, q, { opts, ans: opts.indexOf(ans) });
+    if (verify(nq)) return nq;
+  }
+  return q;
+}
 function tierOf(n) { return Math.min(8, 1 + Math.floor((n - 1) / 4)); } // n: câu thứ mấy (1…)
 const MIN_TIER = { series: 1, matrix: 1, rotate: 1, motion: 1, algebra: 1, clock: 1, cubes: 1, mirror: 1, grid: 2, domino: 2, balance: 2, code: 2, logic: 2, net: 3, dice: 1, cellmove: 1, pyramid: 2, polygon: 2, quad: 3, overlay: 3 };
 function kindsFor(t) { return Object.keys(MIN_TIER).filter(k => MIN_TIER[k] <= t); }
@@ -1065,7 +1093,7 @@ function make(n, seed, recent) { // recent: kiểu đề vừa ra (chuỗi hoặ
     let ks = kindsFor(t).filter(k => !avoid.includes(k)); if (!ks.length) ks = kindsFor(t);
     const kind = r.pick(ks);
     const q = GEN[kind](r, t);
-    if (q && verify(q)) { q.n = n; return q; }
+    if (q && verify(q)) { const fq = NUM_KINDS[q.kind] ? spreadNum(q, r) : q; fq.n = n; return fq; }
   }
   return null;
 }
