@@ -184,9 +184,57 @@ function fitCountSum(g) { // số lượng: ô thứ 3 = tổng hai ô đầu (h
   if ([0, 1].every(r => g[r][2] === g[r][0] - g[r][1])) p.push(g[2][0] - g[2][1]);
   return p;
 }
-function genMatrix(r, t) {
+/* Nét kẻ (bậc 5+): mỗi ô có 8 nét quanh hình giữa (4 cạnh, 4 góc chéo), lưu bằng mặt nạ bit.
+   Luật theo hàng: ô 3 = chồng (OR) hoặc XOR nét của ô 1 và ô 2. Kiểm cả luật theo cột và luật coi cả mặt nạ là một giá trị. */
+const NLINE = 8, LMASK = (1 << NLINE) - 1;
+const bitCnt = m => { let n = 0; for (; m; m &= m - 1) n++; return n; };
+function linePreds(G) { // G[r][c] = mặt nạ hoặc null (ô cuối)
+  const out = new Set();
+  for (const [, f] of OVL) {
+    if ([0, 1].every(r => (f(G[r][0], G[r][1]) & LMASK) === G[r][2])) out.add(f(G[2][0], G[2][1]) & LMASK);
+    if ([0, 1].every(c => (f(G[0][c], G[1][c]) & LMASK) === G[2][c])) out.add(f(G[0][2], G[1][2]) & LMASK);
+  }
+  for (const v of fitAttr(G)) out.add(v);
+  return out;
+}
+function genMatrixLines(r, t) {
   for (let tries = 0; tries < 400; tries++) {
-    const nVar = t <= 1 ? 1 : t <= 3 ? 2 : t <= 5 ? r.pick([2, 3]) : r.pick([3, 3, 4]);
+    const op = r.pick(['or', 'xor', 'xor']), f = OVL.find(o => o[0] === op)[1];
+    const L = [];
+    for (let rr = 0; rr < 3; rr++) {
+      const a = r.int(1, LMASK), b = r.int(1, LMASK), c = f(a, b) & LMASK;
+      L.push([a, b, c]);
+    }
+    if (L.flat().some(m => bitCnt(m) < 2 || bitCnt(m) > 6)) continue;
+    if (!L.every(([a, b]) => a & b)) continue;            // mỗi hàng có nét trùng: phân biệt được chồng với XOR
+    const shRule = r.pick(['dist', 'dist', 'row', 'col']), fiRule = r.pick(['dist', 'dist', 'row', 'col']);
+    const sv = r.shuffle([...Array(SHAPES.length).keys()]).slice(0, 3), fv = r.shuffle([0, 1, 2]);
+    const s1 = r() < .5 ? 1 : 2, s2 = r() < .5 ? 1 : 2;
+    const pickV = (rule, v, sh, rr, c) => rule === 'row' ? v[rr] : rule === 'col' ? v[c] : v[(c + rr * sh) % 3];
+    const size = 0;                                       // hình nhỏ để không che nét
+    const grid = [0, 1, 2].map(rr => [0, 1, 2].map(c => ({ shape: pickV(shRule, sv, s1, rr, c), count: 0, fill: pickV(fiRule, fv, s2, rr, c), size, rot: 0, lines: L[rr][c] })));
+    if (shRule === fiRule && shRule !== 'dist') continue;
+    const ansCell = Object.assign({}, grid[2][2]);
+    const lp = linePreds(grid.map((row, rr) => row.map((c, cc) => rr === 2 && cc === 2 ? null : c.lines)));
+    if (lp.size !== 1 || !lp.has(ansCell.lines)) continue;
+    // nhiễu cân bằng: nét theo phép kia (hoặc lệch 1 nét), hình và tô khác
+    const other = (op === 'or' ? (L[2][0] ^ L[2][1]) : (L[2][0] | L[2][1])) & LMASK;
+    const lAlt = other !== ansCell.lines && other ? other : ansCell.lines ^ (1 << r.int(0, NLINE - 1));
+    const pickOther = (at) => { const seen = [...new Set(grid.flat().map(x => x[at]).filter(v => v !== ansCell[at]))]; return r.pick(seen); };
+    const alts = r.shuffle([['lines', lAlt], ['shape', pickOther('shape')], ['fill', pickOther('fill')]]);
+    const all = balancedOpts(ansCell, alts, (o, k, v) => Object.assign({}, o, { [k]: v }));
+    if (all.some(c => !cellOk(c)) || new Set(all.map(cellKey)).size !== all.length) continue;
+    const opts = r.shuffle(all.slice());
+    const stem = grid.map((row, rr) => row.map((c, cc) => rr === 2 && cc === 2 ? null : c));
+    const q = { kind: 'matrix', tier: t, rules: ['lines:' + op, 'shape:' + shRule, 'fill:' + fiRule], ask: 'Hình nào điền vào ô trống?', stem: { grid: stem }, opts, ans: opts.indexOf(ansCell) };
+    if (verify(q)) return q;
+  }
+  return null;
+}
+function genMatrix(r, t) {
+  if (t >= 5 && r() < .45) { const q = genMatrixLines(r, t); if (q) return q; }
+  for (let tries = 0; tries < 400; tries++) {
+    const nVar = t <= 1 ? 1 : t <= 3 ? 2 : t <= 4 ? r.pick([2, 3]) : r.pick([3, 3, 4]);
     const varying = r.shuffle(ATTRS.slice()).slice(0, nVar);
     const base = { shape: r.int(0, SHAPES.length - 1), count: r.int(0, 2), fill: r.int(0, 2), size: r.int(0, 2), rot: 0 };
     const grid = [[{}, {}, {}], [{}, {}, {}], [{}, {}, {}]];
@@ -196,6 +244,7 @@ function genMatrix(r, t) {
       if (varying.includes(at)) {
         const opts = ['row', 'col', 'prog', 'dist'];
         if (t >= 3) opts.push('dist', 'dist');
+        if (t >= 5) opts.push('dist', 'dist');
         if (at === 'count' && t >= 5) opts.push('sum');
         rule = r.pick(opts);
         if ((at === 'shape') && rule === 'prog') rule = 'dist';
@@ -238,12 +287,18 @@ function genMatrix(r, t) {
   }
   return null;
 }
-function cellOk(c) { return c.count >= 0 && c.count <= 4 && c.shape >= 0 && c.shape < SHAPES.length && c.fill >= 0 && c.fill <= 2 && c.size >= 0 && c.size <= 2 && c.rot >= 0 && c.rot <= 3 && !(c.count >= 3 && c.size === 2); }
-function cellKey(c) { return [c.shape, c.count, c.fill, c.size, c.rot % rotPeriod(c.shape)].join('.'); }
+function cellOk(c) { if (c.lines !== undefined && !(c.lines > 0 && c.lines <= LMASK)) return false; return c.count >= 0 && c.count <= 4 && c.shape >= 0 && c.shape < SHAPES.length && c.fill >= 0 && c.fill <= 2 && c.size >= 0 && c.size <= 2 && c.rot >= 0 && c.rot <= 3 && !(c.count >= 3 && c.size === 2); }
+function cellKey(c) { return [c.shape, c.count, c.fill, c.size, c.rot % rotPeriod(c.shape), c.lines || 0].join('.'); }
 function rotPeriod(sh) { return ({ circle: 1, square: 1, diamond: 1, hex: 1, cross: 1, tri: 4, pent: 4, star: 4 })[SHAPES[sh]]; }
 function verifyMatrix(q) {
   const G = q.stem.grid, ans = q.opts[q.ans];
   if (new Set(q.opts.map(cellKey)).size !== q.opts.length) return false;
+  const hasL = c => c && c.lines !== undefined;
+  if (G.flat().some(hasL) || q.opts.some(hasL)) {
+    if (!G.flat().every(c => c === null || hasL(c)) || !q.opts.every(hasL)) return false;
+    const lp = linePreds(G.map(row => row.map(c => c ? c.lines : null)));
+    if (lp.size !== 1 || !lp.has(ans.lines)) return false;
+  }
   for (const at of ATTRS) {
     const g = G.map(row => row.map(c => c ? (at === 'rot' ? c.rot % rotPeriod(c.shape) : c[at]) : null));
     // xoay vô nghĩa với hình đối xứng tròn: chỉ xét khi mọi hình có hướng
