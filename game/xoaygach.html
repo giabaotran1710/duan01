@@ -97,6 +97,8 @@ h1 .sp{width:.28em}
 .frame.shake{animation:shk .45s}
 @keyframes shk{20%{transform:translateX(-7px) rotate(-.5deg)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 canvas#cv{display:block;touch-action:none;border-radius:4px;background:#3b2616}
+.shn{position:absolute;inset:10px;overflow:hidden;border-radius:4px;pointer-events:none}
+.shn i{position:absolute;left:0;top:0;height:100%;transform-origin:0 0;background:linear-gradient(90deg,rgba(255,250,220,0),rgba(255,250,220,.5),rgba(255,250,220,0));opacity:0;will-change:transform}
 .wait{position:absolute;inset:0;display:grid;place-items:center;font:400 26px var(--title);color:var(--cream);pointer-events:none}
 
 /* ---------- hộp thoại ---------- */
@@ -190,7 +192,7 @@ canvas#cv{display:block;touch-action:none;border-radius:4px;background:#3b2616}
     </svg>
     <div class="tm" id="tm">10:00</div>
   </div>
-  <div class="stage" id="stage"><div class="frame" id="frame"><canvas id="cv" aria-label="Sàn gạch"></canvas><div class="wait" id="wait" hidden>Đang lát gạch…</div></div></div>
+  <div class="stage" id="stage"><div class="frame" id="frame"><canvas id="cv" aria-label="Sàn gạch"></canvas><div class="shn" aria-hidden="true"><i id="shn"></i></div><div class="wait" id="wait" hidden>Đang lát gạch…</div></div></div>
 </section>
 
 <div class="modal" id="modal"><div class="card"><h2 id="mdT"></h2><div id="mdX"></div><p id="mdP"></p><div class="row" id="mdB"></div></div></div>
@@ -407,9 +409,37 @@ function draw(now) {
   if (!B || st === 'menu') return;
   const g = ctx; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = '#3b2616'; g.fillRect(0, 0, cv.width / DPR, cv.height / DPR);
   const N = B.R * B.C, glow = GB.MODES[B.mode].glow;
-  for (let i = 0; i < N; i++) {
+  for (let i = 0; i < N; i++) cell(g, i, glow);
+  dustDraw(g);
+  const W = cv.width / DPR, H = cv.height / DPR;
+  if (darken > 0) { g.fillStyle = `rgba(10,6,3,${darken * .55})`; g.fillRect(0, 0, W, H); }
+}
+// Vẽ lại riêng vài ô (gạch đang xoay, ô có bụi bay qua) thay vì cả bàn: bàn Siêu khó 150 ô, vẽ cả bàn mỗi khung lúc xoay là nguồn giật
+function drawCells(list) {
+  const g = ctx; g.setTransform(DPR, 0, 0, DPR, 0, 0); const glow = GB.MODES[B.mode].glow;
+  for (const i of list) {
+    const [dr, dc] = disp(i), L = dc * S, T = dr * S;
+    // khung cắt khớp đúng điểm ảnh thật để mép ô không bị nhoè dần sau nhiều lần vẽ
+    const x0 = Math.floor(L * DPR) / DPR, y0 = Math.floor(T * DPR) / DPR, x1 = Math.ceil((L + S) * DPR) / DPR, y1 = Math.ceil((T + S) * DPR) / DPR;
+    g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); g.fillStyle = '#3b2616'; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+    cell(g, i, glow); dustDraw(g, L, T); g.restore();
+  }
+}
+function dustDraw(g, L, T) {
+  for (const p of dust) { if (L != null && (p.x + p.r < L || p.x - p.r > L + S || p.y + p.r < T || p.y - p.r > T + S)) continue; g.globalAlpha = Math.max(0, p.l); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); } g.globalAlpha = 1;
+}
+// các ô mà hạt bụi đang chạm (theo chỉ số bàn)
+function dustCells(set) {
+  const DRn = rotB ? B.C : B.R, DCn = rotB ? B.R : B.C;
+  for (const p of dust) {
+    const c0 = Math.max(0, Math.floor((p.x - p.r) / S)), c1 = Math.min(DCn - 1, Math.floor((p.x + p.r) / S)), r0 = Math.max(0, Math.floor((p.y - p.r) / S)), r1 = Math.min(DRn - 1, Math.floor((p.y + p.r) / S));
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) set.add(fromDisp(r, c));
+  }
+  return set;
+}
+function cell(g, i, glow) {
     const [dr, dc] = disp(i); const x = dc * S + S / 2, y = dr * S + S / 2;
-    if (B.hole[i]) { g.drawImage(tileSprite(null, S, 'hole'), x - S / 2, y - S / 2, S, S); continue; }
+    if (B.hole[i]) { g.drawImage(tileSprite(null, S, 'hole'), x - S / 2, y - S / 2, S, S); return; }
     let sc = 1 - pulse[i] * .12;
     if (wave) { const dd = Math.hypot(dr - wave.r, dc - wave.c), p = (wave.t - dd * 55) / 380; if (p > 0 && p < 1) sc += Math.sin(p * Math.PI) * .1; }
     if (i === hover && st === 'play' && !B.lock[i]) sc *= 1.04;
@@ -431,21 +461,26 @@ function draw(now) {
       else { for (let k = 0; k < 10; k++) { const an = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .28 : r * .62; g.lineTo(bx2 + Math.cos(an) * rr, by + Math.sin(an) * rr); } g.fill(); } }
     if (B.heavy[i]) { g.strokeStyle = 'rgba(60,35,15,.75)'; g.lineWidth = Math.max(1.2, S * .025); g.beginPath(); g.moveTo(L + S * .62, T + S * .04); g.lineTo(L + S * .7, T + S * .2); g.lineTo(L + S * .64, T + S * .3); g.lineTo(L + S * .76, T + S * .44); g.moveTo(L + S * .7, T + S * .2); g.lineTo(L + S * .84, T + S * .24); g.moveTo(L + S * .04, T + S * .55); g.lineTo(L + S * .18, T + S * .6); g.lineTo(L + S * .26, T + S * .74); g.moveTo(L + S * .5, T + S * .96); g.lineTo(L + S * .44, T + S * .82); g.lineTo(L + S * .52, T + S * .7); g.stroke(); }
     if (i === focus) { g.strokeStyle = '#ffd36a'; g.lineWidth = 3; g.strokeRect(L + 2, T + 2, S - 4, S - 4); }
-  }
-  for (const p of dust) { g.globalAlpha = Math.max(0, p.l); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); } g.globalAlpha = 1;
-  const W = cv.width / DPR, H = cv.height / DPR;
-  if (shine >= 0) { const p = shine * (W + H) * 1.6 - H; const gr = g.createLinearGradient(p, 0, p + H * .6, H * .6); gr.addColorStop(0, 'rgba(255,250,220,0)'); gr.addColorStop(.5, wave ? 'rgba(255,250,220,.5)' : 'rgba(255,250,220,.13)'); gr.addColorStop(1, 'rgba(255,250,220,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
-  if (darken > 0) { g.fillStyle = `rgba(10,6,3,${darken * .55})`; g.fillRect(0, 0, W, H); }
+}
+// vệt sáng lướt qua bàn: lớp DOM riêng phía trên canvas, chỉ dịch chuyển bằng transform nên không bắt vẽ lại bàn
+const shn = $('shn');
+function shineDraw() {
+  if (shine < 0 || !B) { shn.style.opacity = 0; return; }
+  const W = cv.width / DPR, H = cv.height / DPR, p = shine * (W + H) * 1.6 - H;
+  shn.style.width = (H * 1.2) + 'px'; shn.style.opacity = wave ? 1 : .26;
+  shn.style.transform = `translate3d(${p.toFixed(1)}px,0,0) skewX(-45deg)`;
 }
 let last = 0, idle = 0, tickS = -1, sig = '';
+const dirty = new Set(), dustPrev = new Set();
 function frame(t) {
   const dt = Math.min(50, t - (last || t)); last = t;
   bgDraw(dt);
   let busy = false;
   if (B) {
     const k = Math.min(1, dt / 70);
-    for (let i = 0; i < ang.length; i++) { const d = B.q[i] - ang[i]; if (d !== 0) { busy = true; if (Math.abs(d) < .01) ang[i] = B.q[i]; else ang[i] += d * k + Math.sign(d) * Math.min(Math.abs(d), dt / 500); } if (pulse[i] > 0) { busy = true; pulse[i] = Math.max(0, pulse[i] - dt / 160); } }
-    if (dust.length || wave || shine >= 0 || (st === 'lost' && darken < 1)) busy = true;
+    dirty.clear();
+    for (let i = 0; i < ang.length; i++) { const d = B.q[i] - ang[i]; if (d !== 0 || pulse[i] > 0) dirty.add(i); if (d !== 0) { busy = true; if (Math.abs(d) < .01) ang[i] = B.q[i]; else ang[i] += d * k + Math.sign(d) * Math.min(Math.abs(d), dt / 500); } if (pulse[i] > 0) { busy = true; pulse[i] = Math.max(0, pulse[i] - dt / 160); } }
+    if (dust.length || wave || (st === 'lost' && darken < 1)) busy = true;
     for (const p of dust) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += dt * .0006; p.l -= dt / 520; } dust = dust.filter(p => p.l > 0);
     if (wave) { wave.t += dt; if (wave.t > 2600) wave = null; }
     if (shine >= 0) { shine += dt / (wave ? 1300 : 2200); if (shine > 1) shine = -1; } else if (st === 'play' && Math.random() < dt / 7000) shine = 0;
@@ -459,8 +494,14 @@ function frame(t) {
   if (B) {
     // bàn chỉ vẽ lại khi có gì đổi (gạch đang xoay, hạt, hiệu ứng, con trỏ, đổi cỡ), đứng yên thì không tốn gì
     const s2 = st + '|' + hover + '|' + focus + '|' + S + '|' + cv.width + '|' + cv.height + '|' + rotB;
-    if (busy || s2 !== sig) { sig = s2; draw(t); }
+    if (busy || s2 !== sig) {
+      // đổi trạng thái, cỡ, con trỏ, sóng thắng, tối màn thua, bàn học (có ánh khớp nối giữa hai ô) thì vẽ cả bàn; còn lại chỉ vẽ ô bẩn
+      if (s2 !== sig || wave || st === 'lost' || GB.MODES[B.mode].glow) { draw(t); dustPrev.clear(); dustCells(dustPrev); }
+      else { for (const i of dustPrev) dirty.add(i); dustPrev.clear(); dustCells(dustPrev); for (const i of dustPrev) dirty.add(i); if (dirty.size) drawCells(dirty); }
+      sig = s2;
+    }
   } else sig = '';
+  shineDraw();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -543,6 +584,6 @@ window.__xg = { tap, get B() { return B; }, get st() { return st; }, startMode, 
 </script>
 <script src="../shared/js/activity.js?v=20261103ban" defer></script>
 <script src="../shared/js/home-btn.js?v=20261201a" defer data-pos="bl" data-shape="leaf" data-color="#0e2a2fe6" data-ink="#f1e6cc"></script>
-<footer class="tbFooter">Version: D20261218103000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<footer class="tbFooter">Version: D20261219001000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 </body>
 </html>
