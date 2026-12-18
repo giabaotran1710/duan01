@@ -745,9 +745,289 @@ function verifyLogic(q) {
   return good.length === 1 && good[0] === q.ans && new Set(q.opts).size === q.opts.length;
 }
 
+/* =============== 15. THÁP SỐ =============== */
+const POPS = [['+', (a, b) => a + b], ['×', (a, b) => a * b], ['|−|', (a, b) => Math.abs(a - b)], ['+1', (a, b) => a + b + 1], ['−1', (a, b) => a + b - 1], ['×2', (a, b) => (a + b) * 2]];
+function pyrSolve(rows, hide) { // rows[0] = đáy; trả về tập giá trị ? theo mọi luật khớp
+  const out = new Set(); let fits = 0;
+  for (const [, f] of POPS) {
+    const val = (lv, i, v) => (lv === hide[0] && i === hide[1]) ? v : rows[lv][i];
+    const known = []; // các bộ ba đủ số
+    let okKnown = true, cnt = 0;
+    for (let lv = 1; lv < rows.length; lv++) for (let i = 0; i < rows[lv].length; i++) {
+      const tri = [[lv, i], [lv - 1, i], [lv - 1, i + 1]];
+      if (tri.some(([l, k]) => l === hide[0] && k === hide[1])) { known.push(tri); continue; }
+      cnt++; if (f(rows[lv - 1][i], rows[lv - 1][i + 1]) !== rows[lv][i]) okKnown = false;
+    }
+    if (!okKnown || cnt < 2) continue;
+    fits++;
+    for (let v = 0; v <= 999; v++) if (known.every(([p, a, b]) => f(val(a[0], a[1], v), val(b[0], b[1], v)) === val(p[0], p[1], v))) out.add(v);
+  }
+  return fits ? out : new Set();
+}
+function genPyramid(r, t) {
+  for (let tries = 0; tries < 300; tries++) {
+    const L = t <= 3 ? 4 : 5;
+    const ops = t <= 3 ? POPS.slice(0, 3) : POPS;
+    const [, f] = r.pick(ops);
+    const base = []; for (let i = 0; i < L; i++) base.push(r.int(1, f === POPS[1][1] ? 3 : 9));
+    const rows = [base]; while (rows[rows.length - 1].length > 1) { const p = rows[rows.length - 1]; rows.push(p.slice(1).map((x, i) => f(p[i], x))); }
+    if (rows.flat().some(x => x > 999)) continue;
+    const lv = r.int(0, L - 2), i = r.int(0, rows[lv].length - 1);
+    const ans = rows[lv][i];
+    const s = pyrSolve(rows, [lv, i]); if (s.size !== 1 || !s.has(ans)) continue;
+    const pool = [...new Set([ans + 1, ans - 1, ans + 2, ans - 2, ans * 2, ans + 10].filter(x => x >= 0 && x !== ans))]; r.shuffle(pool);
+    const opts = r.shuffle([ans].concat(pool.slice(0, 3)));
+    const shown = rows.map((row, l) => row.map((v, k) => l === lv && k === i ? null : v));
+    const q = { kind: 'pyramid', tier: t, ask: 'Mỗi ô được tính từ hai ô ngay bên dưới theo cùng một quy luật. Số nào thay dấu hỏi?', stem: { rows: shown, hide: [lv, i] }, opts, ans: opts.indexOf(ans) };
+    if (verify(q)) return q;
+  }
+  return null;
+}
+function verifyPyramid(q) {
+  const rows = q.stem.rows.map(r => r.slice()); const [l, i] = q.stem.hide; rows[l][i] = -1;
+  const s = pyrSolve(rows, q.stem.hide); if (s.size !== 1) return false; const v = [...s][0];
+  const good = q.opts.map((x, k) => x === v ? k : -1).filter(k => k >= 0);
+  return good.length === 1 && good[0] === q.ans && new Set(q.opts).size === q.opts.length;
+}
+
+/* =============== 16. ĐA GIÁC SỐ =============== */
+const POLY_R = { // luật trên một hình: c = các đỉnh theo chiều kim đồng hồ từ đỉnh trên, m = số ở giữa (có thể không có)
+  sum: { n: [4, 5, 6], ok: (sh, K) => sh.c.reduce((a, b) => a + b, 0) === K, key: sh => sh.c.reduce((a, b) => a + b, 0) },
+  top: { n: [4, 5, 6], ok: sh => sh.c[0] === sh.c.slice(1).reduce((a, b) => a + b, 0) },
+  side: { n: [5], ok: sh => sh.c[1] + sh.c[2] === sh.c[3] + sh.c[4] },
+  diag: { n: [4], ok: sh => sh.c[0] + sh.c[2] === sh.c[1] + sh.c[3] },
+  opp: { n: [6], ok: (sh, K) => [0, 1, 2].every(i => sh.c[i] + sh.c[i + 3] === K), key: sh => sh.c[0] + sh.c[3] },
+  msum: { n: [4, 5, 6], mid: 1, ok: sh => sh.m === sh.c.reduce((a, b) => a + b, 0) },
+  mpair: { n: [4], mid: 1, ok: sh => sh.m === sh.c[0] * sh.c[2] + sh.c[1] * sh.c[3] },
+  mdiff: { n: [4, 6], mid: 1, ok: sh => { const h = sh.c.length / 2; return sh.m === sh.c.slice(0, h).reduce((a, b) => a + b, 0) - sh.c.slice(h).reduce((a, b) => a + b, 0); } }
+};
+function polySolve(shapes, hi) { // hi = [hình, vị trí] (vị trí -1 là số giữa)
+  const out = new Set(); let fits = 0;
+  for (const k in POLY_R) {
+    const R = POLY_R[k]; const n = shapes[0].c.length, mid = shapes[0].m !== undefined;
+    if (!R.n.includes(n) || !!R.mid !== mid) continue;
+    const full = shapes.filter((_, s) => s !== hi[0]);
+    const K = R.key ? R.key(full[0]) : null;
+    if (!full.every(sh => R.ok(sh, K))) continue;
+    fits++;
+    for (let v = 0; v <= 999; v++) { const sh = { c: shapes[hi[0]].c.slice(), m: shapes[hi[0]].m }; if (hi[1] < 0) sh.m = v; else sh.c[hi[1]] = v; if (R.ok(sh, K)) out.add(v); }
+  }
+  return fits ? out : new Set();
+}
+function genPolygon(r, t) {
+  for (let tries = 0; tries < 400; tries++) {
+    const keys = Object.keys(POLY_R).filter(k => t >= 4 || !['mpair', 'mdiff', 'opp'].includes(k));
+    const rk = r.pick(keys), R = POLY_R[rk], n = r.pick(R.n);
+    const shapes = [];
+    const K = rk === 'sum' ? r.int(n * 4, n * 7) : rk === 'opp' ? r.int(8, 16) : 0;
+    for (let s = 0; s < 3; s++) {
+      let sh = null;
+      for (let g = 0; g < 200 && !sh; g++) {
+        const c = []; for (let i = 0; i < n; i++) c.push(r.int(1, 12));
+        if (rk === 'sum') c[r.int(0, n - 1)] = 0, c[c.indexOf(0)] = K - c.reduce((a, b) => a + b, 0);
+        if (rk === 'top') c[0] = c.slice(1).reduce((a, b) => a + b, 0);
+        if (rk === 'side') c[4] = c[1] + c[2] - c[3];
+        if (rk === 'diag') c[3] = c[0] + c[2] - c[1];
+        if (rk === 'opp') for (let i = 0; i < 3; i++) c[i + 3] = K - c[i];
+        const cand = { c };
+        if (R.mid) cand.m = rk === 'msum' ? c.reduce((a, b) => a + b, 0) : rk === 'mpair' ? c[0] * c[2] + c[1] * c[3] : c.slice(0, n / 2).reduce((a, b) => a + b, 0) - c.slice(n / 2).reduce((a, b) => a + b, 0);
+        if (new Set(c).size < Math.min(4, n - 1) || c.some(x => x < 0 || x > 40) || (cand.m !== undefined && (cand.m < 0 || cand.m > 200))) continue;
+        sh = cand;
+      }
+      if (!sh) break; shapes.push(sh);
+    }
+    if (shapes.length < 3) continue;
+    const hs = r.int(0, 2), hp = R.mid && r() < .6 ? -1 : r.int(0, n - 1);
+    const ans = hp < 0 ? shapes[hs].m : shapes[hs].c[hp];
+    const s = polySolve(shapes, [hs, hp]); if (s.size !== 1 || !s.has(ans)) continue;
+    const pool = [...new Set([ans + 1, ans - 1, ans + 2, ans - 2, ans + 3, ans + 5].filter(x => x >= 0 && x !== ans))]; r.shuffle(pool);
+    const opts = r.shuffle([ans].concat(pool.slice(0, 3)));
+    const shown = shapes.map((sh, k) => ({ c: sh.c.map((v, i) => k === hs && i === hp ? null : v), m: sh.m === undefined ? undefined : (k === hs && hp < 0 ? null : sh.m) }));
+    const q = { kind: 'polygon', tier: t, rule: rk, ask: 'Ba hình theo cùng một quy luật. Số nào thay dấu hỏi?', stem: { shapes: shown, hide: [hs, hp] }, opts, ans: opts.indexOf(ans) };
+    if (verify(q)) return q;
+  }
+  return null;
+}
+function verifyPolygon(q) {
+  const shapes = q.stem.shapes.map(sh => ({ c: sh.c.map(v => v === null ? -1 : v), m: sh.m === undefined ? undefined : (sh.m === null ? -1 : sh.m) }));
+  const s = polySolve(shapes, q.stem.hide); if (s.size !== 1) return false; const v = [...s][0];
+  const good = q.opts.map((x, k) => x === v ? k : -1).filter(k => k >= 0);
+  return good.length === 1 && good[0] === q.ans && new Set(q.opts).size === q.opts.length;
+}
+
+/* =============== 17. MA TRẬN XÚC XẮC MÀU =============== */
+function genDice(r, t) {
+  for (let tries = 0; tries < 300; tries++) {
+    const nCol = 3;
+    const grid = [[{}, {}, {}], [{}, {}, {}], [{}, {}, {}]];
+    const rules = {};
+    for (const at of ['v', 'c']) {
+      const rule = r.pick(at === 'v' ? ['dist', 'dist', 'row', 'col', 'prog'] : (t <= 2 ? ['row', 'col', 'const'] : ['dist', 'row', 'col', 'const']));
+      rules[at] = rule;
+      const vals = at === 'v' ? r.shuffle([0, 1, 2, 3, 4, 5]) : r.shuffle([...Array(nCol).keys()]);
+      const sh = r() < .5 ? 1 : 2, d = r.pick([1, 2]), st = r.int(0, 1);
+      for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) {
+        let v;
+        if (rule === 'dist') v = vals[(x + y * sh) % 3];
+        else if (rule === 'row') v = vals[y]; else if (rule === 'col') v = vals[x]; else if (rule === 'const') v = vals[0];
+        else if (rule === 'prog') v = st + x * d + y;
+        grid[y][x][at] = v;
+      }
+    }
+    if (t >= 3 && rules.v !== 'dist' && rules.c !== 'dist') continue;
+    if (rules.v === rules.c && rules.v !== 'dist') continue;
+    const flat = grid.flat(); if (flat.some(c => !(c.v >= 0 && c.v <= 5) || !(c.c >= 0 && c.c < nCol))) continue;
+    if (rules.v === 'dist' && rules.c === 'dist') { /* đúng kiểu ảnh: mỗi hàng đủ ba xúc xắc */ }
+    const G = grid.map((row, y) => row.map((c, x) => y === 2 && x === 2 ? null : c));
+    const ok = ['v', 'c'].every(at => { const g = G.map(row => row.map(c => c ? c[at] : null)); const p = [...new Set(fitAttr(g))]; return p.length === 1 && p[0] === grid[2][2][at]; });
+    if (!ok) continue;
+    const ans = grid[2][2]; const key = c => c.v + '.' + c.c;
+    const pool = new Map();
+    for (let k = 0; k < 50 && pool.size < 3; k++) {
+      const c = { v: ans.v, c: ans.c };
+      if (r() < .5) c.v = r.pick(flat.map(x => x.v)); else c.c = r.int(0, nCol - 1);
+      if (r() < .25) c.v = r.int(0, 5);
+      const ky = key(c); if (ky === key(ans) || pool.has(ky)) continue; pool.set(ky, c);
+    }
+    if (pool.size < 3) continue;
+    const opts = r.shuffle([ans].concat([...pool.values()]));
+    const q = { kind: 'dice', tier: t, ask: 'Xúc xắc nào điền vào ô trống?', stem: { grid: G }, opts, ans: opts.indexOf(ans) };
+    if (verify(q)) return q;
+  }
+  return null;
+}
+function verifyDice(q) {
+  const G = q.stem.grid, a = q.opts[q.ans];
+  if (new Set(q.opts.map(c => c.v + '.' + c.c)).size !== q.opts.length) return false;
+  if (q.opts.some(o => !(o.v >= 0 && o.v <= 5 && o.c >= 0 && o.c <= 2))) return false;
+  return ['v', 'c'].every(at => { const g = G.map(row => row.map(c => c ? c[at] : null)); const p = [...new Set(fitAttr(g))]; return p.length === 1 && p[0] === a[at]; }) &&
+    q.opts.every((o, i) => i === q.ans || o.v !== a.v || o.c !== a.c);
+}
+
+/* =============== 18. Ô KÝ HIỆU XOAY / LẬT =============== */
+/* Bốn ký hiệu ở bốn vị trí; vị trí là góc (độ, tính theo chiều kim đồng hồ từ đỉnh). Khung tròn/vuông: ô góc 45,135,225,315; khung chữ thập: 0,90,180,270. */
+const QOPS = [['cw', a => a + 90], ['ccw', a => a - 90], ['r180', a => a + 180], ['fh', a => -a], ['fv', a => 180 - a], ['d1', a => 90 - a], ['d2', a => 270 - a]];
+const QANG = { quad: [315, 45, 135, 225], cross: [0, 90, 180, 270] };
+function qApply(cell, f) { const A = QANG[cell.box === 'cross' ? 'cross' : 'quad']; const s = Array(4); cell.s.forEach((sym, i) => { const na = mod(f(A[i]), 360); s[A.indexOf(na)] = sym; }); return { box: cell.box, s }; }
+const qKey = c => c.box + ':' + c.s.join(',');
+function qPreds(G) {
+  const out = new Set();
+  for (const [, f] of QOPS) {
+    let ok = true;
+    for (let y = 0; y < 3 && ok; y++) for (let x = 0; x < 2; x++) { if (y === 2 && x === 1) break; if (qKey(qApply(G[y][x], f)) !== qKey(G[y][x + 1])) ok = false; }
+    if (ok) out.add(qKey(qApply(G[2][1], f)));
+  }
+  return out;
+}
+function genQuad(r, t) {
+  for (let tries = 0; tries < 200; tries++) {
+    const ops = t <= 4 ? QOPS.slice(0, 5) : QOPS;
+    const [, f] = r.pick(ops);
+    const boxes = r.shuffle(['circle', 'square', 'cross']);
+    const G = [];
+    for (let y = 0; y < 3; y++) { let c = { box: boxes[y], s: r.shuffle([0, 1, 2, 3, 4, 5]).slice(0, 4) }; const row = [c]; for (let x = 1; x < 3; x++) { c = qApply(c, f); row.push(c); } G.push(row); }
+    const ans = G[2][2];
+    const p = qPreds(G); if (p.size !== 1 || !p.has(qKey(ans))) continue;
+    const pool = new Map();
+    for (const [, g] of QOPS) { const c = qApply(G[2][1], g); const k = qKey(c); if (k !== qKey(ans)) pool.set(k, c); }
+    { const c = { box: G[1][2].box, s: ans.s.slice() }; pool.set(qKey(c), c); }
+    const nOpt = t >= 5 ? 6 : 5;
+    const pl = r.shuffle([...pool.values()]); if (pl.length < nOpt - 1) continue;
+    const opts = r.shuffle([ans].concat(pl.slice(0, nOpt - 1)));
+    const q = { kind: 'quad', tier: t, ask: 'Hình nào điền vào ô trống?', stem: { grid: G.map((row, y) => row.map((c, x) => y === 2 && x === 2 ? null : c)) }, opts, ans: opts.findIndex(o => qKey(o) === qKey(ans)) };
+    if (verify(q)) return q;
+  }
+  return null;
+}
+function verifyQuad(q) {
+  const p = qPreds(q.stem.grid); if (p.size !== 1) return false; const want = [...p][0];
+  const ks = q.opts.map(qKey); const good = ks.map((k, i) => k === want ? i : -1).filter(i => i >= 0);
+  return good.length === 1 && good[0] === q.ans && new Set(ks).size === ks.length;
+}
+
+/* =============== 19. Ô ĐEN DI CHUYỂN =============== */
+/* Mỗi dấu (đen, đỏ) nằm ở một ô trong lưới 3×3 nhỏ; toạ độ = a + b·cột + c·hàng (mod 3). */
+function cmPred(G, m) { // G[y][x] = [[row, col] cho từng dấu] hoặc null
+  const res = [];
+  for (const k of [0, 1]) {
+    const ps = new Set();
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) for (let c = 0; c < 3; c++) {
+      let ok = true;
+      for (let y = 0; y < 3 && ok; y++) for (let x = 0; x < 3; x++) { const cell = G[y][x]; if (!cell) continue; if (cell[m][k] !== mod(a + b * x + c * y, 3)) { ok = false; break; } }
+      if (ok) ps.add(mod(a + b * 2 + c * 2, 3));
+    }
+    res.push(ps);
+  }
+  return res;
+}
+function genCellmove(r, t) {
+  for (let tries = 0; tries < 200; tries++) {
+    const nm = t >= 4 ? 2 : 1;
+    const P = []; for (let m = 0; m < nm; m++) { const p = []; for (let k = 0; k < 2; k++) p.push([r.int(0, 2), r.int(0, 2), r.int(0, 2)]); if (p.every(([, b, c]) => !b && !c)) p[0][1] = 1; P.push(p); }
+    const at = (m, x, y) => P[m].map(([a, b, c]) => mod(a + b * x + c * y, 3));
+    const G = []; let clash = false;
+    for (let y = 0; y < 3; y++) { const row = []; for (let x = 0; x < 3; x++) { const cell = []; for (let m = 0; m < nm; m++) cell.push(at(m, x, y)); if (nm === 2 && cell[0].join() === cell[1].join()) clash = true; row.push(cell); } G.push(row); }
+    if (clash) continue;
+    if (new Set(G.flat().map(c => JSON.stringify(c))).size < 4) continue;
+    const ans = G[2][2];
+    const S = G.map((row, y) => row.map((c, x) => y === 2 && x === 2 ? null : c));
+    let ok = true; for (let m = 0; m < nm; m++) { const pr = cmPred(S, m); if (pr.some((s, k) => s.size !== 1 || !s.has(ans[m][k]))) ok = false; }
+    if (!ok) continue;
+    const pool = new Map();
+    for (let k = 0; k < 60 && pool.size < 5; k++) {
+      const c = ans.map(p => p.slice()); const m = r.int(0, nm - 1); c[m] = [r.int(0, 2), r.int(0, 2)];
+      if (nm === 2 && c[0].join() === c[1].join()) continue;
+      const ky = JSON.stringify(c); if (ky === JSON.stringify(ans) || pool.has(ky)) continue; pool.set(ky, c);
+    }
+    const nOpt = t >= 3 ? 6 : 4; if (pool.size < nOpt - 1) continue;
+    const opts = r.shuffle([ans].concat([...pool.values()].slice(0, nOpt - 1)));
+    const q = { kind: 'cellmove', tier: t, ask: 'Hình nào điền vào ô trống?', stem: { grid: S, nm }, opts, ans: opts.findIndex(o => JSON.stringify(o) === JSON.stringify(ans)) };
+    if (verify(q)) return q;
+  }
+  return null;
+}
+function verifyCellmove(q) {
+  const want = []; for (let m = 0; m < q.stem.nm; m++) { const pr = cmPred(q.stem.grid, m); if (pr.some(s => s.size !== 1)) return false; want.push(pr.map(s => [...s][0])); }
+  const ks = q.opts.map(o => JSON.stringify(o)); const good = ks.map((k, i) => k === JSON.stringify(want) ? i : -1).filter(i => i >= 0);
+  return good.length === 1 && good[0] === q.ans && new Set(ks).size === ks.length;
+}
+
+/* =============== 20. CHỒNG HÌNH =============== */
+const OVL = [['or', (a, b) => a | b], ['xor', (a, b) => a ^ b], ['and', (a, b) => a & b], ['sub', (a, b) => a & ~b]];
+function ovPreds(rows) { const out = new Set(); for (const [, f] of OVL) { if (rows.slice(0, 2).every(([a, b, c]) => a.every((v, i) => f(v, b[i]) === c[i]))) out.add(rows[2][0].map((v, i) => f(v, rows[2][1][i])).join('')); } return out; }
+function genOverlay(r, t) {
+  const ops = t <= 4 ? OVL.slice(0, 2) : OVL;
+  for (let tries = 0; tries < 300; tries++) {
+    const N = t <= 4 ? 9 : 16;
+    const [, f] = r.pick(ops);
+    const rows = [];
+    for (let y = 0; y < 3; y++) { const a = [], b = []; for (let i = 0; i < N; i++) { a.push(r() < .4 ? 1 : 0); b.push(r() < .4 ? 1 : 0); } rows.push([a, b, a.map((v, i) => f(v, b[i]))]); }
+    if (rows.some(([a, b, c]) => !a.some(v => v) || !b.some(v => v) || !c.some(v => v))) continue;
+    const ans = rows[2][2].join('');
+    const p = ovPreds(rows); if (p.size !== 1 || !p.has(ans)) continue;
+    const pool = new Set();
+    for (const [, g] of OVL) pool.add(rows[2][0].map((v, i) => g(v, rows[2][1][i])).join(''));
+    for (let k = 0; k < 6; k++) { const c = rows[2][2].slice(); c[r.int(0, N - 1)] ^= 1; pool.add(c.join('')); }
+    pool.delete(ans);
+    const pl = r.shuffle([...pool].filter(s => s.includes('1')));
+    const nOpt = t >= 5 ? 5 : 4; if (pl.length < nOpt - 1) continue;
+    const opts = r.shuffle([ans].concat(pl.slice(0, nOpt - 1)));
+    const q = { kind: 'overlay', tier: t, ask: 'Hình thứ ba có được từ hai hình đầu theo cùng một cách. Hình nào thay dấu hỏi?', stem: { rows: rows.map(([a, b, c], y) => [a.join(''), b.join(''), y === 2 ? null : c.join('')]) }, opts, ans: opts.indexOf(ans) };
+    if (verify(q)) return q;
+  }
+  return null;
+}
+function verifyOverlay(q) {
+  const rows = q.stem.rows.map(rw => rw.map(s => s === null ? null : s.split('').map(Number)));
+  const p = ovPreds(rows); if (p.size !== 1) return false; const want = [...p][0];
+  const good = q.opts.map((o, i) => o === want ? i : -1).filter(i => i >= 0);
+  return good.length === 1 && good[0] === q.ans && new Set(q.opts).size === q.opts.length;
+}
+
 /* =============== điều phối =============== */
 const GEN = { series: genSeries, matrix: genMatrix, rotate: genRotate, motion: genMotion, algebra: genAlgebra, grid: genGrid,
-  clock: genClock, domino: genDomino, cubes: genCubes, mirror: genMirror, net: genNet, balance: genBalance, code: genCode, logic: genLogic };
+  clock: genClock, domino: genDomino, cubes: genCubes, mirror: genMirror, net: genNet, balance: genBalance, code: genCode, logic: genLogic,
+  pyramid: genPyramid, polygon: genPolygon, dice: genDice, quad: genQuad, cellmove: genCellmove, overlay: genOverlay };
 function verify(q) {
   if (!q || !q.opts || q.ans < 0 || q.ans >= q.opts.length) return false;
   switch (q.kind) {
@@ -765,11 +1045,17 @@ function verify(q) {
     case 'balance': return verifyBalance(q);
     case 'code': return verifyCode(q);
     case 'logic': return verifyLogic(q);
+    case 'pyramid': return verifyPyramid(q);
+    case 'polygon': return verifyPolygon(q);
+    case 'dice': return verifyDice(q);
+    case 'quad': return verifyQuad(q);
+    case 'cellmove': return verifyCellmove(q);
+    case 'overlay': return verifyOverlay(q);
   }
   return false;
 }
 function tierOf(n) { return Math.min(8, 1 + Math.floor((n - 1) / 4)); } // n: câu thứ mấy (1…)
-const MIN_TIER = { series: 1, matrix: 1, rotate: 1, motion: 1, algebra: 1, clock: 1, cubes: 1, mirror: 1, grid: 2, domino: 2, balance: 2, code: 2, logic: 2, net: 3 };
+const MIN_TIER = { series: 1, matrix: 1, rotate: 1, motion: 1, algebra: 1, clock: 1, cubes: 1, mirror: 1, grid: 2, domino: 2, balance: 2, code: 2, logic: 2, net: 3, dice: 1, cellmove: 1, pyramid: 2, polygon: 2, quad: 3, overlay: 3 };
 function kindsFor(t) { return Object.keys(MIN_TIER).filter(k => MIN_TIER[k] <= t); }
 function make(n, seed, recent) { // recent: kiểu đề vừa ra (chuỗi hoặc mảng) để không lặp lại
   const r = rng(seed);
