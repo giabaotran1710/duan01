@@ -29,10 +29,38 @@ const FIT = {
   },
   fib(a) { for (let i = 2; i < a.length; i++) if (a[i] !== a[i - 1] + a[i - 2]) return null; return a[a.length - 1] + a[a.length - 2]; },
   alt2(a) { const d = diffs(a); if (d.length < 4) return null; for (let i = 2; i < d.length; i++) if (d[i] !== d[i - 2]) return null; if (d[0] === d[1]) return null; return a[a.length - 1] + d[d.length - 2]; },
-  inter(a) { if (a.length < 6) return null; const ev = a.filter((_, i) => i % 2 === 0), od = a.filter((_, i) => i % 2 === 1); const n = a.length; const src = n % 2 === 0 ? ev : od; const other = n % 2 === 0 ? od : ev; if (!isConst(diffs(other))) return null; const r = FIT.arith(src); return r; },
+  // hai dãy xen kẽ: nhóm chứa số tiếp theo đoán bằng cộng đều / nhân đều / sai phân bậc 2, nhóm kia phải theo một luật nào đó
+  inter(a) { return interFit(a, 'A'); },
+  interG(a) { return interFit(a, 'G'); },
+  interS(a) { return interFit(a, 'S'); },
   dgeo(a) { const d = diffs(a); if (d.length < 3 || d.some(x => x === 0)) return null; for (let i = 2; i < d.length; i++) if (d[i] * d[i - 2] !== d[i - 1] * d[i - 1]) return null; const nd = d[d.length - 1] * d[d.length - 1] / d[d.length - 2]; return Number.isInteger(nd) ? a[a.length - 1] + nd : null; },
-  pow(a) { for (const e of [2, 3]) for (let s = 0; s <= 8; s++) { const c = a[0] - Math.pow(s, e); if (a.every((x, i) => x === Math.pow(s + i, e) + c)) return Math.pow(s + a.length, e) + c; } return null; }
+  pow(a) { for (const e of [2, 3]) for (let s = 0; s <= 15; s++) { const c = a[0] - Math.pow(s, e); if (a.every((x, i) => x === Math.pow(s + i, e) + c)) return Math.pow(s + a.length, e) + c; } return null; },
+  // Fibonacci biến thể: cộng hai số trước rồi cộng hằng; cộng ba số trước; a[i] = p*a[i-1] + q*a[i-2]
+  fibc(a) { if (a.length < 4) return null; const c = a[2] - a[1] - a[0]; for (let i = 2; i < a.length; i++) if (a[i] !== a[i - 1] + a[i - 2] + c) return null; return a[a.length - 1] + a[a.length - 2] + c; },
+  trib(a) { if (a.length < 5) return null; for (let i = 3; i < a.length; i++) if (a[i] !== a[i - 1] + a[i - 2] + a[i - 3]) return null; return a[a.length - 1] + a[a.length - 2] + a[a.length - 3]; },
+  rec2(a) {
+    if (a.length < 5) return null;
+    for (let i = 0; i + 3 < a.length; i++) {
+      const det = a[i + 1] * a[i + 1] - a[i] * a[i + 2]; if (det === 0) continue;
+      const p = (a[i + 2] * a[i + 1] - a[i] * a[i + 3]) / det, q = (a[i + 1] * a[i + 3] - a[i + 2] * a[i + 2]) / det;
+      if (!Number.isInteger(p) || !Number.isInteger(q)) return null;
+      for (let k = 2; k < a.length; k++) if (a[k] !== p * a[k - 1] + q * a[k - 2]) return null;
+      return p * a[a.length - 1] + q * a[a.length - 2];
+    }
+    return null;
+  }
 };
+function subFit(g, how) {
+  if (how === 'A') return FIT.arith(g);
+  if (how === 'G') return g.length >= 3 ? FIT.geo(g) : null;
+  return g.length >= 4 ? FIT.second(g) : null;
+}
+function interFit(a, how) {
+  if (a.length < 6) return null;
+  const n = a.length, src = a.filter((_, i) => i % 2 === n % 2), other = a.filter((_, i) => i % 2 !== n % 2);
+  if (!['A', 'G', 'S'].some(h => subFit(other, h) !== null)) return null;
+  return subFit(src, how);
+}
 function seriesPreds(a) { const out = {}; for (const k in FIT) { const p = FIT[k](a); if (p !== null && Number.isFinite(p)) out[k] = p; } return out; }
 
 function genSeriesRule(r, t, letters) {
@@ -44,6 +72,7 @@ function genSeriesRule(r, t, letters) {
   if (t >= 3) fams.push(L ? 'inter' : 'fib', 'inter');
   if (t >= 4 && !L) fams.push('lin', 'pow', 'dgeo', 'second');
   if (t >= 6 && !L) fams.push('third', 'linalt');
+  if (t >= 5 && !L) { fams.length = 0; fams.push('inter2', 'inter2', 'second2', 'lin2', 'pow2', 'fibv', 'fibv', 'dgeo'); if (t >= 6) fams.push('third', 'linalt', 'inter2', 'fibv'); }
   const f = r.pick(fams);
   const n = 6;
   let a = [];
@@ -58,6 +87,19 @@ function genSeriesRule(r, t, letters) {
   else if (f === 'dgeo') { const k = r.pick([2, 3]); let s = r.int(1, 15), d = r.int(1, 3); for (let i = 0; i < 6; i++) { a.push(s); s += d; d *= k; } }
   else if (f === 'third') { let s = r.int(1, 10), d = r.int(1, 4), e = r.int(1, 3); const g = r.int(1, 2); for (let i = 0; i < 7; i++) { a.push(s); s += d; d += e; e += g; } }
   else if (f === 'linalt') { const p = r.pick([2, 3]), q = r.int(1, 6); let s = r.int(1, 6); for (let i = 0; i < 7; i++) { a.push(s); s = i % 2 === 0 ? s * p : s + q; } }
+  else if (f === 'inter2') { // hai dãy xen kẽ, mỗi dãy một luật riêng
+    const sub = () => { const h = r.pick(['A', 'G', 'S']); if (h === 'A') { const s = r.int(1, 60), d = r.pick([-7, -5, -4, -3, 3, 4, 5, 6, 7, 9, 11]); return i => s + i * d; } if (h === 'G') { const s = r.int(1, 5), k = r.pick([2, 3]); return i => s * Math.pow(k, i); } const s = r.int(1, 20), d = r.int(1, 5), e = r.int(1, 4); return i => s + i * d + e * i * (i - 1) / 2; };
+    const g1 = sub(), g2 = sub(); for (let i = 0; i < 9; i++) a.push(i % 2 === 0 ? g1(i / 2) : g2((i - 1) / 2));
+  }
+  else if (f === 'second2') { const d0 = r.int(-6, 9), k = r.pick([2, 3, 4, 5, -2, -3]); let s = r.int(1, 40) + (k < 0 ? 60 : 0), d = d0; for (let i = 0; i < 7; i++) { a.push(s); s += d; d += k; } }
+  else if (f === 'lin2') { const p = r.pick([2, 3, 4, -2]), q = r.pick([1, 2, 3, 4, 5, 7, -1, -2, -3, -5]); let s = r.int(1, 9); for (let i = 0; i < 6; i++) { a.push(s); s = p * s + q; } }
+  else if (f === 'pow2') { const e = r.pick([2, 2, 3]); const s = e === 3 ? r.int(1, 4) : r.int(2, 9), c = r.pick([1, 2, 3, 4, 5, 7, -1, -2, -3, -4, 10]); for (let i = 0; i < (e === 3 ? 5 : 6); i++) a.push(Math.pow(s + i, e) + c); }
+  else if (f === 'fibv') {
+    const v = r.pick(['c', 'c', 't', 'r']); let x = r.int(1, 6), y = r.int(1, 9); a = [x, y];
+    if (v === 'c') { const c = r.pick([1, 2, 3, -1, -2, 4]); while (a.length < 7) a.push(a[a.length - 1] + a[a.length - 2] + c); }
+    else if (v === 't') { a.push(r.int(1, 9)); while (a.length < 8) a.push(a[a.length - 1] + a[a.length - 2] + a[a.length - 3]); }
+    else { const [p, q] = r.pick([[1, 2], [2, 1], [3, -1], [2, 2], [1, 3]]); while (a.length < 7) a.push(p * a[a.length - 1] + q * a[a.length - 2]); }
+  }
   const shown = a.slice(0, a.length - 1), ans = a[a.length - 1];
   return { f, shown, ans };
 }
@@ -74,7 +116,7 @@ function genSeries(r, t) {
     if (Object.values(preds).some(p => p !== ans)) continue;   // có luật khác đơn giản cho đáp án khác: bỏ
     // phương án nhiễu: lỗi hay gặp
     const last = shown[shown.length - 1], d = last - shown[shown.length - 2];
-    const cand = [last + d, ans + 1, ans - 1, ans + 2, ans - 2, ans + d, ans - d, last * 2, ans + 10, ans - 10, 2 * ans - last, ans + (letters ? 3 : 4)];
+    const cand = [last + d, last + shown[shown.length - 2], ans + 1, ans - 1, ans + 2, ans - 2, ans + d, ans - d, last * 2, ans + 10, ans - 10, 2 * ans - last, ans + (letters ? 3 : 4)];
     const pool = [];
     for (const c of cand) {
       if (c === ans || pool.includes(c)) continue;
