@@ -842,7 +842,15 @@ body{
 .win-stats{color:#5a4428}
 
 /* Điện thoại xoay ngang: phiếu bên trái, khu hàng giữa cao hết màn, nút xếp dọc bên phải */
+.win-dialog{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto}
+/* điện thoại dọc hẹp: ba mức sao gọn lại cho vừa phiếu, vẫn chật thì xuống dòng */
+@media (max-width:420px) and (orientation:portrait){
+  .slip .star-targets{flex-wrap:wrap;row-gap:4px;justify-content:flex-start;gap:4px}
+  .slip .star-target{gap:3px;padding:2px 6px;font-size:.7rem}
+  .slip .difficulty-star{font-size:.88rem}
+}
 @media (orientation:landscape) and (max-height:600px){
+  .win-dialog{padding:14px 18px}
   .game-container{max-width:none;grid-template-columns:minmax(190px,26%) minmax(0,1fr) 92px;grid-template-rows:minmax(0,1fr);
     grid-template-areas:"slip board btns";gap:12px;padding:2px}
   .slip{grid-template-columns:1fr;grid-template-areas:"head" "info" "stars";align-self:center;transform:rotate(-1deg);gap:8px}
@@ -955,6 +963,7 @@ function beep(freq, duration, type = "square", volume = 0.08) {
       let levelWorker = null;
 const levelQueue = new Map();        // cache màn đã tạo
 const waitingResolvers = new Map();  // levelIndex -> [resolve, resolve...]
+const pendingGen = new Set();        // màn đã gửi cho worker tạo, chưa có kết quả (không gửi trùng)
 // 3 màn đầu sinh sẵn bằng level-worker.js (cùng bộ sinh, số bước 3 sao là tối ưu): lần đầu vào chơi được ngay,
 // không phải chờ ~6 giây sinh màn. Màn từ 4 trở đi vẫn sinh trong worker (được tải trước khi đang chơi màn trước).
 const PREMADE_LEVELS = [{"name": "Cấp 1", "map": ["########", "##   @ #", "# $    #", "#$ #####", "#  $ ###", "#...  ##", "###   ##", "########"], "difficulty": "KHÓ • 97 bước", "par": 97, "parOpt": true, "stageDifficulty": "normal", "parTried2": true}, {"name": "Cấp 2", "map": ["########", "# .@####", "#  .   #", "## # $ #", "## $$ ##", "####. ##", "####  ##", "########"], "difficulty": "KHÓ • 86 bước", "par": 86, "parOpt": true, "stageDifficulty": "normal", "parTried2": true}, {"name": "Cấp 3", "map": ["########", "####  ##", "#  #@  #", "# .##  #", "#$ $.  #", "#   $  #", "#. #####", "########"], "difficulty": "KHÓ • 83 bước", "par": 83, "parOpt": true, "stageDifficulty": "normal", "parTried2": true}];
@@ -975,6 +984,7 @@ function initLevelWorker() {
 
         const { levelIndex, level } = data;
 
+        pendingGen.delete(levelIndex);
         levelQueue.set(levelIndex, level);
 
         const resolvers = waitingResolvers.get(levelIndex);
@@ -986,6 +996,7 @@ function initLevelWorker() {
 
     levelWorker.onerror = (e) => {
         console.error("Worker error:", e);
+        pendingGen.clear();
         hideLoading();
     };
 }
@@ -1007,6 +1018,8 @@ function initLevelWorker() {
         }
 
         waitingResolvers.set(levelIndex, [resolve]);
+        if (pendingGen.has(levelIndex)) return;   // đang tạo sẵn rồi, chỉ chờ kết quả
+        pendingGen.add(levelIndex);
 
         levelWorker.postMessage({
             type: "generate",
@@ -1622,7 +1635,8 @@ async function loadLevelInner(levelIndex, forceNew, seq) {
 
   for (let i = 0; i < count; i++) {
     const idx = startIndex + i;
-    if (levelQueue.has(idx) || waitingResolvers.has(idx)) continue;
+    if (levelQueue.has(idx) || waitingResolvers.has(idx) || pendingGen.has(idx) || unlockedLevels[idx]) continue;
+    pendingGen.add(idx);
 
     levelWorker.postMessage({
       type: "generate",
@@ -1794,6 +1808,8 @@ else
       }
 
       function movePlayer(dr, dc) {
+        // đã chạm nền tối đóng bảng thắng: đi tiếp thì bảng hiện lại, để còn nút qua màn
+        if (gameWon && !levelLoading && !document.getElementById('winOverlay')) { showWinOverlay(); return; }
         if (gameWon || levelLoading) return;
 
         const pr = playerPos.r, pc = playerPos.c;
@@ -1892,7 +1908,7 @@ beep(170, 0.08, "square");
         updateInfo();
         if (!dailyMode && !isSharedLevel) pregenerateNext();
 
-        setTimeout(() => showWinOverlay(), 300);
+        setTimeout(() => { if (gameWon) showWinOverlay(); }, 300);   // bấm Chơi lại trong 0,3 giây thì không hiện bảng đè lên màn mới
     }
 }
       
@@ -2065,6 +2081,11 @@ function saveProgress() {
 }
       // ============ EVENT LISTENERS ============
       document.addEventListener('keydown', (e) => {
+        // bảng chọn màn đang mở: phím không đi nhân vật phía sau, Esc để đóng
+        if (document.getElementById('levelPopup').style.display === 'flex') {
+          if (e.key === 'Escape') { e.preventDefault(); hideLevelPopup(); }
+          return;
+        }
         switch (e.key) {
           case 'ArrowUp': case 'w': case 'W': e.preventDefault(); movePlayer(-1, 0); break;
           case 'ArrowDown': case 's': case 'S': e.preventDefault(); movePlayer(1, 0); break;
@@ -2270,7 +2291,11 @@ boardWrapper.addEventListener("touchstart", e => {
 }, { passive: true });
 
 boardWrapper.addEventListener("touchend", e => {
-    if (gameWon) return;
+    if (gameWon) {
+        // đã chạm nền tối đóng bảng thắng: chạm vào bàn thì bảng hiện lại
+        if (!levelLoading && !document.getElementById('winOverlay')) showWinOverlay();
+        return;
+    }
 
     const t = e.changedTouches[0];
 
@@ -2501,7 +2526,8 @@ window.addEventListener("load", () => {
 
         <div id="levelList"
              style="
-             max-height:360px;
+             max-height:min(360px, calc(100vh - 210px));
+             max-height:min(360px, calc(100dvh - 210px));
              overflow:auto;
              margin-top:15px;">
         </div>
