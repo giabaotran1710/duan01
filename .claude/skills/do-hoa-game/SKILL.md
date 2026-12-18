@@ -64,7 +64,7 @@ Có thể trộn: nền canvas + nhân vật sprite + HUD DOM/SVG là mẫu ph�
 
 ## 5. Canvas 2D vector vẽ bằng mã
 
-- **Dùng ở:** khoảng 47 game (hành động, vật lý, Tìm điểm khác biệt, Kẻ lạc đoàn, Phi tiêu, Thả diều...).
+- **Dùng ở:** khoảng 47 game (hành động, vật lý, Tìm điểm khác biệt, Kẻ lạc đoàn, Phi tiêu, Thả diều, Xoay gạch: gạch bông vẽ sẵn từng kiểu vào canvas phụ...).
 - **Ưu:** linh hoạt, không tải ảnh, đổi màu/kích thước tự do, hợp hạt và hiệu ứng (`shared/js/fx.js`).
 - **Nhược:** đây là hướng hay bị chê "thô" nhất.
 - **Chuẩn "không thô" (bắt buộc):** mọi vật có khối (gradient hoặc 2 tông), bóng đổ dưới chân, điểm sáng; dùng `Path2D`/đường cong Bezier thay vì chỉ hình tròn/chữ nhật; nền nhiều lớp (thị sai, hạt, tối góc). Mẫu bộ đồ nghề tả thực: `game/timkhacbiet-bg.js`, hình tô khối: `game/timkhacbiet-art.js`.
