@@ -79,6 +79,7 @@
     { id: 'luavit', name: 'Lùa vịt về chuồng', fmt: v => v.toLocaleString('vi-VN') + ' điểm' },
     { id: 'loira', name: 'Rời bãi đỗ xe', fmt: v => v.toLocaleString('vi-VN') + ' ★' },
     { id: 'xoaygach', name: 'Xoay gạch', fmt: v => v.toLocaleString('vi-VN') + ' điểm' },
+    { id: 'thuthachiq', name: 'Thử thách IQ', fmt: v => v + ' câu' },
   ];
   const gameInfo = id => GAMES.find(g => g.id === id);
 
