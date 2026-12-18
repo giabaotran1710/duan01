@@ -1592,7 +1592,7 @@ function hurtPlayer(dmg, e, yaw, kb) {
   if (P.leg.ho && P.hp < P.max * 0.35) d *= 0.65;
   if (P.spin > 0) d *= 0.5;
   d = Math.max(1, Math.round(d));
-  if (P.thorn && e && e.max && e.st !== 'dead' && e.st !== 'spawn') THQ.push({ e, d: d * P.thorn * 1.5 });
+  if (P.thorn && e && e.max && e.st !== 'dead' && e.st !== 'spawn') THQ.push({ e, d: d * P.thorn });
   P.hp -= d; P.iT = 0.6; G.tookHit = (G.tookHit || 0) + 1;
   floatText(P.pos.x, P.pos.z, P.pos.y + 2, '-' + d, 'p');
   A.play('hurt'); vib(30); cam.shake = Math.max(cam.shake, 0.35);
@@ -1661,7 +1661,7 @@ function updPickups(dt) {
   }
   for (let i = W.pots.length - 1; i >= 0; i--) {
     const o = W.pots[i], p = o.g.position; o.t += dt; o.vy -= 14 * dt; p.y += o.vy * dt;
-    if (o.vy !== 0) { p.x += o.vx * dt; p.z += o.vz * dt; }
+    const fr = Math.exp(-3 * dt); o.vx *= fr; o.vz *= fr; p.x += o.vx * dt; p.z += o.vz * dt;
     const gy = hgt(p.x, p.z) + 0.75 + Math.sin(t * 3 + i) * 0.1; if (p.y < gy) { p.y = gy; o.vy = 0; }
     o.g.children[0].rotation.y += dt * 1.8; o.h.quaternion.copy(camera.quaternion);
     if (Math.hypot(P.pos.x - p.x, P.pos.z - p.z) < 1.3 && !P.dead && o.t > 0.4) pickPot(o, i);
@@ -1673,7 +1673,7 @@ function updPickups(dt) {
 
 function pickGem(o, i) {
   W.group.remove(o.g); W.gems.splice(i, 1);
-  if (o.k) { S.mat[o.k]++; G.mats[o.k] = (G.mats[o.k] || 0) + 1; A.play('mat'); feedMat(o.k); }
+  if (o.k) { S.mat[o.k]++; G.mats[o.k] = (G.mats[o.k] || 0) + 1; A.play('mat'); feedMat(o.k); save(); }
   else { G.gems++; S.gems++; A.play('pick'); }
   updHud(true);
 }
@@ -1699,13 +1699,13 @@ function drinkPot() {
 }
 // dòng báo nhặt được (bình máu, nguyên liệu): gộp các lần nhặt liền nhau thành một dòng
 const FEEDK = {};
-function feedLine(key, html, cls) {
+function feedLine(key, html, cls, col) {
   const f = $('feed'); let d = FEEDK[key];
   if (d && d.isConnected && !d.classList.contains('out')) { d.innerHTML = html; clearTimeout(d._t1); clearTimeout(d._t2); }
-  else { d = document.createElement('div'); d.className = 'fl ' + (cls || ''); d.innerHTML = html; f.appendChild(d); FEEDK[key] = d; while (f.children.length > 4) f.firstChild.remove(); }
+  else { d = document.createElement('div'); d.className = 'fl ' + (cls || ''); if (col) d.style.setProperty('--rc', col); d.innerHTML = html; f.appendChild(d); FEEDK[key] = d; while (f.children.length > 4) f.firstChild.remove(); }
   d._t1 = setTimeout(() => d.classList.add('out'), 2600); d._t2 = setTimeout(() => d.remove(), 3100);
 }
-function feedMat(k) { const M = D.MAT[k]; feedLine('m' + k, matIco(k, 18) + '<b style="color:' + M.col + '">' + M.name + '</b><span>+' + G.mats[k] + ' · có ' + S.mat[k] + '</span>', 'mat'); }
+function feedMat(k) { const M = D.MAT[k]; feedLine('m' + k, matIco(k, 18) + '<b style="color:' + M.col + '">' + M.name + '</b><span>+' + G.mats[k] + ' · có ' + S.mat[k] + '</span>', 'mat', M.col); }
 
 /* ================= tuyệt kỹ theo loại vũ khí ================= */
 function densest(r, maxD) {
@@ -2338,7 +2338,7 @@ function hookInput() {
   tap('bDodge', startRoll); tap('bSkill', useSkill); tap('bPot', drinkPot);
   $('bPot').querySelector('.pi').innerHTML = potIco(36); $('potH').querySelector('.pi').innerHTML = potIco(24);
   $('potH').hidden = TOUCH && !QS.has('keys');
-  $('potH').addEventListener('click', () => drinkPot());
+  $('potH').addEventListener('click', (e) => { drinkPot(); e.currentTarget.blur(); });
   $('qe').addEventListener('click', () => quickEquip());
   $('bBag').addEventListener('click', () => { if (G.on && !G.paused) openBag(); });
   document.addEventListener('pointerdown', () => A.init(), { once: false, passive: true });
@@ -2670,6 +2670,8 @@ window.__dsdy = {
   gap: () => ({ gap: G.gap, a: G.gapA, d: G.gapD, x: G.gapX }),
   stats: () => ({ max: P.max, def: P.def, atk: P.atkPct, crit: P.crit, regen: P.regen, dodge: P.dodge, red: P.red, thorn: P.thorn, cdr: P.cdr, leg: Object.keys(P.leg) }),
   pickups: () => ({ gems: W.gems.length, mats: W.gems.filter((o) => o.k).length, pots: W.pots.length }),
+  potDrop: (d) => { dropPot(P.pos.x + Math.sin(P.yaw) * (d || 9), P.pos.y + 1.2, P.pos.z + Math.cos(P.yaw) * (d || 9)); },
+  potAt: () => W.pots.map((o) => ({ x: +o.g.position.x.toFixed(2), z: +o.g.position.z.toFixed(2), vx: +o.vx.toFixed(3), vz: +o.vz.toFixed(3) })),
   icons: () => Object.keys(window.DSDY_ICO ? window.DSDY_ICO.cache : {}).length
 };
 
