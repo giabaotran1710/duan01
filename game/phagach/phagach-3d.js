@@ -13,6 +13,7 @@ const BRICK_H = 0.5, BOSS_H = 0.7, PADDLE_H = 0.38;
 const RAIL_W = 0.34, RAIL_H = 0.55;
 const TILT = 0.42;           // góc nghiêng camera so với nhìn thẳng xuống (rad)
 const FOV = 30;
+const STRETCH = 1.2;         // màn dọc: giãn dọc tối đa để sân lấp khung
 const MAX_SHARD = 200, MAX_DUST = 160, MAX_BALL = 96, TRAIL_N = 7, MAX_TRAIL = 520, MAX_TOKEN = 8;
 const CLAYS = ['#b8492b', '#a9442a', '#c05a35', '#9e3f28'];
 const TOKEN_KIND = { plus: 0, x3: 1, size: 2, slow: 3 };
@@ -455,6 +456,14 @@ export function createView(opts) {
       tz -= (e.maxY + e.minY) * 0.5 * D * 0.6;
     }
     place(dist);
+    // Màn dọc: sân nhìn nghiêng bị thu ngắn theo chiều dọc nên chừa khoảng trống phía trên.
+    // Giãn nhẹ hình chiếu theo chiều dọc (tối đa STRETCH lần) rồi đẩy sân sát mép trên khung.
+    const e = extent(), half = (e.maxY - e.minY) / 2;
+    const ky = clamp(0.985 / Math.max(half, 0.01), 1, STRETCH);
+    const m = cam.projectionMatrix.elements;
+    m[5] *= ky;
+    m[9] -= 0.985 - e.maxY * ky; // dời cả hình lên để mép trên sân chạm 0.985 (ndc.y = m5·y/(-z) - m9)
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     camBase.copy(cam.position);
   }
 

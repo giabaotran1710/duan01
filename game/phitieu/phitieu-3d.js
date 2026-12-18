@@ -162,11 +162,8 @@ export function createView(opts) {
     lanterns.push({ g, body, sx: 0, sy: 0, z: 0, s: 1, v: 0, p: Math.random() * TAU, spin: (Math.random() - 0.5) * 0.6 });
   }
 
-  // ----- Bóng đổ lên tấm "màn" vô hình sau bánh -----
-  const catcherMat = keep(new THREE.ShadowMaterial({ opacity: 0.2, color: 0x05030f }));
-  const catcher = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), catcherMat);
-  catcher.receiveShadow = true;
-  scene.add(catcher);
+  // Không đặt tấm hứng bóng sau bánh: bánh treo giữa trời đêm, bóng in lên đó trông như vệt bẩn trên nền trời.
+  // Bóng đổ chỉ còn trên chính chiếc bánh (phi tiêu cắm vào in bóng lên mặt bánh).
 
   // ----- Phi tiêu: mũi thép + thân tre có tua (gộp thành hai khối) -----
   const TIP = DL * 0.14, TAS = DL * 0.24, SHAFT = DL - TIP - TAS * 0.6;
@@ -347,7 +344,6 @@ export function createView(opts) {
     const sc = moonL.shadow.camera, ext = R * 2.6;
     sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = R * 0.5; sc.far = R * 10; sc.updateProjectionMatrix();
     moonL.shadow.normalBias = R * 0.01;
-    catcher.scale.set(W * 2, H * 2, 1);
   }
 
   // ----- Mỗi khung hình -----
@@ -378,7 +374,6 @@ export function createView(opts) {
     moonL.target.position.set(cx, cy, 0);
     rim.position.set(cx + R * 3, cy - R * 1, -R * 3); rim.target.position.set(cx, cy, 0);
     warm.position.set(cx + R * 0.6, cy - R * 2.6, R * 2);
-    catcher.position.set(cx, cy, -R * 1.1);
 
     const playing = st && S.state !== 'break';
     const kind = st ? st.kind : null;
