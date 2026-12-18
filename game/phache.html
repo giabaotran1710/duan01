@@ -78,6 +78,7 @@ svg{display:block}
 .bubble .who .tag{font:700 10px/1 var(--body);background:#ffe9b8;color:#8a5a12;border-radius:6px;padding:3px 6px}
 .bubble p{margin:3px 0 0;font-weight:600;font-size:14px}
 .bubble p b{color:#c0533d}
+@media (max-height:700px) and (max-width:400px){.bubble{width:min(64%,300px);top:34px;max-height:calc(100% - 38px);padding:7px 10px 8px}.bubble p{font-size:13px;line-height:1.3}.bubble .stars svg{width:20px;height:20px}}
 .need{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .mini{display:inline-flex;align-items:center;gap:3px;background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:1px 6px 1px 2px;font-size:12px;font-weight:700}
 .mini svg{width:18px;height:18px}
@@ -175,6 +176,7 @@ svg{display:block}
 .mc2{background:linear-gradient(120deg,#ff7f97,#ffa3b1)}
 .mc3{background:linear-gradient(120deg,#e9a23b,#f5c35b);color:var(--ink)}
 .mc4{background:#fff;color:var(--ink)}
+@media (max-height:680px){.mcStack{gap:9px;margin-top:10px}.mc{min-height:80px;padding:12px 16px}.mc1{min-height:108px}.mc1 b{font-size:28px}}
 .mcStack>.mc:nth-child(2){animation-delay:.08s}.mcStack>.mc:nth-child(3){animation-delay:.16s}.mcStack>.mc:nth-child(4){animation-delay:.24s}
 @keyframes mcUp{from{opacity:0;transform:translateY(18px)}}
 @keyframes mcSlide{to{transform:translateX(-50%)}}
@@ -348,7 +350,7 @@ svg{display:block}
     <button class="btn main" id="bDisc">Tuyệt!</button></div></div>
 </div>
 
-<script src="phache/phache-core.js?v=20261213c"></script>
+<script src="phache/phache-core.js?v=20261219a"></script>
 <script src="phache/phache-art.js?v=20261213c"></script>
 <script>
 (function () {
@@ -562,6 +564,7 @@ svg{display:block}
         setTimeout(function () {
           $('cust').classList.add('leave'); $('bubble').classList.add('hide');
           setTimeout(function () {
+            if (mode !== 'shop') return; // đã rời quán: không gọi khách mới vào màn khác
             if (st.inDay >= PC.DAY_LEN) dayEnd();
             else newCustomer();
           }, reduced ? 0 : 700);
@@ -640,7 +643,7 @@ svg{display:block}
   });
   function showMenu() {
     mode = 'menu'; $('menu').hidden = false; $('rate').hidden = true; $('bench').classList.remove('rating');
-    $('openSub').textContent = 'Ngày ' + st.day + (st.inDay ? ' · khách ' + (st.inDay + 1) + '/' + PC.DAY_LEN : '');
+    $('openSub').textContent = 'Ngày ' + st.day + (st.inDay >= PC.DAY_LEN ? ' · hết ngày' : st.inDay ? ' · khách ' + (st.inDay + 1) + '/' + PC.DAY_LEN : '');
     $('bookSub').textContent = st.known.length + '/' + PC.RECIPES.length + ' món';
     syncToggles();
   }
@@ -662,7 +665,8 @@ svg{display:block}
   }
   $('bOpen').onclick = function () { Snd.play('tap'); enterShop(); };
   $('bLab').onclick = function () { Snd.play('tap'); enterLab(); };
-  $('bMenu').onclick = function () { if (lock && mode === 'shop' && !st.order) return; Snd.play('tap'); showMenu(); };
+  $('bMenu').onclick = function () { if (lock && mode === 'shop') return; // đang phục vụ / khách đang đi: chờ xong mới về menu
+    Snd.play('tap'); showMenu(); };
   $('bHelp').onclick = function () { $('help').hidden = false; };
   $('bBook').onclick = $('bBook2').onclick = function () { openBook(); };
   document.querySelectorAll('[data-close]').forEach(function (b) {

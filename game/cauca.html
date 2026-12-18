@@ -674,6 +674,12 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     tip = { x: Math.round(hand.x - LW * (land ? .16 : .3)), y: Math.round(hand.y - (FY - HY) * (land ? .62 : .5)) };
     document.documentElement.style.setProperty('--px', Math.max(2, Math.min(4, PX)) + 'px');
     cacheKey = '';
+    // xoay màn khi phao đang dưới nước: kéo phao về trong vùng nước mới
+    if (G.bob && G.state !== 'idle' && G.state !== 'title') {
+      var bx = function (v) { return Math.max(6, Math.min(LW - 6, v)); }, by = function (v) { return Math.max(HY + 3, Math.min(FY - 3, v)); };
+      G.bob.x = bx(G.bob.x); G.bob.y = by(G.bob.y);
+      if (typeof G.bob.tx === 'number') { G.bob.tx = bx(G.bob.tx); G.bob.ty = by(G.bob.ty); G.bob.sx = tip.x; G.bob.sy = tip.y; }
+    }
     layoutDom();
   }
   function layoutDom() {
@@ -1154,7 +1160,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     }
     if (e.r === 'hiemco' || e.r === 'docla') sfx(e.r === 'docla' ? 'rare' : 'win'); else if (isNew) sfx('newfish'); else if (isRec) sfx('record'); else if (e.r === 'rac') sfx('pick');
     var pr = CC.price(e, size.cm, mods()), sell = $('cardSell'), tk = $('cardTank'); cardBtns(false);
-    sell.textContent = e.r === 'rac' ? 'Bỏ rác · +1 xu' : 'Bán · ' + money(pr) + ' xu';
+    sell.textContent = e.r === 'rac' ? 'Bỏ rác · +' + money(pr) + ' xu' : 'Bán · ' + money(pr) + ' xu';
     tk.hidden = e.r === 'rac';
     var full = S.tank.length >= S.slots;
     tk.disabled = full; tk.textContent = full ? 'Bể đầy (' + S.tank.length + '/' + S.slots + ')' : 'Thả vào bể (' + S.tank.length + '/' + S.slots + ')';
@@ -1213,7 +1219,13 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
     hud();
     if (running) { saveAcc += dt; if (saveAcc > 5) { saveAcc = 0; save(); } }
 
-    if (G.state === 'cast') {
+    if (G.overlay && (G.state === 'cast' || G.state === 'wait' || G.state === 'hook')) {
+      // đang mở sổ tay / cửa hàng...: đóng băng nhịp câu để cá không cắn rồi thoát sau lớp phủ
+      if (G.bob && typeof G.bob.t0 === 'number') G.bob.t0 += dt;
+      if (typeof G.biteAt === 'number') G.biteAt += dt;
+      if (typeof G.hookUntil === 'number') G.hookUntil += dt;
+      for (var ni = 0; ni < G.nibbles.length; ni++) G.nibbles[ni] += dt;
+    } else if (G.state === 'cast') {
       var b = G.bob, p = Math.min(1, (G.t - b.t0) / b.dur);
       b.x = b.sx + (b.tx - b.sx) * p; b.y = b.sy + (b.ty - b.sy) * p - Math.sin(p * Math.PI) * (LH * .12);
       if (p >= 1) land();
@@ -1451,6 +1463,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
   function toLow(ev) { return { x: ev.clientX / PX, y: ev.clientY / PX }; }
   cv.addEventListener('pointerdown', function (ev) {
     if (G.overlay || G.state === 'title') return;
+    if (performance.now() - ovClosedAt < 400) return; // chạm đúp nút Bán/Thả: lần chạm sau không rơi xuống mặt nước
     ev.preventDefault();
     var p = toLow(ev);
     act(p.x, p.y);
@@ -1478,6 +1491,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 
   // ---------- lớp phủ ----------
   var openId = null;
+  var ovClosedAt = 0;
   function openOv(id) {
     if (openId) $(openId).classList.remove('on');
     openId = id; G.overlay = true; $(id).classList.add('on'); document.body.classList.toggle('ovOpen', id !== 'title');
@@ -1485,7 +1499,7 @@ body.ovOpen #toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
   function closeOv() {
     if (!openId) return;
     if (openId === 'title') return;
-    $(openId).classList.remove('on'); openId = null; G.overlay = false; document.body.classList.remove('ovOpen');
+    $(openId).classList.remove('on'); openId = null; G.overlay = false; document.body.classList.remove('ovOpen'); ovClosedAt = performance.now();
     if (G.state === 'idle') showHint(true);
   }
   $('cardSell').addEventListener('click', function () {
