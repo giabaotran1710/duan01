@@ -2493,14 +2493,14 @@ function drawDetail() {
   if (!eq) { const d = power(it) - power(cur); h += '<div class="cmp ' + (d >= 0 ? 'cu' : 'cd') + '">' + (cur ? 'So với ' + esc(cur.n) + ': ' + (d >= 0 ? '+' : '') + d + ' sức mạnh' : 'Ô ' + slot + ' đang trống') + '</div>'; }
   else h += '<div class="cmp eq">Đang mặc · sức mạnh ' + power(it) + '</div>';
   const tc = D.tierCost(it);
-  if (tc) h += '<div class="tier"><div class="th">Tăng bậc lên <b class="r' + (it.r + 1) + '">' + D.RAR[it.r + 1].name + '</b><small>chỉ số mạnh hơn' + (it.r + 1 === 7 ? ', thêm một sức mạnh huyền thoại' : ', thêm dòng phụ') + '</small></div>' + costHtml(tc) + '</div>';
+  if (tc) h += '<div class="tier"><div class="th">Tăng bậc lên <b class="r' + (it.r + 1) + '">' + D.RAR[it.r + 1].name + '</b><small>chỉ số mạnh hơn' + (D.RAR[it.r + 1].aff > D.RAR[it.r].aff ? ', thêm ' + (D.RAR[it.r + 1].aff - D.RAR[it.r].aff) + ' dòng phụ' : '') + (it.r + 1 === 7 ? ', thêm một sức mạnh huyền thoại' : '') + '</small></div>' + costHtml(tc) + '</div>';
   else if (it.r < 4) h += '<p class="tp tierhint">Đồ Huyền thoại có thể tăng bậc lên Thần thoại, Tiên phẩm, Chí tôn bằng nguyên liệu quái rơi.</p>';
   const maxed = it.p >= D.UP_MAX, cost = D.upCost(it), sv = D.salvage(it);
   h += '<div class="acts">' +
     (eq ? (it.s !== 'vk' ? '<button id="bgOff" data-no-scene>Tháo ra</button>' : '') : '<button class="pri" id="bgOn" data-no-scene>Mặc vào</button>') +
     (tc ? '<button id="bgTier" class="tierb r' + (it.r + 1) + '" ' + (canTier(it) ? '' : 'disabled') + ' data-no-scene>' + gi('anvil', { size: 15 }) + 'Tăng bậc</button>' : '') +
     '<button id="bgUp" ' + (maxed || S.gems < cost ? 'disabled' : '') + ' data-no-scene>' + (maxed ? 'Đã cường hoá tối đa' : 'Cường hoá +' + (it.p + 1) + ' · ' + gi('gem', { size: 13 }) + cost) + '</button>' +
-    (eq ? '' : it.k ? '<button disabled data-no-scene>' + gi('lock', { size: 13 }) + 'Đã khoá, mở khoá để bán</button>' : '<button id="bgSv" class="' + (BG.conf === it.id ? 'warn' : '') + '" data-no-scene>' + (BG.conf === it.id ? 'Bấm lần nữa để bán' : 'Bán · +' + gi('gem', { size: 13 }) + sv) + '</button>') + '</div>';
+    (eq ? '' : it.k ? '<button disabled data-no-scene>' + gi('lock', { size: 13 }) + 'Đã khoá, mở khoá để bán</button>' : '<button id="bgSv" class="' + (BG.conf === it.id ? 'warn' : '') + '" data-no-scene>' + (BG.conf === it.id ? 'Bấm lần nữa để bán' : 'Bán · ' + gi('gem', { size: 13 }) + sv) + '</button>') + '</div>';
   box.innerHTML = h;
   const on = $('bgOn'), off = $('bgOff'), up = $('bgUp'), svb = $('bgSv'), lk = $('bgLk'), tb = $('bgTier');
   if (on) on.onclick = () => { equipItem(it); drawBag(); };
