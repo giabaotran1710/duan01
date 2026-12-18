@@ -10,6 +10,8 @@ on:
       - 'tool/kiemtra-ky.js'
       - '.github/workflows/kiemtra-ky.yml'
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   kiemtra-ky:
     runs-on: ubuntu-latest
@@ -35,3 +37,13 @@ jobs:
           name: kiemtra-ky-${{ matrix.game }}
           path: tool-out/kiemtra-ky
           if-no-files-found: ignore
+      # ảnh chụp cũng được đẩy lên nhánh riêng kiemtra-ky-ket-qua-<game> (xem không cần tải file zip); xóa nhánh khi xong việc
+      - name: Đẩy ảnh lên nhánh kết quả
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd tool-out/kiemtra-ky
+          git init -q && git checkout -q -b kq && git add -A
+          git -c user.name=kiemtra-ky -c user.email=kiemtra-ky@users.noreply.github.com commit -qm "Kết quả kiểm tra ${{ matrix.game }}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" kq:kiemtra-ky-ket-qua-${{ matrix.game }}

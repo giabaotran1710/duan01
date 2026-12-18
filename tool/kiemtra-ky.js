@@ -113,12 +113,14 @@ async function newPage(browser, sz, extraInit) {
   return { ctx, page, errs, cdp };
 }
 
-async function swipe(cdp, x, y, dx, dy) {
+async function swipe(cdp, x, y, dx, dy, slow) {
   const T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
-  await T('touchStart', [{ x, y }]);
-  await T('touchMove', [{ x: x + dx / 2, y: y + dy / 2 }]);
-  await T('touchMove', [{ x: x + dx, y: y + dy }]);
+  const w = () => slow ? new Promise(r => setTimeout(r, 25)) : null;
+  await T('touchStart', [{ x, y }]); await w();
+  await T('touchMove', [{ x: x + dx / 2, y: y + dy / 2 }]); await w();
+  await T('touchMove', [{ x: x + dx, y: y + dy }]); await w();
   await T('touchEnd', []);
+  if (slow) await new Promise(r => setTimeout(r, 120));
 }
 
 const shot = (page, name) => page.screenshot({ path: path.join(OUT, name + '.png') }).catch(() => {});
@@ -140,13 +142,22 @@ async function testDayhop(browser, base, solve) {
   const ready = (page) => page.waitForFunction(() => document.querySelectorAll('#board .cell').length > 0 && !document.getElementById('loading').classList.contains('show'), null, { timeout: 60000 });
   const moves = (page) => page.$eval('#movesDisplay', e => +e.textContent);
 
-  async function play(pg, sz, pathStr) {
+  // đi theo chuỗi bước; ghi lại bước nào không ăn (số bước không tăng) để biết vuốt bị mất
+  async function play(pg, sz, pathStr, slow, log) {
     const wr = await pg.page.$eval('.board-wrapper', e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, s: Math.min(r.width, r.height) }; });
     const t = Date.now();
+    let i = 0;
     for (const ch of pathStr) {
       const d = DIR[ch];
-      if (sz.mob) await swipe(pg.cdp, wr.x, wr.y, d[1] * 60, d[0] * 60);
+      const m0 = log ? await moves(pg.page) : 0;
+      if (sz.mob) await swipe(pg.cdp, wr.x, wr.y, d[1] * 60, d[0] * 60, slow);
       else await pg.page.keyboard.press(d[2]);
+      if (log) {
+        const m1 = await moves(pg.page);
+        if (m1 === m0 && log.length < 12) log.push({ buoc: i, huong: ch, diem: await pg.page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? e.tagName + '.' + e.className : null; }, [wr.x, wr.y]) });
+        if (m1 === m0) log.mat = (log.mat || 0) + 1;
+      }
+      i++;
     }
     return Date.now() - t;
   }
@@ -163,7 +174,11 @@ async function testDayhop(browser, base, solve) {
       R.man = await page.$eval('#levelDisplay', e => e.textContent.trim());
       // 2) giải màn 1 theo lời giải ít bước nhất
       const p1 = solve(PRE[0].map);
-      R.thoiGianGiaiMan1ms = await play(pg, sz, p1);
+      const lg = []; R.thoiGianGiaiMan1ms = await play(pg, sz, p1, false, lg); R.buocMat = { so: lg.mat || 0, dau: lg };
+      if (sz.mob && lg.mat) {   // vuốt chậm như người thật: chơi lại và thử lần nữa
+        await page.click('#btnReset'); await ready(page); await page.waitForTimeout(300);
+        const lg2 = []; await play(pg, sz, p1, true, lg2); R.buocMatVuotCham = { so: lg2.mat || 0, dau: lg2 };
+      }
       await page.waitForTimeout(900);
       R.buocSauGiai = await moves(page);
       R.bangThang = await page.evaluate(() => { const o = document.getElementById('winOverlay'); return o ? { co: 1, sao: o.querySelectorAll('.star.active').length, chu: o.innerText.replace(/\s+/g, ' ').trim() } : { co: 0 }; });
@@ -192,6 +207,7 @@ async function testDayhop(browser, base, solve) {
       await page.waitForTimeout(200);
       const after = await page.$eval('#board', b => [...b.children].map(c => c.className + (c.firstChild ? c.firstChild.className : '')).join('|'));
       R.hoanTac = { veNhuCu: before === after, buoc: await moves(page) };
+      if (before !== after) { const A = before.split('|'), B = after.split('|'); R.hoanTac.khac = A.map((x, i) => x !== B[i] ? i + ': ' + x + ' -> ' + B[i] : null).filter(Boolean).slice(0, 6); }
       // 5) tốc độ: mỗi bước đi (vẽ lại bàn) mất bao lâu
       if (!sz.mob) {
         R.tocDo = await page.evaluate(async () => {
@@ -202,9 +218,26 @@ async function testDayhop(browser, base, solve) {
       }
       // 6) bấm sang màn 2 (giải lại màn 1 rồi bấm nút màn tiếp)
       await page.click('#btnReset'); await ready(page);
-      await play(pg, sz, p1); await page.waitForTimeout(900);
+      await page.waitForTimeout(300);
+      const lg3 = []; await play(pg, sz, p1, !!sz.mob, lg3); await page.waitForTimeout(900);
+      R.lanGiai2 = { buoc: await moves(page), mat: lg3.mat || 0, coNutManTiep: !!(await page.$('#btnWinNext')) };
       if (await page.$('#btnWinNext')) { await page.click('#btnWinNext'); await ready(page); await page.waitForTimeout(400); }
       R.sauNutManTiep = await page.$eval('#levelDisplay', e => e.textContent.trim());
+      // thắng xong bấm R ngay (trong 0,3 giây): bảng thắng có hiện đè lên màn mới không
+      if (!sz.mob) {
+        await page.click('#btnReset').catch(() => {}); await ready(page); await page.waitForTimeout(300);
+        const lvN = +(await page.$eval('#levelDisplay', e => e.textContent.trim())) || 1;
+        const pnow = solve(PRE[Math.min(lvN, 3) - 1].map);
+        await play(pg, sz, pnow); await page.keyboard.press('r'); await page.waitForTimeout(1200);
+        R.bamRNgaySauThang = await page.evaluate(() => ({ coBangThang: !!document.getElementById('winOverlay'), buoc: +document.getElementById('movesDisplay').textContent }));
+        await shot(page, `dayhop-${sz.tag}-7-bam-R-ngay-sau-thang`);
+        if (await page.$('#winOverlay')) { await page.click('#btnWinRetry').catch(() => {}); await ready(page); }
+        // phím có đi quân phía sau bảng chọn màn không
+        await page.click('#levelSelector'); await page.waitForTimeout(300);
+        const k0 = await moves(page); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowLeft'); const k1 = await moves(page);
+        R.phimSauBangChonMan = { truoc: k0, sau: k1 };
+        await page.click('#closeLevelPopup').catch(() => {});
+      }
       R.loi = pg.errs.splice(0);
     } catch (e) { R.loiKiemTra = String(e.message).slice(0, 300); R.loi = pg.errs.splice(0); await shot(page, `dayhop-${sz.tag}-loi`); }
     await pg.ctx.close();
@@ -313,8 +346,15 @@ async function testVirus(browser, base) {
         }
         if (sz.mob) await pg.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); else await page.mouse.up();
       };
-      await sweep(20000);
+      await sweep(12000);
       R.fps = await fpsP;
+      R.thuaKhiKeoXe = await page.evaluate(() => !document.getElementById('gameOverScreen').classList.contains('hidden'));
+      if (R.thuaKhiKeoXe) {   // xe đã hỏng trong lúc kéo qua lại: ghi lại rồi chơi ván mới để kiểm tiếp
+        await shot(page, `virus-${sz.tag}-3b-thua-som`);
+        await page.waitForSelector('#restartBtn:not(.hidden)', { timeout: 15000 }).catch(() => {});
+        R.thuaSom = await page.evaluate(() => ({ hud: document.getElementById('scoreDisplay').innerText.replace(/\D+/g, ''), cuoi: document.getElementById('finalScore').textContent, gui: (window.__sub || []).map(a => a.join(':')) }));
+        await page.click('#restartBtn').catch(() => {}); await page.waitForTimeout(800);
+      }
       R.sau20s = await page.evaluate(() => ({ diem: document.getElementById('scoreDisplay').innerText.replace(/\s+/g, ' '), xu: document.getElementById('pointsDisplay').innerText.replace(/\s+/g, ' '), dot: document.getElementById('waveCurrent').textContent, tacVuDai: window.__long.length }));
       await shot(page, `virus-${sz.tag}-3-sau-20s`);
       // mở bảng nâng cấp: ván phải dừng (thanh đợt và điểm đứng yên)
@@ -345,6 +385,8 @@ async function testVirus(browser, base) {
         await page.waitForTimeout(500);
         await shot(page, `virus-${sz.tag}-5-thua`);
         R.thua.guiDiem = await page.evaluate(() => (window.__sub || []).map(a => a.join(':')));
+        R.thua.hudLucThua = await page.evaluate(() => document.getElementById('scoreDisplay').innerText.replace(/\D+/g, ''));
+        R.thua.diemCuoi = await page.$eval('#finalScore', e => e.textContent);
         R.thua.chu = await page.$eval('#gameOverScreen', e => e.innerText.replace(/\s+/g, ' ').trim());
         R.boCucThua = await layout(page, ['#gameOverScreen', '#restartBtn', '#finalScore']);
         // chơi lại 2 lần liên tiếp: nút chơi lại phải hiện lại mỗi lần, mảnh chữ được dọn
@@ -377,7 +419,7 @@ async function testVirus(browser, base) {
         await shot(page, `virus-${sz.tag}-8-xoay-doc-lai`);
       }
       R.amThanh = await page.evaluate(() => window.__acs.map(c => c.state));
-    } catch (e) { R.loiKiemTra = String(e.message).slice(0, 300); await shot(page, `virus-${sz.tag}-loi`); }
+    } catch (e) { R.loiKiemTra = String(e.message).slice(0, 900); await shot(page, `virus-${sz.tag}-loi`); }
     R.loi = pg.errs.splice(0);
     await pg.ctx.close();
   }
