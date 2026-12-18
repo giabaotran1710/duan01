@@ -324,13 +324,14 @@ function drawSeries(q) {
   return wrap('-3 -3 ' + (n * (W + gap) - gap + 6) + ' ' + (W + 6), s);
 }
 function drawGrid(stem) {
-  const W = 70, H = 56; let s = '';
+  const W = 70, H = 56, nc = stem.rows[0].length, rc = stem.mode === 'rc'; let s = '';
   stem.rows.forEach((row, r) => row.forEach((v, c) => {
-    const x = c * W, y = r * H;
-    s += '<rect x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '" fill="' + (v === null ? '#fff8d6' : c === 2 ? '#f5f1e4' : '#fff') + '" stroke="' + INK + '" stroke-width="1.6"/>';
-    s += '<text x="' + (x + W / 2) + '" y="' + (y + H / 2 + 11) + '" text-anchor="middle" font-family="Patrick Hand" font-size="32" fill="' + (v === null ? RED : INK) + '">' + (v === null ? '?' : v) + '</text>';
+    const x = c * W, y = r * H, res = rc ? (r === 2 ? '#e3f4e8' : c === 2 ? '#f5f1e4' : '#fff') : c === nc - 1 ? '#f5f1e4' : '#fff';
+    s += '<rect x="' + x + '" y="' + y + '" width="' + W + '" height="' + H + '" fill="' + (v === null ? '#fff8d6' : res) + '" stroke="' + INK + '" stroke-width="1.6"/>';
+    s += '<text x="' + (x + W / 2) + '" y="' + (y + H / 2 + 11) + '" text-anchor="middle" font-family="Patrick Hand" font-size="' + (v !== null && String(v).length > 2 ? 28 : 32) + '" fill="' + (v === null ? RED : INK) + '">' + (v === null ? '?' : v) + '</text>';
   }));
-  return wrap('-2 -2 ' + (3 * W + 4) + ' ' + (3 * H + 4), s);
+  if (rc) s += '<line x1="0" y1="' + 2 * H + '" x2="' + 3 * W + '" y2="' + 2 * H + '" stroke="' + INK + '" stroke-width="3.2"/>';
+  return wrap('-2 -2 ' + (nc * W + 4) + ' ' + (3 * H + 4), s);
 }
 /* ---- kiểu đề mới ---- */
 function clockG(m, R) {

@@ -391,29 +391,86 @@ const GOPS = [
   ['a*a-b', (a, b) => a * a - b], ['b*b-a', (a, b) => b * b - a], ['a+b-1', (a, b) => a + b - 1], ['(a+b)*3', (a, b) => (a + b) * 3],
   ['a*b+a', (a, b) => a * b + a], ['a*b+b', (a, b) => a * b + b], ['(a*b)/2', (a, b) => (a * b) / 2], ['a*3-b', (a, b) => a * 3 - b]
 ];
+/* Luật ba số (bậc 5+): hàng có 4 ô, ô cuối tính từ ba ô đầu. Gồm cả các luật gần giống để verify bắt đề nhập nhằng. */
+const G3OPS = [
+  ['a*b-c', (a, b, c) => a * b - c], ['a*b+c', (a, b, c) => a * b + c], ['(a+b)*c', (a, b, c) => (a + b) * c], ['(a-b)*c', (a, b, c) => (a - b) * c],
+  ['a*c-b', (a, b, c) => a * c - b], ['a*c+b', (a, b, c) => a * c + b], ['b*c-a', (a, b, c) => b * c - a], ['b*c+a', (a, b, c) => b * c + a],
+  ['(a+c)*b', (a, b, c) => (a + c) * b], ['(b+c)*a', (a, b, c) => (b + c) * a], ['a*(b-c)', (a, b, c) => a * (b - c)], ['(a-c)*b', (a, b, c) => (a - c) * b],
+  ['a+b+c', (a, b, c) => a + b + c], ['a+b-c', (a, b, c) => a + b - c], ['a-b+c', (a, b, c) => a - b + c], ['a*b*c', (a, b, c) => a * b * c],
+  ['a*b-c*2', (a, b, c) => a * b - c * 2], ['a*b+c*2', (a, b, c) => a * b + c * 2], ['(a+b)*c-1', (a, b, c) => (a + b) * c - 1], ['a*b-c+1', (a, b, c) => a * b - c + 1]
+];
+const G3HARD = G3OPS.slice(0, 12);
+const GASK = {
+  row: 'Mỗi hàng theo cùng một quy luật. Số nào thay dấu hỏi?',
+  tri: 'Ô cuối mỗi hàng tính từ ba ô đầu theo cùng một quy luật. Số nào thay dấu hỏi?',
+  rc: 'Hai hàng trên: ô cuối tính từ hai ô đầu theo một luật. Hàng dưới: mỗi ô tính từ hai ô phía trên theo một luật khác. Số nào thay dấu hỏi?'
+};
+/* Tập đáp án mà mọi luật (cặp luật) khớp với các ô đã biết sinh ra. */
+function gridPreds(st) {
+  const R = st.rows, mode = st.mode || 'row';
+  if (mode === 'tri') return G3OPS.filter(([, f]) => R.slice(0, 2).every(x => f(x[0], x[1], x[2]) === x[3])).map(([, f]) => f(R[2][0], R[2][1], R[2][2]));
+  if (mode === 'rc') {
+    const [hy, hx] = st.hide, out = [];
+    const isH = (y, x) => y === hy && x === hx;
+    for (const [, f] of GOPS) {
+      let nf = 0, okf = true;
+      for (let y = 0; y < 2; y++) { if ([0, 1, 2].some(x => isH(y, x))) continue; nf++; if (f(R[y][0], R[y][1]) !== R[y][2]) okf = false; }
+      if (!okf || nf < 1) continue;
+      for (const [, g] of GOPS) {
+        let ng = 0, okg = true;
+        for (let x = 0; x < 3; x++) { if ([0, 1, 2].some(y => isH(y, x))) continue; ng++; if (g(R[0][x], R[1][x]) !== R[2][x]) okg = false; }
+        if (!okg || ng < 2) continue;
+        const val = (y, x, v) => isH(y, x) ? v : R[y][x];
+        for (let v = 0; v <= 999; v++) {
+          if (hy < 2 && f(val(hy, 0, v), val(hy, 1, v)) !== val(hy, 2, v)) continue;
+          if (g(val(0, hx, v), val(1, hx, v)) !== val(2, hx, v)) continue;
+          out.push(v);
+        }
+      }
+    }
+    return out;
+  }
+  return GOPS.filter(([, f]) => R.slice(0, 2).every(x => f(x[0], x[1]) === x[2])).map(([, f]) => f(R[2][0], R[2][1]));
+}
 function genGrid(r, t) {
   const opsT = t <= 2 ? GOPS.slice(0, 3) : t <= 4 ? GOPS.slice(0, 12) : GOPS;
-  for (let tries = 0; tries < 300; tries++) {
-    const [name, fn] = r.pick(opsT);
-    const rows = [];
-    for (let i = 0; i < 3; i++) { const a = r.int(2, t <= 2 ? 12 : 15), b = r.int(1, 9); const c = fn(a, b); rows.push([a, b, c]); }
-    if (rows.some(x => !Number.isInteger(x[2]) || x[2] < 0 || x[2] > 999)) continue;
-    const ans = rows[2][2];
-    const preds = GOPS.filter(([, f]) => rows.slice(0, 2).every(x => f(x[0], x[1]) === x[2])).map(([, f]) => f(rows[2][0], rows[2][1]));
-    if (preds.some(p => p !== ans)) continue;
-    const pool = [...new Set([ans + 1, ans - 1, ans + 2, ans - 2, rows[2][0] + rows[2][1], rows[2][0] * rows[2][1], ans + rows[2][1], ans - rows[2][1], ans * 2].filter(x => x >= 0 && x !== ans && !preds.includes(x)))];
+  for (let tries = 0; tries < 400; tries++) {
+    const mode = t >= 5 ? r.pick(t >= 7 ? ['row', 'tri', 'tri', 'rc', 'rc'] : ['row', 'tri', 'rc']) : 'row';
+    let rows, name, hide;
+    if (mode === 'tri') {
+      const [nm, fn] = r.pick(G3HARD); name = nm; rows = [];
+      for (let i = 0; i < 3; i++) { const a = r.int(2, 9), b = r.int(1, 9), c = r.int(1, 9); rows.push([a, b, c, fn(a, b, c)]); }
+      if (rows.some(x => x[3] < 0 || x[3] > 999) || new Set(rows.map(x => x[3])).size < 3) continue;
+      hide = [2, 3];
+    } else if (mode === 'rc') {
+      const [nf, f] = r.pick(GOPS), [ng, g] = r.pick(GOPS); if (nf === ng) continue; name = nf + '|' + ng;
+      rows = [0, 1].map(() => { const a = r.int(2, 12), b = r.int(1, 9); return [a, b, f(a, b)]; });
+      rows.push([0, 1, 2].map(x => g(rows[0][x], rows[1][x])));
+      if (rows.flat().some(v => !Number.isInteger(v) || v < 0 || v > 999)) continue;
+      hide = [r.int(0, 1), 2];
+    } else {
+      const [nm, fn] = r.pick(opsT); name = nm; rows = [];
+      for (let i = 0; i < 3; i++) { const a = r.int(2, t <= 2 ? 12 : 15), b = r.int(1, 9); const c = fn(a, b); rows.push([a, b, c]); }
+      if (rows.some(x => !Number.isInteger(x[2]) || x[2] < 0 || x[2] > 999)) continue;
+      hide = [2, 2];
+    }
+    const ans = rows[hide[0]][hide[1]];
+    const st = { rows: rows.map((x, y) => x.map((v, k) => y === hide[0] && k === hide[1] ? null : v)), mode, hide };
+    const preds = gridPreds(st);
+    if (!preds.length || preds.some(p => p !== ans)) continue;
+    const pool = [...new Set([ans + 1, ans - 1, ans + 2, ans - 2, ans + 3, ans - 3, ans * 2, ans + 10, ans - 10].filter(x => x >= 0 && x !== ans))];
     r.shuffle(pool);
     const nOpt = t >= 4 ? 5 : 4;
     if (pool.length < nOpt - 1) continue;
     const opts = r.shuffle([ans].concat(pool.slice(0, nOpt - 1)));
-    const q = { kind: 'grid', tier: t, rule: name, ask: 'Mỗi hàng theo cùng một quy luật. Số nào thay dấu hỏi?', stem: { rows: rows.map((x, i) => i === 2 ? [x[0], x[1], null] : x) }, opts, ans: opts.indexOf(ans) };
+    if (mode === 'row') { delete st.mode; delete st.hide; }
+    const q = { kind: 'grid', tier: t, rule: name, ask: GASK[mode], stem: st, opts, ans: opts.indexOf(ans) };
     if (verify(q)) return q;
   }
   return null;
 }
 function verifyGrid(q) {
-  const R = q.stem.rows;
-  const preds = GOPS.filter(([, f]) => R.slice(0, 2).every(x => f(x[0], x[1]) === x[2])).map(([, f]) => f(R[2][0], R[2][1]));
+  const preds = gridPreds(q.stem);
   if (!preds.length || preds.some(p => p !== preds[0])) return false;
   const good = q.opts.map((x, i) => x === preds[0] ? i : -1).filter(i => i >= 0);
   return good.length === 1 && good[0] === q.ans && new Set(q.opts).size === q.opts.length;
@@ -750,7 +807,12 @@ function verifyLogic(q) {
 }
 
 /* =============== 15. THÁP SỐ =============== */
-const POPS = [['+', (a, b) => a + b], ['×', (a, b) => a * b], ['|−|', (a, b) => Math.abs(a - b)], ['+1', (a, b) => a + b + 1], ['−1', (a, b) => a + b - 1], ['×2', (a, b) => (a + b) * 2]];
+const POPS = [['+', (a, b) => a + b], ['×', (a, b) => a * b], ['|−|', (a, b) => Math.abs(a - b)], ['+1', (a, b) => a + b + 1], ['−1', (a, b) => a + b - 1], ['×2', (a, b) => (a + b) * 2],
+  // bậc 5+: kết hợp nhân, trừ, hiệu tuyệt đối (để chung trong tập verify cùng các luật gần giống)
+  ['×−1', (a, b) => a * b - 1], ['×+1', (a, b) => a * b + 1], ['×−+', (a, b) => a * b - a - b], ['×+|−|', (a, b) => a * b + Math.abs(a - b)], ['×−|−|', (a, b) => a * b - Math.abs(a - b)],
+  ['|−|×2', (a, b) => Math.abs(a - b) * 2], ['|−|+1', (a, b) => Math.abs(a - b) + 1], ['+×|−|', (a, b) => (a + b) * Math.abs(a - b)], ['2a−b', (a, b) => 2 * a - b], ['2b−a', (a, b) => 2 * b - a]];
+const PMUL = { '×': 1, '×−1': 1, '×+1': 1, '×−+': 1, '×+|−|': 1, '×−|−|': 1, '+×|−|': 1 };
+const PHARD = POPS.slice(6);
 function pyrSolve(rows, hide) { // rows[0] = đáy; trả về tập giá trị ? theo mọi luật khớp
   const out = new Set(); let fits = 0;
   for (const [, f] of POPS) {
@@ -770,12 +832,13 @@ function pyrSolve(rows, hide) { // rows[0] = đáy; trả về tập giá trị 
 }
 function genPyramid(r, t) {
   for (let tries = 0; tries < 300; tries++) {
-    const L = t <= 3 ? 4 : 5;
-    const ops = t <= 3 ? POPS.slice(0, 3) : POPS;
-    const [, f] = r.pick(ops);
-    const base = []; for (let i = 0; i < L; i++) base.push(r.int(1, f === POPS[1][1] ? 3 : 9));
+    const ops = t <= 3 ? POPS.slice(0, 3) : t === 4 || r() < .3 ? POPS.slice(0, 6) : PHARD;
+    const [nm, f] = r.pick(ops), mul = PMUL[nm];
+    const L = t <= 3 || (mul && nm !== '×') ? 4 : 5;
+    const base = []; for (let i = 0; i < L; i++) base.push(nm === '×' ? r.int(1, 3) : mul ? r.int(1, 5) : r.int(1, 9));
     const rows = [base]; while (rows[rows.length - 1].length > 1) { const p = rows[rows.length - 1]; rows.push(p.slice(1).map((x, i) => f(p[i], x))); }
-    if (rows.flat().some(x => x > 999)) continue;
+    if (rows.flat().some(x => x < 0 || x > 999)) continue;
+    if (mul && nm !== '×' && rows.flat().filter(x => x === 0).length > 1) continue;
     const lv = r.int(0, L - 2), i = r.int(0, rows[lv].length - 1);
     const ans = rows[lv][i];
     const s = pyrSolve(rows, [lv, i]); if (s.size !== 1 || !s.has(ans)) continue;
@@ -803,8 +866,28 @@ const POLY_R = { // luật trên một hình: c = các đỉnh theo chiều kim 
   opp: { n: [6], ok: (sh, K) => [0, 1, 2].every(i => sh.c[i] + sh.c[i + 3] === K), key: sh => sh.c[0] + sh.c[3] },
   msum: { n: [4, 5, 6], mid: 1, ok: sh => sh.m === sh.c.reduce((a, b) => a + b, 0) },
   mpair: { n: [4], mid: 1, ok: sh => sh.m === sh.c[0] * sh.c[2] + sh.c[1] * sh.c[3] },
-  mdiff: { n: [4, 6], mid: 1, ok: sh => { const h = sh.c.length / 2; return sh.m === sh.c.slice(0, h).reduce((a, b) => a + b, 0) - sh.c.slice(h).reduce((a, b) => a + b, 0); } }
+  mdiff: { n: [4, 6], mid: 1, ok: sh => { const h = sh.c.length / 2; return sh.m === sh.c.slice(0, h).reduce((a, b) => a + b, 0) - sh.c.slice(h).reduce((a, b) => a + b, 0); } },
+  // bậc 5+: kết hợp nhân và trừ (số giữa)
+  mcross: { n: [4], mid: 1, hard: 1, f: c => c[0] * c[2] - c[1] * c[3] },
+  madj: { n: [4], mid: 1, hard: 1, f: c => c[0] * c[1] + c[2] * c[3] },
+  madjd: { n: [4], mid: 1, hard: 1, f: c => c[0] * c[1] - c[2] * c[3] },
+  mpsum: { n: [4], mid: 1, hard: 1, f: c => (c[0] + c[2]) * (c[1] - c[3]) },
+  mpdif: { n: [4], mid: 1, hard: 1, f: c => (c[0] + c[1]) * (c[2] + c[3]) - c[0] * c[2] },
+  mtri: { n: [6], mid: 1, hard: 1, f: c => c[0] * c[3] - c[1] - c[2] - c[4] - c[5] },
+  mhex: { n: [6], mid: 1, hard: 1, f: c => c[0] * c[3] + c[1] * c[4] - c[2] * c[5] },
+  mpent: { n: [5], mid: 1, hard: 1, f: c => c[0] * (c[1] + c[4]) - c[2] - c[3] },
+  // luật gần giống, chỉ để verify loại đề nhập nhằng
+  mpairD: { n: [4], mid: 1, near: 1, f: c => c[0] * c[2] + c[1] * c[3] - 1 },
+  mcross2: { n: [4], mid: 1, near: 1, f: c => c[1] * c[3] - c[0] * c[2] },
+  madjX: { n: [4], mid: 1, near: 1, f: c => c[1] * c[2] + c[3] * c[0] },
+  madjdX: { n: [4], mid: 1, near: 1, f: c => c[1] * c[2] - c[3] * c[0] },
+  mprod: { n: [4], mid: 1, near: 1, f: c => (c[0] + c[2]) * (c[1] + c[3]) },
+  mpsumX: { n: [4], mid: 1, near: 1, f: c => (c[1] + c[3]) * (c[0] - c[2]) },
+  mtriX: { n: [6], mid: 1, near: 1, f: c => c[0] * c[3] - c[1] - c[2] + c[4] + c[5] },
+  mhexX: { n: [6], mid: 1, near: 1, f: c => c[0] * c[3] + c[1] * c[4] + c[2] * c[5] },
+  mpentX: { n: [5], mid: 1, near: 1, f: c => c[0] * (c[1] + c[4]) + c[2] + c[3] }
 };
+for (const k in POLY_R) { const R = POLY_R[k]; if (R.f) R.ok = sh => sh.m === R.f(sh.c); }
 function polySolve(shapes, hi) { // hi = [hình, vị trí] (vị trí -1 là số giữa)
   const out = new Set(); let fits = 0;
   for (const k in POLY_R) {
@@ -820,21 +903,24 @@ function polySolve(shapes, hi) { // hi = [hình, vị trí] (vị trí -1 là s�
 }
 function genPolygon(r, t) {
   for (let tries = 0; tries < 400; tries++) {
-    const keys = Object.keys(POLY_R).filter(k => t >= 4 || !['mpair', 'mdiff', 'opp'].includes(k));
+    const all = Object.keys(POLY_R).filter(k => !POLY_R[k].near && (t >= 4 || !['mpair', 'mdiff', 'opp'].includes(k)));
+    const hard = all.filter(k => POLY_R[k].hard);
+    const keys = t >= 5 && r() < .6 ? hard : all.filter(k => !POLY_R[k].hard);
     const rk = r.pick(keys), R = POLY_R[rk], n = r.pick(R.n);
     const shapes = [];
     const K = rk === 'sum' ? r.int(n * 4, n * 7) : rk === 'opp' ? r.int(8, 16) : 0;
     for (let s = 0; s < 3; s++) {
       let sh = null;
       for (let g = 0; g < 200 && !sh; g++) {
-        const c = []; for (let i = 0; i < n; i++) c.push(r.int(1, 12));
+        const c = []; for (let i = 0; i < n; i++) c.push(r.int(1, R.hard ? 9 : 12));
         if (rk === 'sum') c[r.int(0, n - 1)] = 0, c[c.indexOf(0)] = K - c.reduce((a, b) => a + b, 0);
         if (rk === 'top') c[0] = c.slice(1).reduce((a, b) => a + b, 0);
         if (rk === 'side') c[4] = c[1] + c[2] - c[3];
         if (rk === 'diag') c[3] = c[0] + c[2] - c[1];
         if (rk === 'opp') for (let i = 0; i < 3; i++) c[i + 3] = K - c[i];
         const cand = { c };
-        if (R.mid) cand.m = rk === 'msum' ? c.reduce((a, b) => a + b, 0) : rk === 'mpair' ? c[0] * c[2] + c[1] * c[3] : c.slice(0, n / 2).reduce((a, b) => a + b, 0) - c.slice(n / 2).reduce((a, b) => a + b, 0);
+        if (R.f) cand.m = R.f(c);
+        else if (R.mid) cand.m = rk === 'msum' ? c.reduce((a, b) => a + b, 0) : rk === 'mpair' ? c[0] * c[2] + c[1] * c[3] : c.slice(0, n / 2).reduce((a, b) => a + b, 0) - c.slice(n / 2).reduce((a, b) => a + b, 0);
         if (new Set(c).size < Math.min(4, n - 1) || c.some(x => x < 0 || x > 40) || (cand.m !== undefined && (cand.m < 0 || cand.m > 200))) continue;
         sh = cand;
       }
