@@ -777,6 +777,7 @@ function verifyNet(q) {
 /* =============== 12. CÂN THĂNG BẰNG =============== */
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
 function genBalance(r, t) {
+  if (t >= 5) return genBalanceHard(r, t);
   for (let tries = 0; tries < 300; tries++) {
     const n = t <= 3 ? 3 : 4;
     const syms = r.shuffle([0, 1, 2, 3, 4, 5]).slice(0, n);
@@ -807,13 +808,59 @@ function genBalance(r, t) {
   }
   return null;
 }
+/* Bậc cao: nhiều cân hơn, mỗi cân có thể chứa hai loại hình, câu hỏi phải thế dây chuyền qua nhiều cân. */
+function genBalanceHard(r, t) {
+  const n = t <= 6 ? 4 : 5;
+  for (let tries = 0; tries < 400; tries++) {
+    const syms = r.shuffle([0, 1, 2, 3, 4, 5]).slice(0, n);
+    const w = []; for (let i = 0; i < n; i++) w.push(r.int(1, 9));
+    if (new Set(w).size < n) continue;
+    const side = (kinds, tot) => { // tìm số lượng cho các loại để tổng = tot, ≤ 8 hình
+      if (kinds.length === 1) { const c = tot / w[kinds[0]]; return Number.isInteger(c) && c >= 1 && c <= 6 ? [[kinds[0], c]] : null; }
+      const opt = [];
+      for (let c1 = 1; c1 <= 4; c1++) for (let c2 = 1; c2 <= 4; c2++) if (c1 * w[kinds[0]] + c2 * w[kinds[1]] === tot) opt.push([[kinds[0], c1], [kinds[1], c2]]);
+      return opt.length ? r.pick(opt) : null;
+    };
+    const eqs = [];
+    for (let e = 0; e < 60 && eqs.length < n - 1; e++) {
+      const ks = r.shuffle([...Array(n).keys()]);
+      const nl = r() < .6 ? 2 : 1, nr = t >= 7 && r() < .35 ? 2 : 1;
+      const Lk = ks.slice(0, nl), Rk = ks.slice(nl, nl + nr);
+      const Lc = Lk.map(() => r.int(1, nl === 1 ? 4 : 3));
+      const tot = Lk.reduce((sum, k, i) => sum + Lc[i] * w[k], 0);
+      const Rs = side(Rk, tot); if (!Rs) continue;
+      const L = Array(n).fill(0), R = Array(n).fill(0);
+      Lk.forEach((k, i) => L[k] = Lc[i]); Rs.forEach(([k, c]) => R[k] = c);
+      if (L.reduce((x, y) => x + y, 0) > 8 || R.reduce((x, y) => x + y, 0) > 8) continue;
+      const key = L.join() + '|' + R.join(); if (eqs.some(q => q.L.join() + '|' + q.R.join() === key)) continue;
+      eqs.push({ L, R });
+    }
+    if (eqs.length !== n - 1) continue;
+    const b = n - 1, a = r.int(0, n - 2);
+    let a2 = -1, k2 = 0; if (t >= 7 && r() < .5) { a2 = r.pick([...Array(n - 1).keys()].filter(i => i !== a)); k2 = r.int(1, 2); }
+    const k = r.int(1, 3), tot = k * w[a] + k2 * (a2 >= 0 ? w[a2] : 0);
+    if (tot % w[b]) continue;
+    const ans = tot / w[b]; if (ans > 24 || ans < 1) continue;
+    // phải thế dây chuyền: không cân nào chỉ chứa các hình của câu hỏi
+    const asked = new Set([a, b, a2]);
+    if (eqs.some(e => e.L.every((c, i) => !c || asked.has(i)) && e.R.every((c, i) => !c || asked.has(i)))) continue;
+    const pool = [...new Set([ans + 1, ans - 1, ans + 2, ans - 2, ans * 2, ans + k].filter(x => x > 0 && x !== ans))];
+    r.shuffle(pool); if (pool.length < 3) continue;
+    const opts = r.shuffle([ans].concat(pool.slice(0, 3)));
+    const stem = { syms, eqs, k, a, b }; if (a2 >= 0) { stem.a2 = a2; stem.k2 = k2; }
+    const q = { kind: 'balance', tier: t, ask: 'Các cân đều thăng bằng. Cần bao nhiêu hình bên phải để cân cuối thăng bằng?', stem, opts, ans: opts.indexOf(ans) };
+    if (verify(q)) return q;
+  }
+  return null;
+}
 function verifyBalance(q) {
   const E = q.stem.eqs, n = q.stem.syms.length;
+  if (q.stem.b !== n - 1) return false;
   // ẩn w0..w(n-2), cố định w(n-1) = 1
   const A = E.map(e => e.L.slice(0, n - 1).map((c, i) => c - e.R[i])), b = E.map(e => e.R[n - 1] - e.L[n - 1]);
   if (A.length !== n - 1) return false;
   const s = solveLin(A, b); if (!s || s.some(x => !(x > 0))) return false;
-  const v = q.stem.k * s[q.stem.a]; if (Math.abs(v - Math.round(v)) > 1e-6) return false;
+  const v = q.stem.k * s[q.stem.a] + (q.stem.k2 ? q.stem.k2 * s[q.stem.a2] : 0); if (Math.abs(v - Math.round(v)) > 1e-6) return false;
   const good = q.opts.map((x, i) => x === Math.round(v) ? i : -1).filter(i => i >= 0);
   return good.length === 1 && good[0] === q.ans && new Set(q.opts).size === q.opts.length;
 }
@@ -822,30 +869,50 @@ function verifyBalance(q) {
 const WORDS = ['MEO', 'CHO', 'VIT', 'BAN', 'NHA', 'SACH', 'BUT', 'HOA', 'CAY', 'TRANG', 'MAY', 'DEN', 'CUA', 'BIEN', 'SONG', 'NUI', 'MUA', 'GIO', 'LUA', 'TAO', 'CAM', 'DUA', 'GHE', 'BONG', 'TRUONG', 'LOP', 'THUYEN', 'RONG', 'KHE', 'NGUA', 'TRAU', 'CHIM', 'SAO', 'TRE', 'DIEU', 'BANH', 'XOAI', 'MUOI', 'DUONG', 'LANG'];
 const A26 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const enc = (w, f) => w.split('').map((ch, i) => A26[mod(A26.indexOf(ch) + f(i, w.length), 26)]).join('');
+const rev = w => w.split('').reverse().join('');
+const encN = (w, f) => w.split('').map((ch, i) => mod(A26.indexOf(ch) + f(i), 26) + 1).join('-'); // chữ → số (A = 1)
 const CODE_RULES = (() => {
   const R = [];
   for (let k = -5; k <= 5; k++) if (k) R.push({ id: 's' + k, f: w => enc(w, () => k) });
-  for (let k = -3; k <= 3; k++) R.push({ id: 'r' + k, f: w => enc(w.split('').reverse().join(''), () => k) });
+  for (let k = -3; k <= 3; k++) R.push({ id: 'r' + k, f: w => enc(rev(w), () => k) });
   for (let k = 1; k <= 3; k++) R.push({ id: 'a' + k, f: w => enc(w, i => i % 2 ? -k : k) });
   for (let k = 1; k <= 2; k++) R.push({ id: 'p' + k, f: w => enc(w, i => (i + 1) * k) });
   R.push({ id: 'm', f: w => w.split('').map(ch => A26[25 - A26.indexOf(ch)]).join('') }); // A↔Z
+  // bậc cao: dời không đều theo vị trí, đảo ngược rồi dời
+  R.push({ id: 'p0', f: w => enc(w, i => i) }); // dời 0, 1, 2, …
+  R.push({ id: 'pn', f: w => enc(w, i => -(i + 1)) }); // lùi 1, 2, 3, …
+  R.push({ id: 'q', f: w => enc(w, i => 2 * i + 1) }); // dời 1, 3, 5, …
+  for (let k = 1; k <= 2; k++) R.push({ id: 'rp' + k, f: w => enc(rev(w), i => (i + 1) * k) });
+  R.push({ id: 'rp0', f: w => enc(rev(w), i => i) });
+  R.push({ id: 'rpn', f: w => enc(rev(w), i => -(i + 1)) });
+  // bậc cao: chữ → số
+  for (let k = 0; k <= 2; k++) R.push({ id: 'n' + k, f: w => encN(w, () => k) }); // A = 1 (+k)
+  R.push({ id: 'nz', f: w => w.split('').map(ch => 26 - A26.indexOf(ch)).join('-') }); // Z = 1
+  R.push({ id: 'nr', f: w => encN(rev(w), () => 0) }); // đảo ngược rồi A = 1
+  R.push({ id: 'np', f: w => encN(w, i => i) }); // A = 1 rồi cộng thêm vị trí 0, 1, 2, …
   return R;
 })();
+const isNumCode = c => c.indexOf('-') >= 0;
 function genCode(r, t) {
-  const ids = t <= 3 ? CODE_RULES.filter(x => /^s[-]?[1-3]$/.test(x.id)) : t <= 5 ? CODE_RULES.filter(x => /^(s|r|a)/.test(x.id)) : CODE_RULES;
-  for (let tries = 0; tries < 200; tries++) {
-    const rule = r.pick(ids);
+  const ids = t <= 3 ? CODE_RULES.filter(x => /^s[-]?[1-3]$/.test(x.id)) : t <= 4 ? CODE_RULES.filter(x => /^(s|r|a)-?\d$/.test(x.id))
+    : t <= 5 ? CODE_RULES.filter(x => /^(r-?\d|a\d|p\d|p0|pn|q)$/.test(x.id)) : CODE_RULES.filter(x => /^(p\d|p0|pn|q|rp|m|n)/.test(x.id));
+  for (let tries = 0; tries < 300; tries++) {
+    const rule = r.pick(ids), num = rule.id[0] === 'n';
     const w1 = r.pick(WORDS); let w2 = r.pick(WORDS);
     if (w2 === w1 || w2.length > w1.length + 1) continue;
-    if (rule.id === 'r0' && w1 === w1.split('').reverse().join('')) continue;
+    if (num && (w1.length > 5 || w2.length > 5)) continue; // dãy số dài khó đọc
+    if (/^r/.test(rule.id) && w1 === rev(w1)) continue;
     const c1 = rule.f(w1), ans = rule.f(w2);
     const fit = CODE_RULES.filter(x => x.f(w1) === c1).map(x => x.f(w2));
     if (fit.some(x => x !== ans)) continue;
     const pool = new Set();
-    for (const x of CODE_RULES) { const v = x.f(w2); if (v !== ans) pool.add(v); }
-    const near = ans.split(''); const i = r.int(0, near.length - 1); near[i] = A26[mod(A26.indexOf(near[i]) + r.pick([1, -1]), 26)]; pool.add(near.join(''));
-    pool.delete(ans);
-    const pl = r.shuffle([...pool]).sort((a, b) => (b === near.join('') ? 1 : 0) - (a === near.join('') ? 1 : 0));
+    for (const x of CODE_RULES) { const v = x.f(w2); if (v !== ans && isNumCode(v) === num) pool.add(v); }
+    let near;
+    if (num) { const a = ans.split('-').map(Number); const i = r.int(0, a.length - 1); a[i] = mod(a[i] - 1 + r.pick([1, -1]), 26) + 1; near = a.join('-'); }
+    else { const a = ans.split(''); const i = r.int(0, a.length - 1); a[i] = A26[mod(A26.indexOf(a[i]) + r.pick([1, -1]), 26)]; near = a.join(''); }
+    pool.add(near); pool.delete(ans);
+    const pl = r.shuffle([...pool]).sort((a, b) => (b === near ? 1 : 0) - (a === near ? 1 : 0));
+    if (pl.length < 3) continue;
     const opts = r.shuffle([ans].concat(pl.slice(0, 3)));
     const q = { kind: 'code', tier: t, rule: rule.id, ask: 'Nếu ' + w1 + ' được viết thành ' + c1 + ' thì ' + w2 + ' được viết thành gì?', stem: { w1, c1, w2 }, opts, ans: opts.indexOf(ans) };
     if (verify(q)) return q;
@@ -863,30 +930,75 @@ function verifyCode(q) {
 const NAMES = ['An', 'Bình', 'Chi', 'Dũng', 'Hoa', 'Khang', 'Lan', 'Minh', 'Nga', 'Phúc'];
 const TRAITS = [['cao hơn', 'thấp hơn', 'Ai cao nhất?', 'Ai thấp nhất?', 'Ai cao thứ hai?'], ['chạy nhanh hơn', 'chạy chậm hơn', 'Ai chạy nhanh nhất?', 'Ai chạy chậm nhất?', 'Ai chạy nhanh thứ hai?'], ['nặng hơn', 'nhẹ hơn', 'Ai nặng nhất?', 'Ai nhẹ nhất?', 'Ai nặng thứ hai?'], ['nhiều tuổi hơn', 'ít tuổi hơn', 'Ai nhiều tuổi nhất?', 'Ai ít tuổi nhất?', 'Ai nhiều tuổi thứ hai?']];
 function perms(n) { const out = []; const a = [...Array(n).keys()]; const go = k => { if (k === n) { out.push(a.slice()); return; } for (let i = k; i < n; i++) { [a[k], a[i]] = [a[i], a[k]]; go(k + 1); [a[k], a[i]] = [a[i], a[k]]; } }; go(0); return out; }
-const PERMS = [null, null, null, perms(3), perms(4), perms(5)];
-function logicAnswers(n, clues, qt) { // clues: [x, y] nghĩa là x hơn y; trả về tập đáp án có thể
+const PERMS = [null, null, null, perms(3), perms(4), perms(5), perms(6)];
+/* Manh mối: [x, y] (x hơn y) hoặc { t, … } cho bậc cao:
+   adj: x hơn y và không ai ở giữa; btw: x ở giữa y (hơn x) và z (kém x); top/bot: x không phải người nhất/bét;
+   cnt: x hơn đúng c người. rk[người] = hạng, 0 = hơn nhất. */
+function clueOk(c, rk, n) {
+  if (Array.isArray(c)) return rk[c[0]] < rk[c[1]];
+  switch (c.t) {
+    case 'adj': return rk[c.x] + 1 === rk[c.y];
+    case 'btw': return rk[c.y] < rk[c.x] && rk[c.x] < rk[c.z];
+    case 'top': return rk[c.x] !== 0;
+    case 'bot': return rk[c.x] !== n - 1;
+    case 'cnt': return n - 1 - rk[c.x] === c.c;
+  }
+  return false;
+}
+function logicAnswers(n, clues, qt) { // trả về tập đáp án có thể (vét cạn mọi thứ tự)
   const res = new Set();
   for (const p of PERMS[n]) { // p[rank] = người, rank 0 = hơn nhất
     const rk = []; p.forEach((who, i) => rk[who] = i);
-    if (clues.every(([x, y]) => rk[x] < rk[y])) res.add(qt === 0 ? p[0] : qt === 1 ? p[n - 1] : p[1]);
+    if (clues.every(c => clueOk(c, rk, n))) res.add(qt === 0 ? p[0] : qt === 1 ? p[n - 1] : p[1]);
   }
   return res;
 }
+function logicLine(c, who, tr, r) {
+  const best = tr[2].slice(3, -1), worst = tr[3].slice(3, -1);
+  if (Array.isArray(c)) { const [x, y] = c; return r() < .5 ? who[x] + ' ' + tr[0] + ' ' + who[y] + '.' : who[y] + ' ' + tr[1] + ' ' + who[x] + '.'; }
+  switch (c.t) {
+    case 'adj': return r() < .5 ? who[c.x] + ' ' + tr[0] + ' ' + who[c.y] + ' và không ai đứng giữa hai bạn.' : 'Không ai đứng giữa ' + who[c.x] + ' và ' + who[c.y] + '; ' + who[c.y] + ' ' + tr[1] + ' ' + who[c.x] + '.';
+    case 'btw': return r() < .5 ? who[c.x] + ' ' + tr[1] + ' ' + who[c.y] + ' nhưng ' + tr[0] + ' ' + who[c.z] + '.' : who[c.x] + ' ' + tr[0] + ' ' + who[c.z] + ' nhưng ' + tr[1] + ' ' + who[c.y] + '.';
+    case 'top': return who[c.x] + ' không phải người ' + best + '.';
+    case 'bot': return who[c.x] + ' không phải người ' + worst + '.';
+    case 'cnt': return who[c.x] + ' ' + tr[0] + ' đúng ' + c.c + ' bạn.';
+  }
+}
 function genLogic(r, t) {
   for (let tries = 0; tries < 200; tries++) {
-    const n = t <= 3 ? 3 : t <= 5 ? 4 : 5;
+    const n = t <= 3 ? 3 : t <= 5 ? 4 : t <= 7 ? 5 : 6;
+    const hard = t >= 5;
     const who = r.shuffle(NAMES.slice()).slice(0, n);
     const order = r.shuffle([...Array(n).keys()]); // order[0] hơn nhất
+    const rk = []; order.forEach((p, i) => rk[p] = i);
     const qt = t <= 3 ? r.int(0, 1) : r.int(0, 2);
     const all = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) all.push([order[i], order[j]]);
-    r.shuffle(all);
+    let pool = r.shuffle(all);
+    if (hard) { // manh mối gián tiếp, ưu tiên xếp trước
+      const ind = [];
+      for (let i = 0; i + 1 < n; i++) ind.push({ t: 'adj', x: order[i], y: order[i + 1] });
+      for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) for (let m = i + 1; m < j; m++) ind.push({ t: 'btw', x: order[m], y: order[i], z: order[j] });
+      for (let i = 1; i < n; i++) ind.push({ t: 'top', x: order[i] });
+      for (let i = 0; i + 1 < n; i++) ind.push({ t: 'bot', x: order[i] });
+      for (let i = 1; i + 2 < n; i++) ind.push({ t: 'cnt', x: order[i], c: n - 1 - i });
+      r.shuffle(ind);
+      pool = ind.slice(0, 4 + n).concat(pool.slice(0, 3), ind.slice(4 + n));
+    }
     let clues = [];
-    for (const c of all) { clues.push(c); if (logicAnswers(n, clues, qt).size === 1) break; }
+    for (const c of pool) { clues.push(c); if (logicAnswers(n, clues, qt).size === 1) break; }
+    if (logicAnswers(n, clues, qt).size !== 1) continue;
     // bỏ manh mối thừa để đề gọn và khó hơn
     for (let i = clues.length - 1; i >= 0; i--) { const tryC = clues.filter((_, k) => k !== i); if (logicAnswers(n, tryC, qt).size === 1) clues = tryC; }
-    if (clues.length < n - 1) continue;
+    if (!hard && clues.length < n - 1) continue;
+    if (hard) {
+      const indN = clues.filter(c => !Array.isArray(c)).length;
+      if (indN < 2 || clues.length < (n <= 5 ? n - 1 : n - 2) || clues.length > n + 1) continue;
+      // câu hỏi không được đọc thẳng từ một manh mối
+      if (clues.some(c => c.t === 'cnt' && ((qt === 0 && c.c === n - 1) || (qt === 1 && c.c === 0) || (qt === 2 && c.c === n - 2)))) continue;
+    }
+    if (hard) r.shuffle(clues);
     const tr = r.pick(TRAITS);
-    const lines = clues.map(([x, y]) => r() < .5 ? who[x] + ' ' + tr[0] + ' ' + who[y] + '.' : who[y] + ' ' + tr[1] + ' ' + who[x] + '.');
+    const lines = clues.map(c => logicLine(c, who, tr, r));
     const ansIdx = [...logicAnswers(n, clues, qt)][0];
     const opts = r.shuffle(who.slice()).slice(0, Math.min(n, 5));
     if (!opts.includes(who[ansIdx])) continue;

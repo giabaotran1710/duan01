@@ -78,6 +78,8 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
 .codeBox div{display:flex;align-items:center;gap:16px}
 .codeBox b{font-weight:400;letter-spacing:.14em;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:6px 12px;min-width:3.5em;text-align:center}
 .codeBox b.q{color:var(--bad);background:#fff8d6;border-style:dashed}
+.codeBox.num b{letter-spacing:.02em}
+.codeBox.num div:first-child b:last-child{font-size:.72em;min-width:0}
 .codeBox i{font-style:normal;color:var(--ink2)}
 .clues{margin:0;padding:0 0 0 1.4em;font:400 clamp(21px,3.2vw,27px)/1.6 var(--hand);color:var(--ink)}
 .opt .pv .tx{font-size:22px;letter-spacing:.06em}
@@ -411,14 +413,14 @@ function scaleG(L, Rr, x0, y0) {
 function drawBalance(stem) {
   const list = c => { const o = []; c.forEach((n, i) => { for (let k = 0; k < n; k++) o.push(stem.syms[i]); }); return o; };
   const sc = stem.eqs.map(e => [list(e.L), list(e.R)]);
-  sc.push([Array(stem.k).fill(stem.syms[stem.a]), [-1, stem.syms[stem.b]]]);
+  sc.push([Array(stem.k).fill(stem.syms[stem.a]).concat(Array(stem.k2 || 0).fill(stem.syms[stem.a2])), [-1, stem.syms[stem.b]]]);
   let s = ''; const perRow = innerWidth < innerHeight && innerWidth < 600 ? 1 : 2;
   sc.forEach(([L, R], i) => { const last = i === sc.length - 1; s += (last ? '<rect x="' + ((i % perRow) * 230 - 6) + '" y="' + (Math.floor(i / perRow) * 92 - 18) + '" width="222" height="96" rx="10" fill="#fff8d6" stroke="' + RED + '" stroke-dasharray="6 4" stroke-width="1.5"/>' : '') + scaleG(L, R, (i % perRow) * 230, Math.floor(i / perRow) * 92); });
   const rows = Math.ceil(sc.length / perRow);
   return wrap('-10 -22 ' + (Math.min(sc.length, perRow) * 230 + 6) + ' ' + (rows * 92 + 10), s);
 }
 function drawCode(stem) {
-  return '<div class="codeBox"><div><b>' + stem.w1 + '</b><i>→</i><b>' + stem.c1 + '</b></div><div><b>' + stem.w2 + '</b><i>→</i><b class="q">?</b></div></div>';
+  return '<div class="codeBox' + (/-/.test(stem.c1) ? ' num' : '') + '"><div><b>' + stem.w1 + '</b><i>→</i><b>' + stem.c1 + '</b></div><div><b>' + stem.w2 + '</b><i>→</i><b class="q">?</b></div></div>';
 }
 function drawLogic(stem) { return '<ol class="clues">' + stem.lines.map(l => '<li>' + l + '</li>').join('') + '</ol>'; }
 /* ---- kiểu đề theo ảnh mẫu ---- */
