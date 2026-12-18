@@ -957,6 +957,7 @@ function beep(freq, duration, type = "square", volume = 0.08) {
       let levelWorker = null;
 const levelQueue = new Map();        // cache màn đã tạo
 const waitingResolvers = new Map();  // levelIndex -> [resolve, resolve...]
+const pendingGen = new Set();        // màn đã gửi cho worker tạo, chưa có kết quả (không gửi trùng)
 // 3 màn đầu sinh sẵn bằng level-worker.js (cùng bộ sinh, số bước 3 sao là tối ưu): lần đầu vào chơi được ngay,
 // không phải chờ ~6 giây sinh màn. Màn từ 4 trở đi vẫn sinh trong worker (được tải trước khi đang chơi màn trước).
 const PREMADE_LEVELS = [{"name": "Cấp 1", "map": ["########", "##   @ #", "# $    #", "#$ #####", "#  $ ###", "#...  ##", "###   ##", "########"], "difficulty": "KHÓ • 97 bước", "par": 97, "parOpt": true, "stageDifficulty": "normal", "parTried2": true}, {"name": "Cấp 2", "map": ["########", "# .@####", "#  .   #", "## # $ #", "## $$ ##", "####. ##", "####  ##", "########"], "difficulty": "KHÓ • 86 bước", "par": 86, "parOpt": true, "stageDifficulty": "normal", "parTried2": true}, {"name": "Cấp 3", "map": ["########", "####  ##", "#  #@  #", "# .##  #", "#$ $.  #", "#   $  #", "#. #####", "########"], "difficulty": "KHÓ • 83 bước", "par": 83, "parOpt": true, "stageDifficulty": "normal", "parTried2": true}];
@@ -977,6 +978,7 @@ function initLevelWorker() {
 
         const { levelIndex, level } = data;
 
+        pendingGen.delete(levelIndex);
         levelQueue.set(levelIndex, level);
 
         const resolvers = waitingResolvers.get(levelIndex);
@@ -988,6 +990,7 @@ function initLevelWorker() {
 
     levelWorker.onerror = (e) => {
         console.error("Worker error:", e);
+        pendingGen.clear();
         hideLoading();
     };
 }
@@ -1009,6 +1012,8 @@ function initLevelWorker() {
         }
 
         waitingResolvers.set(levelIndex, [resolve]);
+        if (pendingGen.has(levelIndex)) return;   // đang tạo sẵn rồi, chỉ chờ kết quả
+        pendingGen.add(levelIndex);
 
         levelWorker.postMessage({
             type: "generate",
@@ -1624,7 +1629,8 @@ async function loadLevelInner(levelIndex, forceNew, seq) {
 
   for (let i = 0; i < count; i++) {
     const idx = startIndex + i;
-    if (levelQueue.has(idx) || waitingResolvers.has(idx)) continue;
+    if (levelQueue.has(idx) || waitingResolvers.has(idx) || pendingGen.has(idx) || unlockedLevels[idx]) continue;
+    pendingGen.add(idx);
 
     levelWorker.postMessage({
       type: "generate",
