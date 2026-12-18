@@ -252,8 +252,16 @@ function shapeEl(sh, r, fill) {
 const LAY = [[[0, 0]], [[-.5, 0], [.5, 0]], [[0, -.48], [-.52, .4], [.52, .4]], [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]], [[-.55, -.55], [.55, -.55], [0, 0], [-.55, .55], [.55, .55]]];
 function cellG(c, S) { // vẽ một ô ma trận trong hộp S×S tâm (0,0)
   const n = c.count + 1, sc = [.2, .27, .34][c.size] * (n === 1 ? 1.25 : n === 2 ? .82 : n <= 4 ? .66 : .55), spread = n === 1 ? 0 : S * .44;
-  let g = '';
+  let g = c.lines ? linesG(c.lines, S) : '';
   for (const [x, y] of LAY[c.count]) g += '<g transform="translate(' + (x * spread).toFixed(1) + ',' + (y * spread).toFixed(1) + ') rotate(' + (c.rot * 90) + ')">' + shapeEl(c.shape, S * sc, c.fill) + '</g>';
+  return g;
+}
+function linesG(m, S) { // 8 nét quanh hình giữa: 4 cạnh (trên, phải, dưới, trái) rồi 4 góc chéo; bit i bật thì vẽ nét i
+  const a = S * .38, b = S * .2, p = S * .27, q = S * .42, d = [];
+  d.push([-b, -a, b, -a], [a, -b, a, b], [-b, a, b, a], [-a, -b, -a, b]);
+  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) d.push([sx * p, sy * p, sx * q, sy * q]);
+  let g = '';
+  d.forEach(([x1, y1, x2, y2], i) => { if (m >> i & 1) g += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + INK + '" stroke-width="' + (S * .045).toFixed(1) + '" stroke-linecap="round"/>'; });
   return g;
 }
 function wrap(vb, inner, w) { return '<svg viewBox="' + vb + '" ' + (w ? 'width="' + w + '"' : '') + ' xmlns="http://www.w3.org/2000/svg">' + PAT + inner + '</svg>'; }
