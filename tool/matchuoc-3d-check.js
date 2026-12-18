@@ -43,6 +43,8 @@ function serve() {
   for (const sz of SIZES) for (const mode of ['3d', '2d']) {
     const ctx = await browser.newContext({ viewport: { width: sz.w, height: sz.h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     await ctx.addInitScript(() => { try { localStorage.setItem('matchuoc_v1', JSON.stringify({ lv: { thuong: 1, kho: 1, ratkho: 1 }, stars: { thuong: {}, kho: {}, ratkho: {} }, best: { thuong: {}, kho: {}, ratkho: {} }, run: {}, help: 1, ver: 3, snd: 0, mus: 0, last: 'thuong' })); } catch (e) {} });
+    // hộp hỏi tên người chơi dùng chung (shared/js/scores.js) hiện ngay lần đầu mở và che bàn chơi: đặt sẵn tên để nó không hiện
+    await ctx.addInitScript(() => { try { localStorage.setItem('player_name', 'kiemtra01'); localStorage.setItem('lb_name_asked', '1'); } catch (e) {} });
     const page = await ctx.newPage();
     const errs = new Set();
     page.on('pageerror', (e) => errs.add(String(e.message).slice(0, 200)));
