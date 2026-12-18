@@ -8,7 +8,7 @@
 <title>Ghép từ</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<script src="question.js"></script>
+<script src="question.js?v=20261219a"></script>
 
 <style>
 :root {
@@ -335,7 +335,7 @@ body.hardMode #letters span.tremble { animation: nudge .4s; }
 .rule-title { font-weight: 800; margin-bottom: 4px; }
 .rule-title.easy { color: var(--easy); } .rule-title.hard { color: var(--hard); } .rule-title.super { color: var(--super); }
 .rule-block p { font-size: 13px; line-height: 1.5; color: var(--text-muted); }
-.rule-note { margin: 12px 0; padding: 10px 12px; border-radius: 12px; background: rgba(255,184,77,.1); color: #ffcf85; font-size: 13px; }
+.rule-note { margin: 12px 0; padding: 10px 12px; border-radius: 12px; background: rgba(255,184,77,.18); color: #7a4300; font-size: 13px; }
 #closeInfo { width: 100%; padding: 12px; border: 0; border-radius: 12px; background: var(--accent); color: #071019; font: 800 15px var(--font-display); cursor: pointer; }
 
 footer { position: fixed; bottom: 5px; left: 10px; font-size: 10px; color: #aaa; opacity: 0.7; font-family: monospace; }
@@ -431,6 +431,8 @@ footer{color:#3b2410;opacity:.55}
 
 #admin,#infoBtn{top:26px}#admin{right:72px}#infoBtn{right:26px}
 @media (max-width:380px){.logo-text{font-size:34px}.slate .stat-value{font-size:26px}}
+/* Điện thoại dọc thấp (360x640): thu gọn để từ dài ở Siêu khó vẫn vừa một màn, không đẩy nút xuống chân trang */
+@media (orientation:portrait) and (max-height:700px){.hint{margin:4px 2px 6px 26px;font-size:16px}#answer{min-height:64px;padding:8px 6px 12px;margin-bottom:8px}#letters{gap:6px;margin-bottom:10px}#letters span{width:42px;height:42px;font-size:21px}.slot{width:32px;height:36px;font-size:19px}#answer{gap:5px 14px}.slate{padding:10px 14px}}
 
 /* Điện thoại xoay ngang: bảng đen và thẻ chế độ bên trái, trang vở chơi bên phải cao hết màn */
 @media (orientation:landscape) and (max-height:600px){
@@ -538,14 +540,15 @@ footer{color:#3b2410;opacity:.55}
 
   const $ = id => document.getElementById(id);
 
+  try { if (!/[?&]admin=1/.test(location.search) && localStorage.getItem("wordgame_admin") !== "1") document.getElementById("admin").style.display = "none"; } catch (e) {}
   document.getElementById("admin").onclick = () => { window.location.href = "checkduplicate.html"; };
 
   // ─── CẤU HÌNH CHẾ ĐỘ ───
   // Thời gian = nền + mỗi chữ cái; chế độ càng khó thì nền càng thấp, riêng siêu khó được cộng thêm vì phải tìm chữ ẩn.
   const MODES = {
     easy:  { label: "Dễ",       cls: "easyMode",  base: 12, per: 2.0, min: 18, max: 34, minLen: 0, cheat: 0,   hint: "Sắp xếp các chữ cái thành từ có nghĩa" },
-    hard:  { label: "Khó",      cls: "hardMode",  base: 10, per: 1.6, min: 18, max: 30, minLen: 6, cheat: 2,   hint: "Sắp xếp các chữ cái thành từ có nghĩa" },
-    super: { label: "Siêu khó", cls: "superMode", base: 14, per: 2.2, min: 24, max: 40, minLen: 6, cheat: 2.5, hint: "Sắp xếp các chữ cái thành từ có nghĩa" }
+    hard:  { label: "Khó",      cls: "hardMode",  base: 10, per: 1.6, min: 18, max: 30, minLen: 6, cheat: 0.5, hint: "Sắp xếp các chữ cái thành từ có nghĩa" },
+    super: { label: "Siêu khó", cls: "superMode", base: 14, per: 2.2, min: 24, max: 40, minLen: 6, cheat: 0.6, hint: "Sắp xếp các chữ cái thành từ có nghĩa" }
   };
   const ORDER = ["easy", "hard", "super"];
   const timeFor = (mode, len) => {
@@ -771,10 +774,13 @@ footer{color:#3b2410;opacity:.55}
 
   // ─── KẾT QUẢ ───
   function check() {
-    const got = picked.map(t => t.ch).join("");
-    finish(norm(got) === norm(target.join("")), null);
+    const got = norm(picked.map(t => t.ch).join(""));
+    // Chấp nhận cả từ khác trong danh sách ghép đúng bằng các chữ này (vd "thịt luộc" / "luộc thịt")
+    if (!wordKeys) wordKeys = new Set(words.map(w => norm(w.replaceAll(" ", ""))));
+    finish(got === norm(target.join("")) || wordKeys.has(got), null);
   }
 
+  let wordKeys = null;
   function checkCheat() {
     const m = MODES[mode];
     if (!m.cheat || target.length < 6) return false;
@@ -811,8 +817,10 @@ footer{color:#3b2410;opacity:.55}
       if (window.SFX) SFX.play("bad");
       $("result").textContent = msg || " Không chính xác!";
     }
-    setTimeout(newQuestion, 1800);
+    clearTimeout(nextQTimer);
+    nextQTimer = setTimeout(newQuestion, 1800);
   }
+  let nextQTimer = 0;
 
   function floatScore() {
     const a = $("answer").getBoundingClientRect();
@@ -841,6 +849,7 @@ footer{color:#3b2410;opacity:.55}
     score = 0; usedWords = [];
     $("score").textContent = 0;
     mode = m;
+    clearTimeout(nextQTimer); // đang chờ sang câu sau: huỷ để không đổi câu hai lần
     updateUI();
     newQuestion();
   }
@@ -851,13 +860,20 @@ footer{color:#3b2410;opacity:.55}
   $("closeInfo").onclick = () => { info.style.display = "none"; };
   info.onclick = e => { if (e.target === info) info.style.display = "none"; };
 
+  // Bấm nút bằng chuột/chạm thì bỏ focus khỏi nút, để gõ dấu cách khi xếp chữ không bấm lại nút Xoá chữ / Làm lại
+  document.addEventListener("click", e => { const bt = e.target.closest && e.target.closest("button"); if (bt && e.detail) bt.blur(); });
   // Bàn phím: gõ chữ để chọn, Backspace để xoá
   document.addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (info.style.display === "flex") return;
+    if (e.key === " " || e.key === "Enter") return;
     if (e.key === "Backspace") { unpick(false); return; }
     if (e.key.length !== 1 || locked) return;
     const k = norm(e.key);
-    const t = tiles.find(x => !x.used && !x.hidden && norm(x.ch) === k);
+    const base = c => norm(c).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+    const free = tiles.filter(x => !x.used && !x.hidden);
+    // Gõ đúng chữ có dấu thì lấy đúng chữ đó; gõ không dấu (vd "e" cho "ể") thì lấy chữ cùng gốc
+    const t = free.find(x => norm(x.ch) === k) || free.find(x => base(x.ch) === base(k));
     if (t) pick(t);
   });
 

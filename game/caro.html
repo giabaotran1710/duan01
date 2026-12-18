@@ -384,7 +384,7 @@ footer{color:#5d6576}
 /* bàn cờ: mặt kính tối, vạch đậm mỗi 5 ô để dễ đếm 5 quân */
 #board-view{background:var(--board);border:1px solid var(--line-strong);border-radius:18px;box-shadow:0 22px 44px rgba(0,0,0,.5),0 0 0 4px rgba(255,255,255,.025),inset 0 1px 0 rgba(255,255,255,.05)}
 #board{background:var(--board)}
-.cell{border:0;border-right:1px solid rgba(255,255,255,.055);border-bottom:1px solid rgba(255,255,255,.055);color:transparent;text-shadow:none;font-size:clamp(14px,5vw,22px)}
+.cell{border:0;border-right:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14);color:transparent;text-shadow:none;font-size:clamp(14px,5vw,22px)}
 .cell:nth-child(5n){border-right-color:rgba(255,255,255,.15)}
 .cell:nth-child(150n+121),.cell:nth-child(150n+122),.cell:nth-child(150n+123),.cell:nth-child(150n+124),.cell:nth-child(150n+125),.cell:nth-child(150n+126),.cell:nth-child(150n+127),.cell:nth-child(150n+128),.cell:nth-child(150n+129),.cell:nth-child(150n+130),.cell:nth-child(150n+131),.cell:nth-child(150n+132),.cell:nth-child(150n+133),.cell:nth-child(150n+134),.cell:nth-child(150n+135),.cell:nth-child(150n+136),.cell:nth-child(150n+137),.cell:nth-child(150n+138),.cell:nth-child(150n+139),.cell:nth-child(150n+140),.cell:nth-child(150n+141),.cell:nth-child(150n+142),.cell:nth-child(150n+143),.cell:nth-child(150n+144),.cell:nth-child(150n+145),.cell:nth-child(150n+146),.cell:nth-child(150n+147),.cell:nth-child(150n+148),.cell:nth-child(150n+149),.cell:nth-child(150n+150){border-bottom-color:rgba(255,255,255,.15)}
 .X,.O{color:transparent;text-shadow:none}
@@ -2294,10 +2294,19 @@ function finishAiMove(r, c) {
   updateUndoButton();
 
   const total = getOccupiedCount();
-  if ([100, 150, 175].includes(total) && !drawMilestones.has(total)) {
-    drawMilestones.add(total);
-    offerDraw();
-  }
+  if (total >= SIZE * SIZE) { declareDraw(); return; }   // kín bàn: hoà
+  const due = [100, 150, 175].filter(m => total >= m && !drawMilestones.has(m));
+  if (due.length) { due.forEach(m => drawMilestones.add(m)); offerDraw(); }   // mỗi mốc hỏi hoà một lần, kể cả khi số quân lẻ
+}
+
+// Ván với máy đang dở (đã đi từ 3 nước) mà bỏ ngang thì tính thua.
+function countAbandonAsLoss() {
+  try {
+    if (pvpMode || gameOver || (window.onlineActive && window.onlineActive())) return;
+    if (overlay.style.display !== "none") return;
+    if (moveHistory.filter(m => m[2] === human).length < 3) return;
+    const t = loadTally(); t.l++; t.s = 0; saveTally(t);
+  } catch (e) {}
 }
 
 // ==================== GIAO DIỆN ====================
@@ -2403,6 +2412,7 @@ function playerMove(r, c) {
     try { endGame("win"); } catch (e) {}
     return;
   }
+  if (getOccupiedCount() >= SIZE * SIZE) { declareDraw(); return; }
   setStatus("ai-thinking");
   boardDiv.classList.add("disabled");
   setTimeout(aiMove, 50);
@@ -2415,7 +2425,9 @@ function offerDraw() {
   boardDiv.classList.add("disabled");
 }
 
-btnDrawAccept.addEventListener("click", () => {
+btnDrawAccept.addEventListener("click", declareDraw);
+function declareDraw() {
+  if (gameOver) return;
   drawPopup.style.display = "none";
   boardDiv.classList.remove("disabled");
   gameOver = true;
@@ -2426,7 +2438,7 @@ btnDrawAccept.addEventListener("click", () => {
   updateUndoButton();
   try { endGame("draw"); } catch (e) {}
   try { drawLayer(); renderCoach(); sayEnd(); } catch (e) {}
-});
+}
 
 btnDrawReject.addEventListener("click", () => {
   drawPopup.style.display = "none";
@@ -3525,6 +3537,7 @@ function resetToModeSelectUI() {
 }
 
 function goToModeSelect() {
+  countAbandonAsLoss();
   if (window.onlineLeave) window.onlineLeave();   // đang ở phòng trực tuyến thì rời phòng
   // Vô hiệu hóa mọi kết quả AI đang chạy; kết quả cũ sẽ bị bỏ qua.
   aiRequestId++;
@@ -3745,6 +3758,7 @@ function rollMiniDice(tok) {
 async function replayVsAI() {
   try { hideGrade(); } catch (e) {}
   if (replaying) return;
+  countAbandonAsLoss();
   replaying = true;
   const tok = ++replayToken;
   aiRequestId++; if (aiWorker) aiWorker.postMessage({ type: "cancel", requestId: aiRequestId });   // huỷ nước AI đang tính dở

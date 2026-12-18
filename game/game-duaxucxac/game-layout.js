@@ -81,6 +81,8 @@ function syncTokensToBoard(){
 
       t.x=p.x;
       t.y=p.y;
+    }else{
+      t.stale=true;
     }
   }
 }

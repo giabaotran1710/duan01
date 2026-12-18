@@ -1165,8 +1165,11 @@
         return new Promise(resolve => {
           if (!aiWorker) { resolve(chooseAIAction()); return; }
           const id = ++aiReqId, w = aiWorker;
-          const onMsg = e => { if (e.data && e.data.id === id) { w.removeEventListener('message', onMsg); resolve(e.data.action); } };
+          const done = a => { w.removeEventListener('message', onMsg); w.removeEventListener('error', onErr); resolve(a); };
+          const onMsg = e => { if (e.data && e.data.id === id) done(e.data.action); };
+          const onErr = () => { let a = null; try { a = chooseAIAction(); } catch (x) {} done(a); };   // worker hỏng: tính trên luồng chính, AI không bị treo
           w.addEventListener('message', onMsg);
+          w.addEventListener('error', onErr);
           w.postMessage({ id, snap: aiSnapshot() });
         });
       }
@@ -1413,7 +1416,10 @@
       });
 
       resetBtn.addEventListener('click', () => {
-        if (modeLocked) {
+        if (modeLocked && state.gameOver) {
+          modeLocked = false;   // hết ván: cho chọn lại chế độ (máy / hai người)
+          resetGame(false);
+        } else if (modeLocked) {
           resetGame(true);
         } else {
           resetGame(false);

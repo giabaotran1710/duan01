@@ -2,6 +2,8 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" href="../../shared/css/rotate-lock.css?v=20261128b">
+<script src="../../shared/js/rotate-lock.js?v=20261128b"></script>
 <script src="../../shared/js/maintenance.js?v=20261214m" data-game="duaxucxac"></script>
 <script src="../../shared/js/sfx.js?v=20261125a" data-bank="duaxucxac"></script>
 <script src="../../shared/js/bgm.js?v=20261114" data-src="../../audio/duaxucxacbaibien.mp3" data-volume="0.35"></script>
@@ -135,8 +137,8 @@
 </div>
 
 <script src="item.js?v=20261010"></script>
-<script src="game-const.js?v=20261010"></script>
-<script src="game-layout.js?v=20261101"></script>
+<script src="game-const.js?v=20261219a"></script>
+<script src="game-layout.js?v=20261219a"></script>
 <script src="game-draw.js?v=20261101"></script>
 <script src="game-cards.js?v=20261122a"></script>
 
@@ -732,6 +734,9 @@ async function applyItemEffect(who,item){
         "Đổi chỗ!",
         `${tokens[who].name} và ${tokens[opponentKey].name} đã đổi vị trí.`
       );
+
+      /* Người dùng thẻ đổi chỗ vào ô có bẫy cũng bị giam như khi dừng ở ô đó */
+      await checkTrapLanding(who);
 
       return true;
     }
@@ -1464,9 +1469,10 @@ function animateHop(token,tx,ty){
       if(raw<1){
         requestAnimationFrame(step);
       }else{
-        token.x=tx;
-        token.y=ty;
         token.animating=false;
+        if(token.stale){   // màn hình đổi cỡ giữa lúc nhảy: đặt quân về đúng ô theo bố cục mới
+          token.stale=false; syncTokensToBoard();
+        }else{ token.x=tx; token.y=ty; }
         resolve();
       }
     }
@@ -1498,9 +1504,10 @@ function animateWalk(token,tx,ty){
       if(raw<1){
         requestAnimationFrame(step);
       }else{
-        token.x=tx;
-        token.y=ty;
         token.animating=false;
+        if(token.stale){   // màn hình đổi cỡ giữa lúc nhảy: đặt quân về đúng ô theo bố cục mới
+          token.stale=false; syncTokensToBoard();
+        }else{ token.x=tx; token.y=ty; }
         resolve();
       }
     }
@@ -1666,6 +1673,7 @@ function getTrapStepsBackward(who,maxStep=6){
 }
 
 function restartGame(){
+  gameEpoch++;
   tokens.player.pos=0;
   tokens.ai.pos=0;
 

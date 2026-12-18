@@ -61,7 +61,7 @@
     .centerMsg.show {
       pointer-events: auto;
     }
-    .card{position:relative; width:min(92vw,380px); background:linear-gradient(180deg,rgba(46,18,40,.92),rgba(22,10,26,.94)); border:1px solid rgba(255,160,110,.28); border-radius:22px; text-align:center; padding:22px 18px 18px; box-shadow:0 20px 50px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,220,190,.12); opacity:0; transform:translateY(14px) scale(.97); transition:.25s cubic-bezier(.2,.8,.3,1.2); pointer-events:none; overflow:hidden;}
+    .card{position:relative; width:min(92vw,380px); background:linear-gradient(180deg,rgba(46,18,40,.92),rgba(22,10,26,.94)); border:1px solid rgba(255,160,110,.28); border-radius:22px; text-align:center; padding:22px 18px 18px; box-shadow:0 20px 50px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,220,190,.12); opacity:0; transform:translateY(14px) scale(.97); transition:.25s cubic-bezier(.2,.8,.3,1.2); pointer-events:none; overflow:hidden; overflow:clip;}
     .card::before{content:''; position:absolute; left:-30%; right:-30%; top:-60px; height:120px; background:radial-gradient(closest-side,rgba(255,140,60,.28),transparent); pointer-events:none;}
     .centerMsg.show .card{opacity:1; transform:translateY(0) scale(1); pointer-events:auto;}
     .centerMsg:not(.show) .startBtn{pointer-events:none !important;}
@@ -263,7 +263,7 @@
     over:false,
     t:0,
     score:0,
-    best:Number(localStorage.getItem('comet_best') || 0),
+    best:(Math.max(0, parseInt(localStorage.getItem('comet_best'), 10)) || 0),
     combo:1,
     comboTimer:0,
     shake:0,
@@ -312,7 +312,9 @@
     canvas.style.width = W + 'px';
     canvas.style.height = H + 'px';
     ctx.setTransform(dpr,0,0,dpr,0,0);
+    const oldGround = groundY;
     groundY = Math.floor(H * 0.85);
+    if (oldGround && oldGround !== groundY) state.comets.forEach(c => { if (!c.exploded) { c.impactY += groundY - oldGround; c.y = Math.min(c.y, c.impactY); } });
     if (!player.x) player.x = W * 0.5;
     player.y = groundY - 2;
     syncStars(true);
@@ -505,6 +507,7 @@
     if (window.SFX) SFX.play(c.isBlack ? 'boom' : 'hit', { pitch: c.isBlack ? 1 : 0.7 + Math.random() * 0.2, vol: c.isBlack ? 1 : 0.45 });
     state.scorch.push({ x:c.x, r:c.size * (c.isBlack ? 2.6 : 1.8), life:1.6 });
     if (state.scorch.length > 14) state.scorch.shift();
+    const wasInvincible = state.invincibleTimer > 0; // lấy trước khi đá đen bật bất tử, để đá đen rơi trúng vẫn thua
     if (c.isBlack) {
       state.screenWhite = 0.5;
       state.invincibleTimer = 0.5;
@@ -524,7 +527,7 @@
 
     const d = Math.hypot(player.x - c.x, player.y - c.impactY);
     if (d < c.size * 2.0) {
-      if (!c.isBlack || state.invincibleTimer <= 0) {
+      if (!wasInvincible) {
         gameOver();
         return;
       }
@@ -580,6 +583,7 @@
     e.preventDefault();
     state.touch.active = true;
     state.touch.pointerId = e.pointerId;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     const x = e.clientX;
     const y = e.clientY;
     state.touch.startX = x;
@@ -1321,6 +1325,7 @@
         if (!c.warned && c.y > H * 0.42) c.warned = true;
         if (c.y >= c.impactY) {
           triggerImpact(c);
+          if (!state.running) return; // vừa thua: không xử lý tiếp viên khác trong cùng khung
         } else if (!c.nearAwarded) {
           const dist = Math.hypot(player.x - c.x, player.y - c.impactY);
           const warningR = c.size * 7.6;
@@ -1344,11 +1349,7 @@
       }
     }
 
-    if (state.score > state.best) {
-      state.best = Math.floor(state.score);
-      localStorage.setItem('comet_best', state.best);
-      bestVal.textContent = state.best;
-    }
+    if (Math.floor(state.score) > state.best) bestVal.textContent = Math.floor(state.score);
 
     timeVal.textContent = state.t.toFixed(1) + 's';
     scoreVal.textContent = Math.floor(state.score);
@@ -1380,12 +1381,13 @@
         if (player.face < 0) jump(-1);
         else if (player.face > 0) jump(1);
         else jump(0);
-      } else {
+      } else if (!startBtn.classList.contains('wait')) {
         resetGame();
       }
       e.preventDefault();
     }
-    if ((e.key === 'Enter' || e.key === 'Escape') && (!state.running || state.over)) resetGame();
+    if (e.key === 'Enter' && state.running) { e.preventDefault(); return; } // nút Chơi ngay còn giữ focus: Enter giữa ván không được làm mới ván
+    if ((e.key === 'Enter' || e.key === 'Escape') && (!state.running || state.over) && !startBtn.classList.contains('wait')) { e.preventDefault(); resetGame(); }
   });
   window.addEventListener('keyup', (e) => {
     if (e.key === 'a' || e.key === 'ArrowLeft') state.keys.left = false;
@@ -1397,7 +1399,7 @@
   canvas.addEventListener('pointerup', handleTouchEnd);
   canvas.addEventListener('pointercancel', handleTouchEnd);
 
-  startBtn.addEventListener('click', resetGame);
+  startBtn.addEventListener('click', () => { startBtn.blur(); resetGame(); });
 
   resize();
   bestVal.textContent = state.best;
