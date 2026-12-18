@@ -1,0 +1,51 @@
+# Kiểm tra kỹ Đẩy hộp và Bắn phá virus ở nhiều khổ màn hình (xem tool/kiemtra-ky.js).
+# Chỉ đo và chụp ảnh, không báo đỏ vì lỗi game; kết quả ở mục Artifacts "kiemtra-ky" của lần chạy.
+name: Kiểm tra kỹ Đẩy hộp và Bắn phá virus
+on:
+  pull_request:
+    paths:
+      - 'game/dayhop.html'
+      - 'game/level-worker.js'
+      - 'game/dungsidietvirus.html'
+      - 'tool/kiemtra-ky.js'
+      - '.github/workflows/kiemtra-ky.yml'
+  push:
+    branches: ['claude/kiemtra-ky-thu-**']   # nhánh tạm ghép bản sửa lỗi với bài kiểm tra, để chạy lại trên game đã sửa
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  kiemtra-ky:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [dayhop, virus]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save playwright@1.48.2
+      - run: npx playwright install --with-deps chromium
+      - run: node tool/kiemtra-ky.js ${{ matrix.game }}
+        timeout-minutes: 32
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kiemtra-ky-${{ matrix.game }}
+          path: tool-out/kiemtra-ky
+          if-no-files-found: ignore
+      # ảnh chụp cũng được đẩy lên nhánh riêng kiemtra-ky-ket-qua-<game> (xem không cần tải file zip); xóa nhánh khi xong việc
+      - name: Đẩy ảnh lên nhánh kết quả
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd tool-out/kiemtra-ky
+          git init -q && git checkout -q -b kq && git add -A
+          git -c user.name=kiemtra-ky -c user.email=kiemtra-ky@users.noreply.github.com commit -qm "Kết quả kiểm tra ${{ matrix.game }}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" kq:kiemtra-ky-ket-qua-${{ matrix.game }}${{ github.event_name == 'push' && '-sua' || '' }}
