@@ -6,7 +6,7 @@ const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, 'tool-out', 's
 fs.mkdirSync(OUT, { recursive: true });
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
-const SIZES = [['mt', 1366, 768, false], ['dtngang', 844, 390, true], ['dt', 390, 844, true]];
+const SIZES = [['mt', 1366, 768, false], ['dtnho', 360, 640, true]];
 const log = [];
 (async () => {
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
