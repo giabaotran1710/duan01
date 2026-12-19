@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="shared/css/game.css?v=20261103dbv2">
     <link rel="stylesheet" href="shared/css/animations.css?v=20261013">
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&family=Quicksand:wght@400;500&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="shared/css/home.css?v=20261216a">
+    <link rel="stylesheet" href="shared/css/home.css?v=20261219a">
 </head>
 <body>
 <!-- ===== INTRO OVERLAY ===== -->
@@ -1638,7 +1638,7 @@
     <script src="shared/js/offline.js?v=20261210b"></script>
     <script src="shared/js/activity.js?v=20261214m"></script>
     <!-- Trang trí Giáng sinh (tuyết, nhạc nền): tự tắt sau 31/12/2026 -->
-    <script src="shared/js/giangsinh.js?v=20261219b"></script>
+    <script src="shared/js/giangsinh.js?v=20261219d"></script>
     <script>
     document.addEventListener('DOMContentLoaded', function () {
 
@@ -2082,6 +2082,13 @@
             if (Math.abs(dx) > 40) { hero._swiped = true; heroGo(heroI + (dx < 0 ? 1 : -1)); heroAuto(); }
         });
         document.addEventListener('visibilitychange', heroAuto);
+        // Đang cuộn thì tạm dừng hoạt ảnh biểu tượng (lớp h-scr trên <html>), ngừng cuộn 200ms thì chạy lại
+        let scrT = 0;
+        window.addEventListener('scroll', () => {
+            if (!scrT) document.documentElement.classList.add('h-scr');
+            clearTimeout(scrT);
+            scrT = setTimeout(() => { scrT = 0; document.documentElement.classList.remove('h-scr'); }, 200);
+        }, { passive: true });
         // Chỉ chạy hoạt ảnh biểu tượng của thẻ đang nằm trong (hoặc sát) khung nhìn
         const tileIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => {
             es.forEach(e => e.target.classList.toggle('h-zz', !e.isIntersecting));

@@ -57,9 +57,9 @@
     'border:1.5px solid rgba(236,250,255,.8);-webkit-backdrop-filter:blur(.6px);backdrop-filter:blur(.6px);' +
     'box-shadow:inset 0 0 0 1px rgba(110,185,240,.35),inset 0 -9px 16px rgba(110,185,240,.26),inset 0 7px 10px rgba(255,255,255,.4),0 0 14px rgba(150,215,255,.4);' +
     'transition:opacity .7s ease,transform .7s cubic-bezier(.2,.9,.3,1.2)}' +
-    '.xmas-ice i{position:absolute;top:-60%;left:-70%;width:38%;height:220%;transform:rotate(24deg);' +
+    '.xmas-ice i{position:absolute;top:-60%;left:-70%;width:38%;height:220%;transform:rotate(24deg);will-change:transform;' +
     'background:linear-gradient(90deg,transparent,rgba(255,255,255,.8) 50%,transparent);animation:xmasGlint 5s ease-in-out infinite;animation-delay:var(--gd,0s)}' +
-    '@keyframes xmasGlint{0%,62%{left:-70%}86%,100%{left:135%}}' +
+    '@keyframes xmasGlint{0%,62%{transform:translateX(0) rotate(24deg)}86%,100%{transform:translateX(540%) rotate(24deg)}}' +
     '.xmas-ice b{position:absolute;width:13%;aspect-ratio:1;background:#fff;opacity:0;filter:drop-shadow(0 0 3px #bfe8ff);' +
     'clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%);animation:xmasTw 2.8s ease-in-out infinite}' +
     '@keyframes xmasTw{0%,100%{opacity:0;transform:scale(.25) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}' +
@@ -90,6 +90,58 @@
   (document.head || root).appendChild(st);
 
   // ---------- 2. TUYẾT RƠI ----------
+  // Tối ưu: vẽ ở độ phân giải CSS (tuyết vốn mờ, không cần nét), bông tuyết vẽ sẵn theo 6 cỡ rồi dán nguyên ảnh
+  // tại tọa độ nguyên (không co giãn, không lọc ảnh), khoảng 30 khung/giây, và chạy trong Worker (OffscreenCanvas)
+  // khi trình duyệt hỗ trợ để luồng chính rảnh cho cuộn trang. Máy chậm thì tự bớt bông tuyết.
+  function snowWorker(self) {
+    var ctx = null, W = 0, H = 0, flakes = [], spr = [], last = 0, acc = 0, tm = 0, run = false, slow = 0, cap = 1;
+    var STEP = 1000 / 30, NS = 6;
+    function makeSprites() {
+      spr = [];
+      for (var k = 0; k < NS; k++) {
+        var d = Math.round(4 + k * 2.2), c = new OffscreenCanvas(d, d), g = c.getContext('2d'), r = d / 2;
+        var gr = g.createRadialGradient(r, r, 0, r, r, r);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, d, d); spr.push(c);
+      }
+    }
+    function flake(top) {
+      var z = Math.random();
+      return { x: Math.random() * W, y: top ? -10 - Math.random() * 40 : Math.random() * H, k: Math.min(NS - 1, Math.floor(z * z * NS)),
+        v: 22 + z * 48, a: .35 + z * .5, ph: Math.random() * 6.28, w: .4 + Math.random() * .9, sw: 8 + Math.random() * 18 };
+    }
+    function count() { return Math.round(Math.max(30, Math.min(110, W * H / 10000)) * cap); }
+    function frame() {
+      tm = 0; if (!run) return;
+      var t = performance.now(), dt = last ? (t - last) / 1000 : .033; last = t;
+      // khung bị trễ nhiều lần liên tiếp thì bớt tuyết (tối đa còn một nửa)
+      if (dt > .06) { if (++slow > 20 && cap > .5) { cap -= .25; slow = 0; flakes.length = count(); } } else if (slow) slow--;
+      dt = Math.min(.05, dt);
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.v * dt; f.ph += f.w * dt;
+        if (f.y > H + 10) { flakes[i] = flake(true); continue; }
+        var s = spr[f.k], h = s.width >> 1;
+        ctx.globalAlpha = f.a;
+        ctx.drawImage(s, (f.x + Math.sin(f.ph) * f.sw - h) | 0, (f.y - h) | 0);
+      }
+      ctx.globalAlpha = 1;
+      tm = setTimeout(frame, Math.max(4, STEP - (performance.now() - t)));
+    }
+    function resize(w, h) {
+      W = w; H = h; ctx.canvas.width = W; ctx.canvas.height = H;
+      var n = count();
+      while (flakes.length < n) flakes.push(flake(false));
+      flakes.length = n;
+    }
+    self.onmessage = function (e) {
+      var m = e.data;
+      if (m.cv) { ctx = m.cv.getContext('2d'); makeSprites(); resize(m.w, m.h); }
+      if (m.size) resize(m.w, m.h);
+      if ('run' in m) { run = m.run; if (run && !tm) { last = 0; frame(); } if (!run && tm) { clearTimeout(tm); tm = 0; } }
+    };
+  }
   var snow = null;
   function startSnow() {
     if (reduce || snow) return;
@@ -97,53 +149,31 @@
     cv.id = 'xmasSnow';
     cv.setAttribute('aria-hidden', 'true');
     document.body.appendChild(cv);
-    var ctx = cv.getContext('2d');
-    if (!ctx) { cv.remove(); return; }
-    var W = 0, H = 0, dpr = 1, flakes = [], raf = 0, last = 0;
-    // bông tuyết vẽ sẵn một lần (hình tròn mờ dần ra mép)
-    var spr = document.createElement('canvas');
-    spr.width = spr.height = 32;
-    var sc = spr.getContext('2d'), gr = sc.createRadialGradient(16, 16, 0, 16, 16, 16);
-    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-    sc.fillStyle = gr; sc.fillRect(0, 0, 32, 32);
-    function flake(top) {
-      var z = Math.random();               // gần (to, nhanh) hay xa (nhỏ, chậm)
-      return { x: Math.random() * W, y: top ? -10 - Math.random() * 40 : Math.random() * H,
-        r: 1.2 + z * z * 3.6, v: 22 + z * 48, a: .35 + z * .5, ph: Math.random() * 6.28, w: .4 + Math.random() * .9, sw: 8 + Math.random() * 18 };
+    var post = null, wk = null;
+    if (cv.transferControlToOffscreen && window.Worker && window.OffscreenCanvas) {
+      try {
+        var url = URL.createObjectURL(new Blob(['(' + snowWorker + ')(self)'], { type: 'text/javascript' }));
+        wk = new Worker(url); URL.revokeObjectURL(url);
+        var off = cv.transferControlToOffscreen();
+        wk.postMessage({ cv: off, w: window.innerWidth, h: window.innerHeight }, [off]);
+        post = function (m) { wk.postMessage(m); };
+      } catch (e) { if (wk) wk.terminate(); wk = null; }
     }
-    function size() {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      W = window.innerWidth; H = window.innerHeight;
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.max(36, Math.min(130, Math.round(W * H / 9000)));
-      while (flakes.length < n) flakes.push(flake(false));
-      flakes.length = n;
+    if (!post) {
+      // không có Worker/OffscreenCanvas: chạy cùng mã ở luồng chính, OffscreenCanvas thay bằng canvas thường
+      if (!cv.getContext('2d')) { cv.remove(); return; }
+      if (!window.OffscreenCanvas) window.OffscreenCanvas = function (w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+      var fake = {};
+      snowWorker(fake);
+      fake.onmessage({ data: { cv: cv, w: window.innerWidth, h: window.innerHeight } });
+      post = function (m) { fake.onmessage({ data: m }); };
     }
-    function frame(t) {
-      raf = 0;
-      if (document.hidden) return;
-      var dt = last ? Math.min(.05, (t - last) / 1000) : .016;
-      last = t;
-      ctx.clearRect(0, 0, W, H);
-      for (var i = 0; i < flakes.length; i++) {
-        var f = flakes[i];
-        f.y += f.v * dt; f.ph += f.w * dt;
-        var x = f.x + Math.sin(f.ph) * f.sw;
-        if (f.y > H + 10) { flakes[i] = flake(true); continue; }
-        ctx.globalAlpha = f.a;
-        var s = f.r * 2.6;
-        ctx.drawImage(spr, x - s / 2, f.y - s / 2, s, s);
-      }
-      ctx.globalAlpha = 1;
-      raf = requestAnimationFrame(frame);
-    }
-    function go() { if (!raf && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
-    size(); go();
+    function go() { post({ run: !document.hidden }); }
+    go();
     var rt = 0;
-    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(size, 120); });
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { post({ size: 1, w: window.innerWidth, h: window.innerHeight }); }, 120); });
     document.addEventListener('visibilitychange', go);
-    snow = { stop: function () { if (raf) cancelAnimationFrame(raf); raf = 0; cv.remove(); } };
+    snow = { stop: function () { post({ run: false }); if (wk) wk.terminate(); cv.remove(); } };
   }
 
   // ---------- 3. NHẠC NỀN GIÁNG SINH ----------
