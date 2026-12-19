@@ -39,9 +39,9 @@ const spyAudio = `(() => { const A = window.AudioContext; if (!A) return; window
 
 async function shot(page, name) {
   // ảnh JPEG đủ nhỏ để gửi lên GitHub (mỗi ảnh dưới ~47 KB)
-  for (const q of [62, 48, 36, 26, 18]) {
+  for (const q of [60, 46, 34, 24, 16, 10]) {
     const buf = await page.screenshot({ type: 'jpeg', quality: q });
-    if (buf.length < 47000 || q === 18) { fs.writeFileSync(path.join(OUT, name + '.jpg'), buf); return buf.length; }
+    if (buf.length < 46000 || q === 10) { fs.writeFileSync(path.join(OUT, name + '.jpg'), buf); return buf.length; }
   }
 }
 
@@ -125,7 +125,9 @@ async function run() {
         r.anh.push(c.name + '-3-cuon-xuong (' + await shot(page, c.name + '-3-cuon-xuong') + ' B)');
         // mở ô tìm game: ô nhỏ trong danh sách cũng có tuyết
         await page.click('#hFindBtn').catch(() => {});
-        await page.waitForTimeout(700);
+        await page.waitForTimeout(500);
+        await page.fill('#hFindIn', 'co').catch(() => {});
+        await page.waitForTimeout(600);
         r.anh.push(c.name + '-4-tim-game (' + await shot(page, c.name + '-4-tim-game') + ' B)');
       }
       if (c.name === 'mt-1366x768') {
