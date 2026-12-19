@@ -1,5 +1,6 @@
 # Mở thử game có file đổi (chạy tay thì mọi game) một lần mỗi khi có pull request (xem tool/kiem-tra-game.js).
-# Báo đỏ khi có game lỗi JavaScript hoặc thiếu file. Không kiểm khổ màn hình.
+# Báo đỏ khi có game lỗi JavaScript, thiếu file hoặc hiện chữ lạ (undefined / NaN / null). Không kiểm khổ màn hình.
+# Chỉ kiểm tệp có đổi trong PR, không kiểm hết.
 name: Kiểm tra game
 on:
   pull_request:
@@ -22,3 +23,8 @@ jobs:
       - run: node tool/kiem-tra-game.js
         env:
           KIEM_BASE: ${{ github.event_name == 'pull_request' && github.base_ref || '' }}
+      # Chỉ khi có pull request: danh sách tệp chơi offline còn mới (nếu có thêm/xoá/đổi tên tệp) và nhắc patch note (xem tool/kiem-pr.js)
+      - run: node tool/kiem-pr.js
+        if: github.event_name == 'pull_request'
+        env:
+          KIEM_BASE: ${{ github.base_ref }}
