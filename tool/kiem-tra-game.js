@@ -2,6 +2,7 @@
 // bắt lỗi JavaScript, file không tải được, trang tràn ngang và menu phải cuộn khi xoay ngang.
 //
 // Chạy:  node tool/kiem-tra-game.js            (mọi game)
+//        KIEM_BASE=main node tool/kiem-tra-game.js  (chỉ game có file đổi so với main)
 //        node tool/kiem-tra-game.js tiaso meodem  (chỉ vài game, theo id trong index.html)
 // Cần Playwright (npm i -D playwright && npx playwright install chromium nếu máy chưa có).
 // Thoát mã 1 nếu có game lỗi JavaScript hoặc thiếu file, để dùng được trong kiểm tra tự động.
@@ -17,6 +18,12 @@ const routesSrc = (html.match(/const routes = \{([\s\S]*?)\};/) || [])[1] || '';
 let routes = [...routesSrc.matchAll(/'([^']+)'\s*:\s*'([^']+)'/g)].map(m => ({ id: m[1], file: m[2] + '.html' }));
 const only = process.argv.slice(2);
 if (only.length) routes = routes.filter(r => only.includes(r.id));
+// KIEM_BASE=<nhánh gốc>: chỉ kiểm game có file đổi so với nhánh đó (file game hoặc thư mục cùng tên). Không đổi game nào thì bỏ qua.
+if (process.env.KIEM_BASE) {
+  const changed = require('child_process').execSync('git diff --name-only origin/' + process.env.KIEM_BASE + '...HEAD', { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
+  routes = routes.filter(r => { const stem = r.file.replace(/\.html$/, ''); return changed.some(f => f === r.file || f.startsWith(stem + '/')); });
+  console.log('Game có file đổi: ' + (routes.map(r => r.id).join(', ') || '(không có)'));
+}
 
 // Lỗi trình duyệt không phải do game hỏng: rung máy trước lần chạm đầu, chặn tự phát tiếng
 const IGNORE = [/navigator\.vibrate/i, /play\(\) failed|user didn't interact|NotAllowedError/i];

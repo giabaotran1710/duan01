@@ -1,4 +1,4 @@
-# Mở thử mọi game ở màn điện thoại dọc và ngang mỗi khi có pull request (xem tool/kiem-tra-game.js).
+# Mở thử game có file đổi (chạy tay thì mọi game) ở màn điện thoại dọc và ngang mỗi khi có pull request (xem tool/kiem-tra-game.js).
 # Báo đỏ khi có game lỗi JavaScript hoặc thiếu file; tràn ngang / phải cuộn chỉ ghi trong log.
 name: Kiểm tra game
 on:
@@ -12,12 +12,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - run: npm install --no-save playwright@1.48.2
       - run: npx playwright install --with-deps chromium
+      # Chỉ kiểm game có file đổi trong PR; chạy tay (workflow_dispatch) thì kiểm tất cả
       - run: node tool/kiem-tra-game.js
+        env:
+          KIEM_BASE: ${{ github.event_name == 'pull_request' && github.base_ref || '' }}
       # Mạt chược Ao Sen: chơi thử bàn 3D bằng ngón tay giả lập, ảnh chụp tải về ở mục Artifacts của lần chạy
       - run: node tool/matchuoc-3d-check.js
         if: always()
