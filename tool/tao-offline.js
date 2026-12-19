@@ -43,8 +43,9 @@ const bytes = files.reduce((s, f) => s + f[1], 0);
 
 if (process.argv.includes('--kiem')) {
   const cur = fs.existsSync(path.join(ROOT, 'offline-manifest.json')) ? JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-manifest.json'), 'utf8')) : { files: [], ext: [] };
-  const a = JSON.stringify([cur.files, cur.ext]);
-  const b = JSON.stringify([out.files, out.ext]);
+  // Chỉ so danh sách đường dẫn và liên kết ngoài; dung lượng tệp đổi khi sửa nội dung không làm danh sách cũ
+  const a = JSON.stringify([cur.files.map(f => f[0]), cur.ext]);
+  const b = JSON.stringify([out.files.map(f => f[0]), out.ext]);
   console.log(a === b ? 'offline-manifest.json còn mới.' : 'offline-manifest.json đã cũ: chạy node tool/tao-offline.js');
   process.exit(a === b ? 0 : 1);
 }

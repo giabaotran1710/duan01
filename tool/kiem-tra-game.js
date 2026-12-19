@@ -1,5 +1,5 @@
 // Kiểm tra nhanh mọi game trên trang chủ: mở từng game một lần ở màn điện thoại dọc (390x844),
-// bắt lỗi JavaScript, file không tải được và trang tải chậm. Không kiểm khổ màn hình (tràn ngang, cuộn khi xoay ngang):
+// bắt lỗi JavaScript, file không tải được, chữ lạ hiện trên màn hình (undefined / NaN / null) và trang tải chậm. Không kiểm khổ màn hình (tràn ngang, cuộn khi xoay ngang):
 // chủ dự án đã tự hiệu chuẩn phần đó.
 //
 // Chạy:  node tool/kiem-tra-game.js            (mọi game)
@@ -71,6 +71,9 @@ function serve() {
       catch (e) { errs.add('Không mở được: ' + e.message.slice(0, 80)); }
       const loadMs = Date.now() - t0;
       await page.waitForTimeout(1200);
+      // Chữ lạ hiện trên giao diện: lỗi ghép chuỗi với giá trị rỗng, không phải lỗi JavaScript nên không tự báo
+      const stray = await page.evaluate(() => { const t = document.body ? document.body.innerText : ''; const m = t.match(/\b(undefined|NaN|null)\b/g); return m ? [...new Set(m)] : []; }).catch(() => []);
+      if (stray.length) { problems.push([r.id, v.name, 'CHỮ LẠ trên màn hình: ' + stray.join(', ')]); fatal++; }
       for (const e of errs) { problems.push([r.id, v.name, 'LỖI JS: ' + e]); fatal++; }
       for (const f of missing) { if (/favicon\.ico$/.test(f)) continue; problems.push([r.id, v.name, 'THIẾU: ' + f]); fatal++; }
       if (loadMs > 5000) problems.push([r.id, v.name, `tải chậm ${loadMs} ms`]);
@@ -84,6 +87,6 @@ function serve() {
   console.log('\n\nĐã kiểm ' + routes.length + ' game.');
   if (!problems.length) { console.log('Không thấy vấn đề nào.'); return; }
   for (const [id, view, msg] of problems) console.log(`${id.padEnd(18)} ${view.padEnd(6)} ${msg}`);
-  console.log(`\n${problems.length} vấn đề, trong đó ${fatal} lỗi nghiêm trọng (lỗi JS hoặc thiếu file).`);
+  console.log(`\n${problems.length} vấn đề, trong đó ${fatal} lỗi nghiêm trọng (lỗi JS, thiếu file hoặc chữ lạ).`);
   process.exitCode = fatal ? 1 : 0;
 })();
