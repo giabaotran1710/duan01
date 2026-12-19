@@ -18,9 +18,10 @@ const log = [];
     await ctx.route('**/*', rt => { const u = rt.request().url(); if (u.startsWith(base) || /fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr|unpkg|cdnjs/.test(u)) return rt.continue(); return rt.abort(); });
     const shot = async (pg, n) => { await pg.waitForTimeout(900); await pg.screenshot({ path: path.join(OUT, `${n}-${nm}.png`) }); };
     const open = async (u, init) => { const pg = await ctx.newPage(); pg.on('pageerror', e => log.push(`${nm} ${u} pageerror ${e.message}`)); pg.on('console', m => { if (m.type() === 'error') log.push(`${nm} ${u} console ${m.text()}`); }); if (init) await pg.addInitScript(init); await pg.goto(base + u, { waitUntil: 'load' }); await pg.waitForTimeout(1500); return pg; };
+    let pg;
     try {
     // IQ
-    let pg = await open('/game/thuthachiq.html', () => localStorage.setItem('thuthachiq_v1', JSON.stringify({ best: 7, snd: 0 })));
+    pg = await open('/game/thuthachiq.html', () => localStorage.setItem('thuthachiq_v1', JSON.stringify({ best: 7, snd: 0 })));
     await shot(pg, 'iq-1-bia');
     await pg.click('#startBtn', { timeout: 8000, force: true }); await shot(pg, 'iq-2-cau1');
     // nhảy tới một câu có chữ / nhiều đáp án nếu được: bấm đáp án đúng vài lần
