@@ -53,9 +53,9 @@
     '.xmas .h-fr.is-off .h-fr-main{opacity:1}.xmas .h-fr.is-off .h-fr-txt{opacity:.55}' +
     '.xmas .h-tile.is-off{cursor:pointer}' +
     '.xmas-ice{position:absolute;inset:-6%;z-index:1;pointer-events:none;border-radius:27%;overflow:hidden;transform:rotate(-2.5deg);' +
-    'background:' + ICE_CRACK + ' no-repeat center/100% 100%,linear-gradient(158deg,rgba(232,248,255,.66) 0%,rgba(170,220,248,.3) 34%,rgba(120,190,236,.2) 58%,rgba(205,238,255,.52) 100%);' +
-    'border:1.5px solid rgba(236,250,255,.8);-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);' +
-    'box-shadow:inset 0 0 0 1px rgba(110,185,240,.35),inset 0 -9px 16px rgba(110,185,240,.38),inset 0 7px 10px rgba(255,255,255,.55),0 0 14px rgba(150,215,255,.4);' +
+    'background:' + ICE_CRACK + ' no-repeat center/100% 100%,linear-gradient(158deg,rgba(232,248,255,.4) 0%,rgba(170,220,248,.13) 32%,rgba(120,190,236,.07) 60%,rgba(205,238,255,.3) 100%);' +
+    'border:1.5px solid rgba(236,250,255,.8);-webkit-backdrop-filter:blur(.6px);backdrop-filter:blur(.6px);' +
+    'box-shadow:inset 0 0 0 1px rgba(110,185,240,.35),inset 0 -9px 16px rgba(110,185,240,.26),inset 0 7px 10px rgba(255,255,255,.4),0 0 14px rgba(150,215,255,.4);' +
     'transition:opacity .7s ease,transform .7s cubic-bezier(.2,.9,.3,1.2)}' +
     '.xmas-ice i{position:absolute;top:-60%;left:-70%;width:38%;height:220%;transform:rotate(24deg);' +
     'background:linear-gradient(90deg,transparent,rgba(255,255,255,.8) 50%,transparent);animation:xmasGlint 5s ease-in-out infinite;animation-delay:var(--gd,0s)}' +
@@ -64,11 +64,11 @@
     'clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%);animation:xmasTw 2.8s ease-in-out infinite}' +
     '@keyframes xmasTw{0%,100%{opacity:0;transform:scale(.25) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}' +
     '.xmas-ice.crack{animation:xmasShake .2s linear}' +
-    '.xmas-ice.crack,.xmas-ice.broken{background-image:' + ICE_CRACK2 + ',linear-gradient(158deg,rgba(232,248,255,.66) 0%,rgba(170,220,248,.3) 34%,rgba(120,190,236,.2) 58%,rgba(205,238,255,.52) 100%)}' +
+    '.xmas-ice.crack,.xmas-ice.broken{background-image:' + ICE_CRACK2 + ',linear-gradient(158deg,rgba(232,248,255,.4) 0%,rgba(170,220,248,.13) 32%,rgba(120,190,236,.07) 60%,rgba(205,238,255,.3) 100%)}' +
     '@keyframes xmasShake{0%,100%{transform:rotate(-2.5deg)}25%{transform:rotate(-5deg) translateX(-2px)}50%{transform:rotate(0) translateX(2px)}75%{transform:rotate(-4deg) translateX(-1px)}}' +
     '.xmas-ice.broken{opacity:0;transform:rotate(-2.5deg) scale(1.12);transition:none}' +
     '.xmas-shard{position:absolute;z-index:3;pointer-events:none;border:1px solid rgba(240,252,255,.9);' +
-    'background:linear-gradient(150deg,rgba(240,252,255,.9),rgba(160,215,248,.55) 60%,rgba(220,245,255,.8));box-shadow:0 0 6px rgba(170,225,255,.6)}' +
+    'background:linear-gradient(150deg,rgba(252,255,255,.97),rgba(195,234,255,.88) 60%,rgba(238,250,255,.96));box-shadow:0 0 8px rgba(190,235,255,.9)}' +
     // tuyết rơi
     '#xmasSnow{position:fixed;inset:0;width:100%;height:100%;z-index:49;pointer-events:none}' +
     // nút nhạc trên thanh đầu trang (cùng kiểu các nút khác nhờ lớp h-act)
@@ -459,7 +459,7 @@
       if (!reduce && ico.animate) {
         var W = ico.offsetWidth || 88, n = W > 60 ? 14 : 9;
         for (var i = 0; i < n; i++) {
-          var sh = document.createElement('span'), sz = W * (.16 + Math.random() * .2);
+          var sh = document.createElement('span'), sz = W * (.2 + Math.random() * .16);
           sh.className = 'xmas-shard';
           var px = Math.random(), py = Math.random();
           sh.style.cssText = 'left:' + (px * (W - sz)) + 'px;top:' + (py * (W - sz)) + 'px;width:' + sz + 'px;height:' + sz + 'px;clip-path:polygon(' +
