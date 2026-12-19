@@ -1,0 +1,31 @@
+# Kiểm tra trang trí Giáng sinh trên trang chủ (xem tool/giangsinh-check.js); ảnh chụp gửi thành các mục kiểm tra trung tính.
+name: Kiểm tra trang trí Giáng sinh
+on:
+  pull_request:
+    paths:
+      - 'shared/js/giangsinh.js'
+      - 'tool/giangsinh-check.js'
+      - '.github/workflows/giangsinh-check.yml'
+permissions:
+  contents: read
+  checks: write
+jobs:
+  giangsinh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save playwright@1.48.2
+      - run: npx playwright install --with-deps chromium
+      - run: node tool/giangsinh-check.js
+      - name: Gửi ảnh
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node tool/giangsinh-anh.js
