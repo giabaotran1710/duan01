@@ -57,9 +57,9 @@
     'border:1.5px solid rgba(236,250,255,.8);-webkit-backdrop-filter:blur(.6px);backdrop-filter:blur(.6px);' +
     'box-shadow:inset 0 0 0 1px rgba(110,185,240,.35),inset 0 -9px 16px rgba(110,185,240,.26),inset 0 7px 10px rgba(255,255,255,.4),0 0 14px rgba(150,215,255,.4);' +
     'transition:opacity .7s ease,transform .7s cubic-bezier(.2,.9,.3,1.2)}' +
-    '.xmas-ice i{position:absolute;top:-60%;left:-70%;width:38%;height:220%;transform:rotate(24deg);' +
+    '.xmas-ice i{position:absolute;top:-60%;left:-70%;width:38%;height:220%;transform:rotate(24deg);will-change:transform;' +
     'background:linear-gradient(90deg,transparent,rgba(255,255,255,.8) 50%,transparent);animation:xmasGlint 5s ease-in-out infinite;animation-delay:var(--gd,0s)}' +
-    '@keyframes xmasGlint{0%,62%{left:-70%}86%,100%{left:135%}}' +
+    '@keyframes xmasGlint{0%,62%{transform:translateX(0) rotate(24deg)}86%,100%{transform:translateX(540%) rotate(24deg)}}' +
     '.xmas-ice b{position:absolute;width:13%;aspect-ratio:1;background:#fff;opacity:0;filter:drop-shadow(0 0 3px #bfe8ff);' +
     'clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%);animation:xmasTw 2.8s ease-in-out infinite}' +
     '@keyframes xmasTw{0%,100%{opacity:0;transform:scale(.25) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}' +
