@@ -2604,9 +2604,12 @@ body.clue-focus-mode .nonogram-line-clue:not(.is-active){visibility:hidden!impor
 .cell .bishop-mark{inset:6%}
 .cell .bishop-mark svg{width:100%;height:100%;display:block}
 .cell .far-mark{inset:9%;border:2px dashed currentColor;border-radius:22%;opacity:.95}
+.cell .ring-mark{inset:7%;display:block}
+.cell .ring-mark svg{width:100%;height:100%;display:block}
 .cell .inv-mark{top:3%;right:8%;font-weight:900;font-size:clamp(14px,8cqw,26px);line-height:1;font-family:Inter,system-ui,sans-serif}
 .solution-detail-mini-cell.mini-far{box-shadow:inset 0 0 0 2px rgba(255,255,255,.85)}
 .solution-detail-mini-cell.mini-bishop::after{content:"✕";position:absolute;font-size:9px;top:1px;right:2px;opacity:.85}
+.solution-detail-mini-cell.mini-ring::after{content:"↻";position:absolute;font-size:10px;font-weight:900;top:0;right:2px}
 .solution-detail-mini-cell.mini-inv::after{content:"≠";position:absolute;font-size:10px;font-weight:900;top:0;right:2px}
 .cell .edge-spike .edge-ico{width:100%;height:100%;display:block}
 .cell .edge-spike{left:50%;top:50%;width:56%;height:13%}
@@ -3635,6 +3638,62 @@ function farCells(i,n){
   }
   return o;
 }
+// QUY TẮC VÒNG CHUYỂN: clue.ring has no color count. clue.turns is how many
+// times the color changes while walking once around the clue's neighbours
+// (clockwise from the top-left). Middle of the board: 8 cells, closed loop
+// (the 8th→1st step counts too). Edge: 5 cells, an open path. Corner clues
+// are never generated. The clue's own cell is not in its ring, but it is part
+// of the ring of other clues like any other cell.
+const TURN_SEQ=[[-1,-1],[-1,0],[-1,1],[0,1],[1,1],[1,0],[1,-1],[0,-1]];
+function turnRing(i,n){
+  const r=Math.floor(i/n),c=i%n;
+  const ok=TURN_SEQ.map(([dr,dc])=>r+dr>=0&&r+dr<n&&c+dc>=0&&c+dc<n);
+  const cell=k=>(r+TURN_SEQ[k][0])*n+c+TURN_SEQ[k][1];
+  if(ok.every(Boolean))return {cells:TURN_SEQ.map((_,k)=>cell(k)),closed:true};
+  let st=0;
+  for(let k=0;k<8;k++)if(ok[k]&&!ok[(k+7)%8]){st=k;break;}
+  const cells=[];
+  for(let t=0;t<8;t++){const k=(st+t)%8;if(!ok[k])break;cells.push(cell(k));}
+  return {cells,closed:false};
+}
+function turnCount(cols,closed){
+  let t=0;
+  for(let k=0;k+1<cols.length;k++)if(cols[k]!==cols[k+1])t++;
+  if(closed&&cols.length>1&&cols[cols.length-1]!==cols[0])t++;
+  return t;
+}
+function turnShown(i,n,sol,clue){return turnCount(turnRing(i,n).cells.map(j=>sol[j]),turnRing(i,n).closed);}
+// Which colors each ring cell may still take so that exactly `target` color
+// changes remain possible. Returns an array of masks, or null if impossible.
+function turnDeduce(cells,closed,target,domains,palette){
+  const m=cells.length,dom=cells.map(j=>domains[j]);
+  const out=cells.map(()=>0);
+  const starts=closed?[...Array(palette).keys()].filter(c=>dom[0]&(1<<c)):[-1];
+  for(const c0 of starts){
+    const d=dom.slice();if(closed)d[0]=1<<c0;
+    const f=Array.from({length:m},()=>Array(palette).fill(0));
+    const g=Array.from({length:m},()=>Array(palette).fill(0));
+    for(let c=0;c<palette;c++)if(d[0]&(1<<c))f[0][c]=1;
+    for(let k=1;k<m;k++)for(let c=0;c<palette;c++){
+      if(!(d[k]&(1<<c)))continue;
+      let v=0;
+      for(let q=0;q<palette;q++)if(d[k-1]&(1<<q))v|=f[k-1][q]<<(q!==c?1:0);
+      f[k][c]=v;
+    }
+    for(let c=0;c<palette;c++)if(d[m-1]&(1<<c))g[m-1][c]=closed?(1<<(c!==c0?1:0)):1;
+    for(let k=m-2;k>=0;k--)for(let c=0;c<palette;c++){
+      if(!(d[k]&(1<<c)))continue;
+      let v=0;
+      for(let q=0;q<palette;q++)if(d[k+1]&(1<<q))v|=g[k+1][q]<<(q!==c?1:0);
+      g[k][c]=v;
+    }
+    for(let k=0;k<m;k++)for(let c=0;c<palette;c++){
+      const a=f[k][c],b=g[k][c];if(!a||!b)continue;
+      for(let t=0;t<=target;t++)if((a>>t&1)&&(b>>(target-t)&1)){out[k]|=1<<c;break;}
+    }
+  }
+  return out.some(x=>x===0)?null:out;
+}
 // QUY TẮC SỐ PHẢN: clue.inv is an ordinary count clue whose number is shown
 // as the count of cells that do NOT have its color (range size − count).
 // The solver keeps working on clue.count, so only the display changes.
@@ -3721,6 +3780,7 @@ function clueCells(i,n,clue){
     if(clue && clue.knight)return knightCells(i,n);
     if(clue && clue.bishop)return bishopCells(i,n);
     if(clue && clue.far)return farCells(i,n);
+    if(clue && clue.ring)return turnRing(i,n).cells;
     if(clue && Array.isArray(clue.sides))return edgeCells(i,n,clue.sides);
     const cells=clue && clue.direction
       ? directionalCells(i,n,clue.direction)
@@ -4399,9 +4459,22 @@ function clueCells(i,n,clue){
       }
 
 
+      // Quy tắc vòng chuyển: exactly c.turns color changes around the ring.
       for(let i=0;i<total;i++){
         const c=clue[i];
-        if(!c || !revealed.has(i) || data.spentClues?.has(i))continue;
+        if(!c || !c.ring || !revealed.has(i) || data.spentClues?.has(i))continue;
+        const R=turnRing(i,n);
+        const allowed=turnDeduce(R.cells,R.closed,c.turns,domains,palette);
+        if(!allowed)return {domains,contradiction:true,steps:[],reduced:0};
+        R.cells.forEach((j,k)=>{
+          const nd=domains[j]&allowed[k];
+          if(nd!==domains[j]){domains[j]=nd;changed=true;}
+        });
+      }
+
+      for(let i=0;i<total;i++){
+        const c=clue[i];
+        if(!c || c.ring || !revealed.has(i) || data.spentClues?.has(i))continue;
 
         const target=1<<c.color;
         let definite=0;
@@ -9378,7 +9451,7 @@ function createPolyPuzzle(d){
     const isBasic=c=>c&&typeof c.count==='number'&&!c.knight&&!c.direction&&!c.self&&!c.combo&&!c.poly&&!c.pattern&&!c.symmetry&&!c.bishop&&!c.far&&!c.inv;
     // Kind of a clue; special clues may become plain cells too (a clue may
     // also stay hidden under its cell and appear once that cell is painted).
-    const kindOf=c=>!c?null:c.code?'code':Array.isArray(c.sides)?'edge':(c.sun||c.moon)?'sunmoon':c.knight?'knight':c.direction?'direction':c.self?'self':c.combo?'combo':c.poly?'poly':c.pattern?'pattern':c.symmetry?'symmetry':c.bishop?'bishop':c.far?'far':c.inv?'inv':'basic';
+    const kindOf=c=>!c?null:c.code?'code':Array.isArray(c.sides)?'edge':(c.sun||c.moon)?'sunmoon':c.knight?'knight':c.direction?'direction':c.self?'self':c.combo?'combo':c.poly?'poly':c.pattern?'pattern':c.symmetry?'symmetry':c.bishop?'bishop':c.far?'far':c.inv?'inv':c.ring?'turn':'basic';
     const baseCount={};clueIn.forEach((c,i)=>{const k=kindOf(c);if(k&&!(neutralClues?.has(i)))baseCount[k]=(baseCount[k]||0)+1;});
     const specialKinds=Object.keys(baseCount).filter(k=>k!=='basic').length+(neutralClues?.size?1:0)+
       ([data.nonogramRows,data.ruleRows,data.blockRows,data.duoRows,data.longRows].some(a=>Array.isArray(a)&&a.some(Boolean))?1:0);
@@ -9704,6 +9777,18 @@ function createPolyPuzzle(d){
         }
         if(!openingDirectionalIsClean(clue,n,new Set(),new Set()))continue;
       }
+      // Vòng chuyển: about 30% of the board, in the middle or on an edge (a
+      // corner has only 3 neighbours, so none). Counts the color changes
+      // around the 8 (or 5) neighbours.
+      if(has('turn')){
+        let k=0;const want=Math.max(2,Math.round(total*0.3));
+        for(const i of plainCells()){
+          if(k>=want)break;
+          const R=turnRing(i,n);if(R.cells.length<5)continue;
+          clue[i]={color:sol[i],ring:true,turns:turnCount(R.cells.map(j=>sol[j]),R.closed)};k++;
+        }
+        if(!k)continue;
+      }
       // Số phản: some basic clues show how many cells are NOT their color.
       if(has('inv')){
         let k=0;
@@ -9888,6 +9973,7 @@ function createPolyPuzzle(d){
           (has('bishop')&&without(strip(c=>c.bishop)))||
           (has('far')&&without(strip(c=>c.far)))||
           (has('inv')&&without(strip(c=>c.inv)))||
+          (has('turn')&&without(strip(c=>c.ring)))||
           (has('edge')&&without(strip(c=>Array.isArray(c.sides))));
         if(weak)continue;
       }
@@ -10682,13 +10768,15 @@ function createSolvablePuzzle(d){
 
   // Decoration of the new count clues: quân tượng (4 diagonal ticks in the
   // corners), vòng xa (dotted outer frame) and số phản (≠ badge).
+  const RING_MARK_SVG='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="13 3.2" stroke-linecap="round" opacity=".9"/><path d="M19.5 3.2l3 3.6-4.6.9z" fill="currentColor" opacity=".9"/></svg>';
   function appendRangeMark(b,clue,fg){
-    if(!clue||!(clue.bishop||clue.far||clue.inv))return;
+    if(!clue||!(clue.bishop||clue.far||clue.inv||clue.ring))return;
     const m=document.createElement('span');
-    m.className=clue.bishop?'range-mark bishop-mark':clue.far?'range-mark far-mark':'range-mark inv-mark';
+    m.className=clue.bishop?'range-mark bishop-mark':clue.far?'range-mark far-mark':clue.ring?'range-mark ring-mark':'range-mark inv-mark';
     m.style.color=fg;
     m.setAttribute('aria-hidden','true');
     if(clue.bishop)m.innerHTML='<svg viewBox="0 0 24 24"><path d="M2 2l3.4 3.4M22 2l-3.4 3.4M2 22l3.4-3.4M22 22l-3.4-3.4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>';
+    else if(clue.ring)m.innerHTML=RING_MARK_SVG;
     else if(clue.inv)m.textContent='≠';
     b.append(m);
   }
@@ -11260,7 +11348,7 @@ function render(){
         clue &&
         !game.revealedClues.has(i) &&
         game.previewClues?.has(i) &&
-        (game.neutralClues?.has(i) || (!clue.knight && !clue.direction && !clue.self && !clue.pattern && !clue.bishop && !clue.far && !clue.inv))
+        (game.neutralClues?.has(i) || (!clue.knight && !clue.direction && !clue.self && !clue.pattern && !clue.bishop && !clue.far && !clue.inv && !clue.ring))
       ){
         if(clue.sun||clue.moon){
           // Neutral nhật nguyệt clue: gray sun / moon, color still hidden.
@@ -11435,7 +11523,7 @@ function render(){
             if(Array.isArray(clue.sides))for(const sd of clue.sides){
               const sp=document.createElement('span');sp.className=`edge-spike edge-${sd}`;sp.style.color=fg;sp.innerHTML=EDGE_SVG;b.append(sp);
             }
-            const shownVal=clue.inv ? invShownCount(i,game.d.n,clue) : clue.combo ? clue.run : clue.count;
+            const shownVal=clue.ring ? clue.turns : clue.inv ? invShownCount(i,game.d.n,clue) : clue.combo ? clue.run : clue.count;
             num.textContent=shownNumber(shownVal);
             num.classList.toggle('deceit-num',isDeceitNumber(shownVal));
             num.style.color=fg;
@@ -11483,6 +11571,9 @@ function render(){
           }else if(clue.far){
             b.setAttribute('aria-label',`Clue vòng xa: có đúng ${clue.count} ô màu ${getGameColor(clue.color).name} ở vòng cách 2 ô`);
             b.title=`Clue vòng xa · có đúng ${clue.count} ô cùng màu ở vòng cách clue 2 ô`;
+          }else if(clue.ring){
+            b.setAttribute('aria-label',`Clue vòng chuyển: màu đổi đúng ${clue.turns} lần khi đi một vòng quanh các ô xung quanh`);
+            b.title=`Clue vòng chuyển · màu đổi đúng ${clue.turns} lần khi đi một vòng quanh clue`;
           }else if(clue.inv){
             const k=invShownCount(i,game.d.n,clue);
             b.setAttribute('aria-label',`Clue số phản: có đúng ${k} ô xung quanh không phải là màu ${getGameColor(clue.color).name}`);
@@ -11831,6 +11922,12 @@ function render(){
       const range=clueCells(i,game.d.n,clue).length;
       clueExplainTitle.innerHTML=`<b>QUY TẮC VÒNG XA</b> · ${colorChip}`;
       clueExplainText.innerHTML=`Có đúng <b>${shownLabel(clue.count)} ô</b> màu ${colorChip} ở <b>vòng ngoài cách 2 ô</b> (${range} ô). 8 ô sát bên không được tính.`;
+    }else if(clue.ring){
+      const R=turnRing(i,game.d.n);
+      clueExplainTitle.innerHTML=`<b>QUY TẮC VÒNG CHUYỂN</b> · ${colorChip}`;
+      clueExplainText.innerHTML=R.closed
+        ? `Đi một vòng quanh <b>8 ô xung quanh</b> theo chiều kim đồng hồ, màu đổi đúng <b>${shownLabel(clue.turns)} lần</b> (tính cả bước nối ô cuối về ô đầu). Ô này không tính; màu clue không ảnh hưởng.`
+        : `Đi dọc <b>${R.cells.length} ô xung quanh</b> (clue ở mép nên chỉ có một đường hở), màu đổi đúng <b>${shownLabel(clue.turns)} lần</b>. Ô này không tính.`;
     }else if(clue.inv){
       const k=invShownCount(i,game.d.n,clue);
       clueExplainTitle.innerHTML=`<b>QUY TẮC SỐ PHẢN</b> · ${colorChip}`;
@@ -12626,7 +12723,7 @@ board.addEventListener('click',e=>{
     }
     const targets=clue.knight
       ? knightCells(i,game.d.n)
-      : (clue.bishop||clue.far)
+      : (clue.bishop||clue.far||clue.ring)
         ? clueCells(i,game.d.n,clue)
       : clue.direction
         ? directionalCells(i,game.d.n,clue.direction)
@@ -12868,6 +12965,7 @@ board.addEventListener('click',e=>{
     if(clue?.bishop)return 'Clue quân tượng';
     if(clue?.far)return 'Clue vòng xa';
     if(clue?.inv)return 'Clue số phản';
+    if(clue?.ring)return 'Clue vòng chuyển';
     if(clue?.knight)return 'Clue quân mã';
     if(clue?.self)return 'Clue chính nó';
     if(clue?.direction)return 'Clue chỉ hướng';
@@ -12908,7 +13006,7 @@ board.addEventListener('click',e=>{
       if(c?.knight)return 'Clue quân mã';
       if(c?.self)return 'Clue chính nó';
       if(c?.direction)return 'Clue chỉ hướng';
-      if(c?.bishop||c?.far||c?.inv)return getClueTypeLabel(c);
+      if(c?.bishop||c?.far||c?.inv||c?.ring)return getClueTypeLabel(c);
       return 'Clue cơ bản';
     };
 
@@ -12921,7 +13019,7 @@ board.addEventListener('click',e=>{
       if(c?.knight)return `Clue quân mã tại ${coord}`;
       if(c?.self)return `Clue chính nó tại ${coord}`;
       if(c?.direction)return `Clue chỉ hướng tại ${coord}`;
-      if(c?.bishop||c?.far||c?.inv)return `${getClueTypeLabel(c)} tại ${coord}`;
+      if(c?.bishop||c?.far||c?.inv||c?.ring)return `${getClueTypeLabel(c)} tại ${coord}`;
       return `Clue cơ bản tại ${coord}`;
     };
 
@@ -13482,10 +13580,10 @@ board.addEventListener('click',e=>{
           el.innerHTML=
             `<span class="mini-arrow">${d?.symbol||'•'}</span><span class="${isDeceitNumber(clue.count)?'deceit-num':''}">${shownNumber(clue.count)}</span>`;
         }else{
-          const v=clue.inv ? invShownCount(index,game.d.n,clue) : clue.count;
+          const v=clue.ring ? clue.turns : clue.inv ? invShownCount(index,game.d.n,clue) : clue.count;
           el.textContent=shownNumber(v);
           el.classList.toggle('deceit-num',isDeceitNumber(v));
-          if(clue.bishop||clue.far||clue.inv)el.classList.add(clue.bishop?'mini-bishop':clue.far?'mini-far':'mini-inv');
+          if(clue.bishop||clue.far||clue.inv||clue.ring)el.classList.add(clue.bishop?'mini-bishop':clue.far?'mini-far':clue.ring?'mini-ring':'mini-inv');
         }
       }
 
@@ -15900,6 +15998,12 @@ function showDetailedStep(step,pointer,phase='reason'){
         if(pos<cl.count){used.push(s2);return hyp+`${labelOf(s2)} chỉ còn tối đa ${pos}/${cl.count} ô ${chipOf(k)}`;}
       }
       for(const ci of game.revealedClues){
+        const rc=game.clue[ci];
+        if(!rc?.ring)continue;
+        const R=turnRing(ci,n);
+        if(!turnDeduce(R.cells,R.closed,rc.turns,D,game.d.palette)){used.push(ci);return hyp+`${labelOf(ci)} không còn cách tô vòng quanh nó để màu đổi đúng ${numLabel(rc.turns)} lần`;}
+      }
+      for(const ci of game.revealedClues){
         const pc=game.clue[ci];
         if(!pc?.poly)continue;
         const bit=1<<pc.color;
@@ -16726,7 +16830,12 @@ function cancelNewGameIntro(){
     {n:6,easy:false,tough:true},
     {n:7,easy:false,tough:true},
     {n:8,easy:false,tough:true},
-    {n:9,easy:false,tough:true}
+    {n:9,easy:false,tough:true},
+    // QUY TẮC VÒNG CHUYỂN (bậc cao nhất): hóc búa + vòng chuyển, và 9×9 trộn clue
+    {n:7,easy:false,tough:true,turn:true},
+    {n:8,easy:false,tough:true,turn:true},
+    {n:9,easy:false,tough:true,turn:true},
+    {n:9,easy:false,custom:['turn','direction','knight']}
   ];
 
   // ---------------------------------------------------------------
@@ -16780,7 +16889,7 @@ function cancelNewGameIntro(){
   }
 
   function boardSpecKey(x){
-    return `${x.n}:${x.edge?'edge':x.sum?'sum':x.code?'code':x.sunmoon?'sunmoon':x.two?'two':x.duo?'duo':x.long?'long':x.tough?'tough':x.poly?'poly':x.block?'block':x.deceit?'deceit':x.combo?'combo':x.rule?'rule-'+x.rule:x.symmetry?'symmetry':(x.mixed?'mixed':(x.easy?'easy':'standard'))}`;
+    return `${x.n}:${x.edge?'edge':x.sum?'sum':x.code?'code':x.sunmoon?'sunmoon':x.two?'two':x.duo?'duo':x.long?'long':x.tough?(x.turn?'tough-turn':'tough'):x.custom?'custom-'+x.custom.join('+'):x.poly?'poly':x.block?'block':x.deceit?'deceit':x.combo?'combo':x.rule?'rule-'+x.rule:x.symmetry?'symmetry':(x.mixed?'mixed':(x.easy?'easy':'standard'))}`;
   }
 
   // On-demand puzzle generation. No future-board cache is kept in memory.
@@ -16986,7 +17095,7 @@ function cancelNewGameIntro(){
             result=createCustomPuzzle({name:`${boardSpec.n}×${boardSpec.n}`,n:boardSpec.n,palette:COLOR_COUNT,modeType:'custom',
               rules:[boardSpec.duo?'duo':'long',extra]});
           }else if(boardSpec.tough){
-            result=createCustomPuzzle({name:`${boardSpec.n}×${boardSpec.n}`,n:boardSpec.n,palette:3,modeType:'custom',rules:['tough']});
+            result=createCustomPuzzle({name:`${boardSpec.n}×${boardSpec.n}`,n:boardSpec.n,palette:3,modeType:'custom',rules:boardSpec.turn?['tough','turn']:['tough']});
           }else if(boardSpec.two){
             // QUY TẮC 2 MÀU: only two colors, plus 0–2 rules that make sense with two.
             const ok2=['self','neutral','direction','symmetry','combo','poly','nonogram','block','duo','long'];
@@ -17453,10 +17562,11 @@ function cancelNewGameIntro(){
     ['combo','Quy tắc combo','▭'],['poly','Quy tắc Polyomino','▞'],['edge','Quy tắc cạnh',EDGE_SVG],['sum','Quy tắc tổng màu','⊕'],['sunmoon','Quy tắc nhật nguyệt','<i class="fa-regular fa-sun"></i>'],['deceit','Quy tắc lừa đảo','<i>4</i>'],
     ['bishop','Quy tắc quân tượng','<svg viewBox="0 0 24 24" width="16" height="16"><path d="M3 3l6 6M21 3l-6 6M3 21l6-6M21 21l-6-6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>'],
     ['far','Quy tắc vòng xa','<span style="display:block;width:13px;height:13px;border:2px dashed #fff;border-radius:3px"></span>'],
-    ['inv','Quy tắc số phản','≠']
+    ['inv','Quy tắc số phản','≠'],
+    ['turn','Quy tắc vòng chuyển','<svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="12 3" stroke-linecap="round"/><path d="M19 2.5l3.5 4-5 .8z" fill="#fff"/></svg>']
   ];
   // Rules still being play-tested get a "MỚI" tag in the research list.
-  const RS_NEW=new Set(['bishop','far','inv']);
+  const RS_NEW=new Set(['bishop','far','inv','turn']);
   const RS_SIDE=[['nonogram','Quy tắc Nonogram','#'],['rule','Quy tắc chủ-tớ','<i class="fa-solid fa-crown"></i>'],['block','Quy tắc khối','▣'],['duo','Quy tắc Duo','2:'],['long','Quy tắc độ dài khối','↔'],['code','Quy tắc mật mã',CODE_HAS_SVG]];
   let rsDraft={n:6,colors:3,rules:[],noMark:false};
   const RS_NAMES=id=>[...RS_CLUE,...RS_SIDE].find(x=>x[0]===id)?.[1]||id;
@@ -17466,6 +17576,7 @@ function cancelNewGameIntro(){
     (rsDraft.colors===2 && ['rule','knight','pattern'].includes(id)) ||
     (rsDraft.colors===4 && id==='rule') ||
     (id==='far' && rsDraft.n<5) ||
+    (id==='turn' && !!rsDraft.reverse) ||
     (!!rsDraft.reverse && (RS_SIDE.some(x=>x[0]===id) || id==='neutral'));   // đảo ngược: chỉ clue trong ô, không trung tính
   const rsColorUnavailable=c=>c===4 && rsDraft.n<6;
   // After a size / color change, drop what is no longer usable.
@@ -18099,6 +18210,7 @@ function cancelNewGameIntro(){
 
   window.__CS={
     createSolvablePuzzle,
+    boardDifficultyScore,
     createEasyNumberOnlyPuzzle,
     createPatternModePuzzle,
     makeGame,
@@ -18516,6 +18628,22 @@ function cancelNewGameIntro(){
       }
     },
     {
+      id: 'turn', icon: '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="12 3" stroke-linecap="round"/><path d="M19 2.5l3.5 4-5 .8z" fill="#fff"/></svg>', tint: '#6a1b9a', title: 'Quy tắc vòng chuyển',
+      short: 'Đếm số lần màu đổi quanh clue',
+      desc: 'Clue có vòng mũi tên quanh số. Đi một vòng qua <b>8 ô xung quanh</b> theo chiều kim đồng hồ, số là <b>số lần màu đổi</b> giữa hai ô liền nhau (tính cả bước nối ô cuối về ô đầu). Clue không nói đó là màu gì, và ô clue không nằm trong vòng của chính nó. Clue ở mép chỉ có 5 ô quanh, thành đường hở nên không có bước nối cuối về đầu. Không có số 1 ở giữa bàn.',
+      demo: {
+        cols: 3, rows: 3,
+        cells: {4: {c: 'R', n: '2', ring: true}},
+        steps: [
+          {t: 2400, cap: 'Vòng chuyển 2: đi một vòng 8 ô xung quanh, màu đổi đúng 2 lần.', ops: [['focus', [4]], ['hl', ring3]]},
+          {t: 1500, cap: 'Bốn ô liền nhau 1, 2, 3 và 8 đã là {B}…', ops: [['paint', 0, 'B'], ['paint', 1, 'B'], ['paint', 2, 'B'], ['paint', 3, 'B']]},
+          {t: 2800, cap: '…một cung {B}. Chỉ còn hai cung nên 4, 5, 6, 7 phải cùng một màu và không phải {B}.', ops: [['x', 5, 'B'], ['x', 8, 'B'], ['x', 7, 'B'], ['x', 6, 'B']]},
+          {t: 1800, cap: 'Một clue khác cho biết ô 4 là {Y}.', ops: [['paint', 5, 'Y']]},
+          {t: 2800, cap: 'Cả cung còn lại là {Y}. Màu đổi đúng 2 lần.', ops: [['paint', 8, 'Y'], ['paint', 7, 'Y'], ['paint', 6, 'Y']]}
+        ]
+      }
+    },
+    {
       id: 'edge', icon: '<svg viewBox="0 0 24 12" width="22" height="12"><polyline points="1,10 5,2 9,10 13,2 17,10 21,2 23,6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>', tint: '#00897b', title: 'Quy tắc cạnh',
       short: 'Chỉ đếm trên các cạnh có gai',
       desc: 'Vùng 3×3 quanh clue có 4 cạnh, mỗi cạnh 3 ô (góc dùng chung). Clue cạnh chỉ đếm ô cùng màu trên <b>các cạnh có hình gai</b> (1–3 cạnh).',
@@ -18711,6 +18839,7 @@ function cancelNewGameIntro(){
       }).join('');
       if (cell.bishop) inner += '<svg viewBox="0 0 24 24" style="position:absolute;left:6%;top:6%;width:88%;height:88%"><path d="M2 2l3.4 3.4M22 2l-3.4 3.4M2 22l3.4-3.4M22 22l-3.4-3.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>';
       if (cell.far) inner += '<span style="position:absolute;inset:9%;border:2px dashed #fff;border-radius:22%"></span>';
+      if (cell.ring) inner += '<svg viewBox="0 0 24 24" style="position:absolute;left:7%;top:7%;width:86%;height:86%"><circle cx="12" cy="12" r="10" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="13 3.2" stroke-linecap="round"/><path d="M19.5 3.2l3 3.6-4.6.9z" fill="#fff"/></svg>';
       if (cell.inv) inner += '<span style="position:absolute;top:4%;right:9%;color:#fff;font-weight:900;font-size:.5em;line-height:1">≠</span>';
       if (cell.code) inner = `<span style="display:flex;align-items:center;gap:2px;color:#fff;font-weight:900;font-family:Georgia,serif;font-size:${Math.round(size*0.32)}px">${cell.code>1?'›':''}<span style="border:2px solid #fff;border-radius:4px;padding:0 3px;line-height:1.1">${['','I','II','III'][cell.code]}</span>${cell.code<3?'›':''}</span>`;
       if (cell.sun) inner = '<i class="fa-regular fa-sun" style="color:#fff;font-size:1.25em"></i>';
