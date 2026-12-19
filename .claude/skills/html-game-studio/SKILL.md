@@ -64,7 +64,7 @@ Mức lỗi: **P0** game không chơi được / mất dữ liệu; **P1** sai l
 - Game là một file `game/<id>.html` tự chứa, kèm `../maintenance.js` (data-game), `../scene.js` (chuyển cảnh), `../scores.js` (bảng xếp hạng, `Scores.submit(id, điểm)`). Không đổi id, khóa localStorage hay cách tính điểm nếu người dùng không yêu cầu: điểm cũ trên bảng xếp hạng phải còn so được.
 - `shared/js/scene.js` chặn click nút để chạy chuyển cảnh; nút cần hỏi xác nhận trước thì gắn `data-no-scene`.
 - Kiểm thử bằng Playwright với `python3 -m http.server 8765` ở gốc repo. Trong `addInitScript` đặt `player_name`, `lb_name_asked`, `lb_name_claimed` và `window.SCORE_FIREBASE_URL='http://127.0.0.1:9'` để khỏi hiện hộp nhập tên. Game đang bảo trì thì `page.route('**/maintenance.json*')` trả bản tắt bảo trì.
-- Chụp ảnh ở 390×844 (điện thoại) và một khổ ngang; ảnh gửi người dùng dùng `deviceScaleFactor: 2`.
+- Khổ màn hình đã được chủ dự án hiệu chuẩn: không kiểm lại bố cục ở nhiều khổ khi sửa lỗi hay tạo PR, trừ khi người dùng nhờ hoặc đang đổi giao diện. Khi cần chụp ảnh gửi người dùng thì dùng 390×844 và `deviceScaleFactor: 2`.
 - Hoạt ảnh canvas kiểm bằng cách đặt thời gian giả hoặc chụp nhiều khung; hoạt ảnh CSS kiểm bằng `document.getAnimations()`.
 - Mỗi thay đổi người chơi thấy được thì thêm vào `patchnote.txt` (mục "CẬP NHẬT VỀ TRÒ CHƠI" của ngày mới nhất), trừ khi người dùng nói đó là bí mật.
 - Cách viết patchnote: **ngắn gọn nhưng đủ ý** để người chơi hiểu bản cập nhật có gì. Mỗi trò chơi một mục `## Tên trò chơi` riêng, mỗi ý một dòng ngắn. Không liệt kê dài tên thẻ/cổ vật, không ghi con số cân bằng hay cách tính, không nhắc tên file hay thuật ngữ kỹ thuật nội bộ. Văn tự nhiên, không máy móc.
