@@ -1,0 +1,28 @@
+# Tạm: chụp ảnh giao diện đợt 2 trên nhánh claude/tmp-ui-dot2-anh. Xoá nhánh khi xong.
+name: Tạm - chụp ảnh giao diện đợt 2
+on:
+  push:
+    branches: ['claude/tmp-ui-dot2-anh']
+permissions:
+  contents: write
+jobs:
+  anh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save playwright@1.48.2
+      - run: npx playwright install --with-deps chromium
+      - run: node tool/tmp-ui-dot2-shots.js
+      - name: Đẩy ảnh lên nhánh kết quả
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd tool-out/shots
+          git init -q && git checkout -q -b kq && git add -A
+          git -c user.name=anh -c user.email=anh@users.noreply.github.com commit -qm "Ảnh giao diện đợt 2"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" kq:claude/tmp-ui-dot2-ket-qua
