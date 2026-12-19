@@ -1,0 +1,381 @@
+/* Trang trí Giáng sinh cho trang chủ: tuyết phủ trên các ô game, tuyết rơi, nhạc nền Giáng sinh (làm bằng Web Audio).
+   Tự tắt sau hết ngày 31/12/2026 giờ Việt Nam (01/01/2027 00:00 UTC+7); để nguyên file cũng không sao.
+   - Tuyết rơi vẽ trên một canvas không nhận chạm (pointer-events:none), dừng khi chuyển tab, tắt khi bật "giảm chuyển động".
+   - Nhạc: các bài hết bản quyền, phát nối tiếp theo thứ tự ngẫu nhiên. Trình duyệt chặn tự phát nên nhạc bắt đầu ở lần chạm đầu tiên.
+     Nút nốt nhạc trên thanh đầu trang bật/tắt, nhớ trong localStorage (khóa xmas_bgm_on). */
+(function () {
+  'use strict';
+  var HET_HAN = Date.UTC(2026, 11, 31, 17, 0, 0); // 01/01/2027 00:00 giờ Việt Nam
+  function conHieuLuc() { return Date.now() < HET_HAN; }
+  if (!conHieuLuc()) return;
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement;
+  root.classList.add('xmas');
+
+  // ---------- 1. TUYẾT PHỦ TRÊN Ô GAME ----------
+  // ba kiểu mép tuyết rủ xuống, ô chẵn lẻ lật ngang cho đỡ giống nhau
+  function capSVG(d) {
+    return 'url("data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 32" preserveAspectRatio="none">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".62" stop-color="#f4f9ff"/><stop offset="1" stop-color="#cfe3f7"/></linearGradient></defs>' +
+      '<path d="' + d + '" fill="url(#g)"/>' +
+      '<path d="M8 6.5C12 3.6 17 3 23 3H77" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>' +
+      '<circle cx="30" cy="7" r="1" fill="#dff0ff"/><circle cx="62" cy="6" r=".9" fill="#dff0ff"/><circle cx="84" cy="9" r=".8" fill="#dff0ff"/>' +
+      '</svg>') + '")';
+  }
+  var CAP_A = capSVG('M1 21C1 9 8 1 22 1H78C92 1 99 9 99 21C99 25 96 26 94 24C91 21 88 22 87 26C86 30 81 30 80 26C79 22 74 21 69 23C64 25 61 24 58 22C54 20 50 23 48 27C46 31 41 30 40 26C39 22 34 20 29 22C24 24 20 22 17 23C14 24 13 29 10 29C7 29 7 25 6 24C3 23 1 23 1 21Z');
+  var CAP_B = capSVG('M1 20C1 8 8 1 22 1H78C92 1 99 8 99 20C99 23 97 25 95 23C93 21 90 21 89 23C87 27 84 31 81 31C78 31 77 27 76 24C74 20 70 20 66 22C62 24 58 23 55 21C52 19 48 19 45 22C42 25 40 26 36 24C33 22 30 22 28 25C26 28 24 31 21 30C18 29 18 25 16 23C13 21 9 22 7 24C5 26 1 24 1 20Z');
+  var CAP_C = capSVG('M1 19C1 8 8 1 22 1H78C92 1 99 8 99 19C99 24 95 23 92 22C88 21 85 23 84 27C83 31 78 31 77 27C76 23 71 22 66 23C60 24 57 22 53 21C49 20 47 23 46 26C45 29 42 31 39 29C36 27 36 23 32 22C27 21 24 23 20 23C16 23 15 26 13 27C10 28 9 25 8 23C6 21 1 22 1 19Z');
+
+  var css =
+    // mũ tuyết: phần tử giả nằm trên mặt nút, không nhận chạm, dưới nhãn NEW/ghim
+    '.xmas .h-ico::after,.xmas .h-fr-ico::after{content:"";position:absolute;left:-5%;width:110%;top:-7%;aspect-ratio:100/32;z-index:1;pointer-events:none;' +
+    'background:' + CAP_A + ' no-repeat center/100% 100%;filter:drop-shadow(0 2px 2px rgba(0,20,50,.28))}' +
+    '.xmas .h-tile:nth-child(3n+2) .h-ico::after{background-image:' + CAP_B + '}' +
+    '.xmas .h-tile:nth-child(3n) .h-ico::after{background-image:' + CAP_C + '}' +
+    '.xmas .h-tile:nth-child(2n) .h-ico::after,.xmas .h-fr:nth-child(2n) .h-fr-ico::after{transform:scaleX(-1)}' +
+    '.xmas .h-fr-ico{position:relative}' +
+    '.xmas .hh-bg .h-ico::after{display:none}' +
+    '.xmas .h-tile.is-off .h-ico::after{opacity:.55}' +
+    // tuyết rơi
+    '#xmasSnow{position:fixed;inset:0;width:100%;height:100%;z-index:49;pointer-events:none}' +
+    // nút nhạc trên thanh đầu trang (cùng kiểu các nút khác nhờ lớp h-act)
+    '#xmasBgm svg{width:19px;height:19px;display:block}' +
+    '#xmasBgm.active svg .sl{display:none}' +
+    '#xmasBgm:not(.active) svg .nt{opacity:.75}' +
+    '#xmasBgm.active svg .nt{animation:xmasBop 1.1s ease-in-out infinite;transform-origin:50% 80%}' +
+    '@keyframes xmasBop{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-1px)}}' +
+    // tên bài đang phát
+    '.xmas-song{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 108px);z-index:9400;transform:translate(-50%,-6px);opacity:0;pointer-events:none;' +
+    'max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 14px;border-radius:99px;' +
+    'background:rgba(11,14,23,.94);border:1px solid rgba(242,193,78,.45);color:#f6e7bf;font:600 13px/1.2 "Be Vietnam Pro",sans-serif;' +
+    'box-shadow:0 6px 18px rgba(0,0,0,.35);transition:opacity .3s,transform .3s}' +
+    '.xmas-song.on{opacity:1;transform:translate(-50%,0)}' +
+    '@media (prefers-reduced-motion:reduce){#xmasBgm.active svg .nt{animation:none}.xmas-song{transition:none}}';
+  var st = document.createElement('style');
+  st.id = 'xmasCss';
+  st.textContent = css;
+  (document.head || root).appendChild(st);
+
+  // ---------- 2. TUYẾT RƠI ----------
+  var snow = null;
+  function startSnow() {
+    if (reduce || snow) return;
+    var cv = document.createElement('canvas');
+    cv.id = 'xmasSnow';
+    cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    if (!ctx) { cv.remove(); return; }
+    var W = 0, H = 0, dpr = 1, flakes = [], raf = 0, last = 0;
+    // bông tuyết vẽ sẵn một lần (hình tròn mờ dần ra mép)
+    var spr = document.createElement('canvas');
+    spr.width = spr.height = 32;
+    var sc = spr.getContext('2d'), gr = sc.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    sc.fillStyle = gr; sc.fillRect(0, 0, 32, 32);
+    function flake(top) {
+      var z = Math.random();               // gần (to, nhanh) hay xa (nhỏ, chậm)
+      return { x: Math.random() * W, y: top ? -10 - Math.random() * 40 : Math.random() * H,
+        r: 1.2 + z * z * 3.6, v: 22 + z * 48, a: .35 + z * .5, ph: Math.random() * 6.28, w: .4 + Math.random() * .9, sw: 8 + Math.random() * 18 };
+    }
+    function size() {
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.max(36, Math.min(130, Math.round(W * H / 9000)));
+      while (flakes.length < n) flakes.push(flake(false));
+      flakes.length = n;
+    }
+    function frame(t) {
+      raf = 0;
+      if (document.hidden) return;
+      var dt = last ? Math.min(.05, (t - last) / 1000) : .016;
+      last = t;
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.v * dt; f.ph += f.w * dt;
+        var x = f.x + Math.sin(f.ph) * f.sw;
+        if (f.y > H + 10) { flakes[i] = flake(true); continue; }
+        ctx.globalAlpha = f.a;
+        var s = f.r * 2.6;
+        ctx.drawImage(spr, x - s / 2, f.y - s / 2, s, s);
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    }
+    function go() { if (!raf && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
+    size(); go();
+    var rt = 0;
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(size, 120); });
+    document.addEventListener('visibilitychange', go);
+    snow = { stop: function () { if (raf) cancelAnimationFrame(raf); raf = 0; cv.remove(); } };
+  }
+
+  // ---------- 3. NHẠC NỀN GIÁNG SINH ----------
+  // Mỗi bài: [nốt, số phách] (phách = nốt đen; 'R' là lặng). key: âm chủ (0 = Đô) để tự đệm hợp âm I/ii/IV/V/vi.
+  var SONGS = [
+    { name: 'Jingle Bells', bpm: 150, bar: 4, key: 7, bells: 2, mel:
+      'D4 1 B4 1 A4 1 G4 1 D4 3 D4 .5 D4 .5 D4 1 B4 1 A4 1 G4 1 E4 4 E4 1 C5 1 B4 1 A4 1 F#4 4 D5 1 D5 1 C5 1 A4 1 B4 4 ' +
+      'D4 1 B4 1 A4 1 G4 1 D4 4 D4 1 B4 1 A4 1 G4 1 E4 3 E4 1 E4 1 C5 1 B4 1 A4 1 D5 1 D5 1 D5 1 D5 1 E5 1 D5 1 C5 1 A4 1 G4 2 R 2 ' +
+      'B4 1 B4 1 B4 2 B4 1 B4 1 B4 2 B4 1 D5 1 G4 1.5 A4 .5 B4 4 C5 1 C5 1 C5 1.5 C5 .5 C5 1 B4 1 B4 1 B4 .5 B4 .5 B4 1 A4 1 A4 1 B4 1 A4 2 D5 2 ' +
+      'B4 1 B4 1 B4 2 B4 1 B4 1 B4 2 B4 1 D5 1 G4 1.5 A4 .5 B4 4 C5 1 C5 1 C5 1.5 C5 .5 C5 1 B4 1 B4 1 B4 .5 B4 .5 D5 1 D5 1 C5 1 A4 1 G4 4' },
+    { name: 'Silent Night', bpm: 76, bar: 3, key: 0, soft: 1, mel:
+      'G4 1.5 A4 .5 G4 1 E4 3 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 B4 3 C5 2 C5 1 G4 3 ' +
+      'A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 ' +
+      'D5 2 D5 1 F5 1.5 D5 .5 B4 1 C5 3 E5 3 C5 1.5 G4 .5 E4 1 G4 1.5 F4 .5 D4 1 C4 6' },
+    { name: 'Deck the Halls', bpm: 132, bar: 4, key: 7, bells: 1, mel:
+      'D5 1.5 C5 .5 B4 1 A4 1 G4 1 A4 1 B4 1 G4 1 A4 .5 B4 .5 C5 .5 A4 .5 B4 1.5 A4 .5 G4 1 F#4 1 G4 2 ' +
+      'D5 1.5 C5 .5 B4 1 A4 1 G4 1 A4 1 B4 1 G4 1 A4 .5 B4 .5 C5 .5 A4 .5 B4 1.5 A4 .5 G4 1 F#4 1 G4 2 ' +
+      'A4 1.5 B4 .5 C5 1 A4 1 B4 1.5 C5 .5 D5 1 A4 1 B4 .5 C#5 .5 D5 1 E5 .5 F#5 .5 G5 1 F#5 1 E5 1 D5 2 ' +
+      'D5 1.5 C5 .5 B4 1 A4 1 G4 1 A4 1 B4 1 G4 1 E5 .5 E5 .5 E5 .5 E5 .5 D5 1.5 C5 .5 B4 1 A4 1 G4 2' },
+    { name: 'We Wish You a Merry Christmas', bpm: 138, bar: 3, key: 7, pickup: 1, bells: 1, mel:
+      'D4 1 G4 1 G4 .5 A4 .5 G4 .5 F#4 .5 E4 1 E4 1 E4 1 A4 1 A4 .5 B4 .5 A4 .5 G4 .5 F#4 1 D4 1 D4 1 ' +
+      'B4 1 B4 .5 C5 .5 B4 .5 A4 .5 G4 1 E4 1 D4 .5 D4 .5 E4 1 A4 1 F#4 1 G4 2 D4 1 ' +
+      'G4 1 G4 1 G4 1 F#4 2 F#4 1 G4 1 F#4 1 E4 1 D4 2 A4 1 ' +
+      'B4 1 A4 .5 A4 .5 G4 .5 G4 .5 D5 1 D4 1 D4 .5 D4 .5 E4 1 A4 1 F#4 1 G4 3' },
+    { name: 'O Christmas Tree', bpm: 92, bar: 3, key: 7, pickup: 1, soft: 1, mel:
+      'D4 1 G4 .75 G4 .25 G4 1.5 A4 .5 B4 .75 B4 .25 B4 1.5 B4 .5 A4 .5 B4 .5 C5 1 F#4 1 A4 1 G4 1 D4 1 ' +
+      'G4 .75 G4 .25 G4 1.5 A4 .5 B4 .75 B4 .25 B4 1.5 B4 .5 A4 .5 B4 .5 C5 1 F#4 1 A4 1 G4 2' },
+    { name: 'Good King Wenceslas', bpm: 120, bar: 4, key: 7, mel:
+      'G4 1 G4 1 G4 1 A4 1 G4 1 G4 1 D4 2 E4 1 D4 1 E4 1 F#4 1 G4 2 G4 2 ' +
+      'G4 1 G4 1 G4 1 A4 1 G4 1 G4 1 D4 2 E4 1 D4 1 E4 1 F#4 1 G4 2 G4 2 ' +
+      'D5 1 C5 1 B4 1 A4 1 B4 1 A4 1 G4 2 E4 1 D4 1 E4 1 F#4 1 G4 2 G4 2 ' +
+      'D4 1 D4 1 E4 1 F#4 1 G4 1 G4 1 A4 2 D5 1 C5 1 B4 1 A4 1 G4 2 C5 2 G4 4' },
+    { name: 'Hark! The Herald Angels Sing', bpm: 112, bar: 4, key: 7, mel:
+      'D4 1 G4 1 G4 1.5 F#4 .5 G4 1 B4 1 B4 1 A4 1 D5 1 D5 1 D5 1.5 C5 .5 B4 1 A4 1 B4 2 ' +
+      'D4 1 G4 1 G4 1.5 F#4 .5 G4 1 B4 1 B4 1 A4 1 D5 1 A4 1 A4 1.5 F#4 .5 F#4 1 E4 1 D4 2 ' +
+      'D5 1 D5 1 D5 1 G4 1 C5 1 B4 1 B4 1 A4 1 D5 1 D5 1 D5 1 G4 1 C5 1 B4 1 B4 1 A4 1 ' +
+      'E5 1 E5 1 E5 1 D5 1 C5 1 B4 1 C5 2 A4 1 B4 .5 C5 .5 D5 1.5 G4 .5 G4 1 A4 1 B4 2 ' +
+      'E5 1.5 E5 .5 E5 1 D5 1 C5 1 B4 1 C5 2 A4 1 B4 .5 C5 .5 D5 1.5 G4 .5 G4 1 A4 1 G4 2' },
+    { name: 'Joy to the World', bpm: 100, bar: 4, key: 2, bells: 1, mel:
+      'D5 2 C#5 1.5 B4 .5 A4 3 G4 1 F#4 2 E4 2 D4 3 A4 1 B4 3 B4 1 C#5 3 C#5 1 D5 3 D5 1 ' +
+      'D5 1 C#5 1 B4 1 A4 1 A4 1.5 G4 .5 F#4 1 D5 1 D5 1 C#5 1 B4 1 A4 1 A4 1.5 G4 .5 F#4 1 F#4 1 ' +
+      'F#4 1 F#4 1 F#4 1 F#4 .5 G4 .5 A4 3 G4 .5 F#4 .5 E4 1 E4 1 E4 1 E4 .5 F#4 .5 G4 3 F#4 .5 E4 .5 ' +
+      'D4 1 D5 2 B4 1 A4 1.5 G4 .5 F#4 1 G4 1 F#4 2 E4 2 D4 4' }
+  ];
+  var PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  function midi(n) {
+    var m = /^([A-G])(#|b)?(-?\d)$/.exec(n);
+    return m ? 12 * (+m[3] + 1) + PC[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) : -1;
+  }
+  // Dựng danh sách sự kiện cho một bài: giai điệu + bass + rải hợp âm (+ chuông xe tuần lộc)
+  var CHORDS = [[0, [0, 4, 7], .3], [7, [7, 11, 2, 5], .2], [5, [5, 9, 0], .15], [9, [9, 0, 4], .05], [2, [2, 5, 9], 0]];
+  function build(s) {
+    var tk = s.mel.trim().split(/\s+/), mel = [], t = 0, pk = s.pickup || 0;
+    // bài ngắn thì hát hai lượt (nốt cuối lượt đầu nhường chỗ cho nốt dạo của lượt sau)
+    var beats = 0; for (var z = 1; z < tk.length; z += 2) beats += parseFloat(tk[z]);
+    if (beats * 60 / s.bpm < 35) { var t1 = tk.slice(); t1[t1.length - 1] = String(parseFloat(t1[t1.length - 1]) - pk); tk = t1.concat(tk); }
+    for (var i = 0; i + 1 < tk.length; i += 2) {
+      var d = parseFloat(tk[i + 1]);
+      if (tk[i] !== 'R') mel.push({ t: t, d: d, m: midi(tk[i]) });
+      t += d;
+    }
+    var total = t, ev = [], nb = Math.ceil((total - pk) / s.bar - 1e-6);
+    mel.forEach(function (n) { ev.push({ t: n.t, k: 'm', m: n.m, d: n.d }); });
+    for (var b = 0; b < nb; b++) {
+      var b0 = pk + b * s.bar, b1 = b0 + s.bar, w = {};
+      mel.forEach(function (n) {
+        var o = Math.min(n.t + n.d, b1) - Math.max(n.t, b0);
+        if (o > 0) { var p = ((n.m % 12) - s.key + 12) % 12; w[p] = (w[p] || 0) + o + (n.t <= b0 + 1e-6 && n.t + n.d > b0 ? .6 : 0); }
+      });
+      var best = CHORDS[0];
+      if (b > 0 && b < nb - 1) {
+        var bs = -1e9;
+        CHORDS.forEach(function (c) {
+          var sc = c[2];
+          for (var p in w) sc += (c[1].indexOf(+p) >= 0 ? 1 : -.6) * w[p];
+          if (sc > bs) { bs = sc; best = c; }
+        });
+      }
+      var rt = 36 + ((s.key + best[0]) % 12) + (((s.key + best[0]) % 12) > 4 ? 0 : 12); // bass quãng 2-3
+      var tones = best[1].slice(0, 3).map(function (p) { return 55 + ((s.key + p) % 12); });
+      tones.sort(function (a, c) { return a - c; });
+      ev.push({ t: b0, k: 'b', m: rt, d: s.bar * .9 });
+      if (s.bar === 4) ev.push({ t: b0 + 2, k: 'b', m: rt + 7, d: 1.8 });
+      var pat = s.bar === 4 ? [0, 2, 1, 2] : [0, 1, 2];
+      for (var q = 0; q < s.bar; q++) ev.push({ t: b0 + q, k: 'a', m: tones[pat[q]] + (s.soft && q ? 12 : 0), d: 1 });
+      if (s.bells) for (var e = 0; e < s.bar * s.bells; e++) ev.push({ t: b0 + e / s.bells, k: 'j', m: 0, d: .2, acc: e % s.bells === 0 });
+    }
+    if (pk && s.bells) for (var j = 0; j < pk; j++) ev.push({ t: j, k: 'j', m: 0, d: .2, acc: true });
+    ev.sort(function (a, c) { return a.t - c.t; });
+    return { ev: ev, len: total, spb: 60 / s.bpm };
+  }
+
+  var STORE = 'xmas_bgm_on';
+  var on = true; try { on = localStorage.getItem(STORE) !== '0'; } catch (e) {}
+  var ac = null, master = null, wet = null, noise = null, timer = 0, started = false;
+  var order = [], oi = -1, song = null, songT0 = 0, ei = 0;
+  var btn = null, tag = null, tagT = 0;
+
+  function initAudio() {
+    if (ac) return true;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    try { ac = new AC(); } catch (e) { ac = null; return false; }
+    master = ac.createGain(); master.gain.value = 0;
+    var comp = ac.createDynamicsCompressor();
+    master.connect(comp); comp.connect(ac.destination);
+    // vang nhẹ cho ấm (xung vọng tạo sẵn từ tiếng ồn tắt dần)
+    try {
+      var cv = ac.createConvolver(), L = Math.round(ac.sampleRate * 2.2), ir = ac.createBuffer(2, L, ac.sampleRate);
+      for (var ch = 0; ch < 2; ch++) { var dd = ir.getChannelData(ch); for (var i = 0; i < L; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3); }
+      cv.buffer = ir; wet = ac.createGain(); wet.gain.value = .28; wet.connect(cv); cv.connect(master);
+    } catch (e) { wet = null; }
+    var nL = Math.round(ac.sampleRate * .25);
+    noise = ac.createBuffer(1, nL, ac.sampleRate);
+    var nd = noise.getChannelData(0); for (var k = 0; k < nL; k++) nd[k] = Math.random() * 2 - 1;
+    return true;
+  }
+  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function out(g, send) { g.connect(master); if (wet && send) g.connect(wet); }
+  function tone(type, f, t, peak, dec, len) {
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + .008);
+    g.gain.setTargetAtTime(0, t + .01, dec);
+    o.connect(g); out(g, 1);
+    o.start(t); o.stop(t + len);
+  }
+  function play(e, t, spb) {
+    var dur = e.d * spb;
+    if (e.k === 'm') { // tiếng chuông nhỏ kiểu hộp nhạc
+      var dec = Math.max(.22, Math.min(1.1, dur * .55)), len = dec * 6 + .05, f = hz(e.m);
+      tone('sine', f, t, .2, dec, len);
+      tone('sine', f * 2, t, .06, dec * .5, len);
+      tone('triangle', f * 3.01, t, .025, dec * .25, len * .5);
+    } else if (e.k === 'b') {
+      tone('triangle', hz(e.m), t, .13, Math.min(.6, dur * .35), Math.min(4, dur) + .3);
+    } else if (e.k === 'a') {
+      tone('triangle', hz(e.m), t, .04, Math.min(.5, dur * .4), dur * 2 + .2);
+    } else if (e.k === 'j') { // chuông xe tuần lộc: tiếng ồn qua lọc cao
+      var s = ac.createBufferSource(), hp = ac.createBiquadFilter(), g = ac.createGain();
+      s.buffer = noise; hp.type = 'highpass'; hp.frequency.value = 6500;
+      g.gain.setValueAtTime(e.acc ? .07 : .035, t); g.gain.exponentialRampToValueAtTime(.0005, t + .16);
+      s.connect(hp); hp.connect(g); g.connect(master);
+      s.start(t); s.stop(t + .2);
+    }
+  }
+  function nextSong(at) {
+    if (!order.length || oi >= order.length - 1) {
+      var idx = SONGS.map(function (_, i) { return i; }), prev = order[oi];
+      for (var i = idx.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = idx[i]; idx[i] = idx[j]; idx[j] = x; }
+      if (!order.length) { idx.splice(idx.indexOf(0), 1); idx.unshift(0); }      // lần đầu luôn mở bằng Jingle Bells
+      else if (idx[0] === prev) { idx.push(idx.shift()); }                       // không lặp lại bài vừa hết
+      order = idx; oi = -1;
+    }
+    oi++;
+    var s = SONGS[order[oi]];
+    if (!s._b) s._b = build(s);
+    song = s; songT0 = at; ei = 0;
+    var wait = Math.max(0, (at - ac.currentTime) * 1000);
+    setTimeout(function () { if (on && song === s) showTag(s.name); }, wait);
+  }
+  function tick() {
+    if (!ac || ac.state !== 'running') return;
+    var now = ac.currentTime;
+    if (!song) nextSong(now + .15);
+    var b = song._b;
+    while (ei < b.ev.length) {
+      var e = b.ev[ei], t = songT0 + e.t * b.spb;
+      if (t > now + .45) break;
+      if (t >= now - .05) play(e, Math.max(t, now), b.spb);
+      ei++;
+    }
+    if (ei >= b.ev.length && now > songT0 + b.len * b.spb) nextSong(now + 1.6);
+  }
+  function fade(v) {
+    if (!master) return;
+    var t = ac.currentTime;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(master.gain.value, t);
+    master.gain.linearRampToValueAtTime(v, t + .3);
+  }
+  function start() {
+    if (!on || document.hidden || !conHieuLuc()) return;
+    if (!initAudio()) return;
+    started = true;
+    var p = ac.state === 'suspended' ? ac.resume() : null;
+    fade(.5);
+    if (!timer) timer = setInterval(tick, 100);
+    if (p && p.then) p.then(tick, function () {}); else tick();
+  }
+  function pause() {
+    if (!ac) return;
+    fade(0);
+    setTimeout(function () { if ((!on || document.hidden) && ac && ac.state === 'running') ac.suspend(); }, 340);
+  }
+  function setOn(v) {
+    on = !!v;
+    try { localStorage.setItem(STORE, on ? '1' : '0'); } catch (e) {}
+    if (on) start(); else { pause(); hideTag(); }
+    paint();
+  }
+  function showTag(name) {
+    if (!tag) { tag = document.createElement('div'); tag.className = 'xmas-song'; tag.setAttribute('aria-hidden', 'true'); document.body.appendChild(tag); }
+    tag.textContent = '♪ ' + name;
+    void tag.offsetWidth; tag.classList.add('on');
+    clearTimeout(tagT); tagT = setTimeout(hideTag, 2800);
+  }
+  function hideTag() { if (tag) tag.classList.remove('on'); }
+
+  var NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<g class="nt"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></g>' +
+    '<path class="sl" d="M3 3l18 18" stroke="#ff8a8a" stroke-width="2.4"/></svg>';
+  function paint() {
+    if (!btn) return;
+    var playing = on && started;
+    btn.classList.toggle('active', on);
+    var lb = on ? (playing ? 'Tắt nhạc Giáng sinh' : 'Nhạc Giáng sinh sẽ phát khi bạn chạm vào trang') : 'Bật nhạc Giáng sinh';
+    btn.setAttribute('aria-label', lb); btn.title = lb;
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  function makeButton() {
+    var bar = document.getElementById('hActions');
+    if (!bar || document.getElementById('xmasBgm')) return;
+    btn = document.createElement('button');
+    btn.type = 'button'; btn.id = 'xmasBgm'; btn.className = 'h-act';
+    btn.innerHTML = NOTE;
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (on && !started) { start(); paint(); return; }   // đã bật sẵn nhưng chưa phát: lần bấm đầu là để phát
+      setOn(!on);
+    });
+    bar.insertBefore(btn, bar.firstChild);
+    paint();
+  }
+
+  // lần chạm/bấm phím đầu tiên ở bất kỳ đâu thì bắt đầu phát (trừ chính nút nhạc, nút tự xử lý)
+  function firstTouch(e) {
+    if (started || !on) return;
+    if (btn && e.target && btn.contains(e.target)) return;
+    start(); paint();
+  }
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (ev) { window.addEventListener(ev, firstTouch, { capture: true, passive: true }); });
+  document.addEventListener('visibilitychange', function () {
+    if (!ac) return;
+    if (document.hidden) pause(); else if (on && started) start();
+  });
+  window.addEventListener('pagehide', function () { if (ac) ac.suspend(); });
+
+  // ---------- 4. HẾT HẠN KHI TRANG ĐANG MỞ ----------
+  function tatHet() {
+    root.classList.remove('xmas');
+    if (snow) snow.stop();
+    if (timer) clearInterval(timer);
+    if (ac) { try { ac.close(); } catch (e) {} ac = null; }
+    if (btn) btn.remove();
+    if (tag) tag.remove();
+    st.remove();
+  }
+  var hh = setInterval(function () { if (!conHieuLuc()) { clearInterval(hh); tatHet(); } }, 60000);
+
+  function boot() { makeButton(); startSnow(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+  window.XmasHome = { songs: SONGS.map(function (s) { return s.name; }), build: function (i) { return build(SONGS[i]); } };
+})();
