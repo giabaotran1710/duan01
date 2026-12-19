@@ -14,12 +14,14 @@ const log = [];
   const br = await chromium.launch();
   for (const [nm, w, h, mob] of SIZES) {
     const ctx = await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: mob, hasTouch: mob });
+    await ctx.addInitScript(() => { localStorage.setItem('player_name', 'kiemtra01'); localStorage.setItem('lb_name_asked', '1'); localStorage.setItem('lb_name_claimed', 'kiemtra01'); });
+    await ctx.route('**/*', rt => { const u = rt.request().url(); if (u.startsWith(base) || /fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr|unpkg|cdnjs/.test(u)) return rt.continue(); return rt.abort(); });
     const shot = async (pg, n) => { await pg.waitForTimeout(900); await pg.screenshot({ path: path.join(OUT, `${n}-${nm}.png`) }); };
     const open = async (u, init) => { const pg = await ctx.newPage(); pg.on('pageerror', e => log.push(`${nm} ${u} pageerror ${e.message}`)); pg.on('console', m => { if (m.type() === 'error') log.push(`${nm} ${u} console ${m.text()}`); }); if (init) await pg.addInitScript(init); await pg.goto(base + u, { waitUntil: 'load' }); await pg.waitForTimeout(1500); return pg; };
     // IQ
     let pg = await open('/game/thuthachiq.html', () => localStorage.setItem('thuthachiq_v1', JSON.stringify({ best: 7, snd: 0 })));
     await shot(pg, 'iq-1-bia');
-    await pg.click('#startBtn'); await shot(pg, 'iq-2-cau1');
+    await pg.click('#startBtn', { timeout: 8000 }); await shot(pg, 'iq-2-cau1');
     // nhảy tới một câu có chữ / nhiều đáp án nếu được: bấm đáp án đúng vài lần
     for (let k = 0; k < 6; k++) { const ok = await pg.evaluate(() => { const q = window.__iq && window.__iq.q; if (!q) return false; window.__iq.pick(q.ans != null ? q.ans : q.answer); return true; }); if (!ok) break; await pg.waitForTimeout(1600); }
     await shot(pg, 'iq-3-cau-sau');
@@ -27,7 +29,7 @@ const log = [];
     // UNO
     pg = await open('/game/uno.html', () => { localStorage.setItem('uno_coins', '1000'); localStorage.setItem('uno_diamonds', '100'); });
     await shot(pg, 'uno-1-sanh');
-    await pg.click('#menu-uno'); await shot(pg, 'uno-2-vaoban');
+    await pg.click('#menu-uno', { timeout: 8000 }); await shot(pg, 'uno-2-vaoban');
     await pg.evaluate(() => { const g = document.getElementById('normal-mul'); g.scrollLeft = 400; }); await shot(pg, 'uno-3-chip-khoa');
     await pg.close();
     // Xoay gạch
