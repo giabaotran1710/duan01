@@ -2,7 +2,7 @@
 
 Yêu cầu gốc (17/11/2026): "Lên kế hoạch sáng tạo một siêu game dùng màn hình ngang", rồi "[*] Làm đi, làm thật là kỹ về mặt hình ảnh, đồ hoạ".
 Kế hoạch: https://claude.ai/artifact/4YV1vYhp8g3GjL6ZUg2foR. Game gốc, không dựa trên game có sẵn.
-Đợt này: lõi gió + chương Xuân (5 chặng + 1 trận giông) chơi được trọn vẹn, đồ họa hoàn chỉnh. Hạ / Thu / Đông hiện "Sắp ra mắt".
+Đợt đầu: lõi gió + chương Xuân. 29/11/2026: chương Hạ (miền Trung). 19/12/2026: chương Thu (Nam Bộ) và Đông (Tây Bắc). Mỗi chương 5 chặng + 1 trận bão; chương sau khó hơn chương trước, Đông khó nhất.
 
 ## Vòng lặp chơi
 - Người chơi là cơn gió. Cảnh là một dải tranh giấy dài khoảng 2,6 màn hình, camera tự trôi sang phải trong 95-130 giây.
@@ -40,3 +40,19 @@ Hơi gió tối đa 100, hồi 16/giây sau 0,4 giây nghỉ. Hết hơi thì n�
 ## Điểm
 - Lưu `giomua_v1`: `best[i]` = số ước nguyện nhiều nhất của chặng i khi qua chặng; chặng qua hiện tick xanh lá (không chấm sao).
 - Điểm bảng xếp hạng = tổng `best`, giữ điểm cao nhất (`Scores.submit('giomua', tổng)`).
+
+## Chương Thu (Nam Bộ, season 2)
+- Luật riêng: **gió chướng** (`shifts`): gió nền đổi chiều giữa chặng, báo trước 2,5 giây. Gió giật tự nhiên và mây mới đi theo chiều gió nền.
+- Rê thóc (`winnows`): gió tại nong trong khoảng 85–235 thì thóc sạch dần (~5 giây); quá 235 là bay cả thóc (tụt tiến độ); mưa làm ướt thóc.
+- Đèn trời (`skies` = [chỗ thả, lệch ngang vòng trăng, độ cao vòng]): đèn tự bay lên 24/giây, gió đẩy 0,6 lần; chạm vòng trăng (bán kính 30) là xong. Gió > 270 kéo dài 0,15 giây hoặc mưa làm tắt đèn, bay quá cao là mất; 4 giây sau thả đèn mới. Vòng đặt sao cho để yên với gió nền nào cũng không trúng.
+- Chặng: Gió chướng (2/2), Rê thóc (3/4), Đèn trời (3/4), Mùa nước nổi (3/4), Đêm Trung thu (4/5), Bão cuối thu (cơn giật từ cả hai mép).
+
+## Chương Đông (Tây Bắc, season 3)
+- Luật riêng: gió bấc thổi ngược (gió nền âm), **giá rét** làm hơi gió hồi 12/giây thay vì 16 (`regen`).
+- Xua sương (`fogs` = [x, rộng]): các cụm sương bị kéo về chỗ cũ, đẩy xa quá 240 thì tan hẳn; lối đi còn tối đa 1 cụm trong 2,5 giây là xong.
+- Ném còn (`cons`): người ném 3,6 giây một lần, để yên thì quả còn luôn hụt dưới vòng ~55 đơn vị; phải đỡ cho lọt vòng (bán kính 22) 2 lần. Cách dễ trúng: vuốt nhanh, chéo lên 45–75° ngay lúc quả rời tay.
+- Nong phơi ngô thay sân phơi thóc. Chặng: Gió bấc (2/2), Ném còn (3/4), Đèo mây (3/4), Chợ phiên (4/5), Đêm giao thừa (5/6), Mưa đá (cơn giật hai phía, mạnh hơn, 5 mây đen).
+
+## Kiểm chứng (mô phỏng bằng lõi game)
+- Để yên không làm gì: không chặng Thu/Đông nào tự qua.
+- Người chơi giả chỉ dùng nét vuốt/vùng lặng (chịu giới hạn hơi gió) làm xong từng ước nguyện mới; trận Mưa đá: chắn đúng mọi cơn giật thì mất tối đa 1 mái, nên giữ nong ngô khô là qua.

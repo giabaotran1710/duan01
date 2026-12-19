@@ -4,6 +4,11 @@
   'use strict';
   const H = 540, GROUND = 432, CELL = 20, SKY_TOP = 58, SKY_BOT = 250;
   const MAXV = 440, KITE_UP = 120;
+  // mùa thu / mùa đông
+  const WIN_LO = 85, WIN_HI = 235;          // rê thóc: gió vừa phải bay trấu, quá mạnh bay cả thóc
+  const SKY_RISE = 24;                      // đèn trời tự bay lên (đơn vị/giây)
+  const FOG_PULL = 0.9, FOG_GONE = 240, FOG_HOLD = 2.5, FOG_K = 0.7; // sương mù: kéo về chỗ cũ, đẩy đủ xa thì tan, đường quang đủ lâu là xong
+  const CON_VX = 200, CON_VY = -290, CON_G = 250, CON_DRAG = 0.55, CON_EVERY = 3.6; // quả còn
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   const hyp = Math.hypot;
 
@@ -164,6 +169,81 @@
       waves: [[3, 22, 3.3, 1, false], [26, 48, 2.3, 1, true], [52, 76, 1.8, 2, true]],
       hints: [[0.6, 'Bão từ biển vào! Mũi tên đỏ báo gió giật sắp lao vào mái nhà'], [4.5, 'Giữ yên ngón tay chắn trước mái, hoặc thổi ngược lại'], [10, 'Mây đen mang mưa: đẩy chúng ra xa nong cá phơi']],
       tip: 'Mẹo: mũi tên đỏ hiện ở mép phải, hãy chặn sớm ngay trước mái nhà bị nhắm.' },
+    // ---------- MÙA THU · NAM BỘ (season 2) ----------
+    // shifts: gió chướng đổi chiều gió nền giữa chặng [giây, gió nền mới]
+    { season: 2, name: 'Gió chướng', sub: 'Gió chướng đổi chiều, giữ mây mưa trên ruộng', len: 2500, dur: 110, tod: [0.16, 0.4], base: [24, 0], need: 2, seed: 163,
+      shifts: [[36, -26], [74, 24]],
+      clouds: [[230, 120, 1], [350, 170, 1], [470, 115, 1], [600, 160, 1], [1380, 120, 1], [1500, 170, 1], [1620, 115, 1], [1740, 160, 1]],
+      fields: [[620, 260], [1820, 280]], mats: [[1240, 170]], cloudEvery: 11,
+      hints: [[0.6, 'Mùa thu Nam Bộ: gió chướng thổi từ biển vào và có lúc đổi chiều'], [8, 'Gộp mây mưa trên ruộng. Khi gió đổi chiều, mây sẽ trôi ngược lại']],
+      tip: 'Mẹo: thấy báo gió đổi chiều thì giữ yên ngón tay cạnh đám mây mưa để nó không trôi khỏi ruộng.' },
+    { season: 2, name: 'Rê thóc', sub: 'Thổi gió vừa phải cho bay trấu, đừng để bay cả thóc', len: 2700, dur: 120, tod: [0.3, 0.52], base: [24, 0], need: 3, seed: 179,
+      shifts: [[58, -24]],
+      clouds: [[600, 120, 1], [720, 170, 1], [840, 115, 1]],
+      winnows: [520, 1420, 2280], fields: [[980, 240]], cloudEvery: 14,
+      hints: [[0.6, 'Thổi gió vừa phải qua nong để bay trấu. Gió quá mạnh sẽ bay cả thóc'], [10, 'Vuốt chậm, đều tay qua lại ngay trên nong thóc']],
+      tip: 'Mẹo: vuốt chậm qua lại ngay trên nong thóc. Vuốt nhanh quá là thóc bay mất.' },
+    { season: 2, name: 'Đèn trời', sub: 'Đưa đèn trời bay vào vòng trăng', len: 2800, dur: 126, tod: [0.74, 0.96], base: [22, 0], need: 3, seed: 191,
+      shifts: [[50, -24], [96, 22]],
+      clouds: [[620, 120, 1], [740, 170, 1], [860, 115, 1]],
+      skies: [[560, 0, 130], [1480, 250, 120], [2380, -250, 120]], fields: [[1020, 230]], cloudEvery: 0,
+      hints: [[0.6, 'Đêm hội: thổi đèn trời bay vào vòng trăng'], [6, 'Đèn tự bay lên. Đẩy nhẹ cho đèn trúng vòng; gió gắt hay mưa sẽ làm tắt đèn']],
+      tip: 'Mẹo: đẩy đèn bằng các nét vuốt ngắn và chậm, đẩy sớm khi đèn còn thấp.' },
+    { season: 2, name: 'Mùa nước nổi', sub: 'Lúa, thóc và diều cùng lúc giữa gió chướng', len: 2900, dur: 130, tod: [0.42, 0.66], base: [24, 0], need: 3, seed: 211,
+      shifts: [[46, -26], [90, 24]],
+      clouds: [[230, 120, 1], [350, 170, 1], [470, 115, 1]],
+      fields: [[560, 230]], winnows: [1120, 2320], kites: [1700], mats: [[860, 170], [1960, 180]], cloudEvery: 12,
+      gusts: [[30, 160], [70, 180], [110, 150]],
+      hints: [[0.6, 'Mùa nước nổi: 4 ước nguyện, cần hoàn thành 3'], [26, 'Gió giật đi theo chiều gió nền, có khi lao từ mép phải sang']],
+      tip: 'Mẹo: mũi tên trắng hiện ở mép nào thì gió giật đến từ mép đó. Giữ yên ngón tay chắn trước nong thóc.' },
+    { season: 2, name: 'Đêm Trung thu', sub: 'Cả xóm đón trăng, hoàn thành 4 ước nguyện', len: 3200, dur: 142, tod: [0.72, 0.99], base: [22, 0], need: 4, seed: 223,
+      shifts: [[52, -24], [104, 22]],
+      clouds: [[240, 120, 1], [360, 170, 1], [480, 115, 1]],
+      fields: [[560, 230]], winnows: [1160], skies: [[1560, 0, 125], [2700, 250, 115]], kites: [2100], mats: [[2420, 150]], cloudEvery: 0,
+      gusts: [[66, 170], [120, 160]],
+      hints: [[0.6, 'Đêm Trung thu: 5 ước nguyện, cần hoàn thành 4']],
+      tip: 'Mẹo: rê thóc xong trước khi đèn trời đầu tiên cất cánh, để mỗi lúc chỉ lo một việc.' },
+    { season: 2, name: 'Bão cuối thu', sub: 'Gió xoay chiều, giữ mái nhà lá ven sông', storm: true, dur: 84, tod: [0.5, 0.6], base: [-28, 0], need: 0, seed: 233, roofName: 'mái nhà lá', both: true,
+      stormSub: 'Cơn bão cuối mùa', endTitle: 'Bão đã tan!',
+      waves: [[3, 22, 3.0, 1, false], [26, 48, 2.2, 1, true], [52, 76, 1.7, 2, true]],
+      hints: [[0.6, 'Bão cuối thu! Gió xoay chiều, mũi tên đỏ có thể hiện ở cả hai mép'], [4.5, 'Giữ yên ngón tay chắn trước mái nhà bị nhắm, hoặc thổi ngược lại'], [24, 'Mây đen mang mưa: đẩy chúng ra xa sân phơi lúa']],
+      tip: 'Mẹo: nhìn mép có mũi tên đỏ rồi chắn ngay phía đó của mái nhà.' },
+
+    // ---------- MÙA ĐÔNG · TÂY BẮC (season 3) ----------
+    // gió bấc thổi ngược từ phải sang; regen: giá rét làm hơi gió hồi chậm
+    { season: 3, name: 'Gió bấc', sub: 'Thổi tan sương mù trên lối lên bản', len: 2500, dur: 112, tod: [0.1, 0.34], base: [-26, 0], need: 2, seed: 251, regen: 12,
+      clouds: [[900, 120, 1], [1020, 170, 1], [1400, 115, 1]],
+      fogs: [[640, 200], [1780, 220]], mats: [[1240, 150]], cloudEvery: 16,
+      hints: [[0.6, 'Mùa đông Tây Bắc: gió bấc thổi ngược, giá rét làm hơi gió hồi chậm'], [6, 'Sương mù phủ lối đi. Vuốt thật mạnh xuyên qua màn sương để thổi tan']],
+      tip: 'Mẹo: vuốt dài, thật nhanh xuyên qua cả dải sương, cùng chiều gió bấc từ phải sang trái.' },
+    { season: 3, name: 'Ném còn', sub: 'Đỡ quả còn bay lọt vòng còn trên ngọn cây nêu', len: 2700, dur: 120, tod: [0.3, 0.52], base: [-28, 0], need: 3, seed: 263, regen: 12,
+      clouds: [[1200, 120, 1], [1700, 170, 1]],
+      cons: [500, 1400, 2260], fogs: [[1000, 180]], cloudEvery: 0,
+      hints: [[0.6, 'Hội ném còn: quả còn bay hụt, hãy đỡ cho nó lọt qua vòng'], [8, 'Vuốt nhanh, chéo lên ngay khi quả còn rời tay. Mỗi vòng cần trúng 2 lần']],
+      tip: 'Mẹo: vuốt nhanh, chéo lên về phía vòng ngay lúc quả còn vừa được ném.' },
+    { season: 3, name: 'Đèo mây', sub: 'Giữ diều trên đèo giữa những cơn gió bấc', len: 2800, dur: 126, tod: [0.44, 0.64], base: [-30, 0], need: 3, seed: 277, regen: 12,
+      clouds: [[700, 120, 1], [1600, 130, 1]],
+      kites: [520, 1300, 2150], fogs: [[1720, 200]], cloudEvery: 0,
+      gusts: [[24, 150], [58, 180], [96, 160]],
+      hints: [[0.6, 'Gió bấc trên đèo giật từng cơn từ mép phải. Giữ diều cho chắc'], [18, 'Mũi tên trắng báo gió giật, giữ yên ngón tay trước con diều']],
+      tip: 'Mẹo: trên đèo diều bay ngược gió. Vuốt đều tay dưới con diều và chắn trước khi gió giật tới.' },
+    { season: 3, name: 'Chợ phiên', sub: 'Lên chợ phiên giữa sương và mưa phùn, hoàn thành 4 ước nguyện', len: 3000, dur: 134, tod: [0.3, 0.55], base: [-28, 0], need: 4, seed: 281, regen: 12,
+      clouds: [[1700, 120, 1], [1820, 170, 1], [2500, 120, 1]],
+      fogs: [[560, 200], [2120, 200]], cons: [1040, 2620], kites: [1640], mats: [[1400, 150], [2440, 120]], cloudEvery: 14,
+      gusts: [[40, 170], [84, 150], [118, 170]],
+      hints: [[0.6, 'Chợ phiên vùng cao: 5 ước nguyện, cần hoàn thành 4'], [14, 'Mưa phùn làm ướt ngô phơi. Đẩy mây ra xa nong ngô']],
+      tip: 'Mẹo: mưa phùn ướt ngô phơi sẽ mất lá. Đẩy mây đi trước khi nó trôi tới nong ngô.' },
+    { season: 3, name: 'Đêm giao thừa', sub: 'Đón năm mới trên bản, hoàn thành 5 ước nguyện', len: 3300, dur: 146, tod: [0.74, 0.99], base: [-28, 0], need: 5, seed: 293, regen: 12,
+      clouds: [[1900, 120, 1], [2020, 170, 1]],
+      fogs: [[560, 200], [2300, 200]], cons: [1040, 2820], skies: [[1700, 0, 120]], kites: [2560], mats: [[1420, 150]], cloudEvery: 0,
+      gusts: [[60, 160], [112, 170]],
+      hints: [[0.6, 'Đêm giao thừa: 6 ước nguyện, cần hoàn thành 5']],
+      tip: 'Mẹo: đèn trời giao thừa bị gió bấc đẩy lệch, hãy thổi ngược lại ngay khi đèn vừa cất cánh.' },
+    { season: 3, name: 'Mưa đá', sub: 'Gió bấc giật hai phía, giữ mái nhà trình tường', storm: true, dur: 88, tod: [0.45, 0.55], base: [-32, 0], need: 0, seed: 307, regen: 12, roofName: 'mái nhà trình tường', both: true, jetPow: 10,
+      stormSub: 'Trận mưa đá cuối mùa', endTitle: 'Mưa đá đã tan!',
+      waves: [[3, 24, 2.8, 1, true], [28, 52, 2.0, 2, true], [56, 82, 1.6, 2, true]],
+      hints: [[0.6, 'Mưa đá! Gió bấc giật từ cả hai phía vào mái nhà'], [4.5, 'Giữ yên ngón tay chắn trước mái nhà. Giá rét làm hơi gió hồi chậm, đừng phí hơi'], [26, 'Mây đen mang mưa đá: đẩy chúng ra xa nong ngô']],
+      tip: 'Mẹo: chỉ giữ vùng lặng khi mũi tên đỏ đã hiện, nghỉ tay giữa các cơn để hồi hơi.' },
   ];
   LEVELS.forEach(L => { L.season = L.season || 0; });
 
@@ -175,9 +255,10 @@
     const G = {
       li, L, W, len, storm, t: 0, dur: L.dur, cam: 0, camV: storm ? 0 : (len - W) / L.dur,
       field: new Field(len), clouds: [], kites: [], fields: [], mats: [], dands: [], seeds: [], beds: [], roofs: [], jets: [], salts: [], boats: [],
+      winnows: [], skies: [], fogs: [], cons: [], shifts: (L.shifts || []).map(s => ({ t: s[0], bx: s[1], by: s[2] || 0, warned: false, done: false })),
       wishes: [], vortices: [], calms: [], events: [], hearts: 3, breath: 100, breathRest: 0, need: L.need, done: 0,
       over: false, result: null, rnd: rng(L.seed * 7919 + 3), nextCloud: L.cloudEvery || 0, uid: 1, waves: null, flash: 0, clear: 0,
-      gustList: (L.gusts || []).map(g => ({ t: g[0], y: g[1], fired: false })),
+      gustList: (L.gusts || []).map(g => ({ t: g[0], y: g[1], side: g[2] || 0, fired: false })),
     };
     G.field.setBase(L.base[0], L.base[1]);
     (L.clouds || []).forEach(c => addCloud(G, c[0], c[1], c[2]));
@@ -188,6 +269,16 @@
     (L.beds || []).forEach(b => { const o = { x: b[0], w: b[1], n: 0, need: 3, flowers: [] }; G.beds.push(o); wish(G, 'bed', o, b[0] + b[1] / 2); });
     (L.salts || []).forEach(a => { const o = { x: a[0], w: a[1], prog: 0, raining: 0, wind: 0, done: false, wet: 0 }; G.salts.push(o); wish(G, 'salt', o, a[0] + a[1] / 2); });
     (L.boats || []).forEach(a => { const o = { dock: a[0], x0: a[0] + a[1], x: a[0] + a[1], x1: a[0] + a[1] + 50, vx: 0, sail: 0, tilt: 0, done: false, doneT: 0 }; G.boats.push(o); wish(G, 'boat', o, a[0] + a[1] * 0.45); });
+    (L.winnows || []).forEach(x => { const o = { x, prog: 0, wind: 0, over: 0, overT: 0, wet: 0, raining: 0, done: false }; G.winnows.push(o); wish(G, 'winnow', o, x + 30); });
+    // đèn trời: [chỗ thả, độ lệch ngang của vòng trăng, độ cao vòng trăng]
+    (L.skies || []).forEach(a => { const o = { x0: a[0], rx: a[0] + a[1], ry: a[2], rr: 30, x: a[0], y: GROUND - 34, vx: 0, vy: 0, state: 'wait', cool: 1.2, harsh: 0, outT: 0, why: '', done: false, doneT: 0 }; G.skies.push(o); wish(G, 'sky', o, a[0] - 44); });
+    (L.fogs || []).forEach(a => {
+      const o = { x: a[0], w: a[1], puffs: [], n: 0, inZ: 0, clearT: 0, prog: 0, done: false, doneT: 0 };
+      const n = Math.max(4, Math.round(a[1] / 20));
+      for (let i = 0; i < n; i++) { const hx = a[0] + (i + 0.5) / n * a[1] + (G.rnd() - 0.5) * 14, hy = GROUND - 24 - G.rnd() * 96; o.puffs.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, r: 28 + G.rnd() * 18, gone: 0, ph: G.rnd() * 6 }); }
+      o.n = n; G.fogs.push(o); wish(G, 'fog', o, a[0] + a[1] / 2);
+    });
+    (L.cons || []).forEach(x => { const o = { x, px: x + 190, py: GROUND - 214, rr: 22, balls: [], next: 1.2, hits: 0, need: 2, done: false, flash: 0, throwT: 0 }; G.cons.push(o); wish(G, 'con', o, x - 36); });
     if (storm) setupStorm(G);
     G.wishes.sort((a, b) => a.x - b.x);
     return G;
@@ -250,12 +341,19 @@
     if (!G.storm) G.cam = clamp(G.cam + G.camV * dt, 0, Math.max(0, G.len - G.W));
     // gợi ý
     // hơi gió
-    if (G.breathRest > 0) G.breathRest -= dt; else G.breath = Math.min(100, G.breath + 16 * dt);
+    if (G.breathRest > 0) G.breathRest -= dt; else G.breath = Math.min(100, G.breath + (G.L.regen || 16) * dt);
+    // gió chướng: gió nền đổi chiều giữa chặng, báo trước 2,5 giây
+    G.shifts.forEach(s => {
+      if (!s.warned && G.t >= s.t - 2.5) { s.warned = true; G.events.push({ type: 'shiftWarn', dir: Math.sign(s.bx) }); }
+      if (!s.done && G.t >= s.t) { s.done = true; F.bx = s.bx; F.by = s.by; }
+    });
     // gió giật tự nhiên (chặng thường) và bão
     G.gustList.forEach(g => {
       if (!g.fired && G.t >= g.t) {
         g.fired = true;
-        G.jets.push({ x: G.cam - 60, y: g.y, tx: G.cam + G.W + 200, ty: g.y + 20, sp: 300, warn: 1.6, w0: 1.6, r: 70, life: 6, power: 400, nat: true });
+        // gió giật thổi cùng chiều gió nền: gió bấc, gió chướng ngược thì lao từ mép phải sang
+        const sd = g.side || (F.bx < 0 ? 1 : -1);
+        G.jets.push({ x: sd < 0 ? G.cam - 60 : G.cam + G.W + 60, y: g.y, tx: sd < 0 ? G.cam + G.W + 200 : G.cam - 200, ty: g.y + 20, sp: 300, warn: 1.6, w0: 1.6, r: 70, life: 6, power: 400, nat: true, side: sd });
         G.events.push({ type: 'gustWarn' });
       }
     });
@@ -269,7 +367,8 @@
       const nxp = j.x + dx / d * j.sp * dt, nyp = j.y + dy / d * j.sp * dt;
       F.push(j.x, j.y, nxp, nyp, dx / d * j.power, dy / d * j.power, j.r, 0.5);
       j.x = nxp; j.y = nyp;
-      if (j.life <= 0 || d < 30 || (j.nat ? j.x > G.cam + G.W + 120 : j.x < j.tx - 10)) G.jets.splice(i, 1);
+      const past = j.nat ? (j.side > 0 ? j.x < G.cam - 120 : j.x > G.cam + G.W + 120) : (j.side < 0 ? j.x > j.tx + 10 : j.x < j.tx - 10);
+      if (j.life <= 0 || d < 30 || past) G.jets.splice(i, 1);
     }
     // xoáy
     for (let i = G.vortices.length - 1; i >= 0; i--) {
@@ -291,7 +390,12 @@
     // mây mới trôi vào từ mép trái
     if (G.L.cloudEvery && !G.storm) {
       G.nextCloud -= dt;
-      if (G.nextCloud <= 0) { G.nextCloud = G.L.cloudEvery; if (G.cam + G.W < G.len - 200) addCloud(G, G.cam - 50, 95 + G.rnd() * 120, 1); }
+      if (G.nextCloud <= 0) {
+        G.nextCloud = G.L.cloudEvery;
+        // gió nền thổi từ phải sang (gió bấc, gió chướng) thì mây trôi vào từ mép phải
+        if (F.bx < 0) { if (G.cam > 200) addCloud(G, G.cam + G.W + 50, 95 + G.rnd() * 120, 1); }
+        else if (G.cam + G.W < G.len - 200) addCloud(G, G.cam - 50, 95 + G.rnd() * 120, 1);
+      }
     }
     cloudsStep(G, dt);
     fieldsStep(G, dt);
@@ -300,6 +404,10 @@
     seedsStep(G, dt);
     saltsStep(G, dt);
     boatsStep(G, dt);
+    winnowStep(G, dt);
+    skyStep(G, dt);
+    fogStep(G, dt);
+    conStep(G, dt);
     wishStep(G, dt);
     if (G.flash > 0) G.flash -= dt;
     // kết thúc
@@ -324,9 +432,11 @@
         w.next += w.gap * (0.85 + G.rnd() * 0.3);
         const alive = G.roofs.filter(r => !r.gone);
         const pick = (alive.length ? alive : G.roofs)[Math.floor(G.rnd() * (alive.length || G.roofs.length))];
-        const mk = (r, dy) => G.jets.push({ x: W + 80, y: 150 + G.rnd() * 120 + dy, tx: r.x - 60, ty: GROUND - 70, sp: 330 + wi * 30, warn: 1.25, w0: 1.25, r: 64, life: 5, power: 360 + wi * 25 });
-        mk(pick, 0);
-        if (w.dbl && G.rnd() < 0.55 && alive.length > 1) mk(alive.filter(r => r !== pick)[0], -40);
+        // both: gió xoay chiều, cơn giật có thể lao vào từ mép trái
+        const mk = (r, dy, fromL) => G.jets.push({ x: fromL ? -80 : W + 80, y: 150 + G.rnd() * 120 + dy, tx: fromL ? r.x + 60 : r.x - 60, ty: GROUND - 70, sp: 330 + wi * 30 + (G.L.jetSp || 0), warn: 1.25, w0: 1.25, r: 64, life: 5, power: 360 + wi * 25 + (G.L.jetPow || 0), side: fromL ? -1 : 1 });
+        const fromL = G.L.both ? G.rnd() < 0.5 : false;
+        mk(pick, 0, fromL);
+        if (w.dbl && G.rnd() < 0.55 && alive.length > 1) mk(alive.filter(r => r !== pick)[0], -40, G.L.both ? !fromL : false);
         G.events.push({ type: 'gustWarn' });
       }
       if (w.cl < w.clouds && G.t >= w.a + 2 + w.cl * 5) {
@@ -532,12 +642,119 @@
     G.beds.forEach(b => b.flowers.forEach(f => f.t += dt));
   }
 
+  /* rê thóc: gió vừa phải thổi bay trấu; gió quá mạnh làm bay cả thóc; mưa làm ướt thóc */
+  function winnowStep(G, dt) {
+    const F = G.field;
+    G.winnows.forEach(o => {
+      let m = 0;
+      for (let k = 0; k < 2; k++) { F.sample(o.x + 30, GROUND - 40 - k * 34, tmp); m += hyp(tmp.x, tmp.y); }
+      m /= 2; o.wind = m;
+      o.raining = rainOver(G, o.x - 10, o.x + 70);
+      if (o.overT > 0) o.overT -= dt;
+      if (o.done) return;
+      if (o.raining > 0.1) { o.wet = Math.min(1, o.wet + dt * 3); o.prog = Math.max(0, o.prog - dt * 0.15); return; }
+      o.wet = Math.max(0, o.wet - dt * 1.5);
+      if (m > WIN_HI) {
+        o.over = 1; o.prog = Math.max(0, o.prog - dt * 0.5);
+        if (o.overT <= 0) { o.overT = 2.5; G.events.push({ type: 'grainLost', x: o.x + 30 }); }
+      } else {
+        o.over = Math.max(0, o.over - dt * 3);
+        if (m >= WIN_LO) o.prog = Math.min(1, o.prog + dt * 0.19 * Math.min(1, 0.5 + (m - WIN_LO) / 80));
+        else o.prog = Math.max(0, o.prog - dt * 0.05);
+      }
+      if (o.prog >= 1) o.done = true;
+    });
+  }
+  /* đèn trời: tự bay lên, gió đẩy ngang; phải đưa vào vòng trăng. Gió gắt hay mưa làm tắt đèn, bay quá cao là mất */
+  function skyStep(G, dt) {
+    const F = G.field;
+    G.skies.forEach(o => {
+      if (o.state === 'done') { o.doneT += dt; o.y -= dt * 16; o.x += Math.sin(o.doneT * 1.3) * dt * 8; return; }
+      if (o.state === 'wait') {
+        o.cool -= dt;
+        if (o.cool <= 0 && o.x0 > G.cam + 30 && o.x0 < G.cam + G.W - 30) { o.state = 'fly'; o.x = o.x0; o.y = GROUND - 34; o.vx = 0; o.vy = 0; o.harsh = 0; }
+        return;
+      }
+      if (o.state === 'out') { o.outT += dt; if (o.why !== 'lost') o.vy += 90 * dt; o.x += o.vx * dt; o.y += o.vy * dt; if (o.outT > 1.8) { o.state = 'wait'; o.cool = 2.2; } return; }
+      F.sample(o.x, o.y, tmp);
+      const k = Math.min(1, dt * 1.5);
+      o.vx += (tmp.x * 0.6 - o.vx) * k; o.vy += (tmp.y * 0.6 - SKY_RISE - o.vy) * k;
+      o.x += o.vx * dt; o.y += o.vy * dt;
+      if (o.y > GROUND - 34) { o.y = GROUND - 34; o.vy = Math.min(0, o.vy); }
+      const m = hyp(tmp.x, tmp.y);
+      o.harsh = m > 270 ? o.harsh + dt : Math.max(0, o.harsh - dt * 2);
+      let why = '';
+      if (o.harsh > 0.15) why = 'wind';
+      else if (G.clouds.some(c => c.rain && Math.abs(c.x - o.x) < cloudR(c) * 0.8 && o.y > c.y)) why = 'rain';
+      else if (o.y < 26 || o.x < G.cam - 50 || o.x > G.cam + G.W + 50) why = 'lost';
+      if (why) { o.state = 'out'; o.outT = 0; o.why = why; o.vx *= 0.3; o.vy = why === 'lost' ? -30 : 0; G.events.push({ type: 'skyOut', x: o.x, y: o.y, why }); return; }
+      if (hyp(o.x - o.rx, o.y - o.ry) < o.rr) { o.state = 'done'; o.done = true; o.doneT = 0; }
+    });
+  }
+  /* sương mù: mỗi cụm sương bị kéo về chỗ cũ; thổi đủ xa thì tan hẳn. Đường quang (còn tối đa 1 cụm) đủ lâu là xong */
+  function fogStep(G, dt) {
+    const F = G.field;
+    G.fogs.forEach(o => {
+      let inZ = 0;
+      o.puffs.forEach(p => {
+        if (p.gone > 0) { p.gone += dt; return; }
+        F.sample(p.x, p.y, tmp);
+        const k = Math.min(1, dt * 1.6);
+        p.vx += (tmp.x * FOG_K - p.vx) * k + (p.hx - p.x) * FOG_PULL * dt;
+        p.vy += (tmp.y * FOG_K * 0.7 - p.vy) * k + (p.hy - p.y) * FOG_PULL * dt;
+        p.vx *= 1 - dt * 0.5; p.vy *= 1 - dt * 0.5;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.y > GROUND - 8) { p.y = GROUND - 8; p.vy = Math.min(0, p.vy); }
+        if (hyp(p.x - p.hx, (p.y - p.hy) * 1.4) > FOG_GONE) { p.gone = 0.001; G.events.push({ type: 'fogGone', x: p.x, y: p.y }); return; }
+        if (p.x > o.x - 12 && p.x < o.x + o.w + 12 && p.y > GROUND - 170) inZ++;
+      });
+      o.inZ = inZ;
+      if (o.done) { o.doneT += dt; return; }
+      if (inZ <= 1) o.clearT += dt; else o.clearT = Math.max(0, o.clearT - dt * 2);
+      o.prog = clamp((o.n - inZ) / (o.n - 1), 0, 1) * 0.75 + clamp(o.clearT / FOG_HOLD, 0, 1) * 0.25;
+      if (o.clearT >= FOG_HOLD) { o.done = true; o.doneT = 0; o.puffs.forEach(p => { if (!p.gone) p.gone = 0.001; }); }
+    });
+  }
+  /* ném còn: người ném đều tay nhưng quả còn bay hụt vòng; gió phải đỡ quả còn bay qua vòng 2 lần */
+  function segDist(x0, y0, x1, y1, px, py) {
+    const dx = x1 - x0, dy = y1 - y0, L2 = dx * dx + dy * dy || 1e-6, t = clamp(((px - x0) * dx + (py - y0) * dy) / L2, 0, 1);
+    return hyp(x0 + dx * t - px, y0 + dy * t - py);
+  }
+  function conStep(G, dt) {
+    const F = G.field;
+    G.cons.forEach(o => {
+      if (o.flash > 0) o.flash -= dt;
+      if (o.throwT > 0) o.throwT -= dt;
+      if (!o.done) {
+        o.next -= dt;
+        if (o.next <= 0 && o.x > G.cam - 30 && o.x < G.cam + G.W - 30) {
+          o.next = CON_EVERY; o.throwT = 0.35;
+          const j = 0.96 + G.rnd() * 0.06;
+          o.balls.push({ x: o.x + 10, y: GROUND - 52, vx: CON_VX * j, vy: CON_VY * j, life: 5, hit: false, rot: 0 });
+        }
+      }
+      for (let i = o.balls.length - 1; i >= 0; i--) {
+        const b = o.balls[i];
+        F.sample(b.x, b.y, tmp);
+        const x0 = b.x, y0 = b.y;
+        b.vx += (tmp.x - b.vx) * CON_DRAG * dt; b.vy += (tmp.y - b.vy) * CON_DRAG * dt + CON_G * dt;
+        b.x += b.vx * dt; b.y += b.vy * dt; b.rot += dt * 8; b.life -= dt;
+        if (!b.hit && !o.done && segDist(x0, y0, b.x, b.y, o.px, o.py) < o.rr) {
+          b.hit = true; o.hits++; o.flash = 0.7; G.events.push({ type: 'conHit', x: o.px, y: o.py });
+          if (o.hits >= o.need) o.done = true;
+        }
+        if (b.y > GROUND + 4 || b.life <= 0) o.balls.splice(i, 1);
+      }
+    });
+  }
+
   function wishStep(G, dt) {
     G.wishes.forEach(w => {
       if (w.done || w.missed) { w.t += dt; return; }
       const r = w.ref;
-      w.prog = w.type === 'field' ? r.water : w.type === 'kite' ? (r.state === 'done' ? 1 : r.aloft / 4) : w.type === 'bed' ? r.n / r.need : w.type === 'roof' ? (r.gone ? 0 : G.t / G.dur) : w.type === 'salt' ? r.prog : w.type === 'boat' ? clamp(1 - (r.x - r.dock - 4) / (r.x0 - r.dock - 4), 0, 1) : 0;
-      const ok = w.type === 'field' ? r.water >= 1 : w.type === 'kite' ? r.state === 'done' : w.type === 'bed' ? r.n >= r.need : w.type === 'roof' ? (G.t >= G.dur - 0.05 && !r.gone) : w.type === 'salt' || w.type === 'boat' ? r.done : false;
+      w.prog = w.type === 'field' ? r.water : w.type === 'kite' ? (r.state === 'done' ? 1 : r.aloft / 4) : w.type === 'bed' ? r.n / r.need : w.type === 'roof' ? (r.gone ? 0 : G.t / G.dur) : w.type === 'salt' ? r.prog : w.type === 'boat' ? clamp(1 - (r.x - r.dock - 4) / (r.x0 - r.dock - 4), 0, 1)
+        : w.type === 'winnow' || w.type === 'fog' ? r.prog : w.type === 'con' ? r.hits / r.need : w.type === 'sky' ? (r.state === 'fly' ? clamp(1 - hyp(r.x - r.rx, r.y - r.ry) / hyp(r.x0 - r.rx, GROUND - 34 - r.ry), 0, 0.95) : 0) : 0;
+      const ok = w.type === 'field' ? r.water >= 1 : w.type === 'kite' ? r.state === 'done' : w.type === 'bed' ? r.n >= r.need : w.type === 'roof' ? (G.t >= G.dur - 0.05 && !r.gone) : w.type === 'salt' || w.type === 'boat' || w.type === 'winnow' || w.type === 'sky' || w.type === 'fog' || w.type === 'con' ? r.done : false;
       if (ok) { w.done = true; w.t = 0; G.done++; if (w.type === 'field') r.done = true; G.events.push({ type: 'wish', x: w.x, kind: w.type }); return; }
       if (w.type === 'roof' && r.gone) { w.missed = true; w.t = 0; return; }
       if (!G.storm && w.x < G.cam - 20) { w.missed = true; w.t = 0; G.events.push({ type: 'miss', x: w.x }); }
