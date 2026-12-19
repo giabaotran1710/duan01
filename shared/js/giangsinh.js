@@ -1,4 +1,5 @@
-/* Trang trí Giáng sinh cho trang chủ: tuyết phủ trên các ô game, tuyết rơi, nhạc nền Giáng sinh (làm bằng Web Audio).
+/* Trang trí Giáng sinh cho trang chủ: tuyết phủ trên các ô game, tuyết rơi, nhạc nền Giáng sinh (làm bằng Web Audio),
+   game bảo trì giữ màu gốc nhưng nằm trong khối băng, chạm vào thì nứt rồi vỡ tan (vài giây sau đóng băng lại).
    Tự tắt sau hết ngày 31/12/2026 giờ Việt Nam (01/01/2027 00:00 UTC+7); để nguyên file cũng không sao.
    - Tuyết rơi vẽ trên một canvas không nhận chạm (pointer-events:none), dừng khi chuyển tab, tắt khi bật "giảm chuyển động".
    - Nhạc: các bài hết bản quyền, phát nối tiếp theo thứ tự ngẫu nhiên. Trình duyệt chặn tự phát nên nhạc bắt đầu ở lần chạm đầu tiên.
@@ -28,6 +29,15 @@
   var CAP_B = capSVG('M1 20C1 8 8 1 22 1H78C92 1 99 8 99 20C99 23 97 25 95 23C93 21 90 21 89 23C87 27 84 31 81 31C78 31 77 27 76 24C74 20 70 20 66 22C62 24 58 23 55 21C52 19 48 19 45 22C42 25 40 26 36 24C33 22 30 22 28 25C26 28 24 31 21 30C18 29 18 25 16 23C13 21 9 22 7 24C5 26 1 24 1 20Z');
   var CAP_C = capSVG('M1 19C1 8 8 1 22 1H78C92 1 99 8 99 19C99 24 95 23 92 22C88 21 85 23 84 27C83 31 78 31 77 27C76 23 71 22 66 23C60 24 57 22 53 21C49 20 47 23 46 26C45 29 42 31 39 29C36 27 36 23 32 22C27 21 24 23 20 23C16 23 15 26 13 27C10 28 9 25 8 23C6 21 1 22 1 19Z');
 
+  function iceSVG(paths, w) {
+    return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">' +
+      '<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="' + w + '" opacity=".75">' + paths + '</g></svg>') + '")';
+  }
+  // vết rạn mờ của khối băng; khi chạm thì rạn thêm trước khi vỡ
+  var CR1 = '<path d="M8 70L22 62L30 66L41 55"/><path d="M22 62L19 50"/><path d="M78 12L70 24L74 31L66 40"/><path d="M70 24L82 27"/>';
+  var ICE_CRACK = iceSVG(CR1, 1.1);
+  var ICE_CRACK2 = iceSVG(CR1 + '<path d="M50 50L41 55L36 72L40 90"/><path d="M50 50L66 40L72 58L90 64"/><path d="M50 50L47 30L58 14"/><path d="M50 50L28 38L10 36"/><path d="M50 50L62 70L60 94"/><path d="M36 72L20 82"/><path d="M72 58L80 78"/>', 1.6);
+
   var css =
     // mũ tuyết: phần tử giả nằm trên mặt nút, không nhận chạm, dưới nhãn NEW/ghim
     '.xmas .h-ico::after,.xmas .h-fr-ico::after{content:"";position:absolute;left:-5%;width:110%;top:-7%;aspect-ratio:100/32;z-index:1;pointer-events:none;' +
@@ -37,7 +47,28 @@
     '.xmas .h-tile:nth-child(2n) .h-ico::after,.xmas .h-fr:nth-child(2n) .h-fr-ico::after{transform:scaleX(-1)}' +
     '.xmas .h-fr-ico{position:relative}' +
     '.xmas .hh-bg .h-ico::after{display:none}' +
-    '.xmas .h-tile.is-off .h-ico::after{opacity:.55}' +
+    // game bảo trì: giữ màu gốc, nằm trong khối băng lấp lánh (thay lớp xám)
+    '.xmas .h-tile.is-off .h-ico>.util-btn,.xmas .h-fr.is-off .h-fr-ico>.util-btn{filter:none;opacity:1}' +
+    '.xmas .h-tile.is-off .h-ico{box-shadow:0 6px 20px rgba(0,0,0,.28),0 0 18px rgba(140,210,255,.25)}' +
+    '.xmas .h-fr.is-off .h-fr-main{opacity:1}.xmas .h-fr.is-off .h-fr-txt{opacity:.55}' +
+    '.xmas .h-tile.is-off{cursor:pointer}' +
+    '.xmas-ice{position:absolute;inset:-6%;z-index:1;pointer-events:none;border-radius:27%;overflow:hidden;transform:rotate(-2.5deg);' +
+    'background:' + ICE_CRACK + ' no-repeat center/100% 100%,linear-gradient(158deg,rgba(232,248,255,.4) 0%,rgba(170,220,248,.13) 32%,rgba(120,190,236,.07) 60%,rgba(205,238,255,.3) 100%);' +
+    'border:1.5px solid rgba(236,250,255,.8);-webkit-backdrop-filter:blur(.6px);backdrop-filter:blur(.6px);' +
+    'box-shadow:inset 0 0 0 1px rgba(110,185,240,.35),inset 0 -9px 16px rgba(110,185,240,.26),inset 0 7px 10px rgba(255,255,255,.4),0 0 14px rgba(150,215,255,.4);' +
+    'transition:opacity .7s ease,transform .7s cubic-bezier(.2,.9,.3,1.2)}' +
+    '.xmas-ice i{position:absolute;top:-60%;left:-70%;width:38%;height:220%;transform:rotate(24deg);' +
+    'background:linear-gradient(90deg,transparent,rgba(255,255,255,.8) 50%,transparent);animation:xmasGlint 5s ease-in-out infinite;animation-delay:var(--gd,0s)}' +
+    '@keyframes xmasGlint{0%,62%{left:-70%}86%,100%{left:135%}}' +
+    '.xmas-ice b{position:absolute;width:13%;aspect-ratio:1;background:#fff;opacity:0;filter:drop-shadow(0 0 3px #bfe8ff);' +
+    'clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%);animation:xmasTw 2.8s ease-in-out infinite}' +
+    '@keyframes xmasTw{0%,100%{opacity:0;transform:scale(.25) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}' +
+    '.xmas-ice.crack{animation:xmasShake .2s linear}' +
+    '.xmas-ice.crack,.xmas-ice.broken{background-image:' + ICE_CRACK2 + ',linear-gradient(158deg,rgba(232,248,255,.4) 0%,rgba(170,220,248,.13) 32%,rgba(120,190,236,.07) 60%,rgba(205,238,255,.3) 100%)}' +
+    '@keyframes xmasShake{0%,100%{transform:rotate(-2.5deg)}25%{transform:rotate(-5deg) translateX(-2px)}50%{transform:rotate(0) translateX(2px)}75%{transform:rotate(-4deg) translateX(-1px)}}' +
+    '.xmas-ice.broken{opacity:0;transform:rotate(-2.5deg) scale(1.12);transition:none}' +
+    '.xmas-shard{position:absolute;z-index:3;pointer-events:none;border:1px solid rgba(240,252,255,.9);' +
+    'background:linear-gradient(150deg,rgba(252,255,255,.97),rgba(195,234,255,.88) 60%,rgba(238,250,255,.96));box-shadow:0 0 8px rgba(190,235,255,.9)}' +
     // tuyết rơi
     '#xmasSnow{position:fixed;inset:0;width:100%;height:100%;z-index:49;pointer-events:none}' +
     // nút nhạc trên thanh đầu trang (cùng kiểu các nút khác nhờ lớp h-act)
@@ -52,7 +83,7 @@
     'background:rgba(11,14,23,.94);border:1px solid rgba(242,193,78,.45);color:#f6e7bf;font:600 13px/1.2 "Be Vietnam Pro",sans-serif;' +
     'box-shadow:0 6px 18px rgba(0,0,0,.35);transition:opacity .3s,transform .3s}' +
     '.xmas-song.on{opacity:1;transform:translate(-50%,0)}' +
-    '@media (prefers-reduced-motion:reduce){#xmasBgm.active svg .nt{animation:none}.xmas-song{transition:none}}';
+    '@media (prefers-reduced-motion:reduce){#xmasBgm.active svg .nt,.xmas-ice i,.xmas-ice b,.xmas-ice.crack{animation:none}.xmas-ice i{display:none}.xmas-ice b{opacity:.8}.xmas-song,.xmas-ice{transition:none}}';
   var st = document.createElement('style');
   st.id = 'xmasCss';
   st.textContent = css;
@@ -276,7 +307,7 @@
     setTimeout(function () { if (on && song === s) showTag(s.name); }, wait);
   }
   function tick() {
-    if (!ac || ac.state !== 'running') return;
+    if (!ac || ac.state !== 'running' || !on) return;
     var now = ac.currentTime;
     if (!song) nextSong(now + .15);
     var b = song._b;
@@ -362,7 +393,100 @@
   });
   window.addEventListener('pagehide', function () { if (ac) ac.suspend(); });
 
-  // ---------- 4. HẾT HẠN KHI TRANG ĐANG MỞ ----------
+  // ---------- 4. GAME BẢO TRÌ ĐÓNG BĂNG: chạm thì nứt rồi vỡ tan, vài giây sau đóng băng lại ----------
+  var SEL_OFF = '.h-tile.is-off .h-ico, .h-fr.is-off .h-fr-ico';
+  function freezeAll() {
+    var list = document.querySelectorAll(SEL_OFF);
+    for (var i = 0; i < list.length; i++) {
+      var ico = list[i];
+      if (ico.querySelector(':scope > .xmas-ice')) continue;
+      var ice = document.createElement('span');
+      ice.className = 'xmas-ice'; ice.setAttribute('aria-hidden', 'true');
+      var h = '<i style="--gd:' + (-Math.random() * 5).toFixed(2) + 's"></i>';
+      for (var k = 0; k < 3; k++) h += '<b style="left:' + (12 + Math.random() * 70).toFixed(0) + '%;top:' + (12 + Math.random() * 70).toFixed(0) + '%;animation-delay:' + (-Math.random() * 2.8).toFixed(2) + 's"></b>';
+      ice.innerHTML = h;
+      var btn0 = ico.querySelector(':scope > .util-btn');
+      ico.insertBefore(ice, btn0 ? btn0.nextSibling : ico.firstChild);
+    }
+  }
+  var freezeQ = 0, mo = null;
+  function watchFreeze() {
+    freezeAll();
+    mo = new MutationObserver(function () { if (!freezeQ) freezeQ = requestAnimationFrame(function () { freezeQ = 0; freezeAll(); }); });
+    mo.observe(document.body, { childList: true, subtree: true });
+  }
+  function sfxCtx() {
+    if (!initAudio()) return null;
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function iceSound() {
+    var c = sfxCtx(); if (!c) return;
+    var t0 = c.currentTime + .02, out = c.createGain();
+    out.gain.value = .8; out.connect(c.destination);
+    if (wet) { var ws = c.createGain(); ws.gain.value = .35; out.connect(ws); ws.connect(wet); }
+    function burst(t, len, type, f, q, peak) {
+      var s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = noise; fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+      g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(.0008, t + len);
+      s.connect(fl); fl.connect(g); g.connect(out); s.start(t); s.stop(t + len + .02);
+    }
+    function ping(t, f, len, peak) {
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .93, t + len);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + .003); g.gain.exponentialRampToValueAtTime(.0005, t + len);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + len + .02);
+    }
+    // tiếng băng rạn: vài tiếng tách khô
+    burst(t0, .05, 'bandpass', 2400, 1.2, .55);
+    burst(t0 + .05, .035, 'highpass', 3200, .7, .35);
+    burst(t0 + .11, .04, 'bandpass', 1800, 1.5, .4);
+    ping(t0 + .02, 1900, .09, .05);
+    // vỡ tan: một tràng vỡ rồi các mảnh băng leng keng
+    var tb = t0 + .2;
+    burst(tb, .32, 'highpass', 3800, .6, .5);
+    burst(tb, .14, 'bandpass', 900, .9, .3);
+    for (var i = 0; i < 12; i++) ping(tb + .02 + Math.random() * .55, 2600 + Math.random() * 4200, .06 + Math.random() * .2, .03 + Math.random() * .06);
+    setTimeout(function () { if (!on && ac && ac.state === 'running') ac.suspend(); }, 1600);
+  }
+  function shatter(ico) {
+    var ice = ico.querySelector(':scope > .xmas-ice');
+    if (!ice || ice.classList.contains('crack') || ice.classList.contains('broken')) return;
+    iceSound();
+    ice.classList.add('crack');
+    setTimeout(function () {
+      ice.classList.remove('crack'); ice.classList.add('broken');
+      if (!reduce && ico.animate) {
+        var W = ico.offsetWidth || 88, n = W > 60 ? 14 : 9;
+        for (var i = 0; i < n; i++) {
+          var sh = document.createElement('span'), sz = W * (.2 + Math.random() * .16);
+          sh.className = 'xmas-shard';
+          var px = Math.random(), py = Math.random();
+          sh.style.cssText = 'left:' + (px * (W - sz)) + 'px;top:' + (py * (W - sz)) + 'px;width:' + sz + 'px;height:' + sz + 'px;clip-path:polygon(' +
+            [0, 1, 2].map(function () { return (Math.random() * 100).toFixed(0) + '% ' + (Math.random() * 100).toFixed(0) + '%'; }).join(',') + ')';
+          ico.appendChild(sh);
+          var dx = (px - .5) * W * (1.2 + Math.random()), up = -W * (.25 + Math.random() * .45), fall = W * (.9 + Math.random() * .7), rot = (Math.random() - .5) * 540;
+          var an = sh.animate([
+            { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+            { transform: 'translate(' + dx * .55 + 'px,' + up + 'px) rotate(' + rot * .5 + 'deg)', opacity: 1, offset: .35 },
+            { transform: 'translate(' + dx + 'px,' + fall + 'px) rotate(' + rot + 'deg)', opacity: 0 }
+          ], { duration: 700 + Math.random() * 350, easing: 'cubic-bezier(.3,.6,.6,1)', fill: 'forwards' });
+          an.onfinish = (function (el) { return function () { el.remove(); }; })(sh);
+        }
+      }
+      // đóng băng lại sau vài giây (game vẫn đang bảo trì)
+      setTimeout(function () { ice.classList.remove('broken'); }, 2600);
+    }, 190);
+  }
+  document.addEventListener('click', function (e) {
+    if (!root.classList.contains('xmas')) return;
+    var t = e.target.closest && e.target.closest('.h-tile.is-off, .h-fr.is-off .h-fr-main');
+    if (!t) return;
+    var ico = t.querySelector('.h-ico, .h-fr-ico');
+    if (ico) shatter(ico);
+  });
+
+  // ---------- 5. HẾT HẠN KHI TRANG ĐANG MỞ ----------
   function tatHet() {
     root.classList.remove('xmas');
     if (snow) snow.stop();
@@ -370,11 +494,13 @@
     if (ac) { try { ac.close(); } catch (e) {} ac = null; }
     if (btn) btn.remove();
     if (tag) tag.remove();
+    if (mo) mo.disconnect();
+    var ices = document.querySelectorAll('.xmas-ice,.xmas-shard'); for (var i = 0; i < ices.length; i++) ices[i].remove();
     st.remove();
   }
   var hh = setInterval(function () { if (!conHieuLuc()) { clearInterval(hh); tatHet(); } }, 60000);
 
-  function boot() { makeButton(); startSnow(); }
+  function boot() { makeButton(); startSnow(); watchFreeze(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
   window.XmasHome = { songs: SONGS.map(function (s) { return s.name; }), build: function (i) { return build(SONGS[i]); } };
