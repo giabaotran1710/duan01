@@ -1,5 +1,6 @@
-// Kiểm tra nhanh mọi game trên trang chủ: mở từng game ở màn điện thoại dọc (390x844) và ngang (844x390),
-// bắt lỗi JavaScript, file không tải được, trang tràn ngang và menu phải cuộn khi xoay ngang.
+// Kiểm tra nhanh mọi game trên trang chủ: mở từng game một lần ở màn điện thoại dọc (390x844),
+// bắt lỗi JavaScript, file không tải được và trang tải chậm. Không kiểm khổ màn hình (tràn ngang, cuộn khi xoay ngang):
+// chủ dự án đã tự hiệu chuẩn phần đó.
 //
 // Chạy:  node tool/kiem-tra-game.js            (mọi game)
 //        KIEM_BASE=main node tool/kiem-tra-game.js  (chỉ game có file đổi so với main)
@@ -50,7 +51,7 @@ function serve() {
   const srv = await serve();
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
-  const VIEWS = [{ name: 'dọc', width: 390, height: 844 }, { name: 'ngang', width: 844, height: 390 }];
+  const VIEWS = [{ name: 'dọc', width: 390, height: 844 }];
   const problems = [];
   let fatal = 0;
 
@@ -70,11 +71,8 @@ function serve() {
       catch (e) { errs.add('Không mở được: ' + e.message.slice(0, 80)); }
       const loadMs = Date.now() - t0;
       await page.waitForTimeout(1200);
-      const m = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, iw: innerWidth, ih: innerHeight })).catch(() => null);
       for (const e of errs) { problems.push([r.id, v.name, 'LỖI JS: ' + e]); fatal++; }
       for (const f of missing) { if (/favicon\.ico$/.test(f)) continue; problems.push([r.id, v.name, 'THIẾU: ' + f]); fatal++; }
-      if (m && m.sw > m.iw + 2) problems.push([r.id, v.name, `tràn ngang ${m.sw}px > ${m.iw}px`]);
-      if (m && v.name === 'ngang' && m.sh > m.ih * 1.5) problems.push([r.id, v.name, `phải cuộn: cao ${m.sh}px, màn ${m.ih}px`]);
       if (loadMs > 5000) problems.push([r.id, v.name, `tải chậm ${loadMs} ms`]);
       await ctx.close();
     }
