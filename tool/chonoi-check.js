@@ -128,7 +128,7 @@ function serve() {
     const page = await ctx.newPage(); const errs = [];
     page.on('pageerror', e => errs.push(String(e.message)));
     await page.goto(base); await page.waitForTimeout(800);
-    const t0 = Date.now(); await page.click('#mDaily');
+    const t0 = Date.now(); await page.evaluate(() => document.getElementById('mDaily').click());
     await page.waitForFunction(() => window.__cn.S, null, { timeout: 30000 }).catch(() => fail('ngày', 'không dựng được thử thách ngày'));
     console.log('thử thách ngày dựng trong', Date.now() - t0, 'ms');
     await page.waitForTimeout(400);
