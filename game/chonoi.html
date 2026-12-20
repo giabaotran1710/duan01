@@ -107,6 +107,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .spoil{height:4px;border-radius:3px;background:#d6c39d;margin-top:3px;overflow:hidden}
 .spoil i{display:block;height:100%;background:#4f9a55}
 .spoil.warn i{background:#d98b2b}.spoil.bad i{background:#c4553a}
+@media (max-width:380px){.row{grid-template-columns:28px minmax(0,1fr) 42px 42px 30px 80px;gap:4px}.row .bt button{width:38px}.row .nm{font-size:13px}.row .nm small{font-size:10.5px}}
 .capbar{height:10px;border-radius:6px;background:#dcc79f;overflow:hidden;margin:4px 0 10px}
 .capbar i{display:block;height:100%;background:linear-gradient(90deg,#7a4e2d,#a36a3d)}
 .bk{overflow-x:auto}
@@ -128,8 +129,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .up div{flex:1}.up small{display:block;color:var(--mute);font-size:12px}
 
 /* tấm thông tin bến */
-#sheet{position:absolute;left:10px;right:10px;bottom:10px;padding:12px;border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.45);transform:translateY(130%);transition:transform .28s cubic-bezier(.2,.9,.3,1.15);z-index:3;max-width:420px;margin:0 auto}
-#sheet.on{transform:none}
+#sheet{position:absolute;left:10px;right:10px;bottom:10px;padding:12px;border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.45);transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .28s cubic-bezier(.2,.9,.3,1.15),visibility 0s .28s;z-index:3;max-width:420px;margin:0 auto}
+#sheet.on{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.9,.3,1.15)}
 #sheet h3{margin:0;font:600 19px var(--title);display:flex;align-items:center;gap:8px}
 #sheet .ln{font-size:13px;margin-top:4px;color:#4a3826}
 #sheet .warn{color:#a3402a}
@@ -236,6 +237,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <script src="../shared/js/scores.js?v=20261116a"></script>
 <script src="chonoi/chonoi-core.js?v=20261220a"></script>
 <script src="chonoi/chonoi-levels.js?v=20261220a"></script>
+<script src="chonoi/chonoi-daily.js?v=20261220a"></script>
 <script>
 (() => {
 'use strict';
@@ -349,9 +351,13 @@ const W0 = 1000, H0 = 1400;
 function fit() {
   const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
-  const pad = 14 * dpr, s = Math.min((cv.width - pad * 2) / W0, (cv.height - pad * 2) / (H0 - 40));
-  view = { s, ox: (cv.width - W0 * s) / 2, oy: (cv.height - (H0 - 40) * s) / 2 - 20 * s, dpr };
-  sprites(Math.max(1, Math.round(s * 3.4)));
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  const pts = C ? [].concat(...C.R.edges.map(e => e.pts), C.R.docks.map(d => [d.x, d.y])) : [[0, 0], [W0, H0]];
+  for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+  x0 -= 130; x1 += 130; y0 -= 90; y1 += 110;
+  const pad = 8 * dpr, s = Math.min((cv.width - pad * 2) / (x1 - x0), (cv.height - pad * 2) / (y1 - y0));
+  view = { s, ox: (cv.width - (x1 - x0) * s) / 2 - x0 * s, oy: (cv.height - (y1 - y0) * s) / 2 - y0 * s, dpr };
+  sprites(Math.max(2, Math.round(s * 4.4)));
   bake();
 }
 const wx = x => view.ox + x * view.s, wy = y => view.oy + y * view.s;
@@ -703,7 +709,8 @@ function startDaily() {
   if (save.daily && save.daily.key === key) { if (save.daily.won != null) { modal('Thử thách ngày', '<p>Bạn đã chơi hợp đồng hôm nay. Mai có hợp đồng mới.</p>', [['Đóng', null, 1]]); return; } }
   $('busy').classList.add('on');
   setTimeout(() => {
-    const base = K.dailySpec(key); let c = K.makeContract(base, 0.9, 6);
+    const pre = window.CN_DAILY && CN_DAILY[key];
+    let c = pre ? { spec: { r: pre[0], seed: pre[1], days: pre[2], rate: pre[3], debt: pre[4], mid: null } } : K.makeContract(K.dailySpec(key), 0.9, 6);
     $('busy').classList.remove('on');
     if (!c) { modal('Thử thách ngày', '<p>Chưa dựng được hợp đồng hôm nay. Bạn thử lại sau ít phút nhé.</p>', [['Đóng', null, 1]]); return; }
     save.daily = { key }; store(); lvIdx = -1; begin(c.spec, 'daily');

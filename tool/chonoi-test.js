@@ -41,6 +41,11 @@ LV.forEach((sp, i) => { const C = K.build(sp), g = K.runBot(C, 'good'), w = K.ru
 { // thử thách ngày dựng được
   const t0 = Date.now(), c = K.makeContract(K.dailySpec('2026-12-20'), 0.9, 6); ok(c && c.good && !c.weak, 'thử thách ngày không dựng được'); console.log('Thử thách ngày dựng trong', Date.now() - t0, 'ms');
 }
+{ // thử thách ngày dựng sẵn: lấy vài ngày kiểm lại
+  const D = require('../game/chonoi/chonoi-daily.js'), keys = Object.keys(D);
+  ok(keys.length > 300, 'thiếu thử thách ngày dựng sẵn');
+  for (const k of [keys[0], keys[Math.floor(keys.length / 2)], keys[keys.length - 1]]) { const v = D[k], C = K.build({ r: v[0], seed: v[1], days: v[2], rate: v[3], debt: v[4], mid: null }); ok(K.runBot(C, 'good').win && !K.runBot(C, 'weak').win, 'thử thách ngày ' + k + ' sai'); }
+}
 { // lưu và nạp
   const S = K.newGame(C0); S.m = 600; K.buy(S, 0, 1); const o = JSON.parse(JSON.stringify(K.dump(S))), T = K.load2(C0, o); ok(T.cash === S.cash && K.qty(T, 0) === K.qty(S, 0), 'lưu nạp sai');
 }
