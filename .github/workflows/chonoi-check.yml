@@ -1,0 +1,33 @@
+# Kiểm tra Chợ nổi: lõi luật và 15 hợp đồng trên Node (tool/chonoi-test.js), rồi chơi thử trong trình duyệt ở
+# điện thoại và máy tính (tool/chonoi-check.js). Ảnh chụp ở mục Artifacts "chonoi" của lần chạy.
+name: Kiểm tra Chợ nổi
+on:
+  pull_request:
+    paths:
+      - 'game/chonoi.html'
+      - 'game/chonoi/**'
+      - 'tool/chonoi-*.js'
+      - '.github/workflows/chonoi-check.yml'
+  workflow_dispatch:
+jobs:
+  chonoi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tool/chonoi-test.js
+      - run: npm install --no-save playwright@1.48.2
+      - run: npx playwright install --with-deps chromium
+      - run: node tool/chonoi-check.js
+        timeout-minutes: 12
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chonoi
+          path: tool-out/chonoi
+          if-no-files-found: ignore
