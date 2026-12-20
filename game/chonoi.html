@@ -63,9 +63,9 @@ svg{flex:none}
 #app{flex:1;display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto minmax(0,46%);grid-template-areas:"top" "map" "bar" "panel";padding-top:env(safe-area-inset-top);min-height:0}
 #top{grid-area:top;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 60px;background:#0d1f1b}
 .day{flex:1;min-width:0}
-.day .row1{display:flex;align-items:baseline;gap:8px}
+.day .row1{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:nowrap}
 .day b{font:700 20px/1 var(--title);font-variant-numeric:tabular-nums}
-.day small{color:#9db8ab;font-weight:800;font-size:12px}
+.day small{color:#9db8ab;font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .dbar{position:relative;height:8px;border-radius:5px;margin-top:6px;background:linear-gradient(90deg,#f4c76b 0%,#9fd3e8 35%,#9fd3e8 65%,#e58a5a 88%,#38407a 100%);opacity:.9}
 .dbar i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(13,31,27,.9)}
 .pill{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.08);white-space:nowrap}
@@ -122,6 +122,7 @@ svg{flex:none}
 .card .no{margin-top:8px;font-size:12px;color:var(--mute);text-align:center}
 /* giá đã biết */
 .gpick{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+#bookw .gpick{flex-wrap:wrap;overflow:visible}
 .gpick button{width:46px;height:46px;border-radius:12px;background:#ead8b3;display:grid;place-items:center;color:var(--wood2);flex:none;border:2px solid transparent}
 .gpick button.on{border-color:var(--gold);background:#fff4d6}
 .prow{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #dcc8a2}
@@ -416,9 +417,11 @@ function fit() {
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   const pts = C ? [].concat(...C.R.edges.map(e => e.pts), C.R.docks.map(d => [d.x, d.y])) : [[0, 0], [W0, H0]];
   for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
-  x0 -= 130; x1 += 130; y0 -= 90; y1 += 110;
-  const pad = 8 * dpr, s = Math.min((cv.width - pad * 2) / (x1 - x0), (cv.height - pad * 2) / (y1 - y0));
-  view = { s, ox: (cv.width - (x1 - x0) * s) / 2 - x0 * s, oy: (cv.height - (y1 - y0) * s) / 2 - y0 * s, dpr };
+  x0 -= 130; x1 += 130; y0 -= 60; y1 += 90;
+  // chừa chỗ cho bong bóng giá ở trên và dòng chú thích ở dưới
+  const pad = 8 * dpr, pt = 52 * dpr, pb = 44 * dpr, h = cv.height - pt - pb;
+  const s = Math.min((cv.width - pad * 2) / (x1 - x0), h / (y1 - y0));
+  view = { s, ox: (cv.width - (x1 - x0) * s) / 2 - x0 * s, oy: pt + (h - (y1 - y0) * s) / 2 - y0 * s, dpr };
   sprites(Math.max(2, Math.round(s * 4.4)));
   bake();
 }
