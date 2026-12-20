@@ -132,6 +132,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--moon);outline-offse
       <li>Cắm hết phi tiêu trong ống tre thì bánh vỡ, sang đêm sau. Bánh xoay ngày càng khó đoán.</li>
       <li>Đêm trăng tròn có <b>trùm</b>: nhiều phi tiêu hơn và xoay theo kiểu riêng.</li>
       <li>Trúng hạt sen ở mép bánh được thêm điểm.</li>
+      <li><b>Đấu 2 người</b>: đấu trong 90 giây, trúng phi tiêu đã cắm thì chơi lại đêm đó. Hết giờ ai ở đêm cao hơn thì thắng, cùng đêm thì so số phi tiêu đã cắm.</li>
     </ol>
     <div class="row"><button class="btn pri" id="helpOk" data-no-scene>Đã hiểu</button></div>
   </div>
@@ -356,11 +357,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--moon);outline-offse
   let parts = [], pieces = [], debris = [], floats = [];
   let flash = 0, kick = 0, shake = 0, spawn = 1, stateT = 0, lockT = 0;
   let falling = null, prevState = 'play';
-  let mode = 'solo', duelSeed = 0, lives = 3, hold = false;   // mode 'duel': đấu hai người, 3 mạng, màn sinh từ seed chung
+  let mode = 'solo', duelSeed = 0, darts = 0, hold = false;   // mode 'duel': đấu hai người trong 90 giây, màn sinh từ seed chung; darts = số dao đã găm cả ván
   const hooks = {};
 
   function startRun() {
-    mode = 'solo'; hold = false; lives = 3;
+    mode = 'solo'; hold = false; darts = 0;
     score = 0; flying = []; parts = []; pieces = []; debris = []; floats = []; falling = null;
     st = makeStage(1); spawn = 0; ready = 1; state = 'play'; stateT = 0; lockT = 0;
     hideAll(); $('pauseBtn').hidden = false;
@@ -389,7 +390,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--moon);outline-offse
       if (angDiff(a, o.a) < MIN_GAP) return clash(f);
     }
     st.stuck.push({ a, old: false, wob: 1 });
-    score += 1;
+    score += 1; darts++;
     flash = 1; kick = 1;
     chips(L.cx, L.cy + L.R, st.kind, 6);
     snd('stick', { vol: 1, rate: 0.95 + rnd() * 0.15 });
@@ -408,20 +409,19 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--moon);outline-offse
     if (hooks.progress) hooks.progress();
     return true;
   }
-  // chạm phi tiêu đã cắm: chơi một mình thì thua ngay, đấu 2 người thì mất 1 trong 3 mạng
+  // chạm phi tiêu đã cắm: chơi một mình thì thua ngay, đấu 2 người thì phải chơi lại đêm đó từ đầu
   function clash(f) {
-    if (mode !== 'duel') { fail(f); return false; }
-    lives = Math.max(0, lives - 1);
-    if (lives <= 0) { fail(f); if (hooks.progress) hooks.progress(); return false; }
-    falling = { x: L.tx, y: f.tip, vx: (rnd() < 0.5 ? -1 : 1) * (120 + rnd() * 120), vy: 260, rot: Math.PI / 2, vr: (rnd() < 0.5 ? -1 : 1) * 9 };
-    shake = 0.7; flash = 0;
-    for (let k = 0; k < 10; k++) parts.push({ x: L.tx, y: L.cy + L.R, vx: (rnd() - 0.5) * 300, vy: -rnd() * 200, g: 500, life: 0.5, t: 0, r: 1.5 + rnd() * 1.5, col: '#ff9f43' });
-    floats.push({ x: L.cx, y: L.cy + L.R + 30, txt: 'Mất 1 mạng!', t: 0, col: '#ff8a5c' });
-    snd('clash', { vol: 1 });
-    if (navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} }
-    if (st.left === 0 && flying.length === 0) clearStage();
+    fail(f);
+    if (mode === 'duel') {
+      floats.push({ x: L.cx, y: L.cy + L.R + 30, txt: 'Chơi lại đêm ' + st.n + '!', t: 0, col: '#ff8a5c' });
+      if (hooks.progress) hooks.progress();
+    }
+    return false;
+  }
+  // đấu 2 người: dựng lại đúng chiếc bánh của đêm vừa trượt (cùng seed nên giống hệt)
+  function retryStage() {
+    st = makeStage(st.n); spawn = 0; flying = []; ready = 1; state = 'play'; stateT = 0; lockT = 0.15;
     if (hooks.progress) hooks.progress();
-    return true;
   }
   function toScreen(a, r) { const g = a + st.ang; return { x: L.cx + Math.cos(g) * r, y: L.cy + Math.sin(g) * r }; }
   function fail(f) {
@@ -845,7 +845,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--moon);outline-offse
       falling.vy += 1400 * dt; falling.x += falling.vx * dt; falling.y += falling.vy * dt; falling.rot += falling.vr * dt;
       if (falling.y > H + 120) falling = null;
     }
-    if (state === 'fail' && stateT > 1.0) gameOver();
+    if (state === 'fail' && stateT > 1.0) { if (mode === 'duel') retryStage(); else gameOver(); }
     if (state === 'break') {
       for (const p of pieces) { p.vy += 1100 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; }
       for (const d of debris) { d.vy += 1100 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.rot += d.vr * dt; }
@@ -926,20 +926,21 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--moon);outline-offse
   window.PT = {
     hooks,
     get mode() { return mode; }, get state() { return state; },
-    snap: () => ({ n: st ? st.n : 1, l: lives, s: score, d: st ? st.left : 0 }),
+    // n: đêm đang chơi (bánh vừa vỡ thì tính là đã sang đêm sau), s: số dao đã găm cả ván
+    snap: () => ({ n: st ? st.n + (state === 'break' ? 1 : 0) : 1, s: darts, d: st ? st.left : 0 }),
     startDuel(seed) {
-      mode = 'duel'; duelSeed = seed; lives = 3; hold = true;
+      mode = 'duel'; duelSeed = seed; darts = 0; hold = true;
       score = 0; flying = []; parts = []; pieces = []; debris = []; floats = []; falling = null;
       st = makeStage(1); spawn = 0; ready = 1; state = 'play'; stateT = 0; lockT = 0;
       hideAll(); $('pauseBtn').hidden = false;
     },
     go() { hold = false; },
-    stop() { hold = true; if (state === 'play') state = 'over'; flying = []; },   // hết ván: đứng yên, không nhận chạm nữa
+    stop() { hold = true; if (state === 'play' || state === 'fail' || state === 'break') { if (state === 'break') { pieces = []; debris = []; st = makeStage(st.n + 1); } falling = null; state = 'over'; } flying = []; },   // hết ván: đứng yên, không nhận chạm nữa
     hideMenu() { hideAll(); },
     showMenu,
   };
   window.__phitieu = { get state() { return state; }, get st() { return st; }, get score() { return score; }, hitAngle: () => st ? hitAngle() : 0, throwDart, MIN_GAP,
-    get lives() { return lives; }, get view() { return V3 ? "3d" : "2d"; },
+    get darts() { return darts; }, get view() { return V3 ? "3d" : "2d"; },
     jump(n) { if (state !== 'play') return; st = makeStage(n); spawn = 1; flying = []; } };
 
   layout();
@@ -950,7 +951,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--moon);outline-offse
 })();
 </script>
 <script src="../shared/js/rematch.js?v=1"></script>
-<script src="phitieu/phitieu-online.js?v=1"></script>
+<script src="phitieu/phitieu-online.js?v=2"></script>
 <script src="../shared/js/activity.js?v=20261103ban" defer></script>
 </body>
 </html>

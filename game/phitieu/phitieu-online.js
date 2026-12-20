@@ -1,12 +1,14 @@
-/* Phi tiêu trăng rằm - đấu 2 người: hai máy chơi CÙNG MỘT DÃY BÁNH (sinh từ cùng seed), mỗi người có 3 mạng.
- * Chạm vào phi tiêu đã cắm là mất 1 mạng; hết 3 mạng là thua ván. Hai bên chơi song song, thấy đêm và số mạng của nhau.
+/* Phi tiêu trăng rằm - đấu 2 người: hai máy chơi CÙNG MỘT DÃY BÁNH (sinh từ cùng seed) trong 90 giây.
+ * Chạm vào phi tiêu đã cắm thì phải chơi lại đêm đó. Hết giờ, ai ở đêm cao hơn thắng; cùng đêm thì ai cắm được
+ * nhiều phi tiêu hơn (tính cả ván) thắng; bằng nhau nữa là hoà. Hai bên chơi song song, thấy đêm và số phi tiêu của nhau.
  * Dùng Firebase Realtime Database qua REST + EventSource (giống Nối thú trực tuyến, không cần SDK hay máy chủ riêng).
  *
  * Dữ liệu: /phitieu_rooms/{MÃ}
  *   host, guest : { id, name, seen }   seen = nhịp tim (giờ máy chủ)
  *   round       : ván hiện tại (g0, g1, ...); rounds/{g} = { seed }
- *   prog/{g}/{host|guest} = { n, l, s }   đêm đang chơi, số mạng còn lại, điểm
- *   win/{g}     = { r }                người thắng; chỉ ghi được một lần
+ *   prog/{g}/{host|guest} = { n, l, s }   đêm đang chơi, l = 1 khi còn đang chơi / 0 khi đã hết giờ (kết quả chốt),
+ *                                        s = số phi tiêu đã cắm cả ván. (Giữ đúng ba trường cũ để không phải đổi luật Firebase.)
+ *   win/{g}     = { r }                người thắng; chỉ ghi được một lần. Hoà thì không ghi, hai máy tự tính từ prog.
  *   left        : 'host' | 'guest'     người đã thoát; người còn lại thắng và là người xoá phòng
  * Ghép trận nhanh: /phitieu_queue/{id} = { name, seen, room? } giống noithu_queue.
  * Chạy sau script chính của phitieu.html và dùng window.PT. */
@@ -19,11 +21,13 @@
   const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const CODE_RE = /^[A-HJ-NP-Z2-9]{5}$/;
   const HEARTBEAT_MS = 12000, STALE_MS = 60000, FORFEIT_MS = 150000, COUNT_MS = 3000;
+  const DUEL_MS = window.__ptDuelMs || 90000, RESULT_WAIT_MS = 10000;   // ván 90 giây; hết giờ chờ kết quả chốt của đối thủ tối đa 10 giây
   const snd = (n, o) => { if (window.PTSnd) PTSnd.play(n, o); };
 
   const on = { active: false, code: null, role: null, id: null, es: null, tree: null, round: null, started: false, closing: false,
                hb: null, watch: null, oppSeen: null, oppSeenAt: 0, oppLost: false, connOk: true, forfeit: false,
-               over: false, playing: false, countT: null, sendT: null };
+               over: false, playing: false, countT: null, sendT: null,
+               endAt: 0, clock: null, done: false, waitT: null, draw: false };
 
   // ---------- Mạng ----------
   async function http(method, path, body) {
@@ -60,7 +64,7 @@
   .olBack{display:block;margin:10px auto 0;color:#8a5a36;font-weight:800;font-size:13px;padding:6px 10px}
   .btn.sm{padding:9px 16px;font-size:13px}
 
-  /* khung đối đầu trong ván: hai thẻ nhỏ, mỗi thẻ có tên, 3 đèn lồng nhỏ (mạng) và đêm đang chơi */
+  /* khung đối đầu trong ván: hai thẻ nhỏ, mỗi thẻ có tên, đêm đang chơi và số phi tiêu đã cắm */
   #duel{position:fixed;z-index:6;top:70px;left:50%;transform:translateX(-50%);width:min(214px,calc(100vw - 206px));display:none;gap:6px;pointer-events:none}
   body.duel #duel{display:flex}
   .dc{flex:1;min-width:0;padding:5px 7px 6px;border-radius:10px;background:rgba(10,13,34,.55);box-shadow:inset 0 0 0 1.5px rgba(255,231,163,.25)}
@@ -75,13 +79,17 @@
   .lt::before{top:-1px}.lt::after{bottom:-1px}
   .lt.x{background:#3a3f66;box-shadow:none;opacity:.6}
   .dc .nt{font:800 10px/1 var(--ui);color:var(--moon);white-space:nowrap}
+  .dc .dt{font:800 10px/1 var(--ui);color:#ffd24a;white-space:nowrap}
   .dc .st{font:800 9px/1 var(--ui);color:#ffb08a;margin-top:2px;letter-spacing:.04em}
   #duelMsg{position:fixed;z-index:6;left:0;right:0;top:calc(70px + 52px);text-align:center;pointer-events:none;display:none;font:800 12px/1.3 var(--ui);color:var(--moon);text-shadow:0 1px 4px rgba(0,0,0,.7)}
   body.duel #duelMsg{display:block}
   #duelMsg.warn{color:#ff9d7a}
+  #duelMsg .clk{display:block;font:800 22px/1.1 var(--ui);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  #duelMsg.warn .clk{animation:olPulse 1s ease-in-out infinite}
+  @keyframes olPulse{50%{transform:scale(1.12)}}
   @media (orientation:landscape) and (max-height:520px){
     #duel{top:10px;width:250px}
-    #duelMsg{top:62px}
+    #duelMsg{top:58px}
   }
   #olCount{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;pointer-events:none}
   #olCount.show{display:flex}
@@ -115,7 +123,7 @@
   onl.innerHTML = `<div class="sheet" role="dialog" aria-labelledby="olTitle">
     <h2 id="olTitle">Đấu 2 người</h2>
     <div id="olMenu">
-      <p class="olSub">Cùng một dãy bánh, mỗi người 3 mạng. Chạm vào phi tiêu đã cắm 3 lần là thua!</p>
+      <p class="olSub">Cùng một dãy bánh, đấu trong 90 giây. Chạm phi tiêu đã cắm thì chơi lại đêm đó. Hết giờ, ai ở đêm cao hơn thì thắng!</p>
       <div class="olCol">
         <button class="btn pri" id="olQuick" data-no-scene>Chơi ngay</button>
         <button class="btn" id="olCreate" data-no-scene>Tạo phòng</button>
@@ -336,9 +344,7 @@
     if (t.round && t.round !== on.round) startRound(t.round, false);
     const w = t.win && t.win[on.round];
     if (w && !on.over) roundOver(w.r);
-    // đối thủ hết mạng mà chưa ai ghi kết quả: bên còn sống ghi thắng cho mình
-    const op = oppProg();
-    if (!on.over && on.playing && op && op.l <= 0 && PT.snap().l > 0) writeWin(on.role);
+    decide(false);
     render();
   }
 
@@ -359,12 +365,12 @@
   function startRound(g, first) {
     const t = on.tree, r = t.rounds && t.rounds[g];
     if (!r || typeof r.seed !== 'number') return;   // chờ dữ liệu ván về đủ
-    on.round = g; on.over = false; on.playing = false;
-    clearTimeout(on.countT);
+    on.round = g; on.over = false; on.playing = false; on.done = false; on.draw = false; on.endAt = 0;
+    clearTimeout(on.countT); clearTimeout(on.waitT); clearInterval(on.clock);
     res.classList.remove('on'); cfm.classList.remove('on');
     PT.startDuel(r.seed);
     PT.hooks.progress = sendProgress;
-    PT.hooks.dead = () => { if (!on.over && on.active) writeWin(oppRole()); };
+    PT.hooks.dead = null;
     PT.hooks.leave = askLeave;
     document.body.classList.add('duel');
     render();
@@ -379,7 +385,11 @@
       count.classList.add('show');
       count.innerHTML = n > 0 ? `<span>${n}</span>` : '<span class="go">Phóng!</span>';
       if (n > 0) snd('tick', { rate: 1 }); else snd('seed', { vol: 0.9 });
-      if (n === 0) { on.playing = true; PT.go(); render(); setTimeout(() => count.classList.remove('show'), 700); return; }
+      if (n === 0) {
+        on.playing = true; on.endAt = Date.now() + DUEL_MS; PT.go(); render();
+        clearInterval(on.clock); on.clock = setInterval(tick, 200);
+        setTimeout(() => count.classList.remove('show'), 700); return;
+      }
       n--; on.countT = setTimeout(step, COUNT_MS / 3);
     };
     step();
@@ -395,32 +405,66 @@
     setTimeout(() => { intro.classList.remove('on'); intro.innerHTML = ''; done(); }, 2400);
   }
 
-  // gửi tiến độ (gộp các lần gửi sát nhau; hết mạng thì ghi kết quả ngay)
-  function sendProgress() {
-    if (!on.active || !on.started || on.over) return;
-    render();
-    const s = PT.snap();
-    if (s.l <= 0) { clearTimeout(on.sendT); writeProg(s); writeWin(oppRole()); return; }
-    clearTimeout(on.sendT);
-    on.sendT = setTimeout(() => writeProg(PT.snap()), 120);
+  // đồng hồ 90 giây của ván; hết giờ thì đứng bánh, chốt kết quả rồi so với đối thủ
+  function tick() {
+    if (!on.active || !on.playing || on.over) { clearInterval(on.clock); return; }
+    if (Date.now() >= on.endAt) timeUp(); else render();
   }
-  function writeProg(s) { http('PUT', ROOMS + on.code + '/prog/' + on.round + '/' + on.role, { n: Math.min(999, s.n), l: s.l, s: Math.min(100000, s.s) }).catch(() => {}); }
+  function timeUp() {
+    clearInterval(on.clock);
+    if (!on.playing) return;
+    on.playing = false; on.done = true;
+    PT.stop();
+    snd('gong', { vol: 0.9 });
+    clearTimeout(on.sendT);
+    writeProg(PT.snap(), true);
+    render();
+    decide(false);
+    clearTimeout(on.waitT);
+    on.waitT = setTimeout(() => decide(true), RESULT_WAIT_MS);
+  }
+  // so kết quả: đêm cao hơn thắng, cùng đêm thì so số phi tiêu đã cắm, bằng nhau là hoà.
+  // Chỉ quyết khi mình đã hết giờ và đối thủ đã chốt; quá lâu mà đối thủ chưa chốt thì dùng tiến độ cuối cùng của họ.
+  function decide(force) {
+    if (!on.active || !on.started || on.over || on.forfeit || !on.done) return;
+    const me = PT.snap(), op = oppProg();
+    const opDone = !!(op && op.l === 0);
+    if (!op || (!opDone && !force)) return;
+    let r = 0;
+    if (me.n !== op.n) r = me.n > op.n ? 1 : -1;
+    else if (me.s !== op.s) r = me.s > op.s ? 1 : -1;
+    if (r === 0) { if (opDone) { on.draw = true; roundOver('draw'); } return; }
+    writeWin(r > 0 ? on.role : oppRole());
+  }
+
+  // gửi tiến độ (gộp các lần gửi sát nhau)
+  function sendProgress() {
+    if (!on.active || !on.started || on.over || on.done) return;
+    render();
+    clearTimeout(on.sendT);
+    on.sendT = setTimeout(() => { if (!on.done) writeProg(PT.snap(), false); }, 120);
+  }
+  function writeProg(s, final) { http('PUT', ROOMS + on.code + '/prog/' + on.round + '/' + on.role, { n: Math.min(999, s.n), l: final ? 0 : 1, s: Math.min(100000, s.s) }).catch(() => {}); }
 
   function roundOver(winner) {
     on.over = true; on.playing = false;
-    clearTimeout(on.countT); count.classList.remove('show');
+    clearTimeout(on.countT); clearTimeout(on.waitT); clearInterval(on.clock); count.classList.remove('show');
     PT.stop();
-    const mine = winner === on.role;
-    if (mine) { snd('win', { vol: 0.9 }); if (navigator.vibrate) { try { navigator.vibrate([20, 40, 20]); } catch (e) {} } } else snd('lose', { vol: 0.9 });
+    const draw = winner === 'draw', mine = winner === on.role;
+    if (mine) { snd('win', { vol: 0.9 }); if (navigator.vibrate) { try { navigator.vibrate([20, 40, 20]); } catch (e) {} } } else if (!draw) snd('lose', { vol: 0.9 });
     render();
-    setTimeout(() => showResult(mine ? 'win' : 'lose'), mine ? 500 : 1100);
+    setTimeout(() => showResult(draw ? 'draw' : mine ? 'win' : 'lose'), mine || draw ? 500 : 1100);
   }
   function showResult(kind) {
     if (!on.active) return;
     const n = names(), w = wins(), me = PT.snap(), op = oppProg();
-    $('orTitle').textContent = kind === 'lose' ? 'Đối thủ thắng' : 'Bạn thắng!';
-    $('orSub').textContent = kind === 'win' ? 'Đối thủ đã chạm phi tiêu đủ 3 lần.' : kind === 'lose' ? 'Bạn đã chạm phi tiêu đủ 3 lần.' : 'Đối thủ đã rời phòng.';
-    $('orScore').innerHTML = `<div><b>${w.me}</b><small>${esc(n.me)} · đêm ${me.n}</small></div><span>:</span><div><b>${w.opp}</b><small>${esc(n.opp)} · đêm ${op ? op.n : 1}</small></div>`;
+    const oN = op ? op.n : 1, oS = op ? op.s : 0;
+    $('orTitle').textContent = kind === 'lose' ? 'Đối thủ thắng' : kind === 'draw' ? 'Hoà!' : 'Bạn thắng!';
+    $('orSub').textContent = kind === 'forfeit' ? 'Đối thủ đã rời phòng.'
+      : kind === 'draw' ? 'Cùng đêm ' + me.n + ' và cùng ' + me.s + ' phi tiêu.'
+      : me.n !== oN ? (kind === 'win' ? 'Hết giờ, bạn đi xa hơn đối thủ.' : 'Hết giờ, đối thủ đi xa hơn bạn.')
+      : (kind === 'win' ? 'Cùng đêm ' + me.n + ', bạn cắm nhiều phi tiêu hơn.' : 'Cùng đêm ' + me.n + ', đối thủ cắm nhiều phi tiêu hơn.');
+    $('orScore').innerHTML = `<div><b>${w.me}</b><small>${esc(n.me)}</small><small>đêm ${me.n} · ${me.s} phi tiêu</small></div><span>:</span><div><b>${w.opp}</b><small>${esc(n.opp)}</small><small>đêm ${oN} · ${oS} phi tiêu</small></div>`;
     $('orAgain').style.display = kind === 'forfeit' ? 'none' : '';
     $('orAgain').disabled = false; $('orAgain').textContent = 'Ván mới';
     $('orLeave').textContent = kind === 'forfeit' ? 'Về menu' : 'Thoát phòng';
@@ -443,7 +487,7 @@
   function opponentLeft() {
     if (on.forfeit) return;
     on.forfeit = true; on.over = true; on.playing = false;
-    clearTimeout(on.countT); count.classList.remove('show'); intro.classList.remove('on');
+    clearTimeout(on.countT); clearTimeout(on.waitT); clearInterval(on.clock); count.classList.remove('show'); intro.classList.remove('on');
     PT.stop();
     snd('win', { vol: 0.9 });
     render();
@@ -451,24 +495,33 @@
   }
 
   // ---------- Vẽ khung thông tin ----------
-  function lanterns(l) { let h = ''; for (let i = 0; i < 3; i++) h += '<i class="lt' + (i < l ? '' : ' x') + '"></i>'; return h; }
+  function clockText() {
+    const ms = Math.max(0, on.endAt - Date.now()), sec = Math.ceil(ms / 1000);
+    return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  }
   function render() {
     if (!on.active || !on.started) return;
     const n = names(), me = PT.snap(), op = oppProg();
-    const opL = op ? op.l : 3, opN = op ? op.n : 1;
+    const opN = op ? op.n : 1, opS = op ? op.s : 0;
     const left = on.forfeit, lost = on.oppLost && !left;
-    $('dcMe').className = 'dc me' + (me.l <= 0 ? ' dead' : '');
-    $('dcMe').innerHTML = `<b>${esc(n.me)}</b><div class="r2"><span class="ls">${lanterns(me.l)}</span><span class="nt">Đêm ${me.n}</span></div>`;
-    $('dcOpp').className = 'dc opp' + (opL <= 0 || left ? ' dead' : '');
-    $('dcOpp').innerHTML = `<b>${esc(n.opp)}</b><div class="r2"><span class="ls">${lanterns(opL)}</span><span class="nt">Đêm ${opN}</span></div>` +
+    $('dcMe').className = 'dc me';
+    $('dcMe').innerHTML = `<b>${esc(n.me)}</b><div class="r2"><span class="nt">Đêm ${me.n}</span><span class="dt">${me.s} phi tiêu</span></div>`;
+    $('dcOpp').className = 'dc opp' + (left ? ' dead' : '');
+    $('dcOpp').innerHTML = `<b>${esc(n.opp)}</b><div class="r2"><span class="nt">Đêm ${opN}</span><span class="dt">${opS} phi tiêu</span></div>` +
       (left ? '<div class="st">ĐÃ THOÁT</div>' : lost ? '<div class="st">MẤT KẾT NỐI</div>' : '');
     const m = duelMsg;
     if (on.forfeit) { m.className = ''; m.textContent = 'Đối thủ đã thoát. Bạn thắng!'; }
-    else if (on.over) { m.className = ''; m.textContent = me.l > 0 ? 'Bạn thắng ván này!' : 'Đối thủ thắng ván này'; }
+    else if (on.over) {
+      const w = on.tree && on.tree.win && on.tree.win[on.round];
+      m.className = ''; m.textContent = on.draw ? 'Hoà ván này' : w && w.r === on.role ? 'Bạn thắng ván này!' : 'Đối thủ thắng ván này';
+    }
+    else if (on.done) { m.className = ''; m.innerHTML = '<span class="clk">0:00</span>Hết giờ! Đang chờ kết quả đối thủ...'; }
     else if (!on.playing) { m.className = ''; m.textContent = 'Chuẩn bị...'; }
-    else if (me.l === 1) { m.className = 'warn'; m.textContent = 'Chỉ còn 1 mạng, cẩn thận!'; }
-    else if (opL === 1) { m.className = ''; m.textContent = 'Đối thủ chỉ còn 1 mạng!'; }
-    else { m.className = ''; m.textContent = 'Phòng ' + on.code + ' · chạm phi tiêu 3 lần là thua'; }
+    else {
+      const ms = on.endAt - Date.now();
+      m.className = ms <= 10000 ? 'warn' : '';
+      m.innerHTML = '<span class="clk">' + clockText() + '</span>' + (ms <= 10000 ? 'Sắp hết giờ!' : 'Phòng ' + on.code + ' · ai ở đêm cao hơn thì thắng');
+    }
   }
 
   // ---------- Thoát ----------
@@ -484,10 +537,10 @@
 
   function resetOnline() {
     RM.reset();
-    clearInterval(on.hb); clearInterval(on.watch); clearTimeout(on.countT); clearTimeout(on.sendT);
+    clearInterval(on.hb); clearInterval(on.watch); clearTimeout(on.countT); clearTimeout(on.sendT); clearTimeout(on.waitT); clearInterval(on.clock);
     if (on.es) on.es.close();
     const snap = { code: on.code, role: on.role, active: on.active, started: on.started, tree: on.tree };
-    Object.assign(on, { active: false, code: null, role: null, es: null, tree: null, started: false, round: null, forfeit: false, over: false, playing: false });
+    Object.assign(on, { active: false, code: null, role: null, es: null, tree: null, started: false, round: null, forfeit: false, over: false, playing: false, done: false, draw: false, endAt: 0 });
     PT.hooks.progress = PT.hooks.dead = PT.hooks.leave = null;
     document.body.classList.remove('duel');
     count.classList.remove('show'); intro.classList.remove('on'); res.classList.remove('on'); cfm.classList.remove('on');

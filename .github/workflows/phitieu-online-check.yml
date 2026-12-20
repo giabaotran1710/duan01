@@ -1,0 +1,45 @@
+# Kiểm tra chế độ Đấu 2 người của Phi tiêu trăng rằm (xem tool/phitieu-online-check.js): hai trình duyệt đấu nhau
+# qua Firebase giả. Ảnh chụp ở mục Artifacts "phitieu-online" của lần chạy.
+name: Kiểm tra Phi tiêu đấu 2 người
+on:
+  pull_request:
+    paths:
+      - 'game/phitieu.html'
+      - 'game/phitieu/**'
+      - 'shared/js/rematch.js'
+      - 'tool/phitieu-online-check.js'
+      - '.github/workflows/phitieu-online-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  phitieu-online:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save playwright@1.48.2
+      - run: npx playwright install --with-deps chromium
+      - run: node tool/phitieu-online-check.js
+        timeout-minutes: 10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phitieu-online
+          path: tool-out/phitieu-online
+          if-no-files-found: ignore
+      # ảnh chụp cũng được đẩy lên nhánh riêng phitieu-online-ket-qua (xem không cần tải file zip); xoá nhánh khi xong việc
+      - name: Đẩy ảnh lên nhánh kết quả
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd tool-out/phitieu-online
+          git init -q && git checkout -q -b kq && git add -A
+          git -c user.name=phitieu-check -c user.email=phitieu-check@users.noreply.github.com commit -qm "Kết quả kiểm tra Phi tiêu đấu 2 người"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" kq:phitieu-online-ket-qua
