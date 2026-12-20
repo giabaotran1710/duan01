@@ -42,7 +42,7 @@ function serve() {
   for (const sz of SIZES) {
     const tag = sz.w + 'x' + sz.h;
     const ctx = await browser.newContext({ viewport: { width: sz.w, height: sz.h }, isMobile: !sz.desk, hasTouch: true, deviceScaleFactor: 1 });
-    await ctx.addInitScript(() => { try { localStorage.setItem('player_name', 'kiemtra01'); localStorage.setItem('lb_name_asked', '1'); localStorage.setItem('lb_name_claimed', 'kiemtra01'); localStorage.setItem('chonoi_v1', JSON.stringify({ snd: 0 })); } catch (e) {} });
+    await ctx.addInitScript(() => { try { localStorage.setItem('player_name', 'kiemtra01'); localStorage.setItem('lb_name_asked', '1'); localStorage.setItem('lb_name_claimed', 'kiemtra01'); localStorage.setItem('chonoi_v1', JSON.stringify({ snd: 0, coach: 1 })); } catch (e) {} });
     const page = await ctx.newPage();
     const errs = new Set();
     page.on('pageerror', e => errs.add(String(e.message).slice(0, 200)));
@@ -84,6 +84,8 @@ function serve() {
     const at = await page.evaluate(() => window.__cn.S.at);
     if (at !== target.b) fail(tag, 'thuyền tới sai bến');
     await page.screenshot({ path: path.join(OUT, tag + '-8-toi-noi.png') });
+    // chạm hình hàng: bản đồ hiện bong bóng giá
+    const hd = await page.$('#p-mk .card .hd'); if (hd) { await hd.click(); await page.waitForTimeout(300); await page.screenshot({ path: path.join(OUT, tag + '-8b-bong-bong-gia.png') }); }
     // bán hàng
     const sb = await page.$('#p-mk .bsell:not([disabled])');
     if (sb) { const a = await page.evaluate(() => window.__cn.S.cash); await sb.click(); await page.waitForTimeout(200); const b = await page.evaluate(() => window.__cn.S.cash); if (!(b > a)) fail(tag, 'bấm Bán mà tiền không tăng'); }
@@ -121,10 +123,24 @@ function serve() {
     console.log(tag, bad ? '' : 'ổn');
     await ctx.close();
   }
-  // thử thách ngày (chỉ một lần, dựng hợp đồng trong trình duyệt)
+  // hướng dẫn nhanh lần đầu (điện thoại)
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await ctx.addInitScript(() => { try { localStorage.setItem('player_name', 'kiemtra01'); localStorage.setItem('lb_name_asked', '1'); localStorage.setItem('lb_name_claimed', 'kiemtra01'); localStorage.setItem('chonoi_v1', JSON.stringify({ snd: 0 })); } catch (e) {} });
+    const page = await ctx.newPage(); const errs = [];
+    page.on('pageerror', e => errs.push(String(e.message)));
+    await page.goto(base); await page.waitForTimeout(800);
+    await page.click('#mLv'); await page.waitForTimeout(300); await page.click('.lv[data-l="0"]'); await page.waitForTimeout(500); await page.click('#mdC .go'); await page.waitForTimeout(700);
+    for (let i = 1; i <= 3; i++) { await page.screenshot({ path: path.join(OUT, 'huong-dan-' + i + '.png') }); const nx = await page.$('#cNext'); if (!nx) { fail('hướng dẫn', 'không thấy bước ' + i); break; } await nx.click(); await page.waitForTimeout(400); }
+    if (await page.evaluate(() => document.getElementById('coach').classList.contains('on'))) fail('hướng dẫn', 'không tắt sau bước cuối');
+    await page.click('#mdC .go').catch(() => {});
+    if (errs.length) fail('hướng dẫn', errs.join(' | '));
+    await ctx.close();
+  }
+  // thử thách ngày (chỉ một lần, dựng hợp đồng trong trình duyệt)
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await ctx.addInitScript(() => { try { localStorage.setItem('player_name', 'kiemtra01'); localStorage.setItem('lb_name_asked', '1'); localStorage.setItem('lb_name_claimed', 'kiemtra01'); localStorage.setItem('chonoi_v1', JSON.stringify({ snd: 0, coach: 1 })); } catch (e) {} });
     const page = await ctx.newPage(); const errs = [];
     page.on('pageerror', e => errs.push(String(e.message)));
     await page.goto(base); await page.waitForTimeout(800);
