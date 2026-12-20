@@ -59,6 +59,8 @@ function serve() {
     // tràn ngang hay chữ lạ?
     const odd = await page.evaluate(() => ({ over: document.documentElement.scrollWidth > innerWidth + 1, txt: /undefined|NaN|null/.test(document.body.innerText) }));
     if (odd.over) fail(tag, 'tràn ngang'); if (odd.txt) fail(tag, 'chữ lạ undefined/NaN');
+    // 05:00 chợ chưa họp: chờ tới khi họp
+    for (let i = 0; i < 4 && !(await page.$('#p-mk .bbuy:not([disabled])')); i++) { await page.click('#bWait'); await page.waitForTimeout(200); }
     // mua hàng bằng nút
     const c0 = await page.evaluate(() => window.__cn.S.cash);
     const buyBtn = await page.$('#p-mk .bbuy:not([disabled])');
@@ -104,7 +106,7 @@ function serve() {
     await page.evaluate(() => { document.getElementById('modal').classList.remove('on'); window.__cn.startLv(0); });
     await page.waitForTimeout(500); await page.click('#mdC .go');
     await page.evaluate(() => { const S = window.__cn.S; S.cash = S.debt + 50; window.__cn.ui(); });
-    if (!sz.desk) await page.click('.tab[data-t="boat"]');
+    await page.click('.tab[data-t="boat"]');
     await page.waitForTimeout(200);
     await page.screenshot({ path: path.join(OUT, tag + '-13-nha-bang.png') });
     await page.click('[data-pay="all"]'); await page.waitForTimeout(600);

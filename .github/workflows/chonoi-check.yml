@@ -9,6 +9,8 @@ on:
       - 'tool/chonoi-*.js'
       - '.github/workflows/chonoi-check.yml'
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   chonoi:
     runs-on: ubuntu-latest
@@ -31,3 +33,13 @@ jobs:
           name: chonoi
           path: tool-out/chonoi
           if-no-files-found: ignore
+      # ảnh chụp cũng được đẩy lên nhánh riêng chonoi-ket-qua (xem không cần tải file zip); xoá nhánh khi xong việc
+      - name: Đẩy ảnh lên nhánh kết quả
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd tool-out/chonoi
+          git init -q && git checkout -q -b kq && git add -A
+          git -c user.name=chonoi-check -c user.email=chonoi-check@users.noreply.github.com commit -qm "Kết quả kiểm tra Chợ nổi"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" kq:chonoi-ket-qua
