@@ -433,7 +433,7 @@
     let r = 0;
     if (me.n !== op.n) r = me.n > op.n ? 1 : -1;
     else if (me.s !== op.s) r = me.s > op.s ? 1 : -1;
-    if (r === 0) { if (opDone) { on.draw = true; roundOver('draw'); } return; }
+    if (r === 0) { on.draw = true; roundOver('draw'); return; }
     writeWin(r > 0 ? on.role : oppRole());
   }
 
@@ -462,8 +462,9 @@
     $('orTitle').textContent = kind === 'lose' ? 'Đối thủ thắng' : kind === 'draw' ? 'Hoà!' : 'Bạn thắng!';
     $('orSub').textContent = kind === 'forfeit' ? 'Đối thủ đã rời phòng.'
       : kind === 'draw' ? 'Cùng đêm ' + me.n + ' và cùng ' + me.s + ' phi tiêu.'
-      : me.n !== oN ? (kind === 'win' ? 'Hết giờ, bạn đi xa hơn đối thủ.' : 'Hết giờ, đối thủ đi xa hơn bạn.')
-      : (kind === 'win' ? 'Cùng đêm ' + me.n + ', bạn cắm nhiều phi tiêu hơn.' : 'Cùng đêm ' + me.n + ', đối thủ cắm nhiều phi tiêu hơn.');
+      : me.n !== oN && (me.n > oN) === (kind === 'win') ? (kind === 'win' ? 'Hết giờ, bạn đi xa hơn đối thủ.' : 'Hết giờ, đối thủ đi xa hơn bạn.')
+      : me.n === oN && me.s !== oS && (me.s > oS) === (kind === 'win') ? (kind === 'win' ? 'Cùng đêm ' + me.n + ', bạn cắm nhiều phi tiêu hơn.' : 'Cùng đêm ' + me.n + ', đối thủ cắm nhiều phi tiêu hơn.')
+      : 'Hết giờ!';
     $('orScore').innerHTML = `<div><b>${w.me}</b><small>${esc(n.me)}</small><small>đêm ${me.n} · ${me.s} phi tiêu</small></div><span>:</span><div><b>${w.opp}</b><small>${esc(n.opp)}</small><small>đêm ${oN} · ${oS} phi tiêu</small></div>`;
     $('orAgain').style.display = kind === 'forfeit' ? 'none' : '';
     $('orAgain').disabled = false; $('orAgain').textContent = 'Ván mới';

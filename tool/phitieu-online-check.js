@@ -65,7 +65,7 @@ async function handle(page, method, path, body) {
     const v = sv(JSON.parse(body));
     // luật ghi một lần cho win/{g} và left
     if (/\/win\/g\d+$/.test(path) && get(path) !== null) return { status: 401, body: '{"error":"Permission denied"}' };
-    if (/\/(guest)$/.test(path) && get(path) !== null) return { status: 401, body: '{"error":"Permission denied"}' };
+    if (/^\/phitieu_rooms\/[A-Z0-9]{5}\/guest$/.test(path) && get(path) !== null) return { status: 401, body: '{"error":"Permission denied"}' };
     set(path, v); writes.push([path, JSON.stringify(v)]);
     await notify(path, v);
     return { status: 200, body: JSON.stringify(v) };
@@ -185,7 +185,8 @@ async function waitGo(p) { await p.waitForFunction(() => document.getElementById
     sa = await snap(A);
     check(sa.state === 'fail', 'A vào trạng thái trượt: ' + sa.state);
     await A.screenshot({ path: SHOTS + 'dt-390-4-truot.png' });
-    await A.waitForTimeout(1100);
+    // máy chạy kiểm tra chậm (khung hình thưa) nên chờ theo trạng thái, không theo giờ cố định
+    await A.waitForFunction(() => window.__phitieu.state === 'play', null, { timeout: 20000 });
     sa = await snap(A);
     const darts0 = await A.evaluate(() => window.__phitieu.st.darts);
     check(sa.state === 'play' && sa.n === nBefore && sa.stuck === obstBefore && sa.left === darts0, 'A chơi lại đúng đêm ' + nBefore + ' từ đầu: ' + JSON.stringify(sa));
@@ -196,7 +197,7 @@ async function waitGo(p) { await p.waitForFunction(() => document.getElementById
     await B.waitForTimeout(1300);
     let sb = await snap(B);
     check(sb.n >= 2, 'B lên đêm 2: ' + JSON.stringify(sb));
-    await A.waitForTimeout(400);
+    await A.waitForFunction(n => document.getElementById('dcOpp').innerText.includes('Đêm ' + n), sb.n, { timeout: 5000 }).catch(() => {});
     sa = await snap(A);
     check(sa.opp.includes('Đêm ' + sb.n), 'A thấy B ở đêm ' + sb.n + ': ' + sa.opp.replace(/\n/g, ' '));
     // chờ hết 90 giây
