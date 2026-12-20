@@ -72,7 +72,7 @@
   .dc.opp{box-shadow:inset 0 0 0 1.5px rgba(255,138,92,.7)}
   .dc.dead{opacity:.55}
   .dc b{display:block;font:800 11px/1.2 var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--paper)}
-  .dc .r2{display:flex;align-items:center;justify-content:space-between;margin-top:3px;gap:4px}
+  .dc .r2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:3px;gap:2px 4px}
   .dc .ls{display:flex;gap:3px}
   .lt{width:10px;height:13px;border-radius:50% / 45%;background:linear-gradient(#ff8a5c,#d8382f);box-shadow:0 0 6px rgba(255,138,92,.8);position:relative}
   .lt::before,.lt::after{content:"";position:absolute;left:2px;right:2px;height:2px;background:#ffd24a}
@@ -90,6 +90,7 @@
   @media (orientation:landscape) and (max-height:520px){
     #duel{top:10px;width:250px}
     #duelMsg{top:58px}
+    #duelMsg:not(.done) .ln{display:none}
   }
   #olCount{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;pointer-events:none}
   #olCount.show{display:flex}
@@ -516,12 +517,12 @@
       const w = on.tree && on.tree.win && on.tree.win[on.round];
       m.className = ''; m.textContent = on.draw ? 'Hoà ván này' : w && w.r === on.role ? 'Bạn thắng ván này!' : 'Đối thủ thắng ván này';
     }
-    else if (on.done) { m.className = ''; m.innerHTML = '<span class="clk">0:00</span>Hết giờ! Đang chờ kết quả đối thủ...'; }
+    else if (on.done) { m.className = 'done'; m.innerHTML = '<span class="clk">0:00</span><span class="ln">Hết giờ! Đang chờ kết quả đối thủ...</span>'; }
     else if (!on.playing) { m.className = ''; m.textContent = 'Chuẩn bị...'; }
     else {
       const ms = on.endAt - Date.now();
       m.className = ms <= 10000 ? 'warn' : '';
-      m.innerHTML = '<span class="clk">' + clockText() + '</span>' + (ms <= 10000 ? 'Sắp hết giờ!' : 'Phòng ' + on.code + ' · ai ở đêm cao hơn thì thắng');
+      m.innerHTML = '<span class="clk">' + clockText() + '</span><span class="ln">' + (ms <= 10000 ? 'Sắp hết giờ!' : 'Phòng ' + on.code + ' · ai ở đêm cao hơn thì thắng') + '</span>';
     }
   }
 

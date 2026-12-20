@@ -236,6 +236,7 @@ async function waitGo(p) { await p.waitForFunction(() => document.getElementById
     const code = await startMatch(A, B);
     await waitGo(A); await waitGo(B);
     await safeThrow(A); await safeThrow(A); await safeThrow(B);
+    await A.waitForTimeout(400); await A.screenshot({ path: SHOTS + 'dt-360-dang-dau.png' });
     const sa = await snap(A), sb = await snap(B);
     log('A', sa.n, sa.darts, 'B', sb.n, sb.darts);
     await A.waitForFunction(() => document.getElementById('olRes').classList.contains('on'), null, { timeout: 20000 });
