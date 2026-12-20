@@ -124,7 +124,7 @@ function serve() {
   // thử thách ngày (chỉ một lần, dựng hợp đồng trong trình duyệt)
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-    await ctx.addInitScript(() => { try { localStorage.setItem('chonoi_v1', JSON.stringify({ snd: 0 })); } catch (e) {} });
+    await ctx.addInitScript(() => { try { localStorage.setItem('player_name', 'kiemtra01'); localStorage.setItem('lb_name_asked', '1'); localStorage.setItem('lb_name_claimed', 'kiemtra01'); localStorage.setItem('chonoi_v1', JSON.stringify({ snd: 0 })); } catch (e) {} });
     const page = await ctx.newPage(); const errs = [];
     page.on('pageerror', e => errs.push(String(e.message)));
     await page.goto(base); await page.waitForTimeout(800);
