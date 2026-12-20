@@ -129,6 +129,8 @@ function serve() {
     page.on('pageerror', e => errs.push(String(e.message)));
     await page.goto(base); await page.waitForTimeout(800);
     const t0 = Date.now(); await page.evaluate(() => document.getElementById('mDaily').click());
+    await page.waitForTimeout(1500);
+    console.log('ngày: sau khi bấm', JSON.stringify(await page.evaluate(() => ({ S: !!window.__cn.S, busy: document.getElementById('busy').className, modal: document.getElementById('modal').className, txt: document.getElementById('mdC').innerText.slice(0, 120), daily: typeof CN_DAILY, n: typeof CN_DAILY !== 'undefined' ? Object.keys(CN_DAILY).length : 0, save: localStorage.getItem('chonoi_v1') }))));
     await page.waitForFunction(() => window.__cn.S, null, { timeout: 30000 }).catch(() => fail('ngày', 'không dựng được thử thách ngày'));
     console.log('thử thách ngày dựng trong', Date.now() - t0, 'ms');
     await page.waitForTimeout(400);
