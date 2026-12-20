@@ -101,7 +101,7 @@ window.__ptDuelMs = ${duelMs};
 
 async function mkPage(browser, vp, name, duelMs) {
   const ctx = await browser.newContext({ viewport: vp, isMobile: vp.width < 600, hasTouch: vp.width < 600, deviceScaleFactor: 1 });
-  await ctx.addInitScript(() => { try { localStorage.setItem('scores_name', 'x'); } catch (e) {} });
+  await ctx.addInitScript(n => { try { localStorage.setItem('player_name', n); localStorage.setItem('lb_name_asked', '1'); localStorage.setItem('lb_name_claimed', n); } catch (e) {} }, 'kiemtra' + name.toLowerCase());
   const page = await ctx.newPage();
   page.on('pageerror', e => { log(name, 'PAGEERROR', e.message); jsErrors++; });
   page.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_|Failed to load|vibrate|play\(\) failed|NotAllowedError/.test(m.text())) log(name, 'console.error', m.text()); });
