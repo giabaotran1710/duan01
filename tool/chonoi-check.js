@@ -128,8 +128,7 @@ function serve() {
     const page = await ctx.newPage(); const errs = [];
     page.on('pageerror', e => errs.push(String(e.message)));
     await page.goto(base); await page.waitForTimeout(800);
-    page.on('console', m => console.log('ngày console:', m.type(), m.text().slice(0, 200)));
-    const t0 = Date.now(); console.log('ngày: gọi', await page.evaluate(() => { try { const b = document.getElementById('mDaily'); if (typeof b.onclick !== 'function') return 'không có onclick'; b.onclick(); return 'ok'; } catch (e) { return 'lỗi ' + (e && e.stack || e); } }));
+    const t0 = Date.now(); await page.click('#mDaily');
     await page.waitForTimeout(1500);
     console.log('ngày: sau khi bấm', JSON.stringify(await page.evaluate(() => ({ S: !!window.__cn.S, busy: document.getElementById('busy').className, modal: document.getElementById('modal').className, txt: document.getElementById('mdC').innerText.slice(0, 120), daily: typeof CN_DAILY, n: typeof CN_DAILY !== 'undefined' ? Object.keys(CN_DAILY).length : 0, save: localStorage.getItem('chonoi_v1') }))));
     await page.waitForFunction(() => window.__cn.S, null, { timeout: 30000 }).catch(() => fail('ngày', 'không dựng được thử thách ngày'));
