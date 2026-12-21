@@ -119,13 +119,23 @@ async function step(page) {
     }
     if (probe && probe.any) { await page.click('#drawB'); await page.waitForTimeout(200); const t = await page.textContent('#toast'); if (!/còn quân/.test(t)) fail(tag, 'bốc khi còn nước không bị chặn'); }
 
-    let moves = 0, draws = 0, twos = 0, shotMid = false, hands = 0, guard = 0;
+    let shotLong = false, moves = 0, draws = 0, twos = 0, shotMid = false, hands = 0, guard = 0;
     const maxHands = sz.full ? 40 : 1;
     while (hands < maxHands && guard++ < 4000) {
       const r = await step(page);
       if (r === 'play' || r === 'two') { moves++; if (r === 'two') twos++; }
       if (r === 'draw') draws++;
       if (moves === 4 && !shotMid) { shotMid = true; await page.waitForTimeout(400); await shot('4-giua-van'); await odd('giữa ván'); }
+      // khi bàn đứng yên: quân trên bàn không được chồng lên nhau và không ra ngoài khung
+      if (r === 'wait' || r === 'play') {
+        const chk = await page.evaluate(() => { const G = window.__codomino; if (!G.idle()) return null; const R = G.rects(), c = document.getElementById('cv'); let ov = 0, out = 0;
+          for (let i = 0; i < R.length; i++) { const a = R[i]; if (a[0] < -2 || a[1] < -2 || a[2] > c.clientWidth + 2 || a[3] > c.clientHeight + 2) out++;
+            for (let j = i + 1; j < R.length; j++) { const b = R[j]; if (a[0] < b[2] - 2 && b[0] < a[2] - 2 && a[1] < b[3] - 2 && b[1] < a[3] - 2) ov++; } }
+          return { ov, out, n: R.length }; });
+        if (chk && chk.ov) { fail(tag, 'quân trên bàn chồng lên nhau (' + chk.n + ' quân)'); await shot('loi-chong-' + chk.n); }
+        if (chk && chk.out) { fail(tag, 'quân ra ngoài bàn (' + chk.n + ' quân)'); await shot('loi-ngoai-' + chk.n); }
+        if (chk && chk.n >= 10 && !shotLong) { shotLong = true; await shot('4b-day-dai'); }
+      }
       if (r === 'over') {
         await page.waitForSelector('#modal.on', { timeout: 8000 });
         hands++;

@@ -415,7 +415,9 @@ function fitFor(line, start, extra) {
   const ok = all.filter(c => c.u >= top * .86);
   const fewest = Math.min(...ok.map(c => c.turns));
   const pick = ok.filter(c => c.turns === fewest);
-  return pick.find(c => c.W === curW) || pick.reduce((x, y) => (y.u > x.u + .01 ? y : x));
+  const cur = ok.find(c => c.W === curW);
+  if (cur && cur.turns <= fewest + 1) return cur;
+  return pick.reduce((x, y) => (y.u > x.u + .01 ? y : x));
 }
 function relayout(snap) {
   poke(900);
@@ -791,6 +793,8 @@ document.querySelectorAll('.mb').forEach(b => b.addEventListener('click', () => 
 recUI();
 addEventListener('resize', () => { if ($('play').classList.contains('on')) resize(); });
 window.__codomino = { get S() { return S; }, get busy() { return busy; }, get score() { return score; }, get mode() { return mode; }, myTurn: () => myTurn(),
+  idle: () => !viewTo && ![...vis.values()].some(v => v.to || v.fly),
+  rects: () => [...vis.values()].filter(v => v.cur).map(v => { const [x, y] = toScr(v.cur.x, v.cur.y), hz = Math.abs(Math.cos(v.cur.ang)) > .5, u = view.u; return hz ? [x - u, y - u / 2, x + u, y + u / 2] : [x - u / 2, y - u, x + u / 2, y + u]; }),
   ghostPts: () => { const r = cv.getBoundingClientRect(); return ghosts.map(gh => { const [x, y] = toScr(gh.p.x, gh.p.y); return { x: r.left + x, y: r.top + y }; }); } };
 requestAnimationFrame(frame);
 })();
