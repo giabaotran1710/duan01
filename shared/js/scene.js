@@ -65,7 +65,6 @@
     dungsidietyeu: ['iris', '#14121e', '#7a2418', '#f2c46a'],
     matchuoc: ['tiles', '#0f3b3a', '#1f6f5f', '#f7b7c8'],
     xoaygach: ['tiles', '#0e2a2f', '#f1e6cc', '#bb3a2c'],
-    chonoi: ['curtain', '#16302b', '#7a4e2d', '#e2b33c'],
     codomino: ['curtain', '#0f4a3c', '#5a3620', '#d2aa55'],
     thuthachiq: ['blinds', '#2b1e15', '#fbf6e9', '#f5e04a'],
     cotulenh: ['curtain', '#141a12', '#4d6b2f', '#c9b27a'],
