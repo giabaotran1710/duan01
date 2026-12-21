@@ -1,6 +1,7 @@
 // Kiểm tra Cờ Domino trong trình duyệt thật (Chromium của Playwright) ở điện thoại dọc, điện thoại nhỏ và máy tính.
 // Bấm nút thật: chọn mức, chạm quân trên tay để đánh, bấm Bốc khi hết nước, chọn đầu khi quân khớp cả hai đầu,
-// chơi hết ván (và hết trận ở máy tính), thử Siêu khó hết giờ, bỏ trận giữa chừng. Chụp ảnh từng bước.
+// chơi hết ván (và hết trận ở máy tính), bỏ trận giữa chừng. Online: hai trình duyệt vào sảnh qua một Firebase GIẢ
+// (không ghi gì vào dữ liệu thật), ngồi cùng bàn, chơi hết một ván, hết giờ tự đánh, một bên rời bàn. Chụp ảnh từng bước.
 //
 // Chạy:  node tool/codomino-check.js        (ảnh lưu ở tool-out/codomino/)
 // Cần Playwright (npm i -D playwright && npx playwright install chromium nếu máy chưa có).
@@ -60,6 +61,66 @@ async function step(page) {
   return st.k;
 }
 
+
+// ---------- Firebase giả cho phần Online ----------
+let fbTree = {};
+const fbSubs = [];
+const fparts = p => p.split('/').filter(Boolean);
+function fget(p) { let o = fbTree; for (const k of fparts(p)) { if (o == null || typeof o !== 'object') return null; o = o[k]; } return o === undefined ? null : o; }
+function fsv(v) { if (v && typeof v === 'object') { if (v['.sv'] === 'timestamp') return Date.now(); const o = {}; for (const k of Object.keys(v)) o[k] = fsv(v[k]); return o; } return v; }
+function fset(p, v) { const ks = fparts(p); let o = fbTree; for (let i = 0; i < ks.length - 1; i++) { if (!o[ks[i]] || typeof o[ks[i]] !== 'object') o[ks[i]] = {}; o = o[ks[i]]; } if (v === null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = v; }
+async function fnotify(p, v) {
+  for (const s of fbSubs.slice()) {
+    if (p === s.path || p.startsWith(s.path + '/')) await s.page.evaluate(([id, d]) => window.__fbEmit(id, 'put', d), [s.id, JSON.stringify({ path: p.slice(s.path.length) || '/', data: v })]).catch(() => {});
+    else if (s.path.startsWith(p + '/')) await s.page.evaluate(([id, d]) => window.__fbEmit(id, 'put', d), [s.id, JSON.stringify({ path: '/', data: fget(s.path) })]).catch(() => {});
+  }
+}
+async function fhandle(method, path, body) {
+  path = path.replace(/\.json$/, '').replace(/\/+$/, '');
+  if (method === 'GET') return { status: 200, body: JSON.stringify(fget(path)) };
+  if (method === 'PUT') {
+    const v = fsv(JSON.parse(body));
+    // giống luật thật: không chiếm ghế người khác đang ngồi; nước đi, rời bàn, đấu lại chỉ ghi một lần
+    if (/^\/codomino_tables\/t[1-8]\/[ab]$/.test(path)) { const cur = fget(path); if (cur && v && cur.id !== v.id && Date.now() - cur.seen < 60000) return { status: 401, body: '{"error":"Permission denied"}' }; }
+    if (/\/(mv\/m\d{3}|left|re\/[ab]|nx)$/.test(path) && fget(path) !== null) return { status: 401, body: '{"error":"Permission denied"}' };
+    fset(path, v); await fnotify(path, v); return { status: 200, body: JSON.stringify(v) };
+  }
+  if (method === 'DELETE') { fset(path, null); await fnotify(path, null); return { status: 200, body: 'null' }; }
+  return { status: 400, body: 'null' };
+}
+const FB_INIT = `(function(){
+  const isFb = u => /firebaseio\\.com/.test(u);
+  const of = window.fetch.bind(window);
+  window.fetch = async function(u, o) {
+    u = String(u && u.url || u);
+    if (!isFb(u)) return of(u, o);
+    const r = await window.__fb((o && o.method) || 'GET', new URL(u).pathname, o && o.body ? String(o.body) : null);
+    return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json' } });
+  };
+  const ES = window.EventSource, map = {}; let n = 0;
+  window.__fbEmit = (id, type, data) => { const e = map[id]; if (!e) return; (e.ls[type] || []).forEach(f => f({ data })); };
+  window.EventSource = function(u) {
+    if (!isFb(u)) return new ES(u);
+    const id = 'es' + (++n), self = this; self.ls = {}; self.readyState = 1; map[id] = self;
+    self.addEventListener = (t, f) => { (self.ls[t] = self.ls[t] || []).push(f); };
+    self.close = () => { self.readyState = 2; delete map[id]; window.__fbUnsub(id); };
+    setTimeout(() => { window.__fbSub(id, new URL(u).pathname.replace(/\\.json$/, '')); if (self.onopen) self.onopen(); }, 0);
+  };
+})();`;
+async function netPage(browser, base, vp, name, errs) {
+  const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !vp.desk, hasTouch: true, deviceScaleFactor: 1 });
+  await ctx.addInitScript(n => { window.__codominoFast = 1; try { localStorage.setItem('player_name', n); localStorage.setItem('lb_name_asked', '1'); localStorage.setItem('lb_name_claimed', n); localStorage.setItem('codomino_v1', JSON.stringify({ snd: 0 })); } catch (e) {} }, name);
+  const page = await ctx.newPage();
+  page.on('pageerror', e => errs.add(name + ': ' + String(e.message).slice(0, 200)));
+  page.on('console', m => { if (m.type() === 'error' && !IGNORE.some(re => re.test(m.text()))) errs.add(name + ': ' + m.text().slice(0, 200)); });
+  await page.exposeFunction('__fb', (m, p, b) => fhandle(m, p, b));
+  await page.exposeFunction('__fbSub', async (id, path) => { fbSubs.push({ page, id, path }); await page.evaluate(([id, d]) => window.__fbEmit(id, 'put', d), [id, JSON.stringify({ path: '/', data: fget(path) })]); });
+  await page.exposeFunction('__fbUnsub', id => { const i = fbSubs.findIndex(s => s.page === page && s.id === id); if (i >= 0) fbSubs.splice(i, 1); });
+  await page.addInitScript(FB_INIT);
+  await page.goto(base + 'game/codomino.html'); await page.waitForTimeout(1000);
+  return { page, ctx };
+}
+
 (async () => {
   const srv = await serve();
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
@@ -107,7 +168,7 @@ async function step(page) {
     await page.click('.rules summary');
 
     // mức Khó: chơi hết ván
-    await page.click('.mb[data-m="kho"]'); await page.waitForTimeout(1500);
+    await page.click('.mb[data-m="ai"]'); await page.waitForTimeout(1500);
     await shot('2-vao-van'); await odd('vào ván');
     // chạm quân không nối được / bốc khi còn nước
     await page.waitForFunction(() => window.__codomino.myTurn(), null, { timeout: 15000 }).catch(() => {});
@@ -147,14 +208,14 @@ async function step(page) {
       await page.waitForTimeout(r === 'wait' ? 60 : 160);
     }
     const sc = await page.evaluate(() => window.__codomino.score);
-    console.log(tag, `Khó: ${hands} ván, ${moves} nước (${twos} lần chọn đầu), ${draws} lần bốc, tỉ số ${sc[0]}-${sc[1]}`);
+    console.log(tag, `Đấu với máy: ${hands} ván, ${moves} nước (${twos} lần chọn đầu), ${draws} lần bốc, tỉ số ${sc[0]}-${sc[1]}`);
     if (!hands) fail(tag, 'không chơi hết được ván');
     if (sz.full) {
       const done = await page.evaluate(() => /trận/.test(document.querySelector('#card h2').textContent));
       if (!done) fail(tag, 'không chơi hết được trận');
       else {
         await page.click('#card .btn.alt'); await page.waitForTimeout(800);
-        const rec = await page.textContent('#r-kho'); if (!/Thắng|Thua/.test(rec)) fail(tag, 'menu không ghi kết quả trận');
+        const rec = await page.textContent('#r-ai'); if (!/Thắng|Thua/.test(rec)) fail(tag, 'menu không ghi kết quả trận');
         await shot('7-menu-sau-tran');
       }
     } else {
@@ -162,25 +223,75 @@ async function step(page) {
       // bỏ trận giữa chừng
       await page.click('#back'); await page.waitForSelector('#modal.on'); await shot('7-bo-tran');
       await page.click('#card .btn:not(.alt)'); await page.waitForTimeout(700);
-      const rec = await page.textContent('#r-kho'); if (!/Thua 1/.test(rec)) fail(tag, 'bỏ trận không tính thua');
+      const rec = await page.textContent('#r-ai'); if (!/Thua 1/.test(rec)) fail(tag, 'bỏ trận không tính thua');
     }
 
-    // Siêu khó: đồng hồ 15 giây, hết giờ tự đánh
-    if (!sz.desk || sz.w === 1366) {
-      await page.click('.mb[data-m="skho"]');
-      await page.waitForFunction(() => window.__codomino.myTurn(), null, { timeout: 30000 }).catch(() => fail(tag, 'Siêu khó: không tới lượt người'));
-      await page.waitForTimeout(1200);
-      const on = await page.evaluate(() => document.getElementById('clockr').classList.contains('on'));
-      if (!on) fail(tag, 'Siêu khó: không hiện đồng hồ');
-      await shot('8-sieu-kho');
-      const before = await page.evaluate(() => window.__codomino.S.log.filter(e => e.p === 0).length);
-      await page.waitForTimeout(15500);
-      const after = await page.evaluate(() => window.__codomino.S.log.filter(e => e.p === 0).length);
-      if (after === before) fail(tag, 'Siêu khó: hết giờ không tự đánh hay bốc');
-      await shot('9-het-gio');
-    }
     for (const e of errs) fail(tag, 'lỗi JS: ' + e);
     await ctx.close();
+  }
+
+  // ---------- Online: hai trình duyệt ngồi cùng bàn ----------
+  {
+    const errs = new Set();
+    const A = await netPage(browser, base, { w: 390, h: 844 }, 'kiemtraan01', errs), B = await netPage(browser, base, { w: 1366, h: 768, desk: 1 }, 'kiemtrabinh02', errs);
+    const pa = A.page, pb = B.page, tagA = 'online-390x844', tagB = 'online-1366x768';
+    const shotA = n => pa.screenshot({ path: path.join(OUT, tagA + '-' + n + '.png') }), shotB = n => pb.screenshot({ path: path.join(OUT, tagB + '-' + n + '.png') });
+    await pa.click('.mb[data-m="net"]'); await pb.click('.mb[data-m="net"]'); await pa.waitForTimeout(700);
+    if (!(await pa.evaluate(() => document.getElementById('lobby').classList.contains('on')))) fail('online', 'không vào được sảnh');
+    const words = await pa.evaluate(() => document.body.innerText);
+    if (/Chơi ngay|Mã phòng|Tạo phòng/i.test(words)) fail('online', 'sảnh còn chữ Chơi ngay / Mã phòng / Tạo phòng');
+    await shotA('1-sanh'); await shotB('1-sanh');
+    await pa.click('.ch[data-t="t2"][data-s="a"]'); await pa.waitForTimeout(800);
+    await shotA('2-da-ngoi'); await shotB('2-thay-nguoi-ngoi');
+    const seen = await pb.textContent('.ch[data-t="t2"][data-s="a"]'); if (!/kiemtraan01/.test(seen)) fail('online', 'người khác không thấy ai đang ngồi');
+    await pb.click('.ch[data-t="t2"][data-s="b"]');
+    await pa.waitForFunction(() => document.getElementById('play').classList.contains('on'), null, { timeout: 10000 }).catch(() => fail('online', 'A không vào ván'));
+    await pb.waitForFunction(() => document.getElementById('play').classList.contains('on'), null, { timeout: 10000 }).catch(() => fail('online', 'B không vào ván'));
+    await pa.waitForTimeout(1500); await shotA('3-vao-van'); await shotB('3-vao-van');
+    const same = await Promise.all([pa, pb].map(p => p.evaluate(() => { const S = window.__codomino.S; return S ? [S.hands[0].slice().sort((x, y) => x - y).join(), S.hands[1].length] : null; })));
+    const oppA = await pb.evaluate(() => window.__codomino.S && window.__codomino.S.hands[1].slice().sort((x, y) => x - y).join());
+    if (!same[0] || same[0][0] !== oppA) fail('online', 'hai máy chia bài không khớp');
+    // chơi hết ván đầu bằng nút thật ở cả hai máy
+    let n = 0, mid = false, sawA = false, sawB = false;
+    for (let i = 0; i < 1500 && !(sawA && sawB); i++) {
+      const r1 = await step(pa), r2 = await step(pb);
+      if (r1 === 'play' || r2 === 'play' || r1 === 'two' || r2 === 'two') n++;
+      if (n === 5 && !mid) { mid = true; await pa.waitForTimeout(500); await shotA('4-giua-van'); await shotB('4-giua-van');
+        const la = await pa.evaluate(() => window.__codomino.S.line.map(t => t.id).join()), lb = await pb.evaluate(() => window.__codomino.S.line.map(t => t.id).join());
+        if (la !== lb) fail('online', 'dãy quân hai máy khác nhau'); }
+      if (!sawA && await pa.evaluate(() => document.getElementById('modal').classList.contains('on'))) { sawA = true; await shotA('5-het-van'); }
+      if (!sawB && await pb.evaluate(() => document.getElementById('modal').classList.contains('on'))) { sawB = true; await shotB('5-het-van'); }
+      await pa.waitForTimeout(100);
+    }
+    if (!(sawA && sawB)) fail('online', 'không chơi hết được ván đầu');
+    else {
+      const sa = await pa.evaluate(() => window.__codomino.score), sb = await pb.evaluate(() => window.__codomino.score);
+      if (sa[0] !== sb[1] || sa[1] !== sb[0]) fail('online', 'điểm hai máy khác nhau: ' + sa + ' / ' + sb);
+      console.log('Online: ván đầu ' + n + ' nước, điểm ' + sa.join('-'));
+    }
+    // ván sau tự bắt đầu; để hết 20 giây không bấm gì thì máy phải tự đánh hoặc tự bốc
+    await pa.waitForFunction(() => !document.getElementById('modal').classList.contains('on') && window.__codomino.S && !window.__codomino.S.over, null, { timeout: 15000 }).catch(() => fail('online', 'không tự sang ván sau'));
+    let who = null;
+    for (let i = 0; i < 100 && !who; i++) { if (await pa.evaluate(() => window.__codomino.myTurn())) who = pa; else if (await pb.evaluate(() => window.__codomino.myTurn())) who = pb; else await pa.waitForTimeout(150); }
+    if (!who) { fail('online', 'không tới lượt ai'); who = pa; }
+    const c0 = await who.evaluate(() => window.__codomino.NET.applied);
+    await who.waitForTimeout(1500); await (who === pa ? shotA : shotB)('6-dong-ho');
+    await who.waitForTimeout(20500);
+    const c1 = await who.evaluate(() => window.__codomino.NET ? window.__codomino.NET.applied : -1);
+    if (!(c1 > c0)) fail('online', 'hết 20 giây không tự đánh');
+    // A rời bàn giữa trận: B thắng, A về sảnh và ghế được trả
+    await pa.waitForTimeout(800);
+    await pa.click('#back'); await pa.waitForSelector('#modal.on');
+    await pa.click('#card .btn:not(.alt)'); await pa.waitForTimeout(1500);
+    if (!(await pa.evaluate(() => document.getElementById('lobby').classList.contains('on')))) fail('online', 'rời bàn không về sảnh');
+    await pb.waitForSelector('#modal.on', { timeout: 8000 }).catch(() => {});
+    const msg = await pb.textContent('#card h2').catch(() => '');
+    if (!/rời bàn/.test(msg)) fail('online', 'đối thủ rời bàn mà không báo');
+    await shotA('7-ve-sanh'); await shotB('7-doi-thu-roi');
+    const t2 = fget('/codomino_tables/t2');
+    if (t2 && t2.a) fail('online', 'rời bàn mà ghế vẫn giữ');
+    for (const e of errs) fail('online', 'lỗi JS: ' + e);
+    await A.ctx.close(); await B.ctx.close();
   }
   await browser.close(); srv.close();
   console.log(bad ? `\n${bad} lỗi.` : '\nKhông có lỗi.');
