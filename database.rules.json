@@ -868,6 +868,141 @@
           ".validate": false
         }
       }
+    },
+    "codomino_tables": {
+      ".read": true,
+      "$t": {
+        ".validate": "$t.matches(/^t[1-8]$/)",
+        "a": {
+          ".write": "!data.exists() || !newData.exists() || data.child('seen').val() < now - 60000 || data.child('id').val() == newData.child('id').val()",
+          ".validate": "newData.hasChildren(['id', 'name', 'seen', 'r'])",
+          "id": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{24}$/)"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+          },
+          "seen": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+          },
+          "r": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2147483647"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "b": {
+          ".write": "!data.exists() || !newData.exists() || data.child('seen').val() < now - 60000 || data.child('id').val() == newData.child('id').val()",
+          ".validate": "newData.hasChildren(['id', 'name', 'seen', 'r'])",
+          "id": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{24}$/)"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+          },
+          "seen": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+          },
+          "r": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2147483647"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "g": {
+          ".write": true,
+          ".validate": "newData.isString() && newData.val().matches(/^[a-z2-9]{10}$/)"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "codomino_games": {
+      "$g": {
+        ".read": true,
+        ".write": "!data.exists() || !newData.exists()",
+        ".validate": "$g.matches(/^[a-z2-9]{10}$/) && newData.hasChildren(['a', 'b', 'ra', 'rb', 't'])",
+        "a": {
+          ".validate": "newData.hasChildren(['id', 'name'])",
+          "id": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{24}$/)"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "b": {
+          ".validate": "newData.hasChildren(['id', 'name'])",
+          "id": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{24}$/)"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "ra": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2147483647"
+        },
+        "rb": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2147483647"
+        },
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "mv": {
+          "$i": {
+            ".write": "!data.exists()",
+            ".validate": "$i.matches(/^m[0-9]{3}$/) && newData.hasChildren(['p', 'k'])",
+            "p": {
+              ".validate": "newData.val() == 'a' || newData.val() == 'b'"
+            },
+            "k": {
+              ".validate": "newData.val() == 'p' || newData.val() == 'd' || newData.val() == 's'"
+            },
+            "i": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 27"
+            },
+            "s": {
+              ".validate": "newData.val() == 'L' || newData.val() == 'R'"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "hb": {
+          "$r": {
+            ".write": true,
+            ".validate": "($r == 'a' || $r == 'b') && newData.isNumber() && newData.val() <= now + 60000"
+          }
+        },
+        "left": {
+          ".write": "!data.exists()",
+          ".validate": "newData.val() == 'a' || newData.val() == 'b'"
+        },
+        "re": {
+          "$r": {
+            ".write": "!data.exists()",
+            ".validate": "($r == 'a' || $r == 'b') && newData.isNumber() && newData.val() >= 0 && newData.val() <= 2147483647"
+          }
+        },
+        "nx": {
+          ".write": "!data.exists()",
+          ".validate": "newData.isString() && newData.val().matches(/^[a-z2-9]{10}$/)"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }
