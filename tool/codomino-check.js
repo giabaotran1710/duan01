@@ -91,9 +91,14 @@ async function step(page) {
     // trang chủ có game mới
     if (sz.w === 390 || sz.w === 1366) {
       await page.goto(base + 'index.html'); await page.waitForTimeout(1500);
+      // bỏ qua đoạn mở đầu nếu có
+      const skip = page.getByText(/bỏ qua/i).first();
+      if (await skip.isVisible().catch(() => false)) { await skip.click().catch(() => {}); await page.waitForTimeout(1500); }
       const has = await page.evaluate(() => !!document.querySelector('#codomino'));
       if (!has) fail(tag, 'trang chủ không có nút Cờ Domino');
       await shot('0-trang-chu');
+      await page.evaluate(() => { const b = document.querySelector('#hFeed [data-id="codomino"]') || document.querySelector('#codomino'); if (b) b.scrollIntoView({ block: 'center' }); });
+      await page.waitForTimeout(800); await shot('0b-nut-game');
     }
 
     await page.goto(base + 'game/codomino.html'); await page.waitForTimeout(1200);

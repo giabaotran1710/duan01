@@ -67,7 +67,7 @@ h1{font-family:var(--title);font-weight:900;font-size:clamp(40px,10vw,64px);lett
 /* ---------- Bàn chơi ---------- */
 #play{padding:calc(6px + var(--sat)) 8px calc(20px + var(--sab));gap:6px}
 .wrap{width:min(1000px,100%);height:100%;display:flex;flex-direction:column;gap:6px}
-.top{display:flex;align-items:center;gap:8px;height:40px;padding-left:44px}
+.top{display:flex;align-items:center;gap:8px;height:40px;padding-left:56px}
 .top .lv{flex:1;font-family:var(--title);font-size:18px;font-weight:800;color:#f1dca8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{width:38px;height:38px;border-radius:12px;background:rgba(4,20,16,.6);border:1px solid rgba(210,170,85,.35);display:grid;place-items:center;color:#f1dca8;transition:transform .15s}
 .ib svg{width:20px;height:20px}.ib:active{transform:scale(.92)}
@@ -161,7 +161,7 @@ h1{font-family:var(--title);font-weight:900;font-size:clamp(40px,10vw,64px);lett
 .btn:active{transform:translateY(3px)}
 .card p.msg{font-size:14px;line-height:1.5;color:#4a3a26;margin:6px 0 14px}
 .fx{position:fixed;inset:0;pointer-events:none;z-index:60}
-@media (min-width:760px) and (min-height:640px){.handw{min-height:100px}.top{padding-left:50px}.opp{height:44px}.bk{width:19px;height:38px}}
+@media (min-width:760px) and (min-height:640px){.handw{min-height:100px}.top{padding-left:60px}.opp{height:44px}.bk{width:19px;height:38px}}
 @media (max-height:640px){.score{padding:4px 8px}.pl .nm b{font-size:18px}.opp{height:28px}.bk{width:12px;height:24px}.handw{min-height:60px}.drawb{width:54px;height:54px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -327,7 +327,7 @@ function tileCanvas(id, w, face) {
 // line: dãy quân từ trái sang phải, start: chỉ số quân đầu tiên. W: bề ngang tối đa (đơn vị = nửa quân).
 // Trả về mỗi quân: tâm (x, y), góc, giá trị nửa trái/phải khi vẽ ngang trước khi xoay.
 function layout(line, start, W) {
-  const out = new Array(line.length);
+  const out = new Array(line.length); out.turns = 0;
   if (!line.length) return out;
   const c = line[start], dbl = c.l === c.r;
   out[start] = dbl ? { x: 0, y: 0, ang: Math.PI / 2, a: c.l, b: c.r } : { x: 0, y: 0, ang: 0, a: c.l, b: c.r };
@@ -341,7 +341,7 @@ function layout(line, start, W) {
         const colX = st.x - st.dx * .5, yE = st.y + st.vy * (st.pd ? 1 : .5);
         // quân dọc ở góc: nửa gần nằm sát dãy cũ
         out[i] = { x: colX, y: yE + st.vy, ang: Math.PI / 2, a: st.vy > 0 ? near : far, b: st.vy > 0 ? far : near };
-        st.x = st.x - st.dx; st.y = yE + st.vy * 1.5; st.dx = -st.dx; st.pd = false; st.cnt = 0;
+        st.x = st.x - st.dx; st.y = yE + st.vy * 1.5; st.dx = -st.dx; st.pd = false; st.cnt = 0; out.turns++;
       } else {
         const mx = (st.x + nx) / 2;
         if (d) out[i] = { x: mx, y: st.y, ang: Math.PI / 2, a: near, b: near };
@@ -402,17 +402,20 @@ function makeFelt() {
 
 // Tính lại vị trí: chọn bề ngang dãy cho quân to nhất, mọi quân trượt mượt về chỗ mới
 function fitFor(line, start, extra) {
-  let best = null, keep = null;
-  for (let W = 6; W <= 26; W++) {
+  const all = [];
+  for (let W = 6; W <= 30; W++) {
     const pl = layout(line, start, W), b = bounds(pl.concat(extra ? extra(W) : []));
     const bw = b.x1 - b.x0 + 1.2, bh = b.y1 - b.y0 + 1.2;
     const u = Math.min((CW - 16) / bw, (CH - 70) / bh, Math.min(CW, CH) / 7, 46);
-    const cand = { W, pl, b, u };
-    if (!best || u > best.u + .01) best = cand;
-    if (W === curW) keep = cand;
+    all.push({ W, pl, b, u, turns: pl.turns || 0 });
   }
-  // giữ bề ngang cũ nếu quân không nhỏ đi nhiều, để dãy không đổi dáng liên tục
-  return keep && keep.u >= best.u * .9 ? keep : best;
+  if (!line.length) return all[0];
+  const top = Math.max(...all.map(c => c.u));
+  // trong các cách xếp gần to nhất, chọn cách ít khúc gấp nhất; bằng nhau thì giữ bề ngang cũ để dãy không đổi dáng
+  const ok = all.filter(c => c.u >= top * .86);
+  const fewest = Math.min(...ok.map(c => c.turns));
+  const pick = ok.filter(c => c.turns === fewest);
+  return pick.find(c => c.W === curW) || pick.reduce((x, y) => (y.u > x.u + .01 ? y : x));
 }
 function relayout(snap) {
   poke(900);
