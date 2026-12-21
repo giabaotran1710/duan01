@@ -81,6 +81,7 @@
     { id: 'xoaygach', name: 'Xoay gạch', fmt: v => v.toLocaleString('vi-VN') + ' điểm' },
     { id: 'thuthachiq', name: 'Thử thách IQ', fmt: v => v + ' câu' },
     { id: 'chonoi', name: 'Chợ nổi', fmt: v => v.toLocaleString('vi-VN') + ' tiền' },
+    { id: 'codomino', name: 'Cờ Domino', fmt: v => v.toLocaleString('vi-VN') + ' điểm' },
   ];
   const gameInfo = id => GAMES.find(g => g.id === id);
 
