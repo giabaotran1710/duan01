@@ -35,7 +35,7 @@
 
   G.taoSan = function (R, E) {
     const M = R.ten, D = { nho: new Map(), t: 0, tMo: -9, lac: 0, rung: 0, cy: 0, zoom: 0, kieu: 'chay', tron: 0, nhin: 13.5, gan: 1, tMeo: 0, nenTr: 0 };
-    let S_x0 = -1e9, S_x1 = 1e9, S = null, now = 0, ga = null, hangCu = 0, cat = null, ma = 0; // cat: vết xé đang mở {x, a (đoạn cũ), b (đoạn mới)}
+    let S_x0 = -1e9, S_x1 = 1e9, S = null, now = 0, ga = null, hangCu = 0, cat = null, ma = 0, q0 = null; // cat: vết xé đang mở {x, a (đoạn cũ), b (đoạn mới)}
 
     // ---------------------------------------------------------------- máy quay: gà đứng cố định trên khung, tự lùi đủ xa để thấy trước ~13 m
     const CAM = D.CAM = {};
@@ -50,19 +50,23 @@
       if (q && q.can > 0) { // cận cảnh lúc chờ / lúc kết
         const c = q.can, e = c * c * (3 - 2 * c), l = (x, y2) => x + (y2 - x) * e; yaw = l(yaw, q.yaw === undefined ? .16 : q.yaw); pitch = l(pitch, q.pitch === undefined ? .05 : q.pitch); d = l(d, q.d || 8.4 * tron(1, 1.12)); nx = l(nx, q.nx === undefined ? 0 : q.nx); ny = l(ny, q.ny === undefined ? -.4 : q.ny); tyy = l(tyy, q.y || 0); tx += (q.x || 0) * e;
       }
+      D.che = q && q.che && q.can > .55 ? [q.troi[0] / (ty * a) + nx, (q.troi[1] + Math.tan(pitch)) / ty + ny, q.troi[2] / ty, a] : null; q0 = q && q.tua || null;
       const lac = D.lac * D.lac; const sx = (sin(now * 71) + sin(now * 113 + 1)) * .5 * lac, sy = (sin(now * 83 + 2) + sin(now * 131)) * .5 * lac;
       CAM.yaw = yaw; CAM.pitch = pitch; CAM.d = d; CAM.fov = fov; CAM.k = k; CAM.ty = ty; CAM.a = a;
       E.tyBong = tron(24, 26); E.nhin(R, { x: tx, y: tyy, z: tz, yaw, pitch, d, fov, dx: -nx, dy: -ny, lac: [sx * .05, sy * .05, sin(now * 57) * lac * .018], bx: tron(8, 9) });
       D.lac = max(0, D.lac - dt * 1.7); D.zoom += (0 - D.zoom) * min(1, dt * 5); E.bend[0] = tx + 4; E.bend[1] = 12; E.bend[2] = .0011; E.bend[3] = 0;
     };
     const ndcx = (x, y, z) => { const m = E.vp, w = m[3] * x + m[7] * y + m[11] * z + m[15]; return w < .5 ? 9 : (m[0] * x + m[4] * y + m[8] * z + m[12]) / w; };
+    const ndcy = (x, y, z) => { const m = E.vp, w = m[3] * x + m[7] * y + m[11] * z + m[15]; return w < .5 ? 9 : (m[1] * x + m[5] * y + m[9] * z + m[13]) / w; };
     const sau = (x, y, z) => { const m = E.vp; return m[3] * x + m[7] * y + m[11] * z + m[15]; };
 
     // ---------------------------------------------------------------- vật trang trí
     // {m, x, y, z, s, sx, sy, sz, ry, rz, r (bán kính để loại), thay, xa, net, f: hàm vẽ, pop}
     const ve1 = (d, nhan) => {
       const w = sau(d.x, d.y + d.r * .5, d.z); if (w < -d.r) return; const nx = ndcx(d.x, d.y, d.z), le = d.r / max(1.5, w * CAM.ty * CAM.a); if (w > 1 && (nx > 1.02 + le || nx < -1.02 - le)) return; if (w > 235) return;
-      let mo = 1; if (d.pop) { if (d.tp === undefined) { if (nx - le * .6 > .95) return; d.tp = max(now, D.tMo + max(0, abs(d.x - S.x) * .016 + max(0, -d.z) * .012)); } mo = (now - d.tp) / d.pop; if (mo <= 0) return; }
+      if (D.che && !nhan) { const h = d.r * .8 / max(1.5, w * CAM.ty), dx = (nx - D.che[0]) * D.che[3], dy = ndcy(d.x, d.y, d.z) + h * .5 - D.che[1]; if (d.r > 1.5 && (Math.hypot(dx, dy) < D.che[2] * 1.12 + h * .35 || q0 && d.r > 2.5 && d.z > -16 && nx > q0[0] && nx < q0[1])) { d.tc = -1; return; } }
+      if (d.tc < 0) d.tc = now + abs(d.x - S.x) * .012 + max(0, -d.z) * .010;
+      let mo = 1; if (d.tc) { mo = (now - d.tc) / .55; if (mo <= 0) return; } else if (d.pop) { if (d.tp === undefined) { if (nx - le * .6 > .95) return; d.tp = max(now, D.tMo + max(0, abs(d.x - S.x) * .016 + max(0, -d.z) * .012)); } mo = (now - d.tp) / d.pop; if (mo <= 0) return; }
       ma = ma >= 3900 ? 1000 : ma + 1; R.ma = ma; R.nhan = nhan; R.xa = d.xa || 0; R.net = d.net || 1; if (d.thay !== undefined) R.thay = d.thay; const bg = R.bong; if (d.ngoai || nhan && (d.x > S_x1 || d.x < S_x0)) R.bong = false;
       T.reset().tr(d.x, d.y, d.z); if (mo < 1) T.rx(-(1 - nay(mo)) * 1.45).sc(1, max(.05, min(1, mo * 1.6)), 1);
       if (d.f) d.f(d, nhan); else { if (d.ry) T.ry(d.ry); if (d.rz) T.rz(d.rz); T.sc(d.s * (d.sx || 1), d.s * (d.sy || 1), d.s * (d.sz || 1)); R.put(M[d.m]); } R.thay = -1; R.xa = 0; R.net = 1; R.bong = bg;

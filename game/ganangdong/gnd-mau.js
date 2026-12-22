@@ -33,7 +33,8 @@
   ];
   // hai lần in sau: đổi sắc nhẹ cho cả bức, cùng bản gỗ mà khác mực
   const IN_LAI = [null, { t: '3E7F86', k: .20 }, { t: '7A2E6B', k: .20 }];
-  const MA_VANG = { giay: 'F9E3A0', troi: 'F2C04C', nhat: 'FFF4CF', quang: 'FFE07A', dat: 'E3A83A', dat2: 'C98A22', co: 'D9A93A', co2: 'B98A28', nuoc: 'F2CC6A', nuoc2: 'FFE9A8', go: 'B9772A', go2: '96591E', rom: 'F5CC55', rom2: 'DDA22E', ngoi: 'C96B22', ngoi2: 'A9521A', tuong: 'FBE7AE', tuong2: 'EAC466', la: 'B9A23A', la2: '97832A', son: 'D2491F', son2: 'AD3517', vang: 'FFD24A', vang2: 'E9A924', cham: '7A6A3A', cham2: '5F5028', luc: 'A79A3A', luc2: '857A2A', da: 'C9AA6A', da2: 'A98A4A', chuot: 'B09468', chuot2: '8E744C', may: 'FFF3CC', may2: 'F9D982', nuiA: 'EDC25A', nuiA2: 'DDAE44', nuiB: 'F4D27C', nuiB2: 'E9C264', tre: 'C2A63E', tre2: 'A0862C', bong: 'D9A25A', tim: '9A6A3A', tim2: '7A4F28' };
+  // Đại cát: cả bức tranh hoá đồ sơn son thếp vàng (nền son then, nét vẽ và mọi vật chạm được dát vàng)
+  const MA_VANG = { giay: 'A5261A', troi: '3E0B10', nhat: 'FFD45C', quang: 'F0AE32', dat: '8C2417', dat2: '5E130F', co: '5A1412', co2: '3F0D0D', nuoc: '2A0A12', nuoc2: 'E0A233', go: 'A05A1C', go2: '713A12', rom: 'D99A2B', rom2: 'A56A18', ngoi: 'A12A1A', ngoi2: '741710', tuong: '6A1712', tuong2: '4B0F0E', la: '7C5A1C', la2: '573A10', son: 'FFC63A', son2: 'D98F1C', vang: 'FFE27E', vang2: 'EDB33B', cham: '5A1A1C', cham2: '3A0F14', den: 'FFF2B8', lua: 'FFA63C', diep: 'FFF1C4', diep2: 'EFCF7E', hong: 'F2A948', hong2: 'C97E26', tim: '6E2420', tim2: '4A1515', luc: '9C7A22', luc2: '6E5214', da: 'B7883A', da2: '875F22', chuot: 'F0BE55', chuot2: 'C08A2C', cam: 'F5A63A', cam2: 'C87A1E', may: 'B8321F', may2: 'E0A033', nuiA: '6C1712', nuiA2: '511010', nuiB: '861D14', nuiB2: '6C1511', tre: 'C48B2C', tre2: '93621A', thit: 'F7C978', thit2: 'D9A04A', cao: 'FFB93A', cao2: 'D4861E', dodo: 'FFC63A', dodo2: 'C93A20', dao: 'F7CB66', dao2: 'D99A34', bong: 'A3645A' };
 
   const GA = G.GA_MAU = [
     // 0 Gà Đông Hồ
@@ -76,7 +77,7 @@
     const ay = [nang[1] * ax[2] - nang[2] * ax[1], nang[2] * ax[0] - nang[0] * ax[2], nang[0] * ax[1] - nang[1] * ax[0]];
     const E = {
       vp: null, cam: [0, 0, 0], fwd: [0, 0, -1], right: [1, 0, 0], up: [0, 1, 0], sun: nang, sunM: null, gate: null, hang: [0, 0], fog: [26, 78, .86, 5], bend: [0, 0, 0, 0], time: 0,
-      rev: [1, 1, 1, 1], gold: [0, 0, 0, 0], bong: true, den: new Float32Array(16), troi: new Float32Array(16), ink: G.rgb('2A1C17'), nhu: G.rgb('B8801C'), fx: [1, 0, 0, 0], fx2: [.5, .5, 0, 0], net: 1, tyBong: 22,
+      rev: [1, 1, 1, 1], gold: [0, 0, 0, 0], bong: true, den: new Float32Array(16), troi: new Float32Array(16), ink: G.rgb('2A1C17'), nhu: G.rgb('FFC64A'), fx: [1, 0, 0, 0], fx2: [.5, .5, 0, 0], net: 1, tyBong: 22,
     };
     E.nhin = function (R, q) {
       const cy = Math.cos(q.yaw), sy = Math.sin(q.yaw), cp = Math.cos(q.pitch), sp = Math.sin(q.pitch), lac = q.lac || [0, 0, 0];

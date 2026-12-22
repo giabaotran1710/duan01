@@ -220,6 +220,7 @@ void main(){
   uint pt = vAt.z;
 
   if (pt==20u) {                                              // bầu trời: vUv tính theo góc nhìn, (0,0) là đường chân trời
+    if (uGold.w>0.) { vang = step(length(vUv-vec2(-.15,-.05))+(texture(uNoi,vUv*.8).r-.5)*.12, (uGold.z-9.)*.030); if (vang>.5) gRow = 15; giay = mau(0); }
     vec2 p = vUv; int sk = gx<0.?0:2; vec4 S = uTroi[sk], B = uTroi[sk+1];
     float y = p.y+(texture(uNoi,p*vec2(.5,1.4)).r-.5)*B.z, b = clamp((y-B.x)/B.y,0.,1.); b = floor(b*B.w+.5)/B.w; c = mix(giay, mau(1), b);
     oI = vec4(.1,.1,0.,.45);
@@ -228,7 +229,7 @@ void main(){
       if (r<1.) { c = mau(2); float sw = fract(r*2.3-a); ink = max(net(abs(r-.8),.018,fr), net(abs(sw-.5)/2.3,.02,fr)*step(r,.72)*step(.06,r)); oI = vec4(.77,.3,.5,.45); }
       else if (r<1.9) { float k = a*18., f = fract(k)-.5, L = mod(floor(k),2.)<.5 ? 1.78 : 1.46; float w = .30*(L-r)/(L-1.12); float cong = f+ (r-1.12)*.35*sin(r*5.); if (r>1.14 && r<L && abs(cong)<w) { c = mau(3); oI = vec4(.33,.61,.4,.45); } }
     } else {                                                  // mặt trăng: hai vòng quầng, chú cuội gốc đa để mờ
-      if (r<1.) { c = mau(2); vec4 m = texture(uNoi, q*.16+.31); if (m.r>.57) c = mix(c, mau(3), .55); ink = net(abs(r-.9),.012,fr)*.7; oI = vec4(.77,.3,.5,.45); }
+      if (r<1.) { c = mau(2); float d = min(min(length(q-vec2(-.12,.24))-.32,length(q-vec2(.26,.28))-.27),min(length(q-vec2(-.44,.05))-.20,length(q-vec2(.52,.06))-.18)); d = min(d,length(q-vec2(.06,.45))-.25); d = min(d,max(abs(q.x-.05+.04*sin(q.y*6.))-(.055+.15*smoothstep(-.25,-.70,q.y)),max(q.y-.2,-.66-q.y))); d = min(d,max(min(abs(q.x+.34),abs(q.x-.42))-.013,max(q.y-.1,-.42-q.y))); d = min(d,min(length(q-vec2(-.27,-.40))-.058,length((q-vec2(-.26,-.57))*vec2(1.,.82))-.10)); d = min(d,length((q-vec2(.02,-.83))*vec2(.5,1.))-.20); d += (texture(uNoi,q*.45).r-.5)*.05; if (r<.86) c = mix(c, mau(3), .62*step(d,0.)); ink = net(abs(r-.9),.012,fr)*.7; oI = vec4(.77,.3,.5,.45); }
       else if (r<1.75) { float e = r<1.32 ? .34 : .17; c = mix(c, mau(3), e); }
     }
 #ifdef GATE
@@ -307,12 +308,12 @@ void main(){
   vec4 m = texture(uC, p+vec2(uK.z,-uK.z*.6)*uPx);
   vec3 c = m.rgb;
   // màu bột in tay: loang nhẹ, hở thớ giấy
-  c = mix(c, vec3(.985,.955,.88), smoothstep(.62,.95,g.r)*.13+smoothstep(.74,.98,g2.g)*.10);
+  c = mix(c, a.w>=.497 ? vec3(1.,.74,.30) : vec3(.985,.955,.88), smoothstep(.62,.95,g.r)*.13+smoothstep(.74,.98,g2.g)*.10);
   c *= .955+.09*g.r;
   float inN = uNet>=1. ? 1. : uNet<=0. ? 0. : smoothstep(0.,.16,uNet*1.16-texture(uNoi,css*.0021).b*.6-nz.g*.4);
   float muc = max(net, m.a)*inN*(1.-smoothstep(.80,.99,g2.r*.55+g.g*.45)*.55);
-  vec3 mm = mix(uMuc, uNhu, laVang);
-  if (laVang>.5) mm *= .82+.5*pow(g.b,2.)+.25*sin(css.x*.02+css.y*.013+uT*2.);
+  vec3 mm = uMuc;
+  if (laVang>.5) mm = mix(uNhu*(.86+.45*pow(g.b,2.)+.20*sin(css.x*.02+css.y*.013+uT*2.)), vec3(.21,.05,.04), smoothstep(.40,.56,dot(c,vec3(.3,.55,.15)))); // nét vàng trên nền son, nét son trên chỗ dát vàng
   c = mix(c, mm, clamp(muc,0.,1.));
   // ánh vỏ điệp li ti
   float ld = smoothstep(.86,1.,g.b)*(.5+.5*sin(uT*1.7+g.g*40.+css.x*.01)); c += ld*.10*(1.-muc);

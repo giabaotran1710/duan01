@@ -9,10 +9,10 @@
   // ------------------------------------------------------------------ tấm khắc chữ: trắng = màu bôi lên, đen = mực, trong = giấy
   const CHU = ['BỤP!', 'BỘP!', 'CHOANG!', 'BOONG!', 'TÙNG!', 'OẠP!', 'SUÝT!', 'TUYỆT!', 'RẦM!', 'XÈO!', 'QUÁC!', 'MÉO!', 'TÕM!', 'PHỊCH!', 'ĐẠI CÁT!', 'Ò Ó O O!', 'ỤT ỊT!', 'HOÁ RỒNG!', 'THẮNG RỒI!', 'ĐÚNG NHỊP!', 'MỌC LÔNG!', 'QUẠC!', 'GÀ', 'NĂNG', 'ĐỘNG', '!', '×', '+', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
   G.khacChu = function (R) {
-    const W = 2048, H = 1024, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'); c.lineJoin = 'round'; c.miterLimit = 2; c.textBaseline = 'alphabetic';
+    const W = 2048, H = 1536, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'); c.lineJoin = 'round'; c.miterLimit = 2; c.textBaseline = 'alphabetic';
     const o = {}; let x = 4, y = 4, cao = 0; const viet = (s, co, net) => {
       c.font = `${co}px "Dela Gothic One", "Arial Black", sans-serif`; const m = c.measureText(s), tr = Math.ceil((m.actualBoundingBoxLeft || 0) + net), ph = Math.ceil((m.actualBoundingBoxRight || m.width) + net), len = Math.ceil((m.actualBoundingBoxAscent || co) + net), xg = Math.ceil((m.actualBoundingBoxDescent || co * .3) + net), w = tr + ph, h = len + xg;
-      if (x + w + 4 > W) { x = 4; y += cao + 6; cao = 0; } if (y + h > H) return; c.lineWidth = net * 2; c.strokeStyle = '#000'; c.strokeText(s, x + tr, y + len); c.fillStyle = '#fff'; c.fillText(s, x + tr, y + len); o[s] = { u: x / W, v: y / H, w: w / W, h: h / H, a: w / h, k: h / co }; x += w + 8; cao = max(cao, h);
+      if (x + w + 4 > W) { x = 4; y += cao + 6; cao = 0; } if (y + h > H) { console.warn('Gà năng động: tấm chữ hết chỗ cho ' + s); return; } c.lineWidth = net * 2; c.strokeStyle = '#000'; c.strokeText(s, x + tr, y + len); c.fillStyle = '#fff'; c.fillText(s, x + tr, y + len); o[s] = { u: x / W, v: y / H, w: w / W, h: h / H, a: w / h, k: h / co }; x += w + 8; cao = max(cao, h);
     };
     for (const s of ['GÀ', 'NĂNG', 'ĐỘNG']) viet(s, 250, 17); x = 4; y += cao + 6; cao = 0; for (const s of CHU) if (!o[s]) viet(s, s.length > 8 ? 82 : 96, 11); R.napAtlas(cv); G.TAM_CHU = cv; return o;
   };
@@ -35,6 +35,7 @@
     H.nuoc = function (x, y, n, manh, thay) { for (let i = 0; i < n; i++) { const a = r2(.7, PI - .7), v = manh * r2(.5, 1.1); hat(M.longdo, x + r2(-.35, .35), y, r2(-.4, .7), cos(a) * v * .8 + 2, sin(a) * v, r2(-1.4, 1.8), r2(.4, .75), r2(.12, .30), { g: 19, sy: 1.3, thay: thay === undefined ? C.nuoc2 : thay }); } H.vong(x, y, .1, manh * .30, .55, C.diep); H.vong(x, y, .1, manh * .18, .42, C.diep); };
 
     H.viet = function (s, x, y, z, o) { const r = chu[s]; if (!r) return null; const c = Object.assign({ s, r, x, y, z: z || 1.2, vx: 1.6, vy: 1.5, t: 0, T: .75, co: .72, goc: r2(-.13, .13), thay: C.den, man: false }, o || {}); if (chus.length > 11) chus.shift(); chus.push(c); return c; };
+    H.donChu = () => { chus.length = 0; }; H.giauChu = false; // giauChu: tạm giấu chữ khi chụp tờ tranh
     // dãy số ghép từ từng chữ khắc
     H.so = function (s, x, y, z, o) { const c = Object.assign({ day: String(s).split('').map(k => chu[k]).filter(Boolean), x, y, z: z || 1.2, vx: 1.6, vy: 1.8, t: 0, T: .75, co: .5, goc: r2(-.06, .06), thay: C.diep, man: false }, o || {}); if (chus.length > 11) chus.shift(); chus.push(c); return c; };
 
@@ -64,6 +65,7 @@
     function veChu(c) {
       const u = c.t / c.T, k = c.t < .16 ? G.kep(c.t / .16, 0, 1) : 1, no = k < 1 ? 1.35 * Math.sin(k * PI * .62) : 1 + .06 * Math.exp(-(c.t - .16) * 14) * cos((c.t - .16) * 40), tan = u > .84 ? max(0, 1 - (u - .84) / .16) : 1, s = c.co * no * (c.man ? 1 : tan), sy = c.man ? s * tan : s; if (s < .01 || sy < .01) return;
       const r = E.right, up = E.up, f = E.fwd; let x, y, z, he = 1; if (c.man) { const Dd = c.xa || 6, nx = c.x - (E.q.dx || 0) * 0, h = E.ty * Dd; const lx = (nx + (E.q.dx || 0)) * h * E.asp, ly = (c.y + (E.q.dy || 0)) * h; x = E.cam[0] + f[0] * Dd + r[0] * lx + up[0] * ly; y = E.cam[1] + f[1] * Dd + r[1] * lx + up[1] * ly; z = E.cam[2] + f[2] * Dd + r[2] * lx + up[2] * ly; he = h * 2; } else { x = c.x - f[0] * c.z; y = c.y - f[1] * c.z; z = -f[2] * c.z; }
+      if (!c.man) { let rong = 0; if (c.day) for (const q of c.day) rong += q.a * q.k * .86; else rong = c.r.a * c.r.k; const v = E.vp, W = v[3] * x + v[7] * y + v[11] * z + v[15], kn = W * E.ty * E.asp, nx = (v[0] * x + v[4] * y + v[8] * z + v[12]) / W, nua = rong * c.co * .53 / kn, le = max(0, .97 - nua), tr = R.cssW > R.cssH ? 1 - 116 / R.cssW - nua : le, dn = (nx < -tr ? -tr - nx : nx > le ? le - nx : 0) * kn; x += r[0] * dn; y += r[1] * dn; z += r[2] * dn; } // không để chữ tràn mép khung
       const ca = cos(c.goc), sa = sin(c.goc), m = T.reset().m, dat = (R0, dx, w, h) => { const X = x + (r[0] * ca + up[0] * sa) * dx, Y = y + (r[1] * ca + up[1] * sa) * dx, Z = z + (r[2] * ca + up[2] * sa) * dx; for (let i = 0; i < 3; i++) { m[i * 4] = (r[i] * ca + up[i] * sa) * w; m[i * 4 + 1] = (up[i] * ca - r[i] * sa) * h; m[i * 4 + 2] = -f[i]; } m[3] = X; m[7] = Y; m[11] = Z; R.tem(M.chu, m, R0.u, R0.v, R0.w, R0.h); };
       R.bong = false; R.xa = -1; R.thay = c.thay; R.nhan = 0; R.da = 0; R.net = c.net || 1; R.ma = c.ma || 3600; const H0 = s * he, Hy = sy * he;
       if (c.day) { let tong = 0; for (const q of c.day) tong += q.a * q.k; let dx = -tong * H0 / 2; for (const q of c.day) { const w = q.a * q.k * H0; R.ma++; dat(q, dx + w / 2, w, q.k * Hy); dx += w * .86; } } else dat(c.r, 0, c.r.a * c.r.k * H0, c.r.k * Hy);
@@ -84,7 +86,7 @@
       }
       R.thay = -1; R.da = 0; R.bong = true; R.xa = 0; R.net = 1; H.soHat = n;
       if (S) lua(dt, S, now, o && o.lua);
-      for (let i = chus.length - 1; i >= 0; i--) { const c = chus[i]; c.t += dt; if (c.t >= c.T) { chus.splice(i, 1); continue; } if (!c.man) { const q = Math.exp(-3.2 * dt); c.vx = c.vx * q + (1 - q) * (c.theo || 0); c.vy *= q; c.x += c.vx * dt * 2; c.y += c.vy * dt * 2; } c.ma = 3600 + i * 12; if (c.t > 0) veChu(c); }
+      for (let i = chus.length - 1; i >= 0; i--) { const c = chus[i]; c.t += dt; if (c.t >= c.T) { chus.splice(i, 1); continue; } if (!c.man) { const q = Math.exp(-3.2 * dt); c.vx = c.vx * q + (1 - q) * (c.theo || 0); c.vy *= q; c.x += c.vx * dt * 2; c.y += c.vy * dt * 2; } c.ma = 3600 + i * 12; if (c.t > 0 && !H.giauChu) veChu(c); }
       // chớp trắng, nét tốc độ, sóng vàng
       H.chop = max(0, H.chop - dt * 4.2); H.net += (((o && o.net) || 0) - H.net) * min(1, dt * 8); E.fx[1] = H.chop * .85; E.fx[2] = H.net; if (S) { const p = E.chieu(R, S.x + .3, S.y + .8, 0); E.fx2[0] = p[0] / R.cssW; E.fx2[1] = 1 - p[1] / R.cssH; }
       if (H.vangBat) { H.vang = min(90, H.vang + dt * (40 + H.vang * 5)); H.vx = S.x; H.vy = S.y + .8; E.gold[0] = H.vx; E.gold[1] = H.vy; E.gold[2] = H.vang; E.gold[3] = 1; } else if (H.vang > 0) { H.vang = min(H.vang, 24); H.vang -= dt * (24 + (24 - H.vang) * 3); E.gold[0] = S ? S.x : H.vx; E.gold[1] = S ? S.y + .8 : H.vy; E.gold[2] = max(0, H.vang); E.gold[3] = H.vang > 0 ? 1 : 0; } else E.gold[3] = 0;
