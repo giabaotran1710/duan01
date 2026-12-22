@@ -199,17 +199,17 @@
   let bai = null, tBai = 0, chamHoc = 1;
   const cam = () => B.classList.contains('cam');
   const BAI = {
-    nhay: { c: 'Chạm bên phải để nhảy', p: 'Nhấn phím cách để nhảy', phu: '', goi: 'goiN', cham: 1, khi: () => S.dat && gan('CKRO', 3.0), xong: () => !S.dat, het: 99 },
+    nhay: { c: 'Chạm bên phải để nhảy', p: 'Nhấn phím cách để nhảy', phu: '', goi: 'goiN', cham: 1, khi: () => S.dat && gan('CKRO', 3.0), xong: () => !S.dat, lo: () => !gan('CKRO', 3.6), het: 99 },
     trung: { c: 'Chạm lần nữa để thả trứng', p: 'Nhấn lần nữa để thả trứng', phu: 'Mỗi quả trứng hất gà bay cao thêm', goi: 'goiN', cham: 1, khi: () => LUU.hoc.nhay && !S.dat && S.vy < 3 && S.vy > -4 && S.y > 1 && S.trung > 0, xong: () => S.trung < S.trungMax, het: 3.2 },
     dap: { c: 'Nhảy lên đầu nó!', p: 'Nhảy lên đầu nó!', phu: 'Đạp trúng thì bật lên, chuỗi đòn càng dài điểm càng cao', goi: 'goiN', cham: 0, khi: () => S.dat && gan('M', 5.4), xong: () => S.dem.dap > 0, het: 2.6 },
-    truot: { c: 'Chạm bên trái để trượt bụng', p: 'Nhấn phím mũi tên xuống để trượt bụng', phu: '', goi: 'goiX', cham: 1, khi: () => S.dat && gan('Xw', 3.3), xong: () => S.truot > 0, het: 99 },
+    truot: { c: 'Chạm bên trái để trượt bụng', p: 'Nhấn phím mũi tên xuống để trượt bụng', phu: '', goi: 'goiX', cham: 1, khi: () => S.dat && gan('Xw', 3.3), xong: () => S.truot > 0, lo: () => !gan('Xw', 3.9), het: 99 },
     luon: { c: 'Giữ để xoè cánh lượn', p: 'Giữ phím cách để xoè cánh lượn', phu: '', goi: 'goiN', cham: 1, khi: () => LUU.hoc.nhay && !S.dat && !S.trui && S.vy < 0 && S.vy > -6 && S.y > .7 && S.suc > .5 && hoDuoi() > 2.2, xong: () => S.luon, het: 2.4 },
     bo: { c: 'Đang bay, chạm bên trái để bổ nhào', p: 'Đang bay, nhấn mũi tên xuống để bổ nhào', phu: 'Dập vỡ mọi thứ quanh chỗ đáp', goi: 'goiX', cham: 0, khi: () => LUU.hoc.trung && LUU.hoc.dap && !S.dat && S.y > 2 && S.x > 200, xong: () => S.bo, het: 2.4 },
   };
   function gan(loai, tam) { for (const e of S.vat) { if (e.c || loai.indexOf(e.k) < 0) continue; const d = e.x - S.x; if (d > .5 && d < tam && e.y < 1) return true; } return false; }
   function hoDuoi() { let x = S.x, n = 0; while (n < 14) { let co = false; for (const d of S.doan) if (x > d.x0 && x < d.x1) co = true; if (co) return n; n += .5; x += .5; } return n; }
   function hocBai(dt) {
-    if (bai) { const b = BAI[bai]; tBai += dt; if (b.xong() || tBai > b.het) { LUU.hoc[bai] = 1; bai = null; el.hoc.classList.remove('on'); B.classList.remove('goiN', 'goiX'); G.luu(); } }
+    if (bai) { const b = BAI[bai]; tBai += dt; const lo = !b.xong() && b.lo && b.lo(); if (b.xong() || lo || tBai > b.het) { if (!lo) LUU.hoc[bai] = 1; bai = null; /* vật cản đã qua mà chưa làm được thì lần sau nhắc lại */ el.hoc.classList.remove('on'); B.classList.remove('goiN', 'goiX'); G.luu(); } }
     else if (S.vang <= 0 && S.lon <= 0) for (const k in BAI) if (!LUU.hoc[k] && BAI[k].khi()) { bai = k; tBai = 0; const b = BAI[k]; el.hoc.children[0].textContent = cam() ? b.c : b.p; el.hoc.children[1].textContent = b.phu; el.hoc.classList.add('on'); B.classList.add(b.goi); break; }
     const m = bai && BAI[bai].cham ? .045 : 1; chamHoc += (m - chamHoc) * min(1, dt * (m < 1 ? 14 : 26));
   }
@@ -271,7 +271,7 @@
   let tVao = 1.1, doc0 = 0;
   function batDau(nhanh) {
     N.mo(); dongPhu(true); if (nhanh || S.x > .1 || S.tranh !== tranhCho || ga.giong !== LUU.giong || S.giongVan !== LUU.giong) { vanMoi(tranhCho); S.giongVan = LUU.giong; }
-    inXong(); $('ket').hidden = true; can = nhanh ? .55 : 1; tVao = nhanh ? .7 : 1.1; tuaK = nhanh ? 0 : 1; doc0 = .6; dung = false; tiep = 0; chamHoc = 1; xam = 0; tNga = 0; N.kieu = 'choi'; N.tranh = tranhCho; N.lamLai(); N.tieng('gay', .8, 1.04); N.tieng('con', .5, 1, .1); N.tieng('con', .5, 1, .22); N.tieng('cai', .7, 1, .34); ga.dap(); H.bui(S.x, 0, 7, 1.8); H.long(S.x, .8, 4, 3, LUU.giong);
+    inXong(); $('ket').hidden = true; can = nhanh ? .55 : 1; tVao = nhanh ? .7 : 1.1; tuaK = nhanh ? 0 : 1; doc0 = .6; dung = false; tiep = 0; chamHoc = 1; xam = 0; tNga = 0; N.kieu = 'choi'; N.tranh = tranhCho; N.lamLai(); N.tieng('gay', .8, 1.04); N.tieng('con', .30, 1, .1); N.tieng('con', .34, 1, .22); N.tieng('cai', .40, 1, .34); ga.dap(); H.bui(S.x, 0, 7, 1.8); H.long(S.x, .8, 4, 3, LUU.giong);
     doi('vao'); if (nhanh) deTua(G.TRANH[tranhCho].phu, G.TRANH[tranhCho].ten); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
   function nga(e) {
