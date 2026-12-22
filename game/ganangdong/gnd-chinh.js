@@ -46,7 +46,7 @@
     const dat = (s, cx, cy, f, thay, goc) => ({ s, nx: cx / W * 2 - 1, ny: 1 - cy / Hh * 2, co: f / Hh, thay, goc, xa });
     tua = [dat('GÀ', tx + wG / 2, ty0 + chu['GÀ'].k * f1 / 2, f1, C.son, .02), dat('NĂNG', tx + wG - f1 * .03 + rong('NĂNG') * f2 / 2, ty0 + f1 * .10 + chu['NĂNG'].k * f2 / 2, f2, C.vang, -.02), dat('ĐỘNG', tx + wG - f1 * .01 + rong('ĐỘNG') * f2 / 2, ty0 + f1 * .10 + chu['NĂNG'].k * f2 * .80 + chu['ĐỘNG'].k * f2 / 2, f2, C.diep, .015)];
   }
-  function veTua(k) { for (let i = 0; i < 3; i++) { const q = tua[i]; H.dongChu(q.s, q.nx, q.ny + (1 - k) * 1.6, q.co, q.thay, q.goc, 3900 + i * 3, 1.25, q.xa); } }
+  function veTua(k) { for (let i = 0; i < 3; i++) { const q = tua[i], e = kep((1 - k) * 1.45 - i * .2, 0, 1); H.dongChu(q.s, q.nx, q.ny + e * (2.1 * e - .30), q.co, q.thay, q.goc + e * (i - 1) * .10, 3900 + i * 3, 1.25, q.xa); } } // ba chữ lần lượt nhún xuống rồi vọt lên khỏi tranh
 
   // ------------------------------------------------------------------ dựng một ván
   function vanMoi(tranh) {
@@ -222,7 +222,7 @@
   }
   let tNga = 0;
   function veGa() {
-    const o = {}; let y = S.y; if (tt === 'nga') { o.lon = -min(tNga, 1.2) * 7.4; o.tamLon = 1; } else if (tt === 'cho' || tt === 'in' || tt === 'giong') { o.huong = -.16; o.quayDau = -.16 + liecX * .5; }
+    const o = {}; let y = S.y; if (tt === 'nga') { o.lon = chuNga ? .62 : -min(tNga, 1.2) * 7.4; o.tamLon = 1; } else if (tt === 'cho' || tt === 'in' || tt === 'giong') { o.huong = -.16; o.quayDau = -.16 + liecX * .5; }
     if (S.lon > 0) { T.reset(); V.lon(R, S.x, S.y, 0, { ma: 70, pha: S.t * 2, ty: 1.05 }); y += 1.12 + abs(sin(S.t * 4 * PI)) * .07; }
     if (S.mien > 0 && S.vang <= 0 && S.lon <= 0 && !S.het && dangChay() && sin(now * 40) > .2) ga.chop = .6; else ga.chop = 0;
     if (S.ot > 0) o.trenDau = () => { const k = 1 + sin(now * 37) * .16 + sin(now * 61) * .1; T.push().tr(.24, -.10, 0).rz(sin(now * 23) * .10).sc(.62 * k, .70 * (2 - k), .8); const m = R.ma; R.ma = m + 40; R.da = 0; R.put(R.ten.nguon_lua); R.ma = m; T.pop(); };
@@ -232,7 +232,7 @@
     if (!q) q = can > .001 ? Object.assign({ can }, cho) : null;
     D.ve(S, ga, dt, now, q); veGa();
     H.ve(dt, dangChay() || tt === 'nga' ? S : null, now, { lua: S.combo >= 10 || S.vang > 0, net: H.giam ? 0 : S.vang > 0 ? .55 : S.bo ? .7 : S.luon ? .22 : S.lon > 0 ? .4 : 0 });
-    if (tuaK > .001) veTua(tuaK); if (chuNga) { const q = chu['QUẠC!']; if (q) H.dongChu('QUẠC!', .42, .50, min(.17, .50 * R.cssW / (q.a * q.k * R.cssH)), C.son, .10, 3950, 1.2, E.q.d * .55); }
+    if (tuaK > .001) veTua(tuaK); if (chuNga) { const q = chu['QUẠC!']; if (q) H.dongChu('QUẠC!', R.cssW > R.cssH * 1.2 ? .52 : .42, .50, min(.17, .50 * R.cssW / (q.a * q.k * R.cssH)), C.son, .10, 3950, 1.2, E.q.d * .55); }
     E.fx[3] = max(0, xam); R.in(E);
   }
   let tuaK = 1, chuNga = false, hongNhac = false;
@@ -247,7 +247,7 @@
     if (tt === 'cho' || tt === 'in' || tt === 'giong') { chayCho(dt); return; }
     if (tt === 'ket') { if (tTt < .2) veKhung(dt); return; }
     // ---- đang chạy
-    if (tt === 'vao') { can = max(0, can - dt / tVao); tuaK = max(0, tuaK - dt * 3.4); if (can <= 0) doi('choi'); }
+    if (tt === 'vao') { can = max(0, can - dt / tVao); tuaK = max(0, tuaK - dt * 2.4); if (can <= 0) doi('choi'); }
     let f = 1; if (doc0 > 0) { doc0 = max(0, doc0 - dt); f = em(1 - doc0 / .6); } if (tiep > 0) { tiep = max(0, tiep - dt); f *= em(1 - tiep / .8); }
     if (tt === 'choi' || tt === 'vao') hocBai(dt); f *= chamHoc;
     const g = H.gio(dt, S.tempo * f); if (g > 0 && tt !== 'nga') { const n = max(1, Math.ceil(g * 120)), h = g / n; for (let i = 0; i < n && !S.het; i++) { S.buoc(h); xuLy(); } } else if (g > 0) { tNga += g; S.buoc(g); }
@@ -280,7 +280,7 @@
   // in lại đúng khoảnh khắc ngã ở khổ tờ tranh (cùng một nhịp xử lý nên màn hình không nháy)
   function chup() {
     const ngang = R.cssW > R.cssH, w = 988, h = ngang ? 640 : 1000, cu = [R.cssW, R.cssH, R.tyLe], x0 = xam, net = H.net, cy = D.cy; R.coKhung(w / 2, h / 2, 2); xam = 0; E.fx[0] = 0; E.netTo = 1.15; let anh = null;
-    try { const d = ngang ? 9.6 : 11.5, ty = E.ty; void ty; H.giauChu = true; tuaK = 0; chuNga = true; veKhung(0, { can: 1, yaw: .30, pitch: .12, d, nx: -.22, ny: ngang ? -.46 : -.36, y: S.y > 2.2 ? S.y - 1.6 : S.y < -.6 ? -.5 : 0, troi: [.12, .085, .075] }); anh = document.createElement('canvas'); anh.width = w; anh.height = h; anh.getContext('2d').drawImage(cv, 0, 0, w, h); } catch (e) { console.warn('Gà năng động: không in được tờ tranh, ' + e.message); }
+    try { const d = ngang ? 8.6 : 8.8; H.giauChu = true; tuaK = 0; chuNga = true; veKhung(0, { can: 1, yaw: .30, pitch: .12, d, nx: ngang ? -.12 : -.22, ny: ngang ? -.58 : -.36, y: S.y < -.6 ? -.5 : ngang ? max(0, S.y - .5) : S.y > 2.2 ? S.y - 1.6 : 0, troi: [.12, .085, .075] }); anh = document.createElement('canvas'); anh.width = w; anh.height = h; anh.getContext('2d').drawImage(cv, 0, 0, w, h); } catch (e) { console.warn('Gà năng động: không in được tờ tranh, ' + e.message); }
     H.giauChu = false; chuNga = false; xam = x0; H.net = net; D.cy = cy; E.fx[0] = 1; E.netTo = 1; R.coKhung(...cu); return anh || document.createElement('canvas');
   }
   // ghi sổ một ván: kỷ lục, thóc, việc làng, bảng điểm. Bỏ dở giữa chừng cũng ghi để không mất công chạy
@@ -296,7 +296,7 @@
   function ket() {
     const { diem, ky, xa, viec, thoc, len } = ghiVan(); B.classList.toggle('coViec', viec.some(v => v.xong));
     let ten = ''; try { ten = (localStorage.getItem('player_name') || '').trim(); } catch (e) { /* bộ nhớ bị chặn */ }
-    const to = G.inTranh(anhNga, { diem, xa, tranh: S.dem.quaTranh + 1, loi: G.loiDe(S.lyDo, ky, S.thoc), ky, ten }), c = $('anhKet'); c.width = to.width; c.height = to.height; c.getContext('2d').drawImage(to, 0, 0); c.setAttribute('aria-label', `Bức tranh của ván vừa rồi: ${so(diem)} điểm, ${so(xa)} mét${ky ? ', kỷ lục mới' : ''}`);
+    const to = G.inTranh(anhNga, { diem, xa, tranh: G.TRANH[S.tranh].ten + (S.vong ? `, vòng ${S.vong + 1}` : ''), loi: G.loiDe(S.lyDo, ky, S.thoc), ky, ten }), c = $('anhKet'); c.width = to.width; c.height = to.height; c.getContext('2d').drawImage(to, 0, 0); c.setAttribute('aria-label', `Bức tranh của ván vừa rồi: ${so(diem)} điểm, ${so(xa)} mét${ky ? ', kỷ lục mới' : ''}`);
     $('ketD').firstElementChild.textContent = so(diem); $('ketSo').innerHTML = `<li><b><i class="hinh" style="background-image:${G.anhHinh('thoc').replace(/"/g, '&quot;')}"></i>${so(thoc)}</b>thóc mang về</li><li><b>${so(S.comboMax)}</b>đòn liền nhau</li><li><b>${ky ? 'Mới!' : so(LUU.ky)}</b>kỷ lục</li>`;
     if (len) viec.splice(viec.findIndex(v => !v.xong), viec.some(v => !v.xong) ? 1 : 0);
     $('ketViec').innerHTML = (len ? `<li class="len"><span>Lên bậc mới: ${len.ten}</span><b>thóc +${len.i * 10}%</b></li>` : '') + viec.map(v => `<li class="${v.xong ? 'xong' : ''}" style="--t:${v.ti.toFixed(3)}"><span>${v.cau}</span><b>${v.xong ? '+' + v.thuong + ' thóc' : so(v.co) + '/' + so(v.den)}</b></li>`).join('');
