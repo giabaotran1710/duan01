@@ -7,8 +7,10 @@
   // ------------------------------------------------------------------ lưu máy
   const KHOA = 'gnd_luu';
   const LUU = G.LUU = { thoc: 0, giong: 0, co: [0], ky: 0, xa: 0, lan: 0, mo: 0, hoc: {}, viec: [], xong: {}, soViec: 0, viecMoi: 0, tong: {} };
-  try { const c = JSON.parse(localStorage.getItem(KHOA) || '{}'); for (const k in LUU) if (c[k] !== undefined && typeof c[k] === typeof LUU[k]) LUU[k] = c[k]; } catch (e) { /* bộ nhớ bị chặn hoặc hỏng: chơi như mới */ }
-  if (!Array.isArray(LUU.co) || LUU.co.indexOf(0) < 0) LUU.co = [0]; if (!Array.isArray(LUU.viec)) LUU.viec = []; if (LUU.co.indexOf(LUU.giong) < 0) LUU.giong = 0; LUU.mo = max(0, min(4, floor(LUU.mo) || 0)); LUU.thoc = max(0, floor(LUU.thoc) || 0);
+  const laVat = o => !!o && typeof o === 'object' && !Array.isArray(o), soTot = v => typeof v === 'number' && isFinite(v) && v >= 0;
+  try { const c = JSON.parse(localStorage.getItem(KHOA) || '{}'); if (laVat(c)) for (const k in LUU) { const m = LUU[k], v = c[k]; if (Array.isArray(m) ? Array.isArray(v) : laVat(m) ? laVat(v) : soTot(v)) LUU[k] = v; } } catch (e) { /* bộ nhớ bị chặn hoặc hỏng: chơi như mới */ }
+  for (const o of [LUU.hoc, LUU.xong, LUU.tong]) for (const k in o) if (!soTot(o[k])) delete o[k]; // số liệu lạ thì bỏ, phần còn lại vẫn giữ
+  LUU.co = [0, 1, 2, 3, 4, 5, 6].filter(i => !i || LUU.co.indexOf(i) >= 0); LUU.viec = LUU.viec.filter(v => laVat(v) && soTot(v.bac) && soTot(v.dau)); if (LUU.co.indexOf(LUU.giong) < 0) LUU.giong = 0; LUU.mo = max(0, min(4, floor(LUU.mo) || 0)); LUU.thoc = max(0, floor(LUU.thoc) || 0);
   G.luu = () => { try { localStorage.setItem(KHOA, JSON.stringify(LUU)); } catch (e) { /* hết chỗ hoặc bị chặn: bỏ qua */ } };
 
   // ------------------------------------------------------------------ giống gà
@@ -61,7 +63,7 @@
   // ------------------------------------------------------------------ tục ngữ theo kiểu ngã
   const TUC = {
     chum: ['Vắng chủ nhà, gà vọc niêu tôm', 'Tránh vỏ dưa gặp vỏ dừa'], coi: ['Gà què ăn quẩn cối xay', 'Tránh vỏ dưa gặp vỏ dừa'], treo: ['Cao không tới, thấp không thông', 'Đầu gà còn hơn đuôi trâu'], chuot: ['Cháy nhà ra mặt chuột', 'Len lét như chuột ngày'], nhim: ['Tránh vỏ dưa gặp vỏ dừa', 'Đi đêm lắm có ngày gặp ma'],
-    qua: ['Quạ tắm thì ráo, sáo tắm thì mưa', 'Trông gà hoá cuốc'], ca: ['Cá không ăn muối cá ươn', 'Cá lớn nuốt cá bé'], meo: ['Mèo mù vớ cá rán', 'Mèo khen mèo dài đuôi'], cao: ['Nuôi ong tay áo, nuôi cáo trong nhà', 'Cáo chết ba năm quay đầu về núi'], ho: ['Nước đến chân mới nhảy', 'Ông nói gà, bà nói vịt'], ky: ['Con gà tức nhau tiếng gáy'], thoc: ['Một tiền gà, ba tiền thóc', 'Thóc đâu mà đãi gà rừng'],
+    qua: ['Quạ tắm thì ráo, sáo tắm thì mưa', 'Trông gà hoá cuốc'], ca: ['Cá không ăn muối cá ươn', 'Cá lớn nuốt cá bé'], phao: ['Chơi dao có ngày đứt tay', 'Khôn ba năm dại một giờ'], meo: ['Mèo mù vớ cá rán', 'Mèo khen mèo dài đuôi'], cao: ['Nuôi ong tay áo, nuôi cáo trong nhà', 'Cáo chết ba năm quay đầu về núi'], ho: ['Nước đến chân mới nhảy', 'Ông nói gà, bà nói vịt'], ky: ['Con gà tức nhau tiếng gáy'], thoc: ['Một tiền gà, ba tiền thóc', 'Thóc đâu mà đãi gà rừng'],
   };
   G.loiDe = (lyDo, ky, thoc) => { const d = ky ? TUC.ky.slice(0, 1) : thoc > 500 && Math.random() < .35 ? TUC.thoc : TUC[lyDo] || TUC.coi; return d[floor(Math.random() * d.length)]; };
 

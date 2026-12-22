@@ -34,7 +34,7 @@
   ];
 
   G.taoSan = function (R, E) {
-    const M = R.ten, D = { nho: new Map(), t: 0, tMo: -9, lac: 0, rung: 0, cy: 0, zoom: 0, kieu: 'chay', tron: 0, nhin: 13.5, gan: 1, tMeo: 0, nenTr: 0 };
+    const M = R.ten, D = { nho: new Map(), t: 0, tMo: -9, lac: 0, rung: 0, cy: 0, zoom: 0, kieu: 'chay', tron: 0, nhin: 13.5, gan: 1, tMeo: 0, nenTr: 0, rinh: 0, chom: 0, rongBay: null, dauRong: null };
     let S_x0 = -1e9, S_x1 = 1e9, S = null, now = 0, ga = null, hangCu = 0, cat = null, ma = 0, q0 = null; // cat: vết xé đang mở {x, a (đoạn cũ), b (đoạn mới)}
 
     // ---------------------------------------------------------------- máy quay: gà đứng cố định trên khung, tự lùi đủ xa để thấy trước ~13 m
@@ -43,10 +43,11 @@
       const a = R.cssW / R.cssH, t = kep((1.55 - a) / (1.55 - .60), 0, 1), k = t * t * (3 - 2 * t);
       const tron = (x, y) => x + (y - x) * k, fov = tron(29, 41), ty = Math.tan(fov * PI / 360);
       let yaw = tron(.30, 1.02), pitch = tron(.155, .262), nx = tron(-.55, -.52), ny = tron(-.50, -.37);
+      const cc = S.trum && S.trum.k === 'cao' ? S.trum.tt : ''; D.rinh += ((cc === 'duoi' || cc === 'lay' ? 1 : 0) - D.rinh) * min(1, dt * (cc === 'vo' ? 2.2 : 3.4)); D.chom += ((cc === 'vo' ? 1 : 0) - D.chom) * min(1, dt * (cc === 'vo' ? 5 : 2.6));
       const K = (1 - nx) * ty * a, sn = tron(15.5, 14.2); let d = sn * (cos(yaw) - sin(yaw) * cos(pitch) * K) / K; d = kep(d, 12.4, 27);
       // theo gà lên cao
-      const y = S.y, muon = max(0, y - 1.7) * .72 + (S.dat && y > .5 ? .3 : 0); D.cy += (muon - D.cy) * min(1, dt * (muon > D.cy ? 7 : 3.2)); const mm = D.meo || 0; d *= 1 + D.cy * .055 + D.zoom + mm * (1 - k) * .17;
-      let tx = S.x, tyy = D.cy + mm * (1 - k) * .55, tz = 0;
+      const y = S.y, muon = max(0, y - 1.7) * .72 + (S.dat && y > .5 ? .3 : 0); D.cy += (muon - D.cy) * min(1, dt * (muon > D.cy ? 7 : 3.2)); const mm = D.meo || 0; d *= 1 + D.cy * .055 + D.zoom + mm * (1 - k) * .17 + D.chom * tron(.20, .05); nx += D.rinh * tron(.30, .50);
+      let tx = S.x, tyy = D.cy + mm * (1 - k) * .55 + D.chom * tron(.75, .25), tz = 0;
       if (q && q.can > 0) { // cận cảnh lúc chờ / lúc kết
         const c = q.can, e = c * c * (3 - 2 * c), l = (x, y2) => x + (y2 - x) * e; yaw = l(yaw, q.yaw === undefined ? .16 : q.yaw); pitch = l(pitch, q.pitch === undefined ? .05 : q.pitch); d = l(d, q.d || 8.4 * tron(1, 1.12)); nx = l(nx, q.nx === undefined ? 0 : q.nx); ny = l(ny, q.ny === undefined ? -.4 : q.ny); tyy = l(tyy, q.y || 0); tx += (q.x || 0) * e;
       }
@@ -240,7 +241,7 @@
       R.nhan = 0; R.thay = -1; R.net = 1; for (const h of S.hat) { if (h.an || h.x > b || h.x < x - 9) continue; const n = h.n || (h.n = 1700 + Math.floor(h.x * 3) % 700); if (h.tp === undefined) { if (ndcx(h.x, h.y, 0) > 1.06) continue; h.tp = h.vang ? now : now - 1; } const k = min(1, (now - h.tp) * 5 + .1); R.ma = n; R.bong = h.y < 2; T.reset().tr(h.x, h.y + sin(now * 4 + h.x * 1.2) * .045, 0).ry(now * 2.4 + h.x * .7).rz(.32).sc(.47 * k); R.put(M.thoc); } R.bong = true;
       for (const q of S.trungRoi) if (!q.c) { R.ma = 2500; T.reset().tr(q.x, q.y + .2, 0).sc(q.to ? .82 : .5, (q.to ? .82 : .5) * 1.15, q.to ? .82 : .5); if (q.to) { T.sc(1.4); R.put(M.banhchung); } else R.put(M.trung); }
       // trùm
-      const c = S.trum; if (c && c.k === 'cao' && c.tt !== 'xong') { const r = c.x - x; if (r > -13 && r < 22) { const quay = c.tt === 'quay' || c.tt === 'lao' || c.tt === 'choang' || c.tt === 'thua'; const nem = c.tt === 'thua' ? c.t : 0; V.cao(R, c.x + nem * 9, c.y + (c.tt === 'choang' ? abs(sin(min(PI, c.t * 5))) * .8 : 0) + nem * 9 - nem * nem * 12, 0, { ma: 2520, t: now, pha: c.tt === 'lay' ? .1 : S.t * (c.tt === 'lao' ? 2.6 : 1.9), huong: quay ? PI : 0, chom: c.tt === 'lay' ? -.35 : c.tt === 'vo' ? kep(-(c.t - .49) * 1.1, -.5, .5) : 0, choang: c.tt === 'choang' || c.tt === 'thua', lon: nem * 7, ty: 1.12, chop: c.tt === 'choang' && c.t < .1 ? .9 : 0 }); } }
+      const c = S.trum; if (c && c.k === 'cao' && c.tt !== 'xong') { const r = c.x - x; if (r > -13 && r < 22) { const quay = c.tt === 'quay' || c.tt === 'lao' || c.tt === 'choang' || c.tt === 'thua'; const nem = c.tt === 'thua' ? c.t : 0; T.reset(); V.cao(R, c.x + nem * 9, c.y + (c.tt === 'choang' ? abs(sin(min(PI, c.t * 5))) * .8 : 0) + nem * 9 - nem * nem * 12, 0, { ma: 2520, t: now, pha: c.tt === 'lay' ? .1 : S.t * (c.tt === 'lao' ? 2.6 : 1.9), huong: quay ? PI : 0, chom: c.tt === 'lay' ? -.35 : c.tt === 'vo' ? kep(-(c.t - .49) * 1.1, -.5, .5) : 0, choang: c.tt === 'choang' || c.tt === 'thua', lon: nem * 7, ty: 1.12, chop: c.tt === 'choang' && c.t < .1 ? .9 : 0 }); } }
     }
     // mèo già rình đám rước
     function veMeo(nhan) {
@@ -254,13 +255,36 @@
       const A = [0, 0, 0], B = [0, 0, 0], P = [0, 0, 0], N = [0, 0, 0]; for (let i = 0; i < n; i++) { vt(i - 1, P); vt(i, A); vt(i + 1, B); vt(i + 2, N); for (let j = 0; j < 3; j++) { p0[j] = A[j]; p3[j] = B[j]; p1[j] = A[j] + (B[j] - P[j]) / 6; p2[j] = B[j] - (N[j] - A[j]) / 6; } const r0 = 1.05 * (1 - i / n * .72), r1 = 1.05 * (1 - (i + 1) / n * .72); R.curve(M.ong, p0, p1, p2, p3, r0, r1, 1, 0, 3.4, 0, 0, 1, C.luc, 3, 1, 1.5); for (let g = 0; g < 2; g++) { const w = (g + .5) / 2, gx = A[0] + (B[0] - A[0]) * w, gy = A[1] + (B[1] - A[1]) * w, gz = A[2] + (B[2] - A[2]) * w; T.reset().tr(gx, gy + r0 * .86, gz).rz(Math.atan2(A[1] - B[1], A[0] - B[0])).sc(1.7 * (1 - i / n * .5)); R.put(M.rong_gai); } } R.nhan = 0;
     }
 
-    // cá chép đủ năm lần vượt sóng thì hoá rồng, vọt từ mặt nước lên trời
-    function veHoaRong(nhan) {
-      const c = S.trum; if (!c || c.k !== 'ca' || !c.xong) return; const u = S.t - c.tXong; if (u > 3.6) return; const kk = CAM.k, n = 11;
-      const vt = (q, o) => { const e = max(-.6, q); o[0] = c.x + 1.5 + 8.6 * e + sin(e * 2.6) * 1.1 + kk * 3; o[1] = -4.2 + 5.6 * e + sin(e * 3.4) * .9; o[2] = -4.4 - e * 1.1 + cos(e * 2.6) * .8; };
-      const A = [0, 0, 0], B = [0, 0, 0], P = [0, 0, 0], N = [0, 0, 0]; vt(u, A); vt(u + .05, B); R.nhan = nhan; T.reset(); V.rongDau(R, A[0], A[1], A[2], { t: now, ma: 2720, ty: 1.35, ha: .55 + sin(now * 5) * .2, ngoc: 1, nghieng: Math.atan2(B[1] - A[1], B[0] - A[0]) * .9, huong: .1 }); R.ma = 2721;
-      for (let i = 0; i < n; i++) { const q = u - .05 - i * .155, dq = .155; vt(q + dq, P); vt(q, A); vt(q - dq, B); vt(q - dq * 2, N); if (A[1] < -3.4 && B[1] < -3.4) continue; for (let j = 0; j < 3; j++) { p0[j] = A[j]; p3[j] = B[j]; p1[j] = A[j] + (B[j] - P[j]) / 6; p2[j] = B[j] - (N[j] - A[j]) / 6; } const r0 = .68 * (1 - i / n * .75), r1 = .68 * (1 - (i + 1) / n * .75); R.curve(M.ong, p0, p1, p2, p3, r0, r1, 1, 0, 3, 0, 0, 1, C.luc, 3, 1, 1.5); const g = Math.atan2(A[1] - B[1], A[0] - B[0]); T.reset().tr((A[0] + B[0]) / 2 - sin(g) * r0 * .86, (A[1] + B[1]) / 2 + cos(g) * r0 * .86, (A[2] + B[2]) / 2).rz(g).sc(1.15 * (1 - i / n * .5)); R.put(M.rong_gai); }
-      R.nhan = 0;
+    // cá chép đủ năm lần vượt sóng thì hoá rồng: vọt khỏi mặt nước, lượn vòng sau lưng gà, lướt qua mặt trăng rồi bay sang bức tranh sau.
+    // Đường bay tính theo KHUNG TRANH (gà chạy nhanh mấy rồng cũng không bị bỏ lại). Mỗi nút: [giây, dọc x, dọc y, ngang x, ngang y, xa thêm]
+    const BAY = [[-.55, 1.02, -1.02, .62, -1.5, 9], [-.10, .86, -.62, .60, -.98, 8], [.32, .72, -.20, .52, -.38, 6.5], [.68, .18, .04, .22, -.06, 5.2], [1.02, -.42, .20, -.18, .06, 4.2], [1.36, -.66, .48, -.44, .40, 3], [1.70, -.34, .74, -.30, .72, 1.6], [2.06, .26, .80, .06, .72, .2], [2.46, .92, .72, .52, .50, -1], [2.90, 1.75, .80, 1.10, .62, -2], [3.4, 2.7, .95, 1.8, .8, -2.6]];
+    function bay(u, o) { // điểm trong thế giới lúc u giây sau khi hoá rồng
+      let i = 1; while (i < BAY.length - 3 && u > BAY[i + 1][0]) i++; const a = BAY[i - 1], b = BAY[i], c = BAY[i + 1], d = BAY[i + 2], t = kep((u - b[0]) / (c[0] - b[0]), -1, 1.6), t2 = t * t, t3 = t2 * t, kk = CAM.k;
+      const cr = j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t3), x = cr(3) + (cr(1) - cr(3)) * kk, y = cr(4) + (cr(2) - cr(4)) * kk, xa = CAM.d + cr(5) * (.55 + .45 * kk), h = E.ty * xa, lx = (x + E.q.dx) * h * E.asp, ly = (y + E.q.dy) * h;
+      for (let j = 0; j < 3; j++) o[j] = E.cam[j] + E.fwd[j] * xa + E.right[j] * lx + E.up[j] * ly; return o;
+    }
+    // khung toạ độ tại một điểm: t = hướng bay, n = phía có bờm, b = phía còn lại. Bờm luôn ở trên: lúc bay ngược về trái thì rồng lật mình, xoay phần sừng về phía người xem
+    const bt = [0, 0, 0], bn = [0, 0, 0], bb = [0, 0, 0];
+    function khungBay(P, N, u) {
+      let l = 0; for (let j = 0; j < 3; j++) { bt[j] = N[j] - P[j]; l += bt[j] * bt[j]; } l = Math.sqrt(l) || 1; for (let j = 0; j < 3; j++) bt[j] /= l; const f = E.fwd;
+      bn[0] = -(f[1] * bt[2] - f[2] * bt[1]); bn[1] = -(f[2] * bt[0] - f[0] * bt[2]); bn[2] = -(f[0] * bt[1] - f[1] * bt[0]); l = Math.hypot(bn[0], bn[1], bn[2]) || 1; for (let j = 0; j < 3; j++) bn[j] /= l;
+      const e = kep((u - .75) / .85, 0, 1), g = PI * (1 - e * e * (3 - 2 * e)), cg = cos(g), sg = sin(g); for (let j = 0; j < 3; j++) bn[j] = bn[j] * cg - f[j] * sg; l = bn[0] * bt[0] + bn[1] * bt[1] + bn[2] * bt[2]; for (let j = 0; j < 3; j++) bn[j] -= bt[j] * l; l = Math.hypot(bn[0], bn[1], bn[2]) || 1; for (let j = 0; j < 3; j++) bn[j] /= l;
+      bb[0] = bt[1] * bn[2] - bt[2] * bn[1]; bb[1] = bt[2] * bn[0] - bt[0] * bn[2]; bb[2] = bt[0] * bn[1] - bt[1] * bn[0];
+    }
+    function datKhung(A, s, len) { const m = T.reset().m; for (let j = 0; j < 3; j++) { m[j * 4] = bt[j] * s; m[j * 4 + 1] = bn[j] * s; m[j * 4 + 2] = bb[j] * s; m[j * 4 + 3] = A[j] + bn[j] * (len || 0); } }
+    const hA = [0, 0, 0], hB = [0, 0, 0], hP = [0, 0, 0], hN = [0, 0, 0];
+    function veHoaRong() {
+      const tr = S.trum; if (tr && tr.k === 'ca' && tr.xong) D.rongBay = tr; const c = D.rongBay; D.dauRong = null; if (!c) return; const u = S.t - c.tXong; if (u > 5 || u < 0) { D.rongBay = null; return; }
+      const n = 24, dq = .088, ty = 1.5, day = -1.15; R.nhan = 0; R.bong = false;
+      bay(u, hA); if (u < 3.3) { bay(u - .03, hP); bay(u + .03, hN); khungBay(hP, hN, u); if (hA[1] > day - 1) { datKhung(hA, 1); V.rongDau(R, 0, 0, 0, { t: now, ma: 2720, ty, ha: .55 + sin(now * 6) * .3, ngoc: 1 }); } D.dauRong = [hA[0], hA[1], hA[2], u, bt[0], bt[1], bt[2]]; }
+      R.ma = 2721; for (let i = 0; i < n; i++) {
+        const q = u - .07 - i * dq; bay(q + dq, hP); bay(q, hA); bay(q - dq, hB); bay(q - dq * 2, hN); if ((hA[1] < day - .9 && hB[1] < day - .9) || q > 3.4) continue; for (let j = 0; j < 3; j++) { p0[j] = hA[j]; p3[j] = hB[j]; p1[j] = hA[j] + (hB[j] - hP[j]) / 6; p2[j] = hB[j] - (hN[j] - hA[j]) / 6; }
+        const than = w => .74 * ty / 1.35 * (.80 + .32 * sin(PI * min(1, w * 1.5 + .12))) * (1 - w * w * w * .92), r0 = than(i / n), r1 = than((i + 1) / n); khungBay(hB, hA, q - dq * .5); R.curve(M.ong, p0, p1, p2, p3, r0, r1, 1, 0, 1, bb[0], bb[1], bb[2], C.luc, 3, 1, 1.5);
+        for (let j = 0; j < 3; j++) { const lech = bn[j] * -.30; p0[j] += lech * r0; p1[j] += lech * r0; p2[j] += lech * r1; p3[j] += lech * r1; } R.curve(M.ong, p0, p1, p2, p3, r0 * .80, r1 * .80, 1, 0, 2, bb[0], bb[1], bb[2], C.den, 4, 8, 1); // bụng vàng có khía
+        for (let j = 0; j < 3; j++) hA[j] = (hA[j] + hB[j]) / 2; datKhung(hA, 1.15 * ty / 1.35 * (1 - i / n * .55), r0 * .84); R.put(M.rong_gai);
+        if (i === 4 || i === 13) for (const z of [1, -1]) { const w = sin(u * 9 + i + z) * .35; datKhung(hA, r0, 0); V.ong(R, [.1, -.5, z * .7, .3, -1.3, z * 1.5, .9 + w, -1.7, z * 1.7, 1.3 + w, -2.0, z * 1.5], .30, .20, C.luc, 40 + i, { ty: r0, net: 1.2, pat: 1, dai: 2 }); for (let v = 0; v < 3; v++) V.ong(R, [1.3 + w, -2.0, z * 1.5, 1.6 + w, -2.0, z * (1.3 + v * .22), 1.8 + w, -2.15, z * (1.2 + v * .34), 1.9 + w, -2.45, z * (1.15 + v * .4)], .13, .03, C.vang, 50 + v, { ty: r0, net: 1 }); R.ma = 2721; }
+      }
+      R.bong = true;
     }
 
     // ---------------------------------------------------------------- một khung hình
@@ -276,12 +300,12 @@
       const f = TR[(cat ? (S.x > cat.x ? s1 : s0) : cur).tranh].fog; for (let i = 0; i < 4; i++) E.fog[i] = f[i]; E.fog[0] += CAM.d - 12; E.fog[1] += CAM.d - 12;
       E.time = now; R.dau(); R.chop = 0; R.da = 0; R.net = 1; R.xa = 0; E.veTroi(R);
       if (cat) { veCanh(s0, s0.hang + 1); veCanh(s1, s1.hang + 1); } else veCanh(cur, 0);
-      veNen(); veVat(); const m2 = cat ? (cat.a.tranh === 1 ? cat.a : cat.b) : cur; if (m2.tranh === 1) veMeo(cat ? m2.hang + 1 : 0); const m4 = cat ? (cat.a.tranh === 3 ? cat.a : cat.b) : cur; if (m4.tranh === 3) veRong(cat ? m4.hang + 1 : 0, m4); veHoaRong(0);
+      veNen(); veVat(); const m2 = cat ? (cat.a.tranh === 1 ? cat.a : cat.b) : cur; if (m2.tranh === 1) veMeo(cat ? m2.hang + 1 : 0); const m4 = cat ? (cat.a.tranh === 3 ? cat.a : cat.b) : cur; if (m4.tranh === 3) veRong(cat ? m4.hang + 1 : 0, m4); veHoaRong();
       // đèn: tối đa bốn chùm sáng gần gà
       E.den.fill(0); const toi = s1.tranh === 2 || s1.tranh === 4 || s0.tranh === 2 || s0.tranh === 4; if (toi) { E.den[0] = S.x + .4; E.den[1] = S.y + 1; E.den[2] = .3; E.den[3] = 2.6 + sin(now * 7) * .06; }
       R.nhan = 0; R.thay = -1; R.bong = true; return cat;
     };
-    D.lamMoi = function () { D.nho.clear(); D.cy = 0; D.meo = 0; D.tMo = now; D.lac = 0; };
+    D.lamMoi = function () { D.nho.clear(); D.cy = 0; D.meo = 0; D.tMo = now; D.lac = 0; D.rinh = D.chom = 0; D.rongBay = D.dauRong = null; };
     D.moc = secCua; D.ndcx = ndcx; return D;
   };
 })();
