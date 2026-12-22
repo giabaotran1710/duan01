@@ -339,7 +339,7 @@ void main(){
       gl, canvas, meshes, ten,
       // trạng thái dính: đặt rồi mới gọi put/curve/tem
       ma: 1, da: 0, chop: 0, nhan: 0, net: 1, xa: 0, thay: -1, bong: true,
-      W: 0, H: 0, cssW: 1, cssH: 1, tyLe: 1, tamVe: 0, soLenh: 0, soTam: 0,
+      W: 0, H: 0, cssW: 1, cssH: 1, tyLe: 1, tamVe: 0, soLenh: 0, soTam: 0, moi: false,
     };
 
     function sh(type, src, defs) {
@@ -524,12 +524,12 @@ void main(){
       gl.bindFramebuffer(gl.FRAMEBUFFER, fb.main); gl.viewport(0, 0, R.W, R.H);
       gl.clearBufferfv(gl.COLOR, 0, [.95, .9, .8, 0]); gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]); gl.clearBufferfv(gl.DEPTH, 0, [1]);
       const bind = (i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); };
-      bind(0, tex.pal); bind(1, tex.noi); bind(2, tex.atl); bind(3, tex.sh);
+      bind(0, tex.pal); bind(1, tex.noi); bind(2, tex.atl); bind(3, tex.sh); const xe = env.gate || (R.moi ? [.5, 0, 1, 1] : null); // khung vẽ mồi: ép qua đường vẽ có vết xé để máy dịch sẵn
       for (const L of ['mesh', 'cong', 'cat']) {
-        const p = P[L + (env.gate ? 'G' : '')], u = p.u; gl.useProgram(p.p);
+        const p = P[L + (xe ? 'G' : '')], u = p.u; gl.useProgram(p.p);
         gl.uniform1i(u.uPal, 0); gl.uniform1i(u.uNoi, 1); gl.uniform1i(u.uAtl, 2); gl.uniform1i(u.uSh, 3);
         gl.uniformMatrix4fv(u.uVP, false, env.vp); gl.uniformMatrix4fv(u.uSunM, false, env.sunM);
-        gl.uniform3fv(u.uSun, env.sun); if (env.gate) gl.uniform4fv(u.uGate, env.gate); gl.uniform2fv(u.uHang, env.hang); gl.uniform4fv(u.uFog, env.fog); gl.uniform3fv(u.uCam, env.cam);
+        gl.uniform3fv(u.uSun, env.sun); if (xe) gl.uniform4fv(u.uGate, xe); gl.uniform2fv(u.uHang, env.hang); gl.uniform4fv(u.uFog, env.fog); gl.uniform3fv(u.uCam, env.cam);
         gl.uniform4fv(u.uBend, env.bend); gl.uniform1f(u.uTime, env.time); gl.uniform4fv(u.uRev, env.rev); gl.uniform4fv(u.uGold, env.gold);
         gl.uniform1f(u.uShOn, env.bong ? 1 : 0); gl.uniform4fv(u.uDen, env.den); gl.uniform4fv(u.uTroi, env.troi);
         for (const m of meshes) if (m.n && m.loai === L) {
@@ -538,7 +538,7 @@ void main(){
         }
       }
 
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, R.W, R.H); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+      gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.DEPTH_ATTACHMENT]); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, R.W, R.H); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
       const u = P.in.u; gl.useProgram(P.in.p); bind(0, tex.col); bind(1, tex.id); bind(2, tex.noi); bind(3, tex.giay);
       gl.uniform1i(u.uC, 0); gl.uniform1i(u.uI, 1); gl.uniform1i(u.uNoi, 2); gl.uniform1i(u.uGiay, 3);
       gl.uniform2f(u.uPx, 1 / R.W, 1 / R.H); gl.uniform2f(u.uCss, R.cssW, R.cssH);

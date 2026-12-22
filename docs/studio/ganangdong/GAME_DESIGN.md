@@ -23,14 +23,14 @@
 | Nhảy | chạm phần phải | Space / ↑ / W | chạm nhẹ 1,35 m, giữ 2,3 m |
 | Đẻ trứng | chạm khi đang trên không | như trên | hất gà lên, quả trứng rơi thẳng xuống: vỡ chum, hạ quái |
 | Xoè cánh lượn | giữ khi đang rơi | như trên | rơi chậm; trụi lông thì không lượn được |
-| Bổ nhào / trượt | nút trái hoặc vuốt xuống | ↓ / S | trên không: lao xuống tạo sóng xung kích; dưới đất: trượt bụng 0,55 s |
+| Bổ nhào / trượt | nút trái hoặc vuốt xuống | ↓ / S | trên không: lao xuống tạo sóng xung kích; dưới đất: trượt bụng 0,52 s |
 
 - 3 trứng mỗi lần rời đất (gà mái mơ 5); **chạm đất hoặc đạp trúng đầu quái là đầy lại**.
 - Đạp đầu quái: nảy đúng 1 phách, giữ thì nảy 2 phách. Quái đứng trên phách nên đạp liên hoàn khớp trống.
 - **Hai mạng nhìn thấy được:** dính đòn khi đủ lông thì *trụi lông* (chạy trần trụi, không lượn được), nhặt 24 hạt thóc thì lông mọc lại (gà ác 12). Dính đòn khi đang trụi mới hết ván. Nón lá đỡ thêm một đòn.
-- Combo: mỗi pha (đạp, trứng trúng, suýt, đúng nhịp, ăn trọn vòng thóc) +1; ở trên không thì không tụt.
+- Combo: mỗi pha (đạp, trứng trúng, suýt, ăn trọn vòng thóc) +1; ở trên không thì không tụt. Nhảy đúng phách trống được thêm 5 điểm, bốn lần liền thì hiện chữ "Đúng nhịp!".
 - Thanh **Năng động** đầy → **Đại cát** 7 giây: gà vàng, nét mực hoá nhũ vàng, húc tung mọi thứ, hút thóc.
-- Vật giúp: nón lá (đỡ đòn), quả ớt (phun lửa), bánh chưng (trứng to không giới hạn), lợn âm dương (cưỡi húc 7 giây; mỗi bức có đất liền luôn có một lần gặp lợn).
+- Vật giúp: nón lá (đỡ đòn), quả ớt (phun lửa), bánh chưng (trứng to không giới hạn), lợn âm dương (cưỡi húc 7,4 giây; hay gặp ở các bức có đất liền: khoảng một nửa số ván ở tranh 2, bốn phần năm ở tranh 5).
 
 ## 4. Năm bức tranh
 | # | Tranh | Nền giấy | Ý mới | Cao trào |
@@ -38,10 +38,17 @@
 | 1 | Gà đàn (sân làng) | vàng kem | nhảy, đẻ trứng, đạp, ao nhỏ | con cáo |
 | 2 | Đám cưới chuột | hồng điều | đạp liên hoàn theo trống, nhím, trượt | mèo già khổng lồ |
 | 3 | Cá chép trông trăng | chàm đêm | thuyền, lá sen, lượn qua nước | cá chép vượt Vũ Môn hoá rồng |
-| 4 | Rồng mây | vàng nghệ | chạy trên lưng rồng, diều sáo, diều hâu | ngậm ngọc |
+| 4 | Rồng mây | vàng nghệ | chạy trên lưng rồng, diều sáo, trống đồng | đàn quạ: hạ chín con |
 | 5 | Hội làng ngày Tết | đỏ son | mái đình, pháo, tất cả cùng lúc | pháo hoa, sang vòng mới |
 
 Hết tranh 5 quay lại tranh 1 nhanh hơn, bảng màu "bản in lần hai". Giữa hai tranh là **mép giấy rách** quét qua màn hình trong lúc vẫn chạy.
+
+**Cao trào của từng tranh**
+- **Cáo già:** bám sát sau đuôi gà khoảng 2 giây, thu mình .66 giây (điềm báo), chồm qua đầu rồi quay lại lao tới. Đạp trúng đầu ba lần thì thắng; sau sáu lượt mà chưa thắng thì cáo tự bỏ đi. Lúc cáo chồm qua thì đừng nhảy.
+- **Mèo già đòi lễ:** bàn chân mèo đập xuống theo trống, vượt qua ba lần là thắng.
+- **Cá chép:** đi trọn chặng Vũ Môn thì cá hoá rồng, sang thẳng tranh 4.
+- **Đàn quạ:** hạ chín con (đạp hoặc thả trứng).
+- **Pháo hoa Tết:** chặng thưởng, vòng thóc nối nhau trong tiếng pháo.
 
 ## 5. Kết ván
 Khung hình lúc ngã được in thành một bức tranh có khung, lời đề bằng tục ngữ về gà hợp với lý do ngã, dấu triện và điểm; lưu được về máy.

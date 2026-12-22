@@ -17,21 +17,25 @@
   const dangChay = () => (tt === 'choi' || tt === 'vao') && !dung;
 
   // ------------------------------------------------------------------ độ nét theo sức máy
-  const may = { k: 0, bong: true, khoa: false, tong: 0, n: 0, cho: 1.5, goc: null };
-  // mức lần trước chỉ là gợi ý: mở lại thì thử nhỉnh hơn một nấc, máy vẫn chậm thì tự hạ lại sau chừng một giây
-  try { const c = JSON.parse(localStorage.getItem('gnd_may') || '{}'); if (c.khoa) { may.khoa = true; if (c.k > .5 && c.k <= 3) may.k = c.k; may.bong = c.bong !== false; } else if (c.k > .5 && c.k <= 3) { if (c.k < .99) { may.k = 1; may.bong = false; } else if (c.bong === false) may.k = c.k; else may.k = c.k / .82; } } catch (e) { /* bộ nhớ bị chặn */ }
+  // Các nấc xếp từ nét nhất xuống: giảm độ nét, rồi bỏ bóng đổ. Giữa ván chỉ hạ, đầu ván mới nhích lên lại để khỏi khựng lúc đang chạy.
+  const may = { b: 0, co: 0, khoa: false, loi: [], ngay: Date.now(), muot: 0, goc: null, tong: 0, dai: 0, n: 0, cho: 1.5 };
+  try { const c = JSON.parse(localStorage.getItem('gnd_may') || '{}'); if (c.khoa === 1) may.co = +c.k || 1; else if (abs(may.ngay - c.ngay) < 2592e5) { may.b = max(0, c.b | 0); may.khoa = !!c.het; may.ngay = c.ngay; if (Array.isArray(c.loi)) may.loi = c.loi; } } catch (e) { /* bộ nhớ bị chặn */ } // sổ ghi sức máy có hạn ba ngày
+  function luuMay() { try { localStorage.setItem('gnd_may', JSON.stringify({ b: may.b, loi: may.loi, het: may.khoa ? 1 : 0, ngay: may.ngay })); } catch (e) { /* bỏ qua */ } }
   function netToiDa() { const d = min(window.devicePixelRatio || 1, 2), diem = cv.clientWidth * cv.clientHeight * d * d; return diem > 2.6e6 ? max(1, d * Math.sqrt(2.6e6 / diem)) : max(1, d); }
-  function doMay(dt) { // chỉ đo lúc đang chạy; chậm kéo dài thì giảm độ nét, chạm đáy thì bỏ bóng đổ
-    if (may.khoa || tt !== 'choi' || dung || dt > .25) return;
+  function nacNet() { const a = []; for (let k = netToiDa(); k > 1.01; k *= .82) a.push([k, true]); a.push([1, true], [1, false], [.75, false]); return a; }
+  function doMay(dt) { // chỉ đo lúc đang chạy; mỗi lượt đo bỏ khung dài nhất để một cú khựng lẻ không làm mờ cả ván
+    if (may.khoa || may.co || tt !== 'choi' || dung) return; dt = min(dt, .25);
     if (may.cho > 0) { may.cho -= dt; return; }
-    may.tong += dt; if (++may.n < 50) return;
-    const tb = may.tong / may.n; may.tong = may.n = 0; if (tb < .0215) { may.goc = null; return; }
-    if (!may.goc) may.goc = { tb, k: may.k, bong: may.bong };
-    if (may.k > 1.01) may.k = max(1, may.k * .82); else if (may.bong) may.bong = false; else if (may.k > .76) may.k = .75;
-    else { if (tb > may.goc.tb * .88) { may.k = may.goc.k; may.bong = may.goc.bong; } may.khoa = true; } // hạ hết nấc mà không nhanh lên: máy tự khoá nhịp để tiết kiệm pin, trả lại nét cũ và thôi đo
-    may.cho = .8; coMan(); try { localStorage.setItem('gnd_may', JSON.stringify({ k: +may.k.toFixed(2), bong: may.bong })); } catch (e) { /* bỏ qua */ }
+    may.tong += dt; may.dai = max(may.dai, dt); if (++may.n < 12 || may.tong < .8) return;
+    const tb = (may.tong - may.dai) / (may.n - 1), tg = may.tong, cuoi = nacNet().length - 1; may.tong = may.dai = may.n = 0;
+    if (tb < .0215) { may.goc = null; may.muot += tg; return; }
+    may.muot = 0; if (!may.goc) may.goc = { tb, b: may.b };
+    if (may.b < cuoi) { may.loi[may.b] = (may.loi[may.b] || 0) + 1; may.b = min(cuoi, may.b + (tb > .045 ? 2 : 1)); }
+    else { if (tb > may.goc.tb * .88) may.b = may.goc.b; may.khoa = true; } // hạ hết nấc mà không nhanh lên: máy tự khoá nhịp để tiết kiệm pin, trả lại nét cũ và thôi đo
+    may.cho = .8; coMan(); luuMay();
   }
-  function coMan() { const w = max(2, cv.clientWidth), h = max(2, cv.clientHeight), t = netToiDa(); if (!may.k || (may.k > t && !may.khoa)) may.k = t; R.coKhung(w, h, may.k); E.bong = may.bong; canVe = true; }
+  function nangNet() { if (may.co || may.khoa || !may.b || may.muot < 12 || (may.loi[may.b - 1] || 0) > 1) return; may.b--; may.muot = 0; may.cho = 1; coMan(); luuMay(); } // chạy mượt một lúc rồi thì thử nét hơn một nấc; nấc nào hai lần không kham nổi thì thôi
+  function coMan() { const w = max(2, cv.clientWidth), h = max(2, cv.clientHeight), a = nacNet(), q = may.co ? [may.co, true] : a[may.b = min(may.b, a.length - 1)]; R.coKhung(w, h, q[0]); E.bong = q[1]; canVe = true; }
 
   // ------------------------------------------------------------------ bố cục màn chờ: gà đứng giữa mặt trời, tựa game in phía sau
   let cho = null, tua = [];
@@ -101,18 +105,19 @@
   const nghi = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
   async function moGame() {
     const o = [...document.querySelectorAll('#nap li')], buoc = async i => { o[i].classList.add('co'); await nghi(); };
-    G.tamTho = G.thoGiay(); document.documentElement.style.setProperty('--tho', `url(${G.tamTho.toDataURL('image/png')})`);
+    G.tamTho = G.thoGiay(); await new Promise(x => G.tamTho.toBlob(b => { if (b) document.documentElement.style.setProperty('--tho', `url(${URL.createObjectURL(b)})`); x(); })); // địa chỉ blob: nhúng cả ảnh vào kiểu trang thì mỗi lần tính lại kiểu rất chậm
     B.classList.toggle('cam', NGON.matches || 'ontouchstart' in window); G.giaoViec();
     const phong = document.fonts ? Promise.race([Promise.all([document.fonts.load('40px "Dela Gothic One"', 'GÀ NĂNG ĐỘNG 0123'), document.fonts.load('700 16px "Be Vietnam Pro"', 'Chạy tới đâu')]), new Promise(r => setTimeout(r, 3500))]).catch(() => { }) : Promise.resolve();
     try { R = G.taoMayIn(cv); if (!R) throw new Error('khong co webgl2'); await nghi(); R.khoiTao(); } catch (e) { console.warn('Gà năng động: ' + e.message); return khongVe(); }
     await buoc(0); G.tacGa(R); await buoc(1); G.tacVat(R); await buoc(2); G.tacCanh(R); await buoc(3); G.tacSan(R); await phong; chu = G.khacChu(R); await nghi();
     E = G.taoMoiTruong(); ga = G.taoGa(R); ga.ma = 1; D = G.taoSan(R, E); H = G.taoHieu(R, E, D, chu); H.giam = GIAM.matches; N = G.taoNhac(); const s = document.querySelector('script[src*="gnd-nhac.js"]'); if (window.Worker && s) N.luongPhu(s.src); else N.hong = true;
     coMan(); G.khacLai(); for (const f of viecBieuTuong()) { f(); if (performance.now() - truoc > 40) { truoc = performance.now(); await nghi(); } } giongHinh = LUU.giong; datHinh();
-    R.khiMat = () => { if (tt === 'choi' || tt === 'vao') tamNghi(); }; R.khiLai = () => { coMan(); canVe = true; truoc = performance.now(); }; // máy thu hồi card đồ hoạ: nghỉ chân, có lại thì vẽ tiếp
+    R.khiMat = () => { if (tt === 'choi' || tt === 'vao') tamNghi(); }; R.khiLai = () => { coMan(); veMoi(); canVe = true; truoc = performance.now(); }; // máy thu hồi card đồ hoạ: nghỉ chân, có lại thì vẽ tiếp
     coMan(); boCuc(); vanMoi(tranhCho); capNhatCho(); nutAm(); await buoc(4);
-    E.rev.fill(0); E.net = 0; veKhung(0); await nghi(); $('nap').classList.add('het'); setTimeout(() => { $('nap').hidden = true; }, 600);
+    E.rev.fill(0); E.net = 0; veMoi(); veKhung(0); await nghi(); $('nap').classList.add('het'); setTimeout(() => { $('nap').hidden = true; }, 600);
     doi('in'); truoc = performance.now(); requestAnimationFrame(khung);
   }
+  function veMoi() { R.moi = true; veKhung(0); R.moi = false; } // vẽ mồi một khung có vết xé: máy chuẩn bị sẵn mọi cách vẽ, lần sang tranh đầu tiên khỏi khựng
   function hongMo(e) { console.warn('Gà năng động: không mở được, ' + (e && e.message)); $('nap').hidden = false; $('nap').classList.remove('het'); $('napC').innerHTML = 'Bức tranh bị rách khi đang mở.<br><a href="">Mở lại</a> hoặc <a href="../index.html">về trang chủ</a>'; }
   function khongVe() { $('napC').innerHTML = 'Trình duyệt này không mở được khung tranh.<br>Hãy cập nhật trình duyệt hoặc thử máy khác.<br><a href="../index.html">Về trang chủ</a>'; }
 
@@ -250,11 +255,12 @@
     if (tuaK > .001) veTua(tuaK); if (chuNga) { const q = chu['QUẠC!']; if (q) H.dongChu('QUẠC!', R.cssW > R.cssH * 1.2 ? .52 : .46, R.cssW > R.cssH * 1.2 ? .56 : .60, min(.17, .48 * R.cssW / (q.a * q.k * R.cssH)), C.son, .10, 3950, 1.2, E.q.d * .55); }
     E.fx[3] = max(0, xam); R.in(E);
   }
-  let tuaK = 1, chuNga = false, hongNhac = false;
+  let tuaK = 1, chuNga = false, hongNhac = false, chamCuoi = 0;
   const CAP_GA = (dt, v, vy) => { const n = max(1, Math.ceil(dt * 100)); for (let i = 0; i < n; i++) ga.capNhat(dt / n, v, vy, now); };
 
   function khung(ts) {
-    requestAnimationFrame(khung); const tho = (ts - truoc) / 1000; truoc = ts; if (!(tho > 0) || R.mat) return; doMay(tho); const dt = min(tho, 1 / 15);
+    requestAnimationFrame(khung); if ((tt === 'cho' || tt === 'giong') && ts - truoc < (now - chamCuoi > 12 && gaGay <= 0 ? 30 : 10.5)) return; // màn chờ: tối đa 90 khung một giây, để yên một lúc thì còn 30
+    const tho = (ts - truoc) / 1000; truoc = ts; if (!(tho > 0) || R.mat) return; doMay(tho); const dt = min(tho, 1 / 15);
     if (N.hong && !N.du) N.du = !N.chuanBi(4);
     if (dung || phu) { if (canVe && !phu) { canVe = false; veKhung(0); } return; } const veLai = canVe; canVe = false;
     now += dt; tTt += dt; if (matT > 0) matT -= dt; if (xam > 0 && tt !== 'nga') xam = max(0, xam - dt * 1.9);
@@ -290,7 +296,7 @@
   // ------------------------------------------------------------------ vào chạy, ngã, kết ván
   let tVao = 1.1, doc0 = 0;
   function batDau(nhanh) {
-    N.mo(); dongPhu(true); if (nhanh || S.x > .1 || S.tranh !== tranhCho || ga.giong !== LUU.giong || S.giongVan !== LUU.giong) { vanMoi(tranhCho); S.giongVan = LUU.giong; }
+    N.mo(); dongPhu(true); nangNet(); if (nhanh || S.x > .1 || S.tranh !== tranhCho || ga.giong !== LUU.giong || S.giongVan !== LUU.giong) { vanMoi(tranhCho); S.giongVan = LUU.giong; }
     inXong(); $('ket').hidden = true; can = nhanh ? .55 : 1; tVao = nhanh ? .7 : 1.1; tuaK = nhanh ? 0 : 1; doc0 = .6; dung = false; tiep = 0; chamHoc = 1; xam = 0; tNga = 0; N.kieu = 'choi'; N.tranh = tranhCho; N.lamLai(); N.tieng('gay', .8, 1.04); N.tieng('con', .30, 1, .1); N.tieng('con', .34, 1, .22); N.tieng('cai', .40, 1, .34); ga.dap(); H.bui(S.x, 0, 7, 1.8); H.long(S.x, .8, 4, 3, LUU.giong);
     doi('vao'); if (nhanh) deTua(G.TRANH[tranhCho].phu, G.TRANH[tranhCho].ten); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
@@ -316,7 +322,7 @@
   function ket() {
     const { diem, ky, xa, viec, thoc, len } = ghiVan(); B.classList.toggle('coViec', viec.some(v => v.xong));
     let ten = ''; try { ten = (localStorage.getItem('player_name') || '').trim(); } catch (e) { /* bộ nhớ bị chặn */ }
-    const to = G.inTranh(anhNga, { diem, xa, tranh: G.TRANH[S.tranh].ten + (S.vong ? `, vòng ${S.vong + 1}` : ''), loi: G.loiDe(S.lyDo, ky, S.thoc), ky, ten }), c = $('anhKet'); c.width = to.width; c.height = to.height; c.getContext('2d').drawImage(to, 0, 0); c.setAttribute('aria-label', `Bức tranh của ván vừa rồi: ${so(diem)} điểm, ${so(xa)} mét${ky ? ', kỷ lục mới' : ''}`);
+    const to = G.inTranh(anhNga, { diem, xa, tranh: G.TRANH[S.tranh].ten + (S.vong ? `, vòng ${S.vong + 1}` : ''), loi: G.loiDe(S.lyDo, ky, S.thoc), ky, ten }, $('anhKet')); to.setAttribute('aria-label', `Bức tranh của ván vừa rồi: ${so(diem)} điểm, ${so(xa)} mét${ky ? ', kỷ lục mới' : ''}`);
     $('ketD').firstElementChild.textContent = so(diem); $('ketSo').innerHTML = `<li><b><i class="hinh" style="background-image:${G.anhHinh('thoc').replace(/"/g, '&quot;')}"></i>${so(thoc)}</b>thóc mang về</li><li><b>${so(S.comboMax)}</b>đòn liền nhau</li><li><b>${ky ? 'Mới!' : so(LUU.ky)}</b>kỷ lục</li>`;
     if (len) viec.splice(viec.findIndex(v => !v.xong), viec.some(v => !v.xong) ? 1 : 0);
     $('ketViec').innerHTML = (len ? `<li class="len"><span>Lên bậc mới: ${len.ten}</span><b>thóc +${len.i * 10}%</b></li>` : '') + viec.map(v => `<li class="${v.xong ? 'xong' : ''}" style="--t:${v.ti.toFixed(3)}"><span>${v.cau}</span><b>${v.xong ? '+' + v.thuong + ' thóc' : so(v.co) + '/' + so(v.den)}</b></li>`).join('');
@@ -362,7 +368,7 @@
   // ------------------------------------------------------------------ chọn giống gà: con gà trong tranh đổi ngay tại chỗ
   function moGiong() { if (tt !== 'cho' || phu) return; N.mo(); xem = LUU.giong; doi('giong'); hienGiong(); G.khacLai($('giong')); $('gSau').focus({ preventScroll: true }); }
   function hienGiong() {
-    const g = G.GA[xem], co = LUU.co.indexOf(xem) >= 0, dang = xem === LUU.giong; $('gTen').textContent = g.ten.replace(/ /g, (m, i) => i === g.ten.indexOf(' ') ? ' ' : '\u00a0'); // chỉ được xuống dòng sau chữ đầu $('gTai').textContent = g.tai; const n = $('gChon'); n.disabled = !co && LUU.thoc < g.gia; n.textContent = dang ? 'Đang nuôi' : co ? 'Chọn' : LUU.thoc < g.gia ? `Thiếu ${so(g.gia - LUU.thoc)} thóc` : `Đổi ${so(g.gia)} thóc`; n.dataset.khac = (n.disabled || dang ? '#e6d5a8' : '#c93a20') + ' 3.5 8'; n.classList.toggle('son', !(n.disabled || dang)); G.khacLai($('giong')); capNhatCho();
+    const g = G.GA[xem], co = LUU.co.indexOf(xem) >= 0, dang = xem === LUU.giong; $('gTen').textContent = g.ten.replace(/ /g, (m, i) => i === g.ten.indexOf(' ') ? ' ' : '\u00a0'); /* chỉ được xuống dòng sau chữ đầu */ $('gTai').textContent = g.tai; const n = $('gChon'); n.disabled = !co && LUU.thoc < g.gia; n.textContent = dang ? 'Đang nuôi' : co ? 'Chọn' : LUU.thoc < g.gia ? `Thiếu ${so(g.gia - LUU.thoc)} thóc` : `Đổi ${so(g.gia)} thóc`; n.dataset.khac = (n.disabled || dang ? '#e6d5a8' : '#c93a20') + ' 3.5 8'; n.classList.toggle('son', !(n.disabled || dang)); G.khacLai($('giong')); capNhatCho();
   }
   function lat(d) { if (tt !== 'giong') return; const cu = ga.giong; xem = (xem + d + G.GA.length) % G.GA.length; ga.giong = xem; H.long(0, .8, 14, 4.6, cu); H.bui(0, .1, 8, 1.8); H.sao(0, 1, 6, 5); ga.nhun(-6); ga.dap(); N.tieng('canh', .5); N.tieng('cuc', .4, [1, 1.35, .7, 1.1, 1.05, .8, 1.2][xem], .05); hienGiong(); }
   function chonGiong() {
@@ -391,12 +397,12 @@
       if (e.target.closest && e.target.closest('button,a,input,.tam,#ket,.hb-home,[role=dialog]')) return; if (tt === 'in') { N.mo(); inXong(); doi('cho'); return; } if (tt === 'cho' && !phu) { N.mo(); const q = E.chieu(R, 0, .9, 0); if (Math.hypot(q[0] - e.clientX, q[1] - e.clientY) < R.cssH * .22 && gaGay <= 0) { gay(); H.long(0, .9, 3, 2.4, LUU.giong); } return; }
       if (!dangChay()) return; const k = e.pointerType === 'mouse' ? (e.button === 2 ? 'x' : 'n') : e.clientX < innerWidth * .38 ? 'x' : 'n'; tay.set(e.pointerId, { k, y: e.clientY, x: e.clientX }); bam(k);
     });
-    addEventListener('pointermove', e => { if (tt === 'cho' || tt === 'giong') { liecX = kep((e.clientX / innerWidth - .5) * 2.2, -1, 1); return; } const q = tay.get(e.pointerId); if (!q || !dangChay()) return; if (q.k === 'n' && !q.vuot && e.clientY - q.y > 38 && e.clientY - q.y > abs(e.clientX - q.x)) { q.vuot = true; q.k = 'x'; tha('n'); bam('x'); } });
+    addEventListener('pointermove', e => { if (tt === 'cho' || tt === 'giong') { chamCuoi = now; liecX = kep((e.clientX / innerWidth - .5) * 2.2, -1, 1); return; } const q = tay.get(e.pointerId); if (!q || !dangChay()) return; if (q.k === 'n' && !q.vuot && e.clientY - q.y > 38 && e.clientY - q.y > abs(e.clientX - q.x)) { q.vuot = true; q.k = 'x'; tha('n'); bam('x'); } });
     const nhac = e => { const q = tay.get(e.pointerId); if (q) { tay.delete(e.pointerId); tha(q.k); } }; addEventListener('pointerup', nhac); addEventListener('pointercancel', nhac);
     addEventListener('contextmenu', e => { if (dangChay() || e.target === cv) e.preventDefault(); }); cv.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); B.addEventListener('gesturestart', e => e.preventDefault());
     addEventListener('mousedown', e => { if (e.button === 2 && tay.size && dangChay()) { giu.add('chuotPhai'); bam('x'); } }); addEventListener('mouseup', e => { if (e.button === 2 && giu.delete('chuotPhai')) tha('x'); }); // giữ chuột trái rồi bấm thêm chuột phải
     addEventListener('keydown', e => {
-      if (e.code === 'Tab' || e.code === 'Enter' || /^Arrow/.test(e.code) || e.code === 'Space') banPhim = true;
+      chamCuoi = now; if (e.code === 'Tab' || e.code === 'Enter' || /^Arrow/.test(e.code) || e.code === 'Space') banPhim = true;
       if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const k = PHIM[e.code];
       if (e.code === 'Escape' || e.code === 'KeyP') { if (phu) dongPhu(); else if (tt === 'giong') dongGiong(); else if (dung) chayTiep(); else tamNghi(); e.preventDefault(); return; } if (e.code === 'KeyM' && !e.repeat && N) { const b = !(N.coNhac || N.coTieng); N.mo(); N.dat('nhac', b); N.dat('tieng', b); nutAm(); return; }
       if (tt === 'giong' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { lat(e.code === 'ArrowLeft' ? -1 : 1); return; }
@@ -406,7 +412,7 @@
     addEventListener('keyup', e => { giu.delete(e.code); const k = PHIM[e.code]; if (k && dangChay()) tha(k); }); addEventListener('blur', () => { giu.clear(); if (tt === 'choi') tamNghi(); });
     addEventListener('pagehide', () => { if (tt === 'choi') boVan(); }); addEventListener('pageshow', e => { if (e.persisted && S && S.daGhi) { dung = false; $('nghi').hidden = true; veSan(); } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (tt === 'choi' || tt === 'vao') tamNghi(); else if (N) N.ngu(true); } else { truoc = performance.now(); if (N && !dung) N.ngu(false); } });
-    addEventListener('pointerdown', e => { banPhim = false; if (e.pointerType === 'touch') B.classList.add('cam'); }, { capture: true, passive: true });
+    addEventListener('pointerdown', e => { banPhim = false; chamCuoi = now; if (e.pointerType === 'touch') B.classList.add('cam'); }, { capture: true, passive: true });
     const nut = (id, f) => $(id).addEventListener('click', f); nut('nutChay', () => { if (tt === 'cho') batDau(); }); nut('nutGiong', moGiong); nut('nutBo', moBo); nut('nutViec', moViec); nut('gTruoc', () => lat(-1)); nut('gSau', () => lat(1)); nut('gChon', chonGiong); nut('gVe', dongGiong); nut('batNhac', () => batTat('nhac')); nut('batTieng', () => batTat('tieng')); nut('nghiNhac', () => batTat('nhac')); nut('nghiTieng', () => batTat('tieng'));
     nut('nutDung', tamNghi); nut('chayTiep', chayTiep); nut('nghiLai', () => { $('nghi').hidden = true; N.ngu(false); boVan(); batDau(true); }); nut('nghiVe', () => { $('nghi').hidden = true; N.ngu(false); boVan(); veSan(); }); nut('chayLai', () => { if (tt === 'ket') batDau(true); }); nut('luuTranh', luuTranh); nut('veSan', () => { if (tt === 'ket') veSan(); });
     for (const b of document.querySelectorAll('.tam .dong')) b.addEventListener('click', () => dongPhu()); $('day').addEventListener('click', e => { const b = e.target.closest('[data-tranh]'); if (b) chonTranh(+b.dataset.tranh); });

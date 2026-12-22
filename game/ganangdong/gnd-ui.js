@@ -74,8 +74,8 @@
     for (let i = 0; i < 90; i++) { x.globalAlpha = r() * .8; x.beginPath(); x.arc(r() * n, r() * n, r() * 1.1 * k, 0, 7); x.fill(); } return c; };
 
   // ------------------------------------------------------------------ tờ tranh lúc hết ván: anh = canvas hình, o = {diem, xa, loi, ky, ten}
-  G.inTranh = function (anh, o) {
-    const W = 1080, le = 46, aW = W - le * 2, aH = Math.round(aW * anh.height / anh.width), H = aH + le + 300, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#f3e6c6'; x.fillRect(0, 0, W, H); const tho = x.createPattern(G.tamTho || (G.tamTho = thoGiay()), 'repeat'); x.save(); x.scale(2.2, 2.2); x.fillStyle = tho; x.fillRect(0, 0, W, H); x.restore();
+  G.inTranh = function (anh, o, c) {
+    const W = 1080, le = 46, aW = W - le * 2, aH = Math.round(aW * anh.height / anh.width), H = aH + le + 300; c = c || document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#f3e6c6'; x.fillRect(0, 0, W, H); const tho = x.createPattern(G.tamTho || (G.tamTho = thoGiay()), 'repeat'); x.save(); x.scale(2.2, 2.2); x.fillStyle = tho; x.fillRect(0, 0, W, H); x.restore();
     x.drawImage(anh, le, le, aW, aH);
     const vien = (d, net, lech, hat) => { duongVien.r = G.rng(hat); const f = (bo) => { const q = duongVien(aW + 60, aH + 60, bo, 5, lech).map(p => [p[0] + le - 30, p[1] + le - 30]); return new Path2D(noi(q)); }; const p = new Path2D(); p.addPath(f(d)); p.addPath(f(d + net)); x.fillStyle = '#2a1c17'; x.fill(p, 'evenodd'); }; vien(25, 9, 3.4, 5); vien(15, 2.6, 2, 6);
     // lời đề trong nhãn giấy dán góc trên

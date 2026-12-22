@@ -33,6 +33,7 @@
   // danh sách mẫu: [tên, cao độ gốc (midi, 0 nếu không có), hàm tạo]
   const F = m => 440 * Math.pow(2, (m - 69) / 12);
   const MAU = [
+    ['vang', 0, () => { const L = 43200, a = new Float32Array(L * 2); for (let i = 0; i < L * 2; i++) a[i] = nhieu() * Math.pow(1 - i % L / L, 3.2) * .5; return a; }], // tiếng vang sân đình: hai tai nối tiếp nhau
     ['tranh0', 57, () => dayGay(F(57), 1.7, .62)], ['tranh1', 69, () => dayGay(F(69), 1.5, .72)], ['tranh2', 81, () => dayGay(F(81), 1.1, .85)],
     ['bau', 69, () => chuan(congHuong(F(69), 2.4, [[1, 1, .95], [2, .42, .6], [3, .20, .4], [4, .10, .25], [5, .05, .2]], { vao: .012, rung: .006, nhip: 5.0, cho: .35, truot: -.03 }))],
     ['sao0', 74, () => { const a = congHuong(F(74), 1.7, [[1, 1, 9], [2, .20, 9], [3, .10, 9], [4, .03, 9]], { vao: .045, rung: .008, nhip: 5.4, cho: .16, giu: 1, truot: -.02 }), l = loc(); for (let i = 0; i < a.length; i++) { const s = i / SR; a[i] += l(nhieu(), F(74) * 1.02, 6) * (.05 + .22 * exp(-s / .035)) * min(1, (1.7 - s) / .1); } return chuan(a, .85); }],
@@ -112,12 +113,12 @@
     N.chuanBi = function (ms) { const t0 = performance.now(); while (ds.length && performance.now() - t0 < ms) { const [n, g, f] = ds.shift(); mau[n] = { a: f(), g }; if (N.ctx) nap(n); } return ds.length; };
     N.nhanMau = (n, g, a) => { mau[n] = { a, g }; ds = ds.filter(m => m[0] !== n); if (N.ctx) nap(n); };
     N.luongPhu = function (url) { try { const w = new Worker(url); w.onmessage = e => { if (e.data.xong) { N.du = true; return; } N.nhanMau(e.data.n, e.data.g, e.data.a); }; w.onerror = () => { N.hong = true; }; } catch (e) { N.hong = true; } };
-    const nap = n => { const a = mau[n].a, b = N.ctx.createBuffer(1, a.length, SR); b.getChannelData(0).set(a); buf[n] = b; };
+    const nap = n => { if (n === 'vang') return; const a = mau[n].a, b = N.ctx.createBuffer(1, a.length, SR); b.getChannelData(0).set(a); buf[n] = b; };
     N.mo = function () { // chỉ gọi trong lúc người chơi chạm (trình duyệt chặn tiếng tự phát)
       if (N.ctx) { if (N.ctx.state !== 'running') { moLuc = performance.now(); N.ctx.resume().catch(() => { }); } return; } moLuc = performance.now(); const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { N.ctx = new A({ latencyHint: 'interactive' }); } catch (e) { return; }
       const c = N.ctx; nen = c.createDynamicsCompressor(); nen.threshold.value = -14; nen.ratio.value = 5; nen.attack.value = .004; nen.release.value = .16; chinh = c.createGain(); chinh.gain.value = .9; nhac = c.createGain(); tieng = c.createGain(); nhac.gain.value = N.coNhac ? .62 : 0; tieng.gain.value = N.coTieng ? .9 : 0; nhac.connect(chinh); tieng.connect(chinh); chinh.connect(nen); nen.connect(c.destination);
       // vang nhẹ như sân đình
-      const v = c.createConvolver(), L = Math.floor(c.sampleRate * .9), ir = c.createBuffer(2, L, c.sampleRate); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3.2) * .5; } v.buffer = ir; const g = c.createGain(); g.gain.value = .16; nhac.connect(v); tieng.connect(v); v.connect(g); g.connect(chinh);
+      const v = c.createConvolver(), a = (mau.vang || { a: MAU[0][2]() }).a, L = a.length / 2, ir = c.createBuffer(2, L, c.sampleRate); for (let k = 0; k < 2; k++) ir.getChannelData(k).set(a.subarray(k * L, k * L + L)); v.buffer = ir; const g = c.createGain(); g.gain.value = .16; nhac.connect(v); tieng.connect(v); v.connect(g); g.connect(chinh);
       for (const n in mau) nap(n); if (c.state !== 'running') c.resume().catch(() => { });
     };
     N.dat = function (k, b) { if (k === 'nhac') { N.coNhac = b; if (nhac) { nhac.gain.cancelScheduledValues(N.ctx.currentTime); nhac.gain.setTargetAtTime(b ? .62 : 0, N.ctx.currentTime, .05); } } else { N.coTieng = b; if (tieng) tieng.gain.setTargetAtTime(b ? .9 : 0, N.ctx.currentTime, .02); } try { localStorage.setItem('gnd_am', JSON.stringify({ nhac: N.coNhac ? 1 : 0, tieng: N.coTieng ? 1 : 0 })); } catch (e) { /* bỏ qua */ } };
