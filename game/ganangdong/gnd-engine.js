@@ -112,7 +112,7 @@ void main(){
   gl_Position = uVP*vec4(P,1.);
 #else
   vW = P; vN = N; vL = L; vUv = uv; vAt = at; vP = iP; vQ = iQ;
-  vec3 E = P; float dx = max(0., abs(E.x-uBend.x)-uBend.y); E.y -= uBend.z*dx*dx;
+  vec3 E = P; float dx = max(0., abs(E.x-uBend.x)-uBend.y); if (at.z!=20u) E.y -= uBend.z*dx*dx;
   gl_Position = uVP*vec4(E,1.);
 #endif
 }`;
@@ -185,7 +185,7 @@ float hoavan(uint id, vec2 u, vec2 fw, inout vec3 c, vec3 c2){
     float a=atan(u.y,u.x)/6.28318*24., r=length(u); k=net(abs(fract(a)-.5)*r*.26,.02,f)*step(.35,r)*step(r,.95);
   } else if (id==18u) {                                       // mặt nước: gợn dài đứt quãng
     float y=u.y+.13*sin(u.x*1.7+uTime*.9+floor(u.y)*2.1), r=floor(y), x=u.x*.5+h1(r)*5.+uTime*.12*(h1(r+9.)-.3); float n=h2(vec2(floor(x),r)), e=abs(fract(x)-.5);
-    float arc=.1*cos((fract(x)-.5)*6.28); k=net(abs(fract(y)-.5-arc),.035,fw.y)*step(e,.18+.25*n)*step(.3,n);
+    float arc=.09*cos((fract(x)-.5)*6.28), ah=abs(fract(y)-.5-arc); k=net(ah,.017,fw.y)*step(e,.18+.25*n)*step(.22,n); k=max(k,net(abs(ah-.13),.012,fw.y)*step(e,.05+.2*n)*step(.5,n)*.9);
     c=mix(c,c2,k*.0+smoothstep(.62,.7,texture(uNoi,vec2(u.x*.03+uTime*.01,u.y*.05)).r)*.8);
   } else if (id==19u) {                                       // gạch/đá xây
     float r=floor(u.y); vec2 q=vec2(u.x*.5+mod(r,2.)*.5,u.y); vec2 e=abs(fract(q)-.5); k=max(net((.5-e.x)*2.,.035,fw.x),net(.5-e.y,.035,fw.y)); c=mix(c,c2,h2(floor(q))*.55);
@@ -240,7 +240,7 @@ void main(){
 #ifdef CUT
   if (pt==200u) { if (vQ.w>=0.) ink = 1.-at.r; else c = at.rgb; pt = 0u; }
 #endif
-  if (pt>=30u) { vec3 m = abs(vN); vec2 q = m.y>m.x&&m.y>m.z ? vW.xz : m.z>m.x ? vW.xy : vW.zy; pt -= pt>=50u ? 50u : 20u; q *= pt==11u ? 1.1 : pt==12u ? .8 : pt==18u ? .62 : pt==1u ? 1.7 : pt==2u ? 1.7 : pt==3u ? 1.6 : pt==19u ? 1.25 : 1.; ink = hoavan(pt, q, fwidth(q)+1e-5, c, c2); }  // hoa văn bám mặt đất
+  if (pt>=30u) { vec3 m = abs(vN); vec2 q = m.y>m.x&&m.y>m.z ? vW.xz : m.z>m.x ? vW.xy : vW.zy; pt -= pt>=50u ? 50u : 20u; q *= pt==11u ? 1.1 : pt==12u ? .8 : pt==18u ? .78 : pt==10u ? .30 : pt==1u ? 1.7 : pt==2u ? 1.7 : pt==3u ? 1.6 : pt==19u ? 1.25 : 1.; ink = hoavan(pt, q, fwidth(q)+1e-5, c, c2); }  // hoa văn bám mặt đất
   else if (pt>0u) ink = hoavan(pt, vUv, fw, c, c2);
 
   // Hai tông sáng tối như hai bản màu; ranh giới gồ ghề theo thớ giấy, có nét gạch khắc

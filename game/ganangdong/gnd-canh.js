@@ -10,8 +10,8 @@
     // bầu trời: một tấm phẳng, đổ bóng riêng trong shader
     t = moi().mau(C.giay, 20, 0).hop(2, 2, .01, { bo: [1, 2, 3, 4, 5] }); { const m = t.xong({ loai: 'cat', hai: 1 }); for (let i = 0; i < m.pos.length / 3; i++) { m.pos[i * 3 + 1] -= 1; m.uv[i * 2] = m.pos[i * 3]; m.uv[i * 2 + 1] = m.pos[i * 3 + 1]; } R.themMesh('troi', m); }
     // tấm phẳng đơn vị: mặt đất xa, mặt nước (hoa văn bám thế giới)
-    const phang = (n, mau, pat, lw) => { t = moi().mau(mau, pat, lw).phan(1); t.hop(1, .02, 1, { bo: [0, 1, 2, 3, 5] }); them(n); };
-    phang('p_dat', C.dat, 31, .7); phang('p_co', C.co, 32, .7); phang('p_nuoc', C.nuoc, 38, .7); phang('p_may', C.may, 0, .7); phang('p_gach', C.dat, 39, .7);
+    const phang = (n, mau, pat, lw) => { t = moi().mau(mau, pat, lw).phan(1); t.mat(56, 1, (u, v) => [u - .5, .02, v - .5], { cuc: () => [0, 1, 0], dao: 1 }); them(n, { hai: 1 }); };
+    phang('p_dat', C.dat, 31, .7); phang('p_co', C.co, 32, .7); phang('p_nuoc', C.nuoc, 38, .7); phang('p_may', C.may, 30, .7); phang('p_gach', C.dat, 39, .7);
 
     // ---- nền chạy: hộp dài 1 m, kéo giãn theo chiều x (hoa văn bám thế giới nên không bị kéo)
     t = moi().mau(C.dat2, 31, 1.2).phan(1); tai(() => { T.tr(0, -1.3, 0); t.hop(1, 1.3, 4.6, { dinh: C.dat, vdinh: 31 }); }); them('nen1');

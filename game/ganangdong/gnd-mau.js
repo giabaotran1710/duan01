@@ -87,7 +87,7 @@
       E.right = [V[0], V[4], V[8]]; E.up = [V[1], V[5], V[9]]; E.fwd = [-V[2], -V[6], -V[10]]; E.vp = G.mat4.mul(P, V); E.q = q; E.asp = asp; E.ty = Math.tan(q.fov * Math.PI / 360);
       const S = E.tyBong, tx = q.x + (q.bx === undefined ? 6 : q.bx), px = S * 2 / 2048, py = S / 1024; // bóng: bám theo từng ô để viền không rung
       let a = tx * ax[0] + 1 * ax[1], b = tx * ay[0] + 1 * ay[1]; a = Math.round(a / px) * px; b = Math.round(b / py) * py;
-      const c = [a * ax[0] + b * ay[0], a * ax[1] + b * ay[1], a * ax[2] + b * ay[2]], e = [c[0] + nang[0] * 45, c[1] + nang[1] * 45, c[2] + nang[2] * 45];
+      const g = tx * nang[0] + nang[1], c = [a * ax[0] + b * ay[0] + g * nang[0], a * ax[1] + b * ay[1] + g * nang[1], a * ax[2] + b * ay[2] + g * nang[2]], e = [c[0] + nang[0] * 45, c[1] + nang[1] * 45, c[2] + nang[2] * 45];
       E.sunM = G.mat4.mul(G.mat4.ortho(-S, S, -S / 2, S / 2, 1, 95), G.mat4.look(e, c, ay));
     };
     // điểm thế giới -> toạ độ CSS trên màn hình
@@ -95,7 +95,7 @@
     // vẽ bầu trời: tấm phẳng xa, uv = góc nhìn tính từ đường chân trời
     E.veTroi = function (R) {
       const D = 230, q = E.q, T = G.T, h = E.ty * D * 1.25, w = h * Math.max(1, E.asp) * 1.1 + 20, m = T.reset().m, r = E.right, u = E.up, f = E.fwd;
-      const cx = E.cam[0] + f[0] * D, cy = E.cam[1] + f[1] * D, cz = E.cam[2] + f[2] * D;
+      const lx = (q.dx || 0) * E.ty * E.asp * D, ly = (q.dy || 0) * E.ty * D, cx = E.cam[0] + f[0] * D + r[0] * lx + u[0] * ly, cy = E.cam[1] + f[1] * D + r[1] * lx + u[1] * ly, cz = E.cam[2] + f[2] * D + r[2] * lx + u[2] * ly;
       m[0] = r[0] * w; m[1] = u[0] * h; m[2] = -f[0]; m[3] = cx; m[4] = r[1] * w; m[5] = u[1] * h; m[6] = -f[1]; m[7] = cy; m[8] = r[2] * w; m[9] = u[2] * h; m[10] = -f[2]; m[11] = cz;
       const v0 = -Math.tan(q.pitch) + (q.dy || 0) * E.ty, u0 = (q.dx || 0) * E.ty * E.asp; R.bong = false; R.nhan = 0; R.thay = -1; R.ma = 2; R.tem(R.ten.troi, m, u0, v0, w / D, h / D); R.bong = true;
     };
