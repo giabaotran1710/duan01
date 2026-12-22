@@ -5,14 +5,14 @@
 (function () {
   'use strict';
   const G = window.GND;
-  const TEN = 'giay troi nhat quang dat dat2 co co2 nuoc nuoc2 go go2 rom rom2 ngoi ngoi2 tuong tuong2 la la2 son son2 vang vang2 cham cham2 den lua diep diep2 muc muc2 hong hong2 tim tim2 luc luc2 da da2 chuot chuot2 cam cam2 may may2 nuiA nuiA2 nuiB nuiB2 tre tre2 thit thit2 cao cao2 dodo dodo2 dao dao2'.split(' ');
+  const TEN = 'giay troi nhat quang dat dat2 co co2 nuoc nuoc2 go go2 rom rom2 ngoi ngoi2 tuong tuong2 la la2 son son2 vang vang2 cham cham2 den lua diep diep2 muc muc2 hong hong2 tim tim2 luc luc2 da da2 chuot chuot2 cam cam2 may may2 nuiA nuiA2 nuiB nuiB2 tre tre2 thit thit2 cao cao2 dodo dodo2 dao dao2 ac ac2'.split(' ');
   const LONG = 'than than2 co co2 canh canh2 lcA lcA2 lcB lcB2 mao mao2 mo mo2 chan chan2 duoiA duoiA2 duoiB duoiB2 duoiC duoiC2 duoiD duoiD2 da da2 quan quan2 mat mat2 ngươi ngươi2 mieng mieng2 khan khan2'.split(' ');
   const C = G.C = {}, L = G.L = {};
   TEN.forEach((t, i) => { C[t] = i; }); C.bong = 63;
   LONG.forEach((t, i) => { L[t] = 64 + i; }); L.nguoi = L['ngươi'];
 
   // nhóm bản in (dùng khi mở màn "in tranh"): 1 vàng, 2 đỏ, 3 xanh, 4 nâu xám
-  const NHOM = { nhat: 1, quang: 1, dat: 1, dat2: 1, co: 3, co2: 3, nuoc: 3, nuoc2: 3, go: 4, go2: 4, rom: 1, rom2: 1, ngoi: 2, ngoi2: 2, tuong: 1, tuong2: 1, la: 3, la2: 3, son: 2, son2: 2, vang: 1, vang2: 1, cham: 3, cham2: 3, den: 1, lua: 2, muc: 4, muc2: 4, hong: 2, hong2: 2, tim: 3, tim2: 3, luc: 3, luc2: 3, da: 4, da2: 4, chuot: 4, chuot2: 4, cam: 2, cam2: 2, nuiA: 3, nuiA2: 3, nuiB: 3, nuiB2: 3, tre: 3, tre2: 3, thit: 2, thit2: 2, cao: 2, cao2: 2, dodo: 2, dodo2: 2, dao: 2, dao2: 2 };
+  const NHOM = { nhat: 1, quang: 1, dat: 1, dat2: 1, co: 3, co2: 3, nuoc: 3, nuoc2: 3, go: 4, go2: 4, rom: 1, rom2: 1, ngoi: 2, ngoi2: 2, tuong: 1, tuong2: 1, la: 3, la2: 3, son: 2, son2: 2, vang: 1, vang2: 1, cham: 3, cham2: 3, den: 1, lua: 2, muc: 4, muc2: 4, hong: 2, hong2: 2, tim: 3, tim2: 3, luc: 3, luc2: 3, da: 4, da2: 4, chuot: 4, chuot2: 4, cam: 2, cam2: 2, nuiA: 3, nuiA2: 3, nuiB: 3, nuiB2: 3, tre: 3, tre2: 3, thit: 2, thit2: 2, cao: 2, cao2: 2, dodo: 2, dodo2: 2, dao: 2, dao2: 2, ac: 4, ac2: 4 };
   const NHOM_L = { than: 2, co: 1, canh: 3, lcA: 1, lcB: 3, mao: 2, mo: 1, chan: 1, duoiA: 3, duoiB: 3, duoiC: 2, duoiD: 1, da: 2, quan: 3, 'ngươi': 4, mieng: 2, khan: 2 };
 
   const GOC = {
@@ -21,20 +21,20 @@
     son: 'C93A20', son2: '9F2A1B', vang: 'EDB23A', vang2: 'D28E1E', cham: '2F5F78', cham2: '224659', den: 'FFD774', lua: 'F0702A', diep: 'FBF5E6', diep2: 'E6D9BC',
     muc: '3A2C28', muc2: '241A17', hong: 'E58E86', hong2: 'CC5F63', tim: '7B4A6B', tim2: '5B3350', luc: '3F8A63', luc2: '2B6A4B', da: 'A99C8B', da2: '857867',
     chuot: '9C8D86', chuot2: '7A6C67', cam: 'E07B2E', cam2: 'BE5B1B', may: 'FBF3DF', may2: 'E9CFA0', nuiA: 'A9BE96', nuiA2: '8FA982', nuiB: 'C9CFA8', nuiB2: 'B5BF95',
-    tre: '86A04A', tre2: '667F35', thit: 'EFB9A0', thit2: 'D98F7A', cao: 'D9692B', cao2: 'B34C1C', dodo: 'B5301F', dodo2: 'E9A23B', dao: 'F2A5A0', dao2: 'DB6B74', bong: 'CFA79C',
+    tre: '86A04A', tre2: '667F35', thit: 'EFB9A0', thit2: 'D98F7A', cao: 'D9692B', cao2: 'B34C1C', dodo: 'B5301F', dodo2: 'E9A23B', dao: 'F2A5A0', dao2: 'DB6B74', ac: '3A2C28', ac2: '8A5A34', bong: 'CFA79C',
   };
   // khác biệt của từng bức tranh so với bảng gốc
   const TRANH = [
     {},
     { giay: 'F6C9AE', troi: 'E98C6E', nhat: 'F7E3AE', quang: 'F3B277', dat: 'D98C62', dat2: 'BE6C49', co: 'A3A05A', co2: '7F8447', tuong: 'F7E3BE', tuong2: 'E7BE92', nuiA: 'D98F78', nuiA2: 'C67862', nuiB: 'EDAA8F', nuiB2: 'E0957C', may: 'FBE7CF', may2: 'F0B793', bong: 'C28C86', nuoc: '8FB0A4', nuoc2: 'B9CDB9' },
-    { giay: '31506E', troi: '1C2F4D', nhat: 'FBF0C9', quang: '9FC0C9', dat: '5E6F7C', dat2: '4B5B69', co: '3F7269', co2: '2F5A56', nuoc: '24425F', nuoc2: '5F90A6', go: '7A5648', go2: '5C3F39', rom: 'B99A5C', rom2: '937545', ngoi: '7C3A3A', ngoi2: '5E2B30', tuong: 'B9B59E', tuong2: '92907F', la: '34705F', la2: '24554B', diep: 'EDEBDD', diep2: 'B9C2C4', da: '76808A', da2: '59636E', chuot: '8C8C98', chuot2: '686878', may: '53759A', may2: '6F92AE', nuiA: '2A4663', nuiA2: '213A55', nuiB: '2C4A68', nuiB2: '27425F', tre: '4C7F62', tre2: '386450', hong: 'EC9AA0', hong2: 'CB5F78', bong: '7F86B0', muc: '1E2230', muc2: '12141F' },
-    { giay: 'F7D27A', troi: 'E48A35', nhat: 'C93A20', quang: 'F9E7B4', dat: '4C8F72', dat2: '35705A', co: '3F8A6D', co2: '2C6A55', may: 'FCF0CC', may2: 'F2BE62', nuiA: 'EBA64C', nuiA2: 'DB8E38', nuiB: 'F2BC60', nuiB2: 'E8A94E', bong: 'C48F72', nuoc: 'F0B050', nuoc2: 'F9D58A', cham: '2C6377', cham2: '1F4858' },
+    { giay: '31506E', troi: '1C2F4D', nhat: 'FBF0C9', quang: '9FC0C9', dat: '5E6F7C', dat2: '4B5B69', co: '3F7269', co2: '2F5A56', nuoc: '24425F', nuoc2: '5F90A6', go: '7A5648', go2: '5C3F39', rom: 'B99A5C', rom2: '937545', ngoi: '7C3A3A', ngoi2: '5E2B30', tuong: 'B9B59E', tuong2: '92907F', la: '34705F', la2: '24554B', diep: 'EDEBDD', diep2: 'B9C2C4', da: '76808A', da2: '59636E', chuot: '8C8C98', chuot2: '686878', may: '53759A', may2: '6F92AE', nuiA: '2A4663', nuiA2: '213A55', nuiB: '2C4A68', nuiB2: '27425F', tre: '4C7F62', tre2: '386450', hong: 'EC9AA0', hong2: 'CB5F78', bong: '7F86B0', muc: '1E2230', muc2: '12141F', ac: 'D3DBE4', ac2: '8D9FB4' },
+    { giay: 'F7D27A', troi: 'E48A35', nhat: 'C93A20', quang: 'F9E7B4', dat: '4C8F72', dat2: '35705A', co: '3F8A6D', co2: '2C6A55', may: 'FCF0CC', may2: 'F2BE62', nuiA: 'EBA64C', nuiA2: 'DB8E38', nuiB: 'F2BC60', nuiB2: 'E8A94E', bong: 'C48F72', tre: 'F0C04E', tre2: 'CE8C26', nuoc: 'F0B050', nuoc2: 'F9D58A', cham: '2C6377', cham2: '1F4858' },
     { giay: 'C2402B', troi: '6E1A24', nhat: 'F6C95A', quang: 'F0A03C', dat: '7E3B3A', dat2: '64292D', co: '5F7F4E', co2: '46643D', ngoi: '3E6B5C', ngoi2: '2C5046', tuong: 'F3D79C', tuong2: 'DDB06A', may: 'D9593B', may2: 'E98650', nuiA: '9A2A26', nuiA2: '842022', nuiB: 'AE3527', nuiB2: '9C2C24', bong: 'A9707A', diep: 'FFF3D9', diep2: 'F0CF97', go: '9A5A34', go2: '7A4228', dodo: 'D23A20', nuoc: '5C3040', nuoc2: '8A4A4C', la: '4C8A58', la2: '356A45' },
   ];
   // hai lần in sau: đổi sắc nhẹ cho cả bức, cùng bản gỗ mà khác mực
   const IN_LAI = [null, { t: '3E7F86', k: .20 }, { t: '7A2E6B', k: .20 }];
   // Đại cát: cả bức tranh hoá đồ sơn son thếp vàng (nền son then, nét vẽ và mọi vật chạm được dát vàng)
-  const MA_VANG = { giay: 'A5261A', troi: '3E0B10', nhat: 'FFD45C', quang: 'F0AE32', dat: '8C2417', dat2: '5E130F', co: '5A1412', co2: '3F0D0D', nuoc: '2A0A12', nuoc2: 'E0A233', go: 'A05A1C', go2: '713A12', rom: 'D99A2B', rom2: 'A56A18', ngoi: 'A12A1A', ngoi2: '741710', tuong: '6A1712', tuong2: '4B0F0E', la: '7C5A1C', la2: '573A10', son: 'FFC63A', son2: 'D98F1C', vang: 'FFE27E', vang2: 'EDB33B', cham: '5A1A1C', cham2: '3A0F14', den: 'FFF2B8', lua: 'FFA63C', diep: 'FFF1C4', diep2: 'EFCF7E', hong: 'F2A948', hong2: 'C97E26', tim: '6E2420', tim2: '4A1515', luc: '9C7A22', luc2: '6E5214', da: 'B7883A', da2: '875F22', chuot: 'F0BE55', chuot2: 'C08A2C', cam: 'F5A63A', cam2: 'C87A1E', may: 'B8321F', may2: 'E0A033', nuiA: '6C1712', nuiA2: '511010', nuiB: '861D14', nuiB2: '6C1511', tre: 'C48B2C', tre2: '93621A', thit: 'F7C978', thit2: 'D9A04A', cao: 'FFB93A', cao2: 'D4861E', dodo: 'FFC63A', dodo2: 'C93A20', dao: 'F7CB66', dao2: 'D99A34', bong: 'A3645A' };
+  const MA_VANG = { ac: 'F2C04C', ac2: 'C08A2C', giay: 'A5261A', troi: '3E0B10', nhat: 'FFD45C', quang: 'F0AE32', dat: '8C2417', dat2: '5E130F', co: '5A1412', co2: '3F0D0D', nuoc: '2A0A12', nuoc2: 'E0A233', go: 'A05A1C', go2: '713A12', rom: 'D99A2B', rom2: 'A56A18', ngoi: 'A12A1A', ngoi2: '741710', tuong: '6A1712', tuong2: '4B0F0E', la: '7C5A1C', la2: '573A10', son: 'FFC63A', son2: 'D98F1C', vang: 'FFE27E', vang2: 'EDB33B', cham: '5A1A1C', cham2: '3A0F14', den: 'FFF2B8', lua: 'FFA63C', diep: 'FFF1C4', diep2: 'EFCF7E', hong: 'F2A948', hong2: 'C97E26', tim: '6E2420', tim2: '4A1515', luc: '9C7A22', luc2: '6E5214', da: 'B7883A', da2: '875F22', chuot: 'F0BE55', chuot2: 'C08A2C', cam: 'F5A63A', cam2: 'C87A1E', may: 'B8321F', may2: 'E0A033', nuiA: '6C1712', nuiA2: '511010', nuiB: '861D14', nuiB2: '6C1511', tre: 'C48B2C', tre2: '93621A', thit: 'F7C978', thit2: 'D9A04A', cao: 'FFB93A', cao2: 'D4861E', dodo: 'FFC63A', dodo2: 'C93A20', dao: 'F7CB66', dao2: 'D99A34', bong: 'A3645A' };
 
   const GA = G.GA_MAU = [
     // 0 Gà Đông Hồ
