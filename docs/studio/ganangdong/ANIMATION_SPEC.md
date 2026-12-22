@@ -6,7 +6,7 @@ Mọi số dưới đây lấy từ mã đang chạy. Con gà không có khung v
 
 | Dáng (`kieu`) | Chân | Thân và cánh | Mặt |
 |---|---|---|---|
-| đứng | hai chân chạm đất, thở .012 m | liếc theo ngón tay, 7 đến 11 giây gáy một lần | thường |
+| đứng | hai chân chạm đất, thở .012 m | liếc theo ngón tay, 7 đến 11 giây gáy một lần; mỗi tiếng "ò ó o o" bật một chữ ra khỏi mỏ | thường |
 | chạy | một vòng = 3 m; bàn chân chạm đất 36% vòng, sau đó thu gối và vươn | nhún .07 m, gật đầu theo từng bước | quyết |
 | nhảy | co so le | nghiêng theo tốc độ đứng, cánh mở .55, bẹt khi lên và dãn khi rơi | quyết |
 | vỗ cánh (thả trứng) | như nhảy | cánh đập trọn một nhịp trong .31 giây, mỏ há .55 | quyết |
@@ -30,6 +30,10 @@ Lò xo (cứng / hãm): nhún 420/24, nghiêng 190/20, đuôi 120/11, tích 160/
 ## 3. Đại cát
 
 Sóng vàng loang từ con gà ra cả tranh, nhanh dần. Nét mực thành nhũ vàng, nền thành sơn son. Hết 7 giây thì thu ngược về con gà.
+
+## Cáo rượt (tranh 0)
+
+Cáo chạy sát ngay sau đuôi gà, máy quay nhích gà sang phải để thấy cả hai. Trước khi vồ, cáo khom người lấy đà rồi mới lao; vồ hụt thì hãm, quay đầu và tụt lại.
 
 ## 4. Chuyển cảnh
 
@@ -57,3 +61,7 @@ Sáu khung chạy dựng bằng chính con gà trong game (`logo.webp`), một v
 ## 8. Giới hạn
 
 Một khung tối đa 420 hạt, 11 chữ khắc. Máy yếu thì game tự hạ độ nét rồi tắt bóng đổ, không cắt hoạt ảnh.
+
+Cách đo sức máy: mỗi lượt .8 giây, bỏ khung dài nhất, trung bình trên 21,5 mili giây là chậm. Giữa ván chỉ hạ nét; đầu ván sau, nếu đã chạy mượt trên 12 giây, thì thử nét hơn một nấc. Nấc nào hai lần không kham nổi thì thôi, sổ ghi có hạn ba ngày. Hạ hết nấc mà không nhanh hơn (máy khoá 30 khung một giây) thì trả lại nét cũ.
+
+Màn chờ để yên 12 giây còn vẽ 30 khung một giây; tạm nghỉ và xem kết ván thì không vẽ.

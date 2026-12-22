@@ -342,18 +342,17 @@ void main(){
       W: 0, H: 0, cssW: 1, cssH: 1, tyLe: 1, tamVe: 0, soLenh: 0, soTam: 0, moi: false,
     };
 
-    function sh(type, src, defs) {
-      const s = gl.createShader(type); gl.shaderSource(s, '#version 300 es\n' + (defs || '') + src); gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error('shader: ' + gl.getShaderInfoLog(s));
-      return s;
-    }
-    function prog(vs, fs, defs) {
-      const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs, defs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs, defs)); gl.linkProgram(p);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error('link: ' + gl.getProgramInfoLog(p));
-      const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0;
-      for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); }
-      return { p, u };
-    }
+    // giao mọi chương trình vẽ cho card đồ hoạ dịch cùng lúc, tới khung đầu tiên mới hỏi kết quả: trong lúc đó máy rảnh tay nặn khối
+    let san = false;
+    function sh(type, src, defs) { const s = gl.createShader(type); gl.shaderSource(s, '#version 300 es\n' + (defs || '') + src); gl.compileShader(s); return s; }
+    function prog(vs, fs, defs) { const p = gl.createProgram(), a = sh(gl.VERTEX_SHADER, vs, defs), b = sh(gl.FRAGMENT_SHADER, fs, defs); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p); return { p, a, b, u: {} }; }
+    R.xongMau = function () {
+      for (const k in P) {
+        const q = P[k]; if (!gl.getProgramParameter(q.p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error('shader ' + k + ': ' + [gl.getShaderInfoLog(q.a), gl.getShaderInfoLog(q.b), gl.getProgramInfoLog(q.p)].join(' '));
+        const n = gl.getProgramParameter(q.p, gl.ACTIVE_UNIFORMS) || 0; for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(q.p, i); q.u[a.name.replace('[0]', '')] = gl.getUniformLocation(q.p, a.name); }
+      }
+      san = true;
+    };
 
     let P = {}, tex = {}, fb = {}, vbI = [], vbK = 0, emptyVao;
     const SH_W = 2048, SH_H = 1024;
@@ -397,6 +396,7 @@ void main(){
 
     let nhieuData, giayData;
     function khoiTao() {
+      san = false;
       for (const g of ['', 'G']) { const d = g ? '#define GATE\n' : ''; P['mesh' + g] = prog(VS, FS, d); P['cat' + g] = prog(VS, FS, d + '#define CUT\n'); P['cong' + g] = prog(VS, FS, d + '#define CURVE\n'); }
       P.bMesh = prog(VS, FS_SH, '#define SHADOW\n'); P.bCong = prog(VS, FS_SH, '#define SHADOW\n#define CURVE\n');
       P.in = prog(VS_MH, FS_IN, '');
@@ -421,22 +421,25 @@ void main(){
     }
 
     function napMesh(m) {
-      m.vao = gl.createVertexArray(); gl.bindVertexArray(m.vao);
-      const n = m.pos.length / 3, st = 28, buf = new ArrayBuffer(n * st), f = new Float32Array(buf), i8 = new Int8Array(buf), u8 = new Uint8Array(buf);
-      for (let i = 0; i < n; i++) {
-        f[i * 7] = m.pos[i * 3]; f[i * 7 + 1] = m.pos[i * 3 + 1]; f[i * 7 + 2] = m.pos[i * 3 + 2];
-        for (let k = 0; k < 3; k++) i8[i * st + 12 + k] = Math.max(-127, Math.min(127, Math.round(m.nor[i * 3 + k] * 127)));
-        f[i * 7 + 4] = m.uv[i * 2]; f[i * 7 + 5] = m.uv[i * 2 + 1];
-        for (let k = 0; k < 4; k++) u8[i * st + 24 + k] = m.at[i * 4 + k];
+      const st = 28;
+      if (!m.goi) { // lần đầu: gói lưới thành một khối nhị phân rồi bỏ các mảng gốc cho nhẹ bộ nhớ; mất card đồ hoạ thì nạp lại từ khối này
+        const n = m.pos.length / 3, buf = new ArrayBuffer(n * st), f = new Float32Array(buf), i8 = new Int8Array(buf), u8 = new Uint8Array(buf);
+        for (let i = 0; i < n; i++) {
+          f[i * 7] = m.pos[i * 3]; f[i * 7 + 1] = m.pos[i * 3 + 1]; f[i * 7 + 2] = m.pos[i * 3 + 2];
+          for (let k = 0; k < 3; k++) i8[i * st + 12 + k] = Math.max(-127, Math.min(127, Math.round(m.nor[i * 3 + k] * 127)));
+          f[i * 7 + 4] = m.uv[i * 2]; f[i * 7 + 5] = m.uv[i * 2 + 1];
+          for (let k = 0; k < 4; k++) u8[i * st + 24 + k] = m.at[i * 4 + k];
+        }
+        m.goi = buf; m.it = n > 65535 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT; m.idx = n > 65535 ? new Uint32Array(m.idx) : new Uint16Array(m.idx); m.pos = new Float32Array(m.pos); m.nor = m.uv = m.at = null;
       }
-      const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
+      m.vao = gl.createVertexArray(); gl.bindVertexArray(m.vao);
+      const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, m.goi, gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, st, 0);
       gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, true, st, 12);
       gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, st, 16);
       gl.enableVertexAttribArray(3); gl.vertexAttribIPointer(3, 4, gl.UNSIGNED_BYTE, st, 24);
       const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
-      m.it = n > 65535 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, n > 65535 ? new Uint32Array(m.idx) : new Uint16Array(m.idx), gl.STATIC_DRAW);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
       for (let i = 4; i < 12; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); }
       gl.bindVertexArray(null);
     }
@@ -496,7 +499,7 @@ void main(){
     const g1 = new Uint16Array(4096), off = new Uint32Array(4096), dem = new Uint32Array(4096);
     R.in = function (env) {
       if (gl.isContextLost()) return;
-      taoKhung();
+      if (!san) R.xongMau(); taoKhung();
       // xếp theo mesh, vật có bóng đứng trước
       const nk = meshes.length * 2; dem.fill(0, 0, nk + 1);
       for (let i = 0; i < cnt; i++) dem[rawKey[i]]++;

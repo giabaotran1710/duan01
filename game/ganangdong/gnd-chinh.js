@@ -112,9 +112,9 @@
     await buoc(0); G.tacGa(R); await buoc(1); G.tacVat(R); await buoc(2); G.tacCanh(R); await buoc(3); G.tacSan(R); await phong; chu = G.khacChu(R); await nghi();
     E = G.taoMoiTruong(); ga = G.taoGa(R); ga.ma = 1; D = G.taoSan(R, E); H = G.taoHieu(R, E, D, chu); H.giam = GIAM.matches; N = G.taoNhac(); const s = document.querySelector('script[src*="gnd-nhac.js"]'); if (window.Worker && s) N.luongPhu(s.src); else N.hong = true;
     coMan(); G.khacLai(); for (const f of viecBieuTuong()) { f(); if (performance.now() - truoc > 40) { truoc = performance.now(); await nghi(); } } giongHinh = LUU.giong; datHinh();
-    R.khiMat = () => { if (tt === 'choi' || tt === 'vao') tamNghi(); }; R.khiLai = () => { coMan(); veMoi(); canVe = true; truoc = performance.now(); }; // máy thu hồi card đồ hoạ: nghỉ chân, có lại thì vẽ tiếp
+    R.khiMat = () => { if (tt === 'choi' || tt === 'vao') tamNghi(); }; R.khiLai = () => { coMan(); veMoi(); veKhung(0); truoc = performance.now(); }; // máy thu hồi card đồ hoạ: nghỉ chân, có lại thì vẽ tiếp
     coMan(); boCuc(); vanMoi(tranhCho); capNhatCho(); nutAm(); await buoc(4);
-    E.rev.fill(0); E.net = 0; veMoi(); veKhung(0); await nghi(); $('nap').classList.add('het'); setTimeout(() => { $('nap').hidden = true; }, 600);
+    try { R.xongMau(); } catch (e) { console.warn('Gà năng động: ' + e.message); return khongVe(); } E.rev.fill(0); E.net = 0; veMoi(); veKhung(0); await nghi(); $('nap').classList.add('het'); setTimeout(() => { $('nap').hidden = true; }, 600);
     doi('in'); truoc = performance.now(); requestAnimationFrame(khung);
   }
   function veMoi() { R.moi = true; veKhung(0); R.moi = false; } // vẽ mồi một khung có vết xé: máy chuẩn bị sẵn mọi cách vẽ, lần sang tranh đầu tiên khỏi khựng
