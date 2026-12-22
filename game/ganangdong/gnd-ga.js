@@ -95,12 +95,12 @@
       if (k === 'chay') g.pha += dt * v / 3.0;
       else if (k === 'dung' || k === 'gay') g.pha += dt * .4;
       // nhún
-      loxo(g, 'nen', k === 'truot' ? .30 : k === 'bo' ? -.22 : k === 'nhay' ? kep(-vy * .012, -.16, .05) : 0, 420, 24, dt);
-      loxo(g, 'nghieng', k === 'chay' ? -.10 - v * .006 : k === 'nhay' ? kep(vy * .030, -.34, .36) : k === 'luon' ? -.10 : k === 'bo' ? -1.15 : k === 'truot' ? .42 : k === 'gay' ? .22 : k === 'cuoi' ? -.05 : 0, 190, 20, dt);
+      loxo(g, 'nen', k === 'truot' ? .30 : k === 'bo' ? -.22 : k === 'lao' ? -.26 : k === 'nhay' ? kep(-vy * .012, -.16, .05) : 0, 420, 24, dt);
+      loxo(g, 'nghieng', k === 'chay' ? -.10 - v * .006 : k === 'nhay' ? kep(vy * .030, -.34, .36) : k === 'luon' ? -.10 : k === 'bo' ? -1.15 : k === 'lao' ? -.62 : k === 'truot' ? .42 : k === 'gay' ? .22 : k === 'cuoi' ? -.05 : 0, 190, 20, dt);
       loxo(g, 'duoi', k === 'dung' || k === 'gay' ? 0 : kep(vy * .045, -.9, .8) + (k === 'chay' ? .32 : k === 'truot' ? -1.15 : .15), 120, 11, dt);
       loxo(g, 'tich', kep(-vy * .05, -.7, .9) - (k === 'chay' ? .35 : 0), 160, 9, dt);
-      loxo(g, 'xoe', k === 'luon' ? 1 : k === 'nhay' ? .55 : k === 'bo' ? .05 : k === 'gay' ? .5 : 0, 260, 22, dt);
-      loxo(g, 'cui', k === 'truot' ? 1 : k === 'bo' ? .7 : k === 'gay' ? -.6 : 0, 240, 22, dt);
+      loxo(g, 'xoe', k === 'luon' ? 1 : k === 'nhay' ? .55 : k === 'bo' ? .05 : k === 'lao' ? .12 : k === 'gay' ? .5 : 0, 260, 22, dt);
+      loxo(g, 'cui', k === 'truot' ? 1 : k === 'bo' ? .7 : k === 'lao' ? .55 : k === 'gay' ? -.6 : 0, 240, 22, dt);
       loxo(g, 'xoeDuoi', k === 'gay' ? .35 : g.dc ? .25 : 0, 120, 12, dt);
       g.vay = Math.max(0, g.vay - dt * 3.2); g.mo = Math.max(k === 'gay' ? .9 : 0, g.mo - dt * 3.5); g.lac = Math.max(0, g.lac - dt * 2.4);
     };
@@ -185,6 +185,7 @@
         else if (k === 'nhay') { fx = i ? -.24 : .20; fy = i ? .14 : .25; fp = i ? -1.0 : -.35; }
         else if (k === 'luon') { fx = -.12 - i * .10 + Math.sin(t * 9 + i * 2) * .03; fy = .10 + i * .05; fp = -.9; }
         else if (k === 'bo') { fx = -.42 - i * .06; fy = .62 + i * .08; fp = -1.9; }
+        else if (k === 'lao') { fx = -.46 - i * .08; fy = .34 + i * .10 + Math.sin(t * 40 + i * 3) * .03; fp = -1.5; }
         else if (k === 'truot') { fx = .46 - i * .10; fy = .10 + i * .05; fp = .85; }
         else if (k === 'cuoi') { fx = .16; fy = .22; fp = .1; }
         else if (k === 'nga') { fx = i ? -.25 : .28; fy = .35 + i * .1; fp = i ? .7 : -.7; }

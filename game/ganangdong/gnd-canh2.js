@@ -64,7 +64,7 @@
   V.meo = function (R, x, y, z, ty, o) {
     const M = R.ten, tho = sin(o.t * 1.6) * .02; R.ma = o.ma; R.chop = 0; T.push().tr(x, y, z).sc(ty); T.push().sc(1, 1 + tho, 1); R.put(M.meo_than); T.pop();
     V.ong(R, [1.3, -1.0, -.3, 2.6, -1.3, -.3, 3.0, .2 + sin(o.t * 1.3) * .3, -.2, 2.3 + sin(o.t * 1.3) * .3, 1.2, -.2], .24, .17, C.cam, 50, { ty, net: 1.4, pat: 13, dai: 8 });
-    R.ma = o.ma + 1; T.push().tr(o.nx || 0, 1.62 + tho + (o.cui || 0) * -.35, .35 + (o.cui || 0) * .3).rz((o.nx || 0) * -.10 + (o.xiu ? sin(o.t * 5) * .1 : 0)).rx((o.cui || 0) * .35); R.put(M.meo_dau);
+    if (o.khuat) { T.pop(); return; } R.ma = o.ma + 1; T.push().tr(o.nx || 0, 1.62 + tho + (o.cui || 0) * -.35, .35 + (o.cui || 0) * .3).rz((o.nx || 0) * -.10 + (o.xiu ? sin(o.t * 5) * .1 : 0)).rx((o.cui || 0) * .35); R.put(M.meo_dau);
     for (const k of [1, -1]) { T.push().tr(k * .40, .13, .64).ry(k * .28).rz(k * -.10); if (o.xiu) { T.push().tr(0, 0, .08).sc(.17); R.put(M.ga_matX); T.pop(); } else { T.push().sc(.25, .235 * (o.nheo || 1), .20); R.put(M.meo_mat); T.pop(); T.push().tr(G.kep(o.nhinX || 0, -.09, .09), G.kep(o.nhinY || 0, -.05, .05), .075).sc(o.san ? .085 : .042, .135 * (o.nheo || 1), .025); R.put(M.dongtu); T.pop(); } T.pop(); } T.pop(); T.pop();
   };
   V.vuot = function (R, x, y, z, ty, vai, o) { // vai: điểm vai mèo trong thế giới

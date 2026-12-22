@@ -57,7 +57,7 @@ if (require.main === module) {
     });
     console.log(`[mẫu ${a + 1}/${b}] không có đường qua:`, hong.length ? '\n  ' + hong.join('\n  ') : 'không có', '| cần đến trứng:', can.join(' ') || 'không có'); process.exit(hong.length ? 1 : 0);
   } else {
-    const n = +process.argv[3] || 1, giay = +process.argv[4] || 300, dau = +process.argv[5] || 0; let hong = 0; for (let k = dau; k < dau + n; k++) { const t0 = Date.now(), S = G.taoVan({ hat: 100 + k * 37, tranh: k % 5, daHoc: k > 2 }), l = chay(S, giay, {}); console.log(`[ván ${k + 1}] ${S.x | 0} m, tới tranh ${S.tranh + 1} vòng ${S.vong + 1}, điểm ${S.diem | 0}, chỗ kẹt ${l.length}${S.het ? ' (thua vì ' + S.lyDo + ')' : ''}, ${JSON.stringify(S.dem)} [${((Date.now() - t0) / 1000).toFixed(1)} s]`); l.slice(0, 6).forEach(q => console.log('   kẹt tại', q.x | 0, 'tranh', q.tranh + 1, 'vòng', q.vong + 1, q.gan)); hong += l.length; }
+    const n = +process.argv[3] || 1, giay = +process.argv[4] || 300, dau = +process.argv[5] || 0; let hong = 0; for (let k = dau; k < dau + n; k++) { const t0 = Date.now(), S = G.taoVan({ hat: 100 + k * 37, tranh: k % G.SO, daHoc: k > 2 }), l = chay(S, giay, {}); console.log(`[ván ${k + 1}] ${S.x | 0} m, tới tranh ${S.tranh + 1} vòng ${S.vong + 1}, điểm ${S.diem | 0}, chỗ kẹt ${l.length}${S.het ? ' (thua vì ' + S.lyDo + ')' : ''}, ${JSON.stringify(S.dem)} [${((Date.now() - t0) / 1000).toFixed(1)} s]`); l.slice(0, 6).forEach(q => console.log('   kẹt tại', q.x | 0, 'tranh', q.tranh + 1, 'vòng', q.vong + 1, q.gan)); hong += l.length; }
     process.exit(hong ? 1 : 0);
   }
 }
