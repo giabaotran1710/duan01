@@ -25,12 +25,12 @@
 | Xoè cánh lượn | giữ khi đang rơi | như trên | rơi chậm; trụi lông thì không lượn được |
 | Bổ nhào / trượt | nút trái hoặc vuốt xuống | ↓ / S | trên không: lao xuống tạo sóng xung kích; dưới đất: trượt bụng 0,55 s |
 
-- 4 trứng mỗi lần rời đất; **chạm đất hoặc đạp trúng đầu quái là đầy lại**.
+- 3 trứng mỗi lần rời đất (gà mái mơ 5); **chạm đất hoặc đạp trúng đầu quái là đầy lại**.
 - Đạp đầu quái: nảy đúng 1 phách, giữ thì nảy 2 phách. Quái đứng trên phách nên đạp liên hoàn khớp trống.
-- **Hai mạng nhìn thấy được:** dính đòn khi đủ lông thì *trụi lông* (chạy trần trụi, không lượn được), nhặt 25 hạt thóc thì lông mọc lại. Dính đòn khi đang trụi mới hết ván. Nón lá đỡ thêm một đòn.
+- **Hai mạng nhìn thấy được:** dính đòn khi đủ lông thì *trụi lông* (chạy trần trụi, không lượn được), nhặt 24 hạt thóc thì lông mọc lại (gà ác 12). Dính đòn khi đang trụi mới hết ván. Nón lá đỡ thêm một đòn.
 - Combo: mỗi pha (đạp, trứng trúng, suýt, đúng nhịp, ăn trọn vòng thóc) +1; ở trên không thì không tụt.
 - Thanh **Năng động** đầy → **Đại cát** 7 giây: gà vàng, nét mực hoá nhũ vàng, húc tung mọi thứ, hút thóc.
-- Vật giúp: nón lá (đỡ đòn), quả ớt (phun lửa), bánh chưng (trứng to không giới hạn), lợn âm dương (cưỡi húc).
+- Vật giúp: nón lá (đỡ đòn), quả ớt (phun lửa), bánh chưng (trứng to không giới hạn), lợn âm dương (cưỡi húc 7 giây; mỗi bức có đất liền luôn có một lần gặp lợn).
 
 ## 4. Năm bức tranh
 | # | Tranh | Nền giấy | Ý mới | Cao trào |
@@ -47,7 +47,7 @@ Hết tranh 5 quay lại tranh 1 nhanh hơn, bảng màu "bản in lần hai". G
 Khung hình lúc ngã được in thành một bức tranh có khung, lời đề bằng tục ngữ về gà hợp với lý do ngã, dấu triện và điểm; lưu được về máy.
 
 ## 6. Lý do chơi lại
-Ba "việc làng" (nhiệm vụ) mỗi lúc, bảy giống gà có lối chơi riêng (mua bằng thóc), album 5 tranh được tô màu dần khi qua.
+Ba "việc làng" (nhiệm vụ) mỗi lúc và bảy bậc trong làng (mỗi bậc thêm 10% thóc mang về), bảy giống gà có lối chơi riêng (mua bằng thóc), album 5 tranh được tô màu dần khi qua.
 
 ## 7. Điểm và bảng xếp hạng
 Giữ id `ganangdong`. Điểm cao nhất trên bảng lúc làm lại là 1.750 (7 người), thang điểm mới lớn hơn nên bảng tự chuyển sang điểm mới, không xoá điểm của ai.
