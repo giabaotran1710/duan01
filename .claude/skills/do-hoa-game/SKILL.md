@@ -23,6 +23,7 @@ Kho có nhiều cách làm hình đã chạy thật. Đọc bảng chọn trư�
 | Game pixel, nhân vật nhỏ, hoạt ảnh nhiều khung | 4. Pixel bằng mã | Hợp gu người dùng, tự làm được ngay |
 | Vật thể 3D nhìn thật nhưng game vẫn 2D | 2. Blender → sprite | Cần `pip install bpy` |
 | Cảnh 3D thật, xoay camera | 3. Three.js | Dùng bản vendor, không CDN |
+| Cả game mang chất liệu tranh in, tranh vẽ tay mà vẫn chuyển động 3D | 8. Mộc bản WebGL2 | Bộ dựng riêng của Gà năng động |
 | Cảnh/vật vector, vật lý, hạt | 5. Canvas 2D bằng mã | Phải đạt chuẩn "không thô" bên dưới |
 | Nút, icon HUD, biểu tượng | 6. SVG / kho icon GI | Không dùng emoji |
 | Bàn cờ, thẻ bài, lưới, menu | 7. DOM + CSS | Thêm `motion.js` để quân trượt |
@@ -39,7 +40,7 @@ Có thể trộn: nền canvas + nhân vật sprite + HUD DOM/SVG là mẫu ph�
 
 ## 2. Blender dựng mô hình → ảnh sprite hoặc lưới nén
 
-- **Dùng ở:** Bowling (`bowling/pin.webp`, `ball.webp` 16 khung lăn), Đập quái (`dapquai/chars.webp`), Dế mèn (`demech/frog.webp`), Gà năng động (`ganangdong/atlas.js`), Bida (bàn), Block jump và Trượt tuyết 3D (lưới nén `meshpack`), Dũng sĩ diệt yêu (`tool/blender/dsdy_models.py` sinh `game/dungsidietyeu/dsdy-models.js`, nhân vật ghép từng khớp để tự hoạt ảnh).
+- **Dùng ở:** Bowling (`bowling/pin.webp`, `ball.webp` 16 khung lăn), Đập quái (`dapquai/chars.webp`), Dế mèn (`demech/frog.webp`), Bida (bàn), Block jump và Trượt tuyết 3D (lưới nén `meshpack`), Dũng sĩ diệt yêu (`tool/blender/dsdy_models.py` sinh `game/dungsidietyeu/dsdy-models.js`, nhân vật ghép từng khớp để tự hoạt ảnh).
 - **Công cụ:** `tool/blender/` (`lib.py` hàm dựng chung, mỗi game một script, `pack.py` nén lưới). Máy ảo không có sẵn Blender: `pip install bpy` rồi `python3 tool/blender/<script>.py <thư mục ra>`.
 - **Hai đầu ra:** (a) render ra ảnh webp/atlas cho game 2D canvas; (b) nén lưới (Int16 vị trí, Int8 pháp tuyến, bảng màu) để `shared/js/meshpack.js` dựng thành `THREE.Mesh`.
 - **Ưu:** khối, bóng, ánh sáng thật; nhiều góc/khung từ một mô hình.
@@ -82,6 +83,16 @@ Có thể trộn: nền canvas + nhân vật sprite + HUD DOM/SVG là mẫu ph�
 - **Dùng ở:** cờ và bàn lưới (Caro, Cờ thú, Dò mìn, Đẩy hộp), thẻ bài (UNO, Võ đài thẻ), menu và HUD mọi game.
 - Chuyển động quân: `shared/js/motion.js` (slide, FLIP theo `data-id`, pop, flip); chuyển cảnh: `shared/js/scene.js`; hoạt ảnh UI: skill `anim-css-ui`.
 - **Ưu:** chữ rõ, dễ bấm, dễ bố cục đáp ứng màn dọc/ngang. **Nhược:** vẽ lại cả bàn mỗi nước làm quân nhảy cóc (phải dùng motion.js); nhiều phần tử động làm chậm.
+
+## 8. Mộc bản WebGL2 (tranh khắc gỗ chuyển động)
+
+- **Dùng ở:** Gà năng động (`game/ganangdong/gnd-engine.js` và các tệp `gnd-*.js`), không dùng Three.js, không tải ảnh.
+- **Cách:** mọi vật thể tạc bằng mã lúc mở game (`gnd-tac.js`: tiện, thổi ống, gắn phiến), vẽ gộp nhiều bản một lần (instancing). Lượt một ghi màu phẳng kèm **mã mảng**; lượt hai dò chỗ mã đổi để khắc nét mực, rồi phủ giấy điệp, lệch bản in và mực loang. Nhờ vậy khối 3D nhìn như tranh in tay.
+- **Bảng màu** nằm ở một dải (`gnd-mau.js`): đổi giống gà, đổi tranh hay chuyển sang Đại cát chỉ là đổi hàng màu.
+- **Chữ hiệu ứng** cũng là bản khắc: vẽ phông ra canvas rồi in như vật thể.
+- **Ưu:** chất liệu riêng hẳn, nhẹ (cả game khoảng 500 KB), máy quay tự do. **Nhược:** phải tự tạc từng vật; nét mực cần độ nét màn hình từ 1 trở lên.
+- **Lưu ý khi sửa:** đặt lại `T.reset()` trước mỗi vật; các mảnh của cùng một vật dùng chung `R.ma` để không hiện nét ở mối ghép; phông phải nạp xong mới khắc chữ.
+- Kiểm: `node tool/ganangdong-check.js` cho máy tự chơi, tìm chỗ không thể vượt qua.
 
 ## Hướng đã thử và lưu ý
 
