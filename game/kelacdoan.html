@@ -75,9 +75,23 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .mode[data-mode=sieu][aria-pressed=true]{border-color:#ff4f9a;background:rgba(255,79,154,.16)}
 .hud .modeTag{color:#ff8a7a}
 .ghost{width:100%;min-height:44px;border:0;border-radius:16px;background:rgba(255,255,255,.08);font-weight:700;margin-top:8px}
-.rules{text-align:left;padding-left:20px;margin:8px 0;color:#ddd3f5;font-size:14px}
-.rules li{margin:5px 0}
-@media (max-height:460px){.panel{padding:12px 16px}.panel h2{font-size:19px}.rules{font-size:13px}.rules li{margin:3px 0}.bigNum{font-size:44px}}
+/* Cách chơi: một đoàn rước thật đi trong khung, kẻ lạc đổi kiểu khác lần lượt */
+#help .panel{max-width:760px;padding:14px 16px}
+.gdShow{position:relative;border-radius:16px;overflow:hidden;background:linear-gradient(#120a2c,#2c1c55 72%,#3a2a52 72%,#2a1d40);height:clamp(132px,40vh,230px)}
+.gdShow canvas{display:block;width:100%;height:100%}
+.gdShow span{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:4px 14px;border-radius:99px;background:var(--gold);color:#2a1505;font:800 16px/1.4 var(--disp);white-space:nowrap}
+.gdRow,.gdModes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;text-align:left}
+.gdRow p{display:flex;gap:10px;align-items:center;margin:0;font-size:13.500px;line-height:1.35}
+.gdRow b{color:#fff}
+.gdRow svg{width:30px;height:30px;flex:none;fill:var(--gold)}
+.gdRow .ht{width:56px;fill:#ff6b7d}
+.gdRow .no{fill:none;stroke:#b4a8d6;stroke-width:2.600;stroke-linecap:round}
+.gdModes p{margin:0;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.06);border-top:3px solid var(--gold);font-size:13px;line-height:1.4}
+.gdModes b{display:block;font:800 16px/1.2 var(--disp);color:#fff}
+.gdModes .k{border-color:var(--bad)}.gdModes .s{border-color:#ff4f9a}
+#help .big{position:sticky;bottom:4px;box-shadow:0 4px 0 #a8461d,0 6px 0 14px var(--panel)}
+@media (max-width:560px){.gdRow,.gdModes{grid-template-columns:1fr}}
+@media (max-height:460px){.panel{padding:12px 16px}.panel h2{font-size:19px}.bigNum{font-size:44px}}
 @media (prefers-reduced-motion:reduce){.toast,.tip{transition:none}}
 </style>
 <link rel="stylesheet" href="../shared/css/footer.css?v=20261027174003">
@@ -106,16 +120,17 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div class="layer" id="help" role="dialog" aria-modal="true" aria-labelledby="helpH">
   <div class="panel">
     <h2 id="helpH">Cách chơi</h2>
-    <ul class="rules">
-      <li>Đoàn rước đèn đi ngang qua phố. Trong đoàn có đúng <b>một bạn lạc đoàn</b>: khác màu áo, mặc kiểu đồ khác, đội mũ khác, cầm đồ khác, không đội mũ, không cầm đồ, khác màu quần, khác màu giày, để kiểu tóc khác, hay <b>bước lệch nhịp</b>...</li>
-      <li>Có đoàn toàn bạn trai, có đoàn toàn bạn gái. Mỗi đoàn mặc chung một kiểu: đồng phục, áo phông, bà ba, áo dài, gi-lê, váy xòe hay áo yếm.</li>
-      <li><b>Chạm vào bạn đó</b> trước khi cả đoàn đi hết khỏi khung hình.</li>
-      <li>Chạm nhầm thì đoàn chạy vụt đi mất, không được chọn lại. Chạm nhầm hay để đoàn đi hết đều mất 1 tim. Chỉ có 3 tim, mất là không hồi lại.</li>
-      <li>Không tính là lạc đoàn: cao thấp, màu da, đèn lắc nhanh chậm hay sáng tối khác nhau.</li>
-      <li>Càng về sau đoàn càng đông, đi nhanh hơn, xếp nhiều hàng, và chỗ khác càng nhỏ.</li>
-      <li><b>Ba chế độ:</b> Thường thì đoàn khó dần theo từng đoàn. Khó thì mọi kiểu lạc đoàn có ngay từ đầu, đoàn đi thưa hơn (từ đoàn 5 các bạn đi thành từng cụm, lúc sát lúc thưa), đoàn đi một hàng đến đoàn 12, hai hàng từ đoàn 13, ba hàng từ đoàn 25, và từ đoàn 10 có thể gặp đoàn "tự do": một thứ trên người (mũ, áo, quần, giày hoặc đồ cầm) mỗi bạn một kiểu. Siêu khó thì giống Khó nhưng đi hai hàng ngay từ đoàn đầu, mọi chỗ khác và đèn nhiễu có sẵn, có lúc hai hàng đi ngược chiều nhau, và tốc độ nhanh nhất thấp hơn một chút.</li>
-      <li>Điểm là số đoàn bắt được kẻ lạc. Kỷ lục và bảng xếp hạng của từng chế độ tính riêng.</li>
-    </ul>
+    <div class="gdShow"><canvas id="guideCv" aria-hidden="true"></canvas><span id="guideTag" aria-hidden="true"></span></div>
+    <div class="gdRow">
+      <p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V4.500a1.800 1.800 0 0 1 3.600 0V9l5.600 1.200A2.300 2.300 0 0 1 20 12.600l-.9 6A3 3 0 0 1 16.100 21h-4a3 3 0 0 1-2.400-1.200L5.300 14a1.700 1.700 0 0 1 2.500-2.300z"/></svg><span><b>Chạm vào bạn khác cả đoàn</b> trước khi đoàn đi hết</span></p>
+      <p><svg class="ht" viewBox="0 0 66 22" aria-hidden="true"><path d="M11 19.500S2 14 2 7.700A4.700 4.700 0 0 1 11 5.500a4.700 4.700 0 0 1 9 2.200C20 14 11 19.500 11 19.500z"/><g transform="translate(22 0)"><path d="M11 19.500S2 14 2 7.700A4.700 4.700 0 0 1 11 5.500a4.700 4.700 0 0 1 9 2.200C20 14 11 19.500 11 19.500z"/></g><g transform="translate(44 0)" opacity=".3"><path d="M11 19.500S2 14 2 7.700A4.700 4.700 0 0 1 11 5.500a4.700 4.700 0 0 1 9 2.200C20 14 11 19.500 11 19.500z"/></g></svg><span>Chạm nhầm hay để lọt đều <b>mất 1 tim</b>, không hồi lại</span></p>
+      <p><svg class="no" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.700 5.700l12.600 12.600"/></svg><span><b>Không tính:</b> cao thấp, màu da, đèn lắc hay sáng tối khác nhau</span></p>
+    </div>
+    <div class="gdModes">
+      <p><b>Thường</b>Khó dần theo từng đoàn: đông hơn, nhanh hơn, chỗ khác nhỏ hơn</p>
+      <p class="k"><b>Khó</b>Mọi kiểu lạc đoàn có ngay từ đầu. Từ đoàn 10 có đoàn "tự do": một thứ trên người mỗi bạn một kiểu</p>
+      <p class="s"><b>Siêu khó</b>Như Khó nhưng đi hai hàng ngay từ đầu, có lúc hai hàng ngược chiều nhau</p>
+    </div>
     <button class="big" id="helpClose" data-no-scene>Chơi</button>
   </div>
 </div>
@@ -150,7 +165,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   </div>
 </div>
 
-<footer class="tbFooter">Version: D20261125001000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<footer class="tbFooter">Version: D20261222100000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 <script src="../shared/js/landscape.js?v=20261128b"></script>
 <script src="../shared/js/scores.js?v=20261116a"></script>
 <script src="../shared/js/fx.js?v=20261112a"></script>
@@ -1240,6 +1255,39 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     { const pn = document.querySelector('#over .panel'); if (pn && pn.animate && !RM.matches) pn.animate([{ transform: 'scale(.88) translateY(16px)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 320, easing: Motion.SPRING }); }
     submitScore();
   }
+
+  // ================= HÌNH MINH HỌA CÁCH CHƠI =================
+  // Vẽ bằng drawKid của trò chơi, chỉ chạy khi bảng Cách chơi đang mở, tối đa 30 khung/giây.
+  (function guide() {
+    const gc = $('guideCv'), c = gc.getContext('2d'), help = $('help');
+    const base = { shirt: 205, shL: 54, pants: PANTS[0], skin: SKINS[0], g: 0, outfit: 'phong', pat: 'soc', toc: 'bim', num: 3, hat: { t: 'mu', h: 355 }, item: { t: 'sao', h: 45 },
+      hand: 1, dir: 1, face: 1, eyes: 1, off: 0, hs: 1, tempo: 1, amp: 1, shoe: hsl(20, 50, 40), shoeD: hsl(20, 42, 26) };
+    const KIND = [['ao', o => { o.shirt = 340; }], ['mu', o => { o.hat = { t: 'non', h: 45 }; }], ['do', o => { o.item = { t: 'long', h: 5 }; }], ['khongMu', o => { o.hat.t = 'none'; }],
+      ['khongDo', o => { o.item.t = 'none'; }], ['nhip', o => { o.tempo = 1.75; o.off = .5; o.amp = 1.35; }], ['quan', o => { o.pants = hsl(130, 42, 30); }], ['tay', o => { o.hand = -1; }]]
+      .map(([k, f]) => { const o = JSON.parse(JSON.stringify(base)); f(o); return { k, o }; });
+    let on = false, lastT = 0, cur = -1;
+    function paint(t) {
+      const w = gc.clientWidth, h = gc.clientHeight; if (!w || !h) return;
+      const d = Math.min(2, devicePixelRatio || 1);
+      if (gc.width !== Math.round(w * d) || gc.height !== Math.round(h * d)) { gc.width = Math.round(w * d); gc.height = Math.round(h * d); }
+      c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
+      const i = Math.floor(t / 2.6) % KIND.length, K = KIND[i], s = (h - 48) / 232, gap = 104 * s, n = Math.ceil(w / gap / 2), y = h - 10;
+      if (i !== cur) { cur = i; $('guideTag').textContent = WHY[K.k]; }
+      const xo = w / 2;
+      const g = c.createRadialGradient(xo, y - 70 * s, 6, xo, y - 70 * s, 95 * s); g.addColorStop(0, 'rgba(255,209,102,.42)'); g.addColorStop(1, 'rgba(255,209,102,0)');
+      c.fillStyle = g; c.fillRect(xo - 100 * s, 0, 200 * s, h);
+      for (let j = -n; j <= n; j++) { const lk = j ? base : K.o; drawKid(c, { look: lk, col: j ? j + n + 1 : 0 }, xo + j * gap, y, s, t * 1.4 * lk.tempo + lk.off, t); }
+      c.setTransform(d, 0, 0, d, 0, 0); c.strokeStyle = '#ffd166'; c.lineWidth = 3; c.setLineDash([8, 6]); c.lineDashOffset = -t * 14;
+      c.beginPath(); c.ellipse(xo, y - 74 * s, 47 * s, 88 * s, 0, 0, TAU); c.stroke(); c.setLineDash([]);
+    }
+    function tick(ts) {
+      if (!on) return;
+      if (ts - lastT > 32) { lastT = ts; paint(RM.matches ? 1 : ts / 1000); }
+      requestAnimationFrame(tick);
+    }
+    const sync = () => { const v = help.classList.contains('on'); if (v && !on) { on = true; requestAnimationFrame(tick); } else if (!v) on = false; };
+    new MutationObserver(sync).observe(help, { attributes: true, attributeFilter: ['class'] }); sync();
+  })();
 
   // ================= SỰ KIỆN =================
   $('againBtn').onclick = start;
