@@ -59,6 +59,9 @@
     t = moi().mau(L.than, 13, 1.1).phan(10).tile(6, 9).nan([['c', 0, .03, 0, .01, -.14, 0, .135, .068]], .026); them('ga_dui');
     t = moi().mau(L.chan, 0, .95).phan(50).nan([['c', 0, .012, 0, .175, 0, 0, .034, .02], ['c', 0, .012, 0, .135, 0, .10, .032, .019], ['c', 0, .012, 0, .135, 0, -.10, .032, .019], ['c', 0, .015, 0, -.09, .005, 0, .03, .016], ['c', 0, .02, 0, -.005, .09, 0, .037, .033]], .016, { k: .035 }); them('ga_ban');
     t = moi().mau(L.mo, 0, .6).phan(51).nan([['c', 0, 0, 0, -.075, .03, 0, .022, .005]], .012); them('ga_cua');
+    // chân gà Đông Tảo: cẳng to nổi từng hàng vảy, ngón mập
+    t = moi().mau(L.chan2, 0, 1.1).phan(52).nan([['c', 0, .02, 0, 0, -.17, 0, .066, .080], ['c', 0, -.17, 0, 0, -.32, 0, .080, .074]], .024, { k: .03 }); for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) { const a = (i + (j % 2) * .5 + .2) / 4 * 2 * Math.PI; t.mau(L.chan, 0, .42).phan(60 + j * 5 + i); T.push().tr(Math.cos(a) * .058, -.055 - j * .098, Math.sin(a) * .058).ry(-a); t.cau(.042, .055, .058, 10, 7); T.pop(); } them('ga_cangto');
+    t = moi().mau(L.chan, 0, 1).phan(50).nan([['c', 0, .02, 0, .17, .008, 0, .062, .040], ['c', 0, .02, 0, .135, .008, .12, .058, .038], ['c', 0, .02, 0, .135, .008, -.12, .058, .038], ['c', 0, .02, 0, -.10, .01, 0, .05, .032], ['c', 0, .02, 0, -.005, .10, 0, .078, .074]], .021, { k: .03 }); for (const [x, z, k] of [[.075, 0, 1], [.150, 0, .8], [.062, .056, .95], [.118, .106, .75], [.062, -.056, .95], [.118, -.106, .75]]) { t.mau(L.chan, 0, .38).phan(80 + Math.round(x * 100 + z * 300)); T.push().tr(x, .058 - (1 - k) * .05, z); t.cau(.030 * k, .024, .034 * k, 8, 5); T.pop(); } them('ga_banto');
     // lúc trụi lông: da gà sần, quần đùi hoa, cánh cụt
     t = moi().mau(L.da, 7, 1.15).phan(10).tile(13, 13).nan([['e', -.02, .09, 0, .33, .245, .23], ['e', .16, .16, 0, .2, .21, .185], ['e', -.31, .2, 0, .1, .085, .085]], .032, { k: .15 }); them('ga_trui');
     t = moi().mau(L.quan, 15, 1.15).phan(60).tile(6.5, 6.5).nan([['e', -.07, .06, 0, .325, .25, .262], ['c', .0, -.02, .13, .035, -.15, .15, .135, .115], ['c', .0, -.02, -.13, .035, -.15, -.15, .135, .115], ['-b', 0, .42, 0, .9, .27, .9, .01, .01], ['-b', 0, -.42, 0, .9, .22, .9, .01, .01]], .028, { k: .1 });
@@ -185,14 +188,15 @@
         else if (k === 'truot') { fx = .46 - i * .10; fy = .10 + i * .05; fp = .85; }
         else if (k === 'cuoi') { fx = .16; fy = .22; fp = .1; }
         else if (k === 'nga') { fx = i ? -.25 : .28; fy = .35 + i * .1; fp = i ? .7 : -.7; }
-        else { fx = i ? .07 : -.05; fy = 0; fp = 0; }
+        else { fx = (i ? .07 : -.05) * (S.dui > 2 ? 2 : 1); fy = 0; fp = 0; }
         let bx = fx, by = fy + .055, dx = bx, dy = by - hy0, dd = Math.hypot(dx, dy); const mx = (d0 + d1) * .995;
         if (dd > mx) { const q = mx / dd; dx *= q; dy *= q; dd = mx; bx = dx; by = hy0 + dy; }
         const a = (d0 * d0 - d1 * d1 + dd * dd) / (2 * dd), hh = Math.sqrt(Math.max(0, d0 * d0 - a * a)), ux = dx / dd, uy = dy / dd, ex = ux * a + uy * hh, ey = hy0 + uy * a - ux * hh;
         T.push().tr(0, hy0, zz).rz(Math.atan2(ex, hy0 - ey)); if (trui) R.thay = L.da; R.put(M.ga_dui); R.thay = -1; T.pop();
         T.pt(ex * .75, ey + (hy0 - ey) * .25, zz, q0); T.pt(ex, ey, zz, q1); T.pt(ex + (bx - ex) * .4, ey + (by - ey) * .4, zz, q2); T.pt(bx, by, zz, q3);
-        const rc = .034 * Math.sqrt(S.dui) * ty * (S.dui > 2 ? 1.35 : 1); ongTo(q0, q1, q2, q3, rc * 1.05, rc, 1, 0, 9, L.chan, 50, S.dui > 2 ? 1 : 8, .95);
-        T.push().tr(bx, by, zz).rz(fp).tr(0, -.045, 0); if (S.dui > 2) T.sc(1.35, 1.5, 1.2); R.put(M.ga_ban); T.tr(-.03, .11, 0); R.put(M.ga_cua); T.pop();
+        const rc = .034 * Math.sqrt(S.dui) * ty; ongTo(q0, q1, q2, q3, rc * 1.05, rc, 1, 0, 9, L.chan, 50, S.dui > 2 ? 0 : 8, .95);
+        if (S.dui > 2) { T.push().tr(ex, ey, zz).rz(Math.atan2(bx - ex, ey - by)).sc(1, Math.hypot(bx - ex, by - ey) / .33, 1); R.put(M.ga_cangto); T.pop(); }
+        T.push().tr(bx, by, zz).rz(fp).tr(0, -.045, 0); R.put(S.dui > 2 ? M.ga_banto : M.ga_ban); T.tr(-.03, .11, 0); R.put(M.ga_cua); T.pop();
       }
       T.pop(); R.xa = 0; R.chop = 0; R.da = 0; R.net = 1;
     };

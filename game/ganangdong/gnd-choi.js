@@ -198,11 +198,11 @@
     // ---- cáo: rình sau lưng, chồm qua đầu, quay lại lao tới. Đạp trúng ba lần thì thua.
     function buocCao(dt) {
       const c = S.trum; c.t += dt; let r = c.x - S.x; const nhanh = 1 + c.lan * .10;
-      if (c.tt === 'duoi') { r += (-3.2 - r) * Math.min(1, dt * 2.2); if (c.t > 1.9) { c.tt = 'lay'; c.t = 0; ev('caolay'); } }
-      else if (c.tt === 'lay') { if (c.t > .62 / nhanh) { c.tt = 'vo'; c.t = 0; c.r0 = r; ev('caovo'); } }
+      if (c.tt === 'duoi') { r += (-3.5 - r) * Math.min(1, dt * 2.4) + V * dt; /* bám sát sau đuôi gà cho người chơi nhìn thấy */ if (c.t > 1.9) { c.tt = 'lay'; c.t = 0; ev('caolay'); } }
+      else if (c.tt === 'lay') { r += V * dt * .72; if (c.t > .66 / nhanh) { c.tt = 'vo'; c.t = 0; c.r0 = r; ev('caovo'); } }
       else if (c.tt === 'vo') { const T = .98, u = Math.min(1, c.t / T); r = c.r0 + (9.5 - c.r0) * u; c.y = Math.sin(Math.PI * u) * 3.3; if (u >= 1) { c.y = 0; c.tt = 'quay'; c.t = 0; c.trung = false; ev('caocham'); } }
       else if (c.tt === 'quay') { r += dt * 2.5; if (c.t > (c.lan % 2 ? .75 : .5)) { c.tt = 'lao'; c.t = 0; ev('caolao'); } }
-      else if (c.tt === 'lao') { r -= dt * 8.2 * nhanh; if (r < -5) { c.lan++; c.t = 0; if (c.lan >= 6) { c.xong = 1; c.tt = 'bo'; if (!S.sao) catNen(S.x + 38); ev('caobo'); } else c.tt = 'duoi'; } }
+      else if (c.tt === 'lao') { r -= dt * 8.2 * nhanh; if (r < -8.5) { c.lan++; c.t = 0; if (c.lan >= 6) { c.xong = 1; c.tt = 'bo'; if (!S.sao) catNen(S.x + 38); ev('caobo'); } else c.tt = 'duoi'; } }
       else if (c.tt === 'choang') { r -= dt * 7; if (c.t > 1.2) { c.t = 0; c.lan++; if (c.mau <= 0) { c.xong = 1; c.tt = 'thua'; S.diem += 1000; S.dem.cao = (S.dem.cao || 0) + 1; if (!S.sao) catNen(S.x + 38); ev('caothua', { d: 1000 }); } else { c.tt = 'duoi'; r = Math.min(r, -8); } } }
       c.x = S.x + r;
       if (c.tt === 'vo' || c.tt === 'lao') { const [ha, hb, hw] = hop(), b = c.y + 1.42, a = c.y + .15; if (Math.abs(r) < .95 + hw && ha < b && hb > a && !c.trung) { const tu = !S.dat && S.vy <= .5 && S.y > b - .75; if (S.vang > 0 || S.lon > 0) danhCao('huc'); else if (tu && c.tt === 'lao') { S.dem.dap++; danhCao('dap'); const to = S.giu; nay(to ? PH.nayTo : PH.nay * 1.1, to ? PH.gNayTo : PH.gNay, b); } else if (dau(null, 'cao')) c.trung = true; } }

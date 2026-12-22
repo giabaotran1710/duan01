@@ -226,7 +226,7 @@ void main(){
     oI = vec4(.1,.1,0.,.45);
     vec2 q = (p-S.xy)/S.z; float r = length(q), a = atan(q.y,q.x)/6.28318, fr = fwidth(r)+1e-5;
     if (S.w<1.5) {                                            // mặt trời: xoáy ở giữa, tia lửa so le quanh rìa
-      if (r<1.) { c = mau(2); float sw = fract(r*2.3-a); ink = max(net(abs(r-.8),.018,fr), net(abs(sw-.5)/2.3,.02,fr)*step(r,.72)*step(.06,r)); oI = vec4(.77,.3,.5,.45); }
+      if (r<1.) { c = r<.8 ? mix(mau(2),mau(3),.40) : mau(2); float sw = fract(r*2.3-a); ink = max(net(abs(r-.8),.018,fr), net(abs(sw-.5)/2.3,.02,fr)*step(r,.72)*step(.06,r)); oI = vec4(.77,.3,.5,.45); }
       else if (r<1.9) { float k = a*18., f = fract(k)-.5, L = mod(floor(k),2.)<.5 ? 1.78 : 1.46; float w = .30*(L-r)/(L-1.12); float cong = f+ (r-1.12)*.35*sin(r*5.); if (r>1.14 && r<L && abs(cong)<w) { c = mau(3); oI = vec4(.33,.61,.4,.45); } }
     } else {                                                  // mặt trăng: hai vòng quầng, chú cuội gốc đa để mờ
       if (r<1.) { c = mau(2); float d = min(min(length(q-vec2(-.12,.24))-.32,length(q-vec2(.26,.28))-.27),min(length(q-vec2(-.44,.05))-.20,length(q-vec2(.52,.06))-.18)); d = min(d,length(q-vec2(.06,.45))-.25); d = min(d,max(abs(q.x-.05+.04*sin(q.y*6.))-(.055+.15*smoothstep(-.25,-.70,q.y)),max(q.y-.2,-.66-q.y))); d = min(d,max(min(abs(q.x+.34),abs(q.x-.42))-.013,max(q.y-.1,-.42-q.y))); d = min(d,min(length(q-vec2(-.27,-.40))-.058,length((q-vec2(-.26,-.57))*vec2(1.,.82))-.10)); d = min(d,length((q-vec2(.02,-.83))*vec2(.5,1.))-.20); d += (texture(uNoi,q*.45).r-.5)*.05; if (r<.86) c = mix(c, mau(3), .62*step(d,0.)); ink = net(abs(r-.9),.012,fr)*.7; oI = vec4(.77,.3,.5,.45); }
