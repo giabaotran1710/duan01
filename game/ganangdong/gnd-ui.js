@@ -32,7 +32,7 @@
   ];
   const THUONG = [60, 140, 280, 480], BAC = [[0, 'Gà con'], [2, 'Gà choai'], [5, 'Gà sân'], [9, 'Gà đình'], [14, 'Gà chọi làng'], [20, 'Gà đầu đàn'], [28, 'Gà đại cát']];
   const viecCua = ma => VIEC.find(v => v[0] === ma);
-  G.bacLang = () => { let r = 0; for (let i = 0; i < BAC.length; i++) if (LUU.soViec >= BAC[i][0]) r = i; return { ten: BAC[r][1], ke: BAC[r + 1] || null, tu: BAC[r][0] }; };
+  G.bacLang = () => { let r = 0; for (let i = 0; i < BAC.length; i++) if (LUU.soViec >= BAC[i][0]) r = i; return { i: r, ten: BAC[r][1], ke: BAC[r + 1] || null, ds: BAC }; };
   G.giaoViec = function () { // luôn đủ ba việc, ưu tiên mốc thấp
     LUU.viec = LUU.viec.filter(v => v && viecCua(v.ma) && viecCua(v.ma)[4][v.bac] && !v.xong); const con = VIEC.filter(v => !LUU.viec.some(q => q.ma === v[0]) && (LUU.xong[v[0]] || 0) < v[4].length).map(v => [v, (LUU.xong[v[0]] || 0) + ({ cao: .6, meo: 1.4, rong: 2.2, lon: 1, chieng: 1 }[v[0]] || 0) + Math.random() * .8]).sort((a, b) => a[1] - b[1]);
     while (LUU.viec.length < 3 && con.length) { const v = con.shift()[0]; LUU.viec.push({ ma: v[0], bac: LUU.xong[v[0]] || 0, dau: LUU.tong[v[2]] || 0 }); }

@@ -548,8 +548,8 @@ void main(){
       if (tran) { if (!R._bao) { R._bao = 1; console.warn('Gà năng động: tràn ' + tran + ' vật'); } tran = 0; }
     };
 
-    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); R.mat = true; });
-    canvas.addEventListener('webglcontextrestored', () => { tex = {}; fb = {}; P = {}; khoiTao(); R.mat = false; });
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); R.mat = true; if (R.khiMat) R.khiMat(); });
+    canvas.addEventListener('webglcontextrestored', () => { tex = {}; fb = {}; P = {}; khoiTao(); R.mat = false; if (R.khiLai) R.khiLai(); });
     R.khoiTao = khoiTao;
     return R;
   };
