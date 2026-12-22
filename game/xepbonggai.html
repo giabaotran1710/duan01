@@ -867,6 +867,45 @@ body.preStart #game{
     transform .28s ease;
 }
 
+/* Màn chờ: chính đàn bóng gai làm bìa, hai bàn nhỏ tự chạy cho thấy kéo hàng / kéo cột thì chuyện gì xảy ra */
+#overlay .panel{width:min(94vw,430px);padding:0;background:none;border:0;box-shadow:none;border-radius:0;--s:62px}
+.xbPile{position:relative;height:118px;margin:0 auto -10px;width:300px}
+.xbPile svg{position:absolute;width:var(--w);height:var(--w);left:var(--x);bottom:var(--y);filter:drop-shadow(0 8px 10px rgba(0,0,0,.45));animation:xbHop 2.6s var(--d) ease-in-out infinite;transform-origin:50% 100%}
+@keyframes xbHop{0%,62%,100%{transform:none}70%{transform:scale(1.1,.88)}80%{transform:translateY(-13px) scale(.95,1.06)}90%{transform:scale(1.07,.92)}}
+#overlay .panel h2{position:relative;font-size:clamp(36px,11vw,48px);line-height:1.2;letter-spacing:-.5px;margin:0 0 14px;color:#fff;text-shadow:0 3px 0 #a90d80,0 6px 0 #3e0f9e,0 14px 24px rgba(0,0,0,.5)}
+.xbDemos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.xbDemo{margin:0;padding:12px 8px 12px;border-radius:22px;background:rgba(30,12,58,.86);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14)}
+.xbBoard{--c:44px;position:relative;width:calc(var(--c)*3);height:calc(var(--c)*3);margin:0 auto 10px;overflow:hidden;border-radius:12px;background:
+  linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/100% var(--c),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px) 0 0/var(--c) 100%,rgba(10,3,26,.75);animation:xbFade 4s infinite}
+.xbBoard svg.b{position:absolute;left:calc(var(--c)*var(--x) + 3px);top:calc(var(--c)*var(--y) + 3px);width:calc(var(--c) - 6px);height:calc(var(--c) - 6px)}
+.xbLine{position:absolute;inset:0;animation:xbH 4s cubic-bezier(.5,0,.3,1) infinite}
+.xbDemo.v .xbLine{animation-name:xbV}
+.xbBoard .hit{animation:xbPop 4s infinite}
+.xbHand{position:absolute;left:calc(var(--c)*.42);top:calc(var(--c)*1.45);width:30px;height:30px;color:#fff;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));animation:xbH 4s cubic-bezier(.5,0,.3,1) infinite}
+.xbDemo.v .xbHand{left:calc(var(--c)*1.4);top:calc(var(--c)*.5);animation-name:xbV}
+.xbHand svg{width:100%;height:100%;display:block}
+@keyframes xbH{0%,16%{transform:none}38%,91%{transform:translateX(var(--c))}92%,100%{transform:none}}
+@keyframes xbV{0%,16%{transform:none}38%,91%{transform:translateY(var(--c))}92%,100%{transform:none}}
+@keyframes xbPop{0%,42%{scale:1}52%{scale:1.2}62%,91%{scale:0}92%,100%{scale:1}}
+@keyframes xbFade{0%{opacity:0}4%,86%{opacity:1}91%,100%{opacity:0}}
+.xbDemo figcaption{font-size:16px;font-weight:900;color:#fff;line-height:1.3}
+.xbDemo figcaption small{display:block;font-size:13px;font-weight:700;color:#d9c9f3}
+.xbDemo figcaption svg{width:22px;height:22px;vertical-align:-5px;margin-right:5px;fill:none;stroke:#ffbd2e;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.xbGoal{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 0!important;color:#fff!important}
+.xbGoal span{display:flex}.xbGoal span svg{width:26px;height:26px;margin-right:-4px}
+#overlay .bigBtn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;min-height:58px;font-size:20px;color:#3a0a2e;background:linear-gradient(180deg,#fff1a8,#ffbd2e);box-shadow:0 5px 0 #b96700,0 16px 30px rgba(0,0,0,.4)}
+#overlay .bigBtn:active{transform:translateY(4px);box-shadow:0 1px 0 #b96700}
+#overlay .bigBtn svg{width:22px;height:22px;fill:currentColor}
+@media (orientation:landscape) and (max-height:600px){
+  #overlay{padding:8px 20px}
+  #overlay .panel{width:min(94vw,720px);display:grid;grid-template-columns:260px 1fr;column-gap:24px;align-items:center}
+  .xbPile{grid-column:1;width:250px;height:96px;margin:0 auto -6px;align-self:end}
+  #overlay .panel h2{grid-column:1;font-size:34px;margin:0}
+  .xbDemos{grid-column:2;grid-row:1/4}.xbGoal{grid-column:2;grid-row:4}
+  #overlay .bigBtn{grid-column:1;grid-row:3/5}
+}
+@media (prefers-reduced-motion:reduce){.xbPile svg,.xbBoard,.xbBoard .hit,.xbHand,.xbLine{animation:none}}
+
 body.preStart #overlay{
   background:
     radial-gradient(circle at 50% 35%, rgba(255,79,216,.20), transparent 38%),
@@ -998,13 +1037,39 @@ body.preStart #overlay{
 
 <div id="overlay">
   <div class="panel">
-    <h2>XẾP BÓNG GAI</h2>
-    <p>Game match-3 trượt hàng và cột.</p>
-    <p><b>Kéo ngang:</b> cả hàng di chuyển. <br><b>Kéo dọc:</b> cả cột di chuyển.</p>
-    <button class="bigBtn" id="startBtn">BẮT ĐẦU</button>
+    <div class="xbPile" id="xbPile" aria-hidden="true"></div>
+    <h2>Xếp bóng gai</h2>
+    <div class="xbDemos">
+      <figure class="xbDemo h"><div class="xbBoard" aria-hidden="true"></div><figcaption><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M7 7l-5 5 5 5M17 7l5 5-5 5"/></svg>Kéo ngang<small>Cả hàng trượt theo</small></figcaption></figure>
+      <figure class="xbDemo v"><div class="xbBoard" aria-hidden="true"></div><figcaption><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 7l5-5 5 5M7 17l5 5 5-5"/></svg>Kéo dọc<small>Cả cột trượt theo</small></figcaption></figure>
+    </div>
+    <p class="xbGoal"><span id="xbTrio" aria-hidden="true"></span>Từ 3 bóng cùng màu liền nhau là nổ</p>
+    <button class="bigBtn" id="startBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500v17a1.500 1.500 0 0 0 2.300 1.300l13-8.500a1.500 1.500 0 0 0 0-2.600l-13-8.500A1.500 1.500 0 0 0 6 3.500z"/></svg>Bắt đầu</button>
   </div>
 </div>
-    <footer class="tbFooter">Version: D20261027174003 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<script>
+/* Bóng gai bằng SVG cho màn chờ, cùng đường viền gai và màu với bóng vẽ trên bàn chơi */
+(function(){
+  var C=[["#ffb6ef","#ff4fd8","#a90d80"],["#a8fbff","#22dfff","#076fae"],["#fff1a8","#ffbd2e","#b96700"],["#bbffc8","#39e875","#0c7d39"],["#d4bdff","#8d55ff","#3e0f9e"],["#ffb2a8","#ff5050","#9e1421"]];
+  var P="50,0 58,7 66,3 72,12 82,10 86,20 96,25 93,36 100,44 92,52 98,62 88,68 87,80 75,82 70,94 58,90 50,100 42,91 31,96 25,84 13,84 12,70 1,64 8,53 0,44 8,34 4,24 17,19 18,8 30,11 37,3 44,9";
+  var defs='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+C.map(function(c,i){return '<radialGradient id="xbg'+i+'" cx=".32" cy=".28" r=".75"><stop offset="0" stop-color="'+c[0]+'"/><stop offset=".38" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[2]+'"/></radialGradient>';}).join('')+'</defs></svg>';
+  document.body.insertAdjacentHTML('afterbegin',defs);
+  function ball(t,attr){return '<svg viewBox="0 0 100 100" '+(attr||'')+'><polygon points="'+P+'" fill="url(#xbg'+t+')" stroke="rgba(255,255,255,.2)" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="27" r="9" fill="#fff" opacity=".42"/><circle cx="70" cy="72" r="16" opacity=".13"/><ellipse cx="35" cy="42" rx="11" ry="14" fill="#fff"/><ellipse cx="68" cy="46" rx="9" ry="12" fill="#fff"/><circle cx="38" cy="45" r="5" fill="#111"/><circle cx="66" cy="48" r="4.600" fill="#111"/></svg>';}
+  document.getElementById('xbPile').innerHTML=[[4,58,28,6,.5],[1,64,206,4,1.100],[2,74,72,0,.2],[5,68,152,0,1.600],[0,88,106,14,0]].map(function(b){return ball(b[0],'style="--w:'+b[1]+'px;--x:'+b[2]+'px;--y:'+b[3]+'px;--d:'+b[4]+'s"');}).join('');
+  document.getElementById('xbTrio').innerHTML=ball(3)+ball(3)+ball(3);
+  // hàng (hoặc cột) giữa trượt một ô thì ba bóng cùng màu thẳng nhau; phần tử đầu là bóng vòng lại từ đầu kia
+  function demo(el,v,hit,a,b,mid,c){
+    function at(i,j,t,h){return ball(t,'class="b'+(h?' hit':'')+'" style="--x:'+(v?j:i)+';--y:'+(v?i:j)+'"');}
+    var s='';[a,b].forEach(function(r,k){r.forEach(function(t,i){s+=at(i,k*2,t,i===1);});});
+    s+='<div class="xbLine">'+[mid[2]].concat(mid).map(function(t,i){return at(i-1,1,t,t===hit);}).join('')+'</div>';
+    el.innerHTML=s+'<span class="xbHand"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="#2a0f4d" stroke-width="1.200" d="M9 11V4.500a1.800 1.800 0 0 1 3.600 0V9l5.600 1.200A2.300 2.300 0 0 1 20 12.600l-.9 6A3 3 0 0 1 16.100 21h-4a3 3 0 0 1-2.400-1.200L5.300 14a1.700 1.700 0 0 1 2.500-2.300z"/></svg></span>';
+  }
+  var B=document.querySelectorAll('.xbBoard');
+  demo(B[0],false,0,[1,0,2],[4,0,3],[0,3,5]);
+  demo(B[1],true,1,[2,1,4],[5,1,0],[1,0,3]);
+})();
+</script>
+    <footer class="tbFooter">Version: D20261222100000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 
 <script src="../shared/js/motion.js?v=20261130a"></script>
 <script src="../shared/js/fx.js?v=20261112a"></script>
