@@ -7,7 +7,7 @@
   const r2 = (a, b) => a + (b - a) * rd();
 
   // ------------------------------------------------------------------ tấm khắc chữ: trắng = màu bôi lên, đen = mực, trong = giấy
-  const CHU = ['BỤP!', 'BỘP!', 'CHOANG!', 'BOONG!', 'TÙNG!', 'OẠP!', 'SUÝT!', 'TUYỆT!', 'RẦM!', 'XÈO!', 'QUÁC!', 'MÉO!', 'TÕM!', 'PHỊCH!', 'ĐẠI CÁT!', 'Ò', 'Ó', 'O', 'O!', 'ỤT ỊT!', 'HOÁ RỒNG!', 'THẮNG RỒI!', 'ĐÚNG NHỊP!', 'MỌC LÔNG!', 'QUẠC!', 'GÀ', 'NĂNG', 'ĐỘNG', '!', '×', '+', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  const CHU = ['BỤP!', 'BỘP!', 'CHOANG!', 'BOONG!', 'TÙNG!', 'OẠP!', 'SUÝT!', 'TUYỆT!', 'RẦM!', 'XÈO!', 'QUÁC!', 'MÉO!', 'TÕM!', 'PHỊCH!', 'ĐẠI CÁT!', 'Ò', 'Ó', 'O', 'O!', 'ỤT ỊT!', 'HOÁ RỒNG!', 'THẮNG RỒI!', 'ĐÚNG NHỊP!', 'MỌC LÔNG!', 'QUẠC!', 'KENG!', 'CỘP!', 'UI DA!', 'GÀ', 'NĂNG', 'ĐỘNG', '!', '×', '+', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
   G.khacChu = function (R) {
     const W = 2048, H = 1536, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'); c.lineJoin = 'round'; c.miterLimit = 2; c.textBaseline = 'alphabetic';
     const o = {}; let x = 4, y = 4, cao = 0; const viet = (s, co, net) => {
@@ -26,7 +26,7 @@
       if (m === undefined) return null; const h = ho[tro]; tro = (tro + 1) % N; h.song = true; h.m = m; h.x = x; h.y = y; h.z = z; h.vx = vx; h.vy = vy; h.vz = vz; h.T = T0; h.s = s; h.t = 0; h.g = 14; h.k = 0; h.sx = h.sy = h.sz = 1; h.rx = h.ry = h.rz = 0; h.wx = h.wy = h.wz = 0; h.thay = -1; h.da = 0; h.kieu = 0; h.san = -99; h.bong = false; h.lac = 0; h.net = 1; if (o) for (const k in o) h[k] = o[k]; if (h.tre) { h.t = -h.tre; h.tre = 0; } return h;
     }
     H.hat = hat;
-    const MAU_BUI = () => (D.tranhMau || 0) % 5 === 3 ? C.may : C.may;
+    const MAU_BUI = () => C.may;
     H.bui = function (x, y, n, manh, z) { for (let i = 0; i < n; i++) { const a = r2(-.2, PI + .2), v = r2(.5, 1) * manh; hat(M.bui, x + r2(-.2, .2), y + .1, (z || 0) + r2(-.3, .5), cos(a) * v * 1.2, sin(a) * v * .7 + .4, r2(-.5, .7) * manh * .4, r2(.28, .5), r2(.22, .42) * (.7 + manh * .09), { g: -1, k: 4, kieu: 1, rz: r2(0, 6), wz: r2(-2, 2), thay: MAU_BUI() }); } };
     H.sao = function (x, y, n, manh, thay, s) { for (let i = 0; i < n; i++) { const a = i / n * 2 * PI + r2(-.2, .2), v = manh * r2(.75, 1.1); hat(M.sao, x, y, r2(.2, .8), cos(a) * v, sin(a) * v, r2(-1, 1), r2(.34, .55), (s || .26) * r2(.7, 1.1), { g: 6, k: 3.4, rz: r2(0, 6), wz: r2(-9, 9), thay: thay === undefined ? C.vang : thay }); } };
     H.long = function (x, y, n, manh, giong, z) { const mau = [L.than, L.canh, L.co, L.lcA, L.lcB, L.duoiA, L.duoiC, L.duoiD]; for (let i = 0; i < n; i++) { const a = r2(0, 2 * PI), v = manh * r2(.35, 1); hat(M.longroi, x + r2(-.3, .3), y + r2(-.2, .5), (z || 0) + r2(-.3, .5), cos(a) * v, sin(a) * v * .8 + manh * .45, r2(-1.6, 1.8), r2(1.0, 2.1), r2(.36, .74), { g: 3.4, k: 2.6, lac: r2(1.5, 3.2), rx: r2(0, 6), ry: r2(0, 6), rz: r2(0, 6), wx: r2(-3, 3), wz: r2(-4, 4), thay: mau[i % 8], da: giong || 0, san: 0, bong: i % 3 === 0 }); } };
