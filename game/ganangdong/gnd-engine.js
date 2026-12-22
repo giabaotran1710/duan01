@@ -128,7 +128,9 @@ int gRow;
 vec3 mau(int c){
   vec4 t = texelFetch(uPal, ivec2(c, c<64 ? gRow : 16+int(vP.y+.5)), 0);
   float g = t.a*255., lo = g<.5 ? 1. : g<1.5 ? uRev.x : g<2.5 ? uRev.y : g<3.5 ? uRev.z : uRev.w;
-  return lo>=1. ? t.rgb : mix(texelFetch(uPal, ivec2(0,gRow),0).rgb, t.rgb, lo);
+  if (lo>=1.) return t.rgb;
+  lo = lo<=0. ? 0. : smoothstep(0., .16, lo*1.16-texture(uNoi, gl_FragCoord.xy*.0011+g*.21).r*.62-texture(uNoi, gl_FragCoord.yx*.0063+g*.13).g*.38);
+  return mix(texelFetch(uPal, ivec2(0,gRow),0).rgb, t.rgb, lo);
 }
 float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
 float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
@@ -285,7 +287,7 @@ precision highp float; out vec2 vUv; void main(){ vec2 p=vec2(gl_VertexID==1?3.:
   const FS_IN = `
 precision highp float; in vec2 vUv; out vec4 o;
 uniform sampler2D uC; uniform sampler2D uI; uniform sampler2D uNoi; uniform sampler2D uGiay;
-uniform vec2 uPx; uniform vec4 uK; uniform vec3 uMuc; uniform vec3 uNhu; uniform float uT; uniform vec4 uFx; uniform vec4 uFx2; uniform vec2 uCss; uniform float uNet;
+uniform vec2 uPx; uniform vec4 uK; uniform vec3 uMuc; uniform vec3 uNhu; uniform float uT; uniform vec4 uFx; uniform vec4 uFx2; uniform vec2 uCss; uniform float uNet; uniform float uKhoa;
 const vec2 D[8]=vec2[8](vec2(1.,0.),vec2(.707,.707),vec2(0.,1.),vec2(-.707,.707),vec2(-1.,0.),vec2(-.707,-.707),vec2(0.,-1.),vec2(.707,-.707));
 float khac(vec4 a, vec4 b){ return step(.003, abs(a.x-b.x)+abs(a.y-b.y)); }
 void main(){
@@ -307,7 +309,8 @@ void main(){
   // màu bột in tay: loang nhẹ, hở thớ giấy
   c = mix(c, vec3(.985,.955,.88), smoothstep(.62,.95,g.r)*.13+smoothstep(.74,.98,g2.g)*.10);
   c *= .955+.09*g.r;
-  float muc = max(net*uNet, m.a*uNet)*(1.-smoothstep(.80,.99,g2.r*.55+g.g*.45)*.55);
+  float inN = uNet>=1. ? 1. : uNet<=0. ? 0. : smoothstep(0.,.16,uNet*1.16-texture(uNoi,css*.0021).b*.6-nz.g*.4);
+  float muc = max(net, m.a)*inN*(1.-smoothstep(.80,.99,g2.r*.55+g.g*.45)*.55);
   vec3 mm = mix(uMuc, uNhu, laVang);
   if (laVang>.5) mm *= .82+.5*pow(g.b,2.)+.25*sin(css.x*.02+css.y*.013+uT*2.);
   c = mix(c, mm, clamp(muc,0.,1.));
@@ -318,6 +321,7 @@ void main(){
   vec2 e = min(css, uCss-css); float bo = min(e.x,e.y); float vg = 1.-smoothstep(0., 90., bo+ (g2.g-.5)*30.); c = mix(c, c*vec3(.90,.84,.74), vg*uFx.x);
   float xam = dot(c,vec3(.3,.55,.15)); c = mix(c, mix(uMuc, vec3(.96,.91,.80), smoothstep(.12,.72,xam)), uFx.w);
   c = mix(c, vec3(1.,.97,.9), uFx.y);
+  if (uKhoa>.5 && a.x+a.y+a.w<.004 && muc<.30) c = vec3(1.,0.,1.);   // tách nền để làm biểu tượng
   o = vec4(c,1.);
 }`;
 
@@ -537,7 +541,7 @@ void main(){
       gl.uniform1i(u.uC, 0); gl.uniform1i(u.uI, 1); gl.uniform1i(u.uNoi, 2); gl.uniform1i(u.uGiay, 3);
       gl.uniform2f(u.uPx, 1 / R.W, 1 / R.H); gl.uniform2f(u.uCss, R.cssW, R.cssH);
       gl.uniform4f(u.uK, 1.55 * R.tyLe * (env.netTo || 1), 1.5 * R.tyLe, .85 * R.tyLe, R.tyLe);
-      gl.uniform3fv(u.uMuc, env.ink); gl.uniform3fv(u.uNhu, env.nhu); gl.uniform1f(u.uT, env.time); gl.uniform4fv(u.uFx, env.fx); gl.uniform4fv(u.uFx2, env.fx2); gl.uniform1f(u.uNet, env.net);
+      gl.uniform3fv(u.uMuc, env.ink); gl.uniform3fv(u.uNhu, env.nhu); gl.uniform1f(u.uT, env.time); gl.uniform4fv(u.uFx, env.fx); gl.uniform4fv(u.uFx2, env.fx2); gl.uniform1f(u.uNet, env.net); gl.uniform1f(u.uKhoa, env.khoa ? 1 : 0);
       gl.bindVertexArray(emptyVao); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null);
       if (tran) { if (!R._bao) { R._bao = 1; console.warn('Gà năng động: tràn ' + tran + ' vật'); } tran = 0; }
     };

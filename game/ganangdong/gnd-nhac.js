@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  const G = window.GND, SR = 32000, PI = Math.PI, sin = Math.sin, exp = Math.exp, min = Math.min, max = Math.max, abs = Math.abs;
+  const LUONG_PHU = typeof window === 'undefined' && typeof self !== 'undefined' && typeof importScripts === 'function', G = LUONG_PHU ? {} : window.GND, SR = 32000, PI = Math.PI, sin = Math.sin, exp = Math.exp, min = Math.min, max = Math.max, abs = Math.abs;
   const mang = T => new Float32Array(Math.ceil(T * SR));
   const chuan = (a, dinh) => { let m = 1e-6; for (let i = 0; i < a.length; i++) m = max(m, abs(a[i])); const k = (dinh || .92) / m, n = a.length, f = min(n, Math.floor(SR * .012)); for (let i = 0; i < n; i++) a[i] *= k * (i > n - f ? (n - i) / f : 1); return a; };
   const nhieu = (() => { let s = 1; return () => { s = (s * 16807) % 2147483647; return s / 1073741823.5 - 1; }; })();
@@ -103,11 +103,15 @@
   ];
   const TRONG_CAT = { cai: 'x.xxx.xxx.xxx.x.', con: '..x..xx...x.xxxx', chap: 'x.x.x.x.x.x.x.x.', cac: 'x..x..x.x..x..x.' }, TRONG_TRUM = { cai: 'x.x...x.x.x...x.', con: '....x.......x...', phach: 'x.x.x.x.x.x.x.x.', cac: '......x.......x.' };
 
+  if (LUONG_PHU) { for (const [n, g, f] of MAU) { const a = f(); self.postMessage({ n, g, a }, [a.buffer]); } self.postMessage({ xong: 1 }); self.close(); return; } // luồng phụ: tạc mẫu âm rồi gửi về
+
   G.taoNhac = function () {
     const N = { ctx: null, coNhac: true, coTieng: true, kieu: 'im', muc: 1, tranh: 0, trum: false, vang: false }, mau = {}, buf = {}; let ds = MAU.slice(), nhac, tieng, chinh, nen, buocKe = -1, viTri = 0, thu = 0, tThoc = 0, bacThoc = 0;
     try { const c = JSON.parse(localStorage.getItem('gnd_am') || '{}'); if (c.nhac === 0) N.coNhac = false; if (c.tieng === 0) N.coTieng = false; } catch (e) { /* bộ nhớ bị chặn */ }
     // tạc mẫu dần trong lúc rảnh, mỗi lần gọi làm tối đa ms mili giây
     N.chuanBi = function (ms) { const t0 = performance.now(); while (ds.length && performance.now() - t0 < ms) { const [n, g, f] = ds.shift(); mau[n] = { a: f(), g }; if (N.ctx) nap(n); } return ds.length; };
+    N.nhanMau = (n, g, a) => { mau[n] = { a, g }; ds = ds.filter(m => m[0] !== n); if (N.ctx) nap(n); };
+    N.luongPhu = function (url) { try { const w = new Worker(url); w.onmessage = e => { if (e.data.xong) { N.du = true; return; } N.nhanMau(e.data.n, e.data.g, e.data.a); }; w.onerror = () => { N.hong = true; }; } catch (e) { N.hong = true; } };
     const nap = n => { const a = mau[n].a, b = N.ctx.createBuffer(1, a.length, SR); b.getChannelData(0).set(a); buf[n] = b; };
     N.mo = function () { // chỉ gọi trong lúc người chơi chạm (trình duyệt chặn tiếng tự phát)
       if (N.ctx) { if (N.ctx.state !== 'running') N.ctx.resume().catch(() => { }); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { N.ctx = new A({ latencyHint: 'interactive' }); } catch (e) { return; }

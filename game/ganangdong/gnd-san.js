@@ -48,7 +48,7 @@
       const y = S.y, muon = max(0, y - 1.7) * .72 + (S.dat && y > .5 ? .3 : 0); D.cy += (muon - D.cy) * min(1, dt * (muon > D.cy ? 7 : 3.2)); const mm = D.meo || 0; d *= 1 + D.cy * .055 + D.zoom + mm * (1 - k) * .17;
       let tx = S.x, tyy = D.cy + mm * (1 - k) * .55, tz = 0;
       if (q && q.can > 0) { // cận cảnh lúc chờ / lúc kết
-        const c = q.can, e = c * c * (3 - 2 * c), l = (x, y2) => x + (y2 - x) * e; yaw = l(yaw, q.yaw === undefined ? .16 : q.yaw); pitch = l(pitch, q.pitch === undefined ? .05 : q.pitch); d = l(d, (q.d || 8.4) * tron(1, 1.12)); nx = l(nx, q.nx === undefined ? 0 : q.nx); ny = l(ny, q.ny === undefined ? -.4 : q.ny); tyy = l(tyy, q.y || 0); tx += (q.x || 0) * e;
+        const c = q.can, e = c * c * (3 - 2 * c), l = (x, y2) => x + (y2 - x) * e; yaw = l(yaw, q.yaw === undefined ? .16 : q.yaw); pitch = l(pitch, q.pitch === undefined ? .05 : q.pitch); d = l(d, q.d || 8.4 * tron(1, 1.12)); nx = l(nx, q.nx === undefined ? 0 : q.nx); ny = l(ny, q.ny === undefined ? -.4 : q.ny); tyy = l(tyy, q.y || 0); tx += (q.x || 0) * e;
       }
       const lac = D.lac * D.lac; const sx = (sin(now * 71) + sin(now * 113 + 1)) * .5 * lac, sy = (sin(now * 83 + 2) + sin(now * 131)) * .5 * lac;
       CAM.yaw = yaw; CAM.pitch = pitch; CAM.d = d; CAM.fov = fov; CAM.k = k; CAM.ty = ty; CAM.a = a;
@@ -186,9 +186,9 @@
       }
       // bệ cao
       for (let i = 0; i < S.be.length; i++) {
-        const d = S.be[i]; if (d.x1 < a || d.x0 > b) continue; R.nhan = 0; R.ma = 240 + (i % 20) * 3; const L = d.x1 - d.x0, n = Math.round(L);
+        const d = S.be[i]; if (d.x1 < a || d.x0 > b) continue; R.nhan = 0; R.ma = 240 + (i % 20) * 3; const L = d.x1 - d.x0, n = max(1, Math.round(L / 2));
         if (d.tr === 3) { veMayBe(d.x0, d.x1, d.y); continue; }
-        for (let k = 0; k < n; k++) { T.reset().tr(d.x0 + k + .5, d.y, 0).sc(1, .7, .86); R.put(M.nen3); } R.ma++; const cao = d.y + .02; for (let s = d.x0 + .25; s <= d.x1 + .01; s += max(1.5, (L - .5) / max(1, Math.round(L / 3)))) for (const z of [1.2, -1.2]) { T.reset().tr(min(s, d.x1 - .25), d.tr === 2 ? -2 : 0, z).sc(.92, (cao + (d.tr === 2 ? 2 : 0)) / 3.04, .92); R.put(M.cocgo); }
+        R.net = .6; for (let k = 0; k < n; k++) { T.reset().tr(d.x0 + (k + .5) * L / n, d.y, 0).sc(L / n, .7, .86); R.put(M.nen3); } R.net = 1; R.ma++; const cao = d.y + .02; for (let s = d.x0 + .25; s <= d.x1 + .01; s += max(1.5, (L - .5) / max(1, Math.round(L / 3)))) for (const z of [1.2, -1.2]) { T.reset().tr(min(s, d.x1 - .25), d.tr === 2 ? -2 : 0, z).sc(.92, (cao + (d.tr === 2 ? 2 : 0)) / 3.04, .92); R.put(M.cocgo); }
       }
     }
     function veMayBe(x0, x1, y) { const n = max(1, Math.round((x1 - x0) / 2)); for (let i = 0; i < n; i++) { const xx = x0 + (i + .5) * (x1 - x0) / n; T.reset().tr(xx - .2, y - .47, .2).sc(.66, .56, 1.7).ry(i % 2 ? .06 : -.05); R.put(M[i % 2 ? 'may2' : 'may1']); T.reset().tr(xx + .3, y - .5, -.75).sc(.6, .54, 1.6); R.put(M.may1); } }
@@ -250,6 +250,15 @@
       const A = [0, 0, 0], B = [0, 0, 0], P = [0, 0, 0], N = [0, 0, 0]; for (let i = 0; i < n; i++) { vt(i - 1, P); vt(i, A); vt(i + 1, B); vt(i + 2, N); for (let j = 0; j < 3; j++) { p0[j] = A[j]; p3[j] = B[j]; p1[j] = A[j] + (B[j] - P[j]) / 6; p2[j] = B[j] - (N[j] - A[j]) / 6; } const r0 = 1.05 * (1 - i / n * .72), r1 = 1.05 * (1 - (i + 1) / n * .72); R.curve(M.ong, p0, p1, p2, p3, r0, r1, 1, 0, 3.4, 0, 0, 1, C.luc, 3, 1, 1.5); for (let g = 0; g < 2; g++) { const w = (g + .5) / 2, gx = A[0] + (B[0] - A[0]) * w, gy = A[1] + (B[1] - A[1]) * w, gz = A[2] + (B[2] - A[2]) * w; T.reset().tr(gx, gy + r0 * .86, gz).rz(Math.atan2(A[1] - B[1], A[0] - B[0])).sc(1.7 * (1 - i / n * .5)); R.put(M.rong_gai); } } R.nhan = 0;
     }
 
+    // cá chép đủ năm lần vượt sóng thì hoá rồng, vọt từ mặt nước lên trời
+    function veHoaRong(nhan) {
+      const c = S.trum; if (!c || c.k !== 'ca' || !c.xong) return; const u = S.t - c.tXong; if (u > 3.6) return; const kk = CAM.k, n = 11;
+      const vt = (q, o) => { const e = max(-.6, q); o[0] = c.x + 1.5 + 8.6 * e + sin(e * 2.6) * 1.1 + kk * 3; o[1] = -4.2 + 5.6 * e + sin(e * 3.4) * .9; o[2] = -4.4 - e * 1.1 + cos(e * 2.6) * .8; };
+      const A = [0, 0, 0], B = [0, 0, 0], P = [0, 0, 0], N = [0, 0, 0]; vt(u, A); vt(u + .05, B); R.nhan = nhan; T.reset(); V.rongDau(R, A[0], A[1], A[2], { t: now, ma: 2720, ty: 1.35, ha: .55 + sin(now * 5) * .2, ngoc: 1, nghieng: Math.atan2(B[1] - A[1], B[0] - A[0]) * .9, huong: .1 }); R.ma = 2721;
+      for (let i = 0; i < n; i++) { const q = u - .05 - i * .155, dq = .155; vt(q + dq, P); vt(q, A); vt(q - dq, B); vt(q - dq * 2, N); if (A[1] < -3.4 && B[1] < -3.4) continue; for (let j = 0; j < 3; j++) { p0[j] = A[j]; p3[j] = B[j]; p1[j] = A[j] + (B[j] - P[j]) / 6; p2[j] = B[j] - (N[j] - A[j]) / 6; } const r0 = .68 * (1 - i / n * .75), r1 = .68 * (1 - (i + 1) / n * .75); R.curve(M.ong, p0, p1, p2, p3, r0, r1, 1, 0, 3, 0, 0, 1, C.luc, 3, 1, 1.5); const g = Math.atan2(A[1] - B[1], A[0] - B[0]); T.reset().tr((A[0] + B[0]) / 2 - sin(g) * r0 * .86, (A[1] + B[1]) / 2 + cos(g) * r0 * .86, (A[2] + B[2]) / 2).rz(g).sc(1.15 * (1 - i / n * .5)); R.put(M.rong_gai); }
+      R.nhan = 0;
+    }
+
     // ---------------------------------------------------------------- một khung hình
     D.ve = function (van, conGa, dt, gio, q) {
       S = van; ga = conGa; now = gio; D.dt = dt; ma = 1000; D.mayQuay(dt, q);
@@ -263,7 +272,7 @@
       const f = TR[(cat ? (S.x > cat.x ? s1 : s0) : cur).tranh].fog; for (let i = 0; i < 4; i++) E.fog[i] = f[i]; E.fog[0] += CAM.d - 12; E.fog[1] += CAM.d - 12;
       E.time = now; R.dau(); R.chop = 0; R.da = 0; R.net = 1; R.xa = 0; E.veTroi(R);
       if (cat) { veCanh(s0, s0.hang + 1); veCanh(s1, s1.hang + 1); } else veCanh(cur, 0);
-      veNen(); veVat(); const m2 = cat ? (cat.a.tranh === 1 ? cat.a : cat.b) : cur; if (m2.tranh === 1) veMeo(cat ? m2.hang + 1 : 0); const m4 = cat ? (cat.a.tranh === 3 ? cat.a : cat.b) : cur; if (m4.tranh === 3) veRong(cat ? m4.hang + 1 : 0, m4);
+      veNen(); veVat(); const m2 = cat ? (cat.a.tranh === 1 ? cat.a : cat.b) : cur; if (m2.tranh === 1) veMeo(cat ? m2.hang + 1 : 0); const m4 = cat ? (cat.a.tranh === 3 ? cat.a : cat.b) : cur; if (m4.tranh === 3) veRong(cat ? m4.hang + 1 : 0, m4); veHoaRong(0);
       // đèn: tối đa bốn chùm sáng gần gà
       E.den.fill(0); const toi = s1.tranh === 2 || s1.tranh === 4 || s0.tranh === 2 || s0.tranh === 4; if (toi) { E.den[0] = S.x + .4; E.den[1] = S.y + 1; E.den[2] = .3; E.den[3] = 2.6 + sin(now * 7) * .06; }
       R.nhan = 0; R.thay = -1; R.bong = true; return cat;

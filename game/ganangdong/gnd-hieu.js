@@ -63,14 +63,15 @@
     // ------------------------------------------------------------------ chữ
     function veChu(c) {
       const u = c.t / c.T, k = c.t < .16 ? G.kep(c.t / .16, 0, 1) : 1, no = k < 1 ? 1.35 * Math.sin(k * PI * .62) : 1 + .06 * Math.exp(-(c.t - .16) * 14) * cos((c.t - .16) * 40), tan = u > .84 ? max(0, 1 - (u - .84) / .16) : 1, s = c.co * no * (c.man ? 1 : tan), sy = c.man ? s * tan : s; if (s < .01 || sy < .01) return;
-      const r = E.right, up = E.up, f = E.fwd; let x, y, z, he = 1; if (c.man) { const Dd = 6, nx = c.x - (E.q.dx || 0) * 0, h = E.ty * Dd; const lx = (nx + (E.q.dx || 0)) * h * E.asp, ly = (c.y + (E.q.dy || 0)) * h; x = E.cam[0] + f[0] * Dd + r[0] * lx + up[0] * ly; y = E.cam[1] + f[1] * Dd + r[1] * lx + up[1] * ly; z = E.cam[2] + f[2] * Dd + r[2] * lx + up[2] * ly; he = h * 2; } else { x = c.x - f[0] * c.z; y = c.y - f[1] * c.z; z = -f[2] * c.z; }
+      const r = E.right, up = E.up, f = E.fwd; let x, y, z, he = 1; if (c.man) { const Dd = c.xa || 6, nx = c.x - (E.q.dx || 0) * 0, h = E.ty * Dd; const lx = (nx + (E.q.dx || 0)) * h * E.asp, ly = (c.y + (E.q.dy || 0)) * h; x = E.cam[0] + f[0] * Dd + r[0] * lx + up[0] * ly; y = E.cam[1] + f[1] * Dd + r[1] * lx + up[1] * ly; z = E.cam[2] + f[2] * Dd + r[2] * lx + up[2] * ly; he = h * 2; } else { x = c.x - f[0] * c.z; y = c.y - f[1] * c.z; z = -f[2] * c.z; }
       const ca = cos(c.goc), sa = sin(c.goc), m = T.reset().m, dat = (R0, dx, w, h) => { const X = x + (r[0] * ca + up[0] * sa) * dx, Y = y + (r[1] * ca + up[1] * sa) * dx, Z = z + (r[2] * ca + up[2] * sa) * dx; for (let i = 0; i < 3; i++) { m[i * 4] = (r[i] * ca + up[i] * sa) * w; m[i * 4 + 1] = (up[i] * ca - r[i] * sa) * h; m[i * 4 + 2] = -f[i]; } m[3] = X; m[7] = Y; m[11] = Z; R.tem(M.chu, m, R0.u, R0.v, R0.w, R0.h); };
       R.bong = false; R.xa = -1; R.thay = c.thay; R.nhan = 0; R.da = 0; R.net = c.net || 1; R.ma = c.ma || 3600; const H0 = s * he, Hy = sy * he;
       if (c.day) { let tong = 0; for (const q of c.day) tong += q.a * q.k; let dx = -tong * H0 / 2; for (const q of c.day) { const w = q.a * q.k * H0; R.ma++; dat(q, dx + w / 2, w, q.k * Hy); dx += w * .86; } } else dat(c.r, 0, c.r.a * c.r.k * H0, c.r.k * Hy);
       R.thay = -1; R.bong = true; R.xa = 0; R.net = 1;
     }
     // chữ gắn cố định trên màn hình (tựa game): nx, ny toạ độ khung -1..1, co = chiều cao chữ so với chiều cao khung
-    H.dongChu = function (s, nx, ny, co, thay, goc, ma, net) { const r = chu[s]; if (r) veChu({ r, x: nx, y: ny, co: co / 2, thay, goc: goc || 0, man: true, t: 9, T: 99, ma, net }); };
+    // xa = khoảng cách tới máy quay (mét): xa hơn con gà thì gà đứng đè lên chữ
+    H.dongChu = function (s, nx, ny, co, thay, goc, ma, net, xa) { const r = chu[s]; if (r) veChu({ r, x: nx, y: ny, co: co, thay, goc: goc || 0, man: true, t: 9, T: 99, ma, net, xa }); };
 
     // ------------------------------------------------------------------ một khung
     H.ve = function (dt, S, now, o) {
