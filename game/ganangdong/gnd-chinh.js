@@ -11,8 +11,8 @@
   let matK = '', matT = 0, diemHien = 0, nhipLien = 0, quaKy = false, anhNga = null, liecX = 0, tGay = 3, gaGay = 0, tBuiTruot = 0, tuyet = 0;
 
   // ------------------------------------------------------------------ trạng thái
-  const LOP = { tai: ['tai', 'vien'], in: ['vien'], cho: ['vien', 'cho'], giong: ['vien', 'xemGiong'], vao: [], choi: ['choi'], nga: ['choi'], ket: ['ketVan'] };
-  const MOI_LOP = ['tai', 'vien', 'cho', 'xemGiong', 'choi', 'ketVan'];
+  const LOP = { tai: ['tai', 'vien'], in: ['vien'], cho: ['vien', 'cho'], giong: ['vien', 'xemGiong'], vao: [], choi: ['choi'], nga: ['choi', 'daNga'], ket: ['ketVan'] };
+  const MOI_LOP = ['tai', 'vien', 'cho', 'xemGiong', 'choi', 'daNga', 'ketVan'];
   function doi(t) { tt = t; tTt = 0; for (const c of MOI_LOP) B.classList.toggle(c, LOP[t].indexOf(c) >= 0); }
   const dangChay = () => (tt === 'choi' || tt === 'vao') && !dung;
 
@@ -140,17 +140,17 @@
     trungvo(e) { if (e.nuoc) { H.nuoc(e.x, S.tranh === 3 ? -2 : -.9, 5, 4); N.tieng('tom', .22, 1.7); return; } H.manh(e.x, e.y + .15, e.to ? 9 : 4, e.to ? 5 : 3, e.to ? C.luc : C.diep); H.sao(e.x, e.y + .15, e.to ? 8 : 4, e.to ? 6 : 3, C.vang, .16); if (e.to) { H.vong(e.x, e.y + .05, .2, 2.5, .4, C.diep); H.rung(.25); N.tieng('ram', .4, 1.3); } else N.tieng('voTrung', .3, r2(.9, 1.15)); },
     thoc(e) { N.thoc(); H.sao(e.x, e.y, 2, 2.2, C.vang, .13); if (S.thoc % 10 === 0) nayLai(el.soThoc, 'nay'); },
     tronvong(e) { N.reo(5, 5, .055, .3); H.vong(e.x, e.y, 0, 1.5, .5, C.vang, true); H.sao(e.x, e.y, 9, 6); chuNoi('TUYỆT!', e.x + 1, e.y + 1.7, { co: .5, thay: C.vang }); soNoi(e.d, e.x + 1, e.y + 1.1); },
-    vo(e) { H.manh(e.x, e.y, 12, 6.5, e.vat === 'K' ? C.da : e.vat === 'R' ? C.tre : C.son); H.bui(e.x, e.y, 3, 1.2); chuNoi('CHOANG!', e.x + .6, e.y + 1.5, { co: .48, thay: C.diep }); soNoi(e.d, e.x + .8, e.y + 1.0); N.tieng('voChum', .6, r2(.92, 1.1)); H.khung(.03); H.rung(.20); },
+    vo(e) { H.manh(e.x, e.y, 12, 6.5, e.vat === 'K' ? C.da : e.vat === 'R' ? C.tre : C.son); H.bui(e.x, e.y, 3, 1.2); chuNoi('CHOANG!', e.x + 1.2, e.y + 1.6, { co: .48, thay: C.diep }); soNoi(e.d, e.x + 1.3, e.y + 1.0); N.tieng('voChum', .6, r2(.92, 1.1)); H.khung(.03); H.rung(.20); },
     ha(e) {
-      const c = e.cach, x = e.x, y = e.y; if (c === 'dap') { chuNoi('BỤP!', x + .5, y + 1.5, { co: .56, thay: C.vang }); H.sao(x, y + .3, 9, 7); H.vong(x, y + .2, .3, 1.3, .3, C.diep, true); H.khung(.048); H.rung(.24); N.tieng('dau', .62, 1 + min(.4, e.combo * .012)); rung(14); }
-      else if (c === 'trung') { chuNoi('BỘP!', x + .5, y + 1.4, { co: .50, thay: C.diep }); H.manh(x, y, 5, 5, C.diep); H.sao(x, y, 6, 5, C.vang, .2); H.khung(.03); N.tieng('voTrung', .5); N.tieng('dau', .34, 1.25); }
-      else if (c === 'lua') { chuNoi('XÈO!', x + .4, y + 1.3, { co: .46, thay: C.cam }); H.bui(x, y, 6, 1.6); H.sao(x, y, 6, 5, C.lua, .2); N.tieng('lua', .4, 1.4); }
+      const c = e.cach, x = e.x, y = e.y; if (c === 'dap') { chuNoi('BỤP!', x + 1.5, y + 1.6, { co: .56, thay: C.vang }); H.sao(x, y + .3, 9, 7); H.vong(x, y + .2, .3, 1.3, .3, C.diep, true); H.khung(.048); H.rung(.24); N.tieng('dau', .62, 1 + min(.4, e.combo * .012)); rung(14); }
+      else if (c === 'trung') { chuNoi('BỘP!', x + .9, y + 1.5, { co: .50, thay: C.diep }); H.manh(x, y, 5, 5, C.diep); H.sao(x, y, 6, 5, C.vang, .2); H.khung(.03); N.tieng('voTrung', .5); N.tieng('dau', .34, 1.25); }
+      else if (c === 'lua') { chuNoi('XÈO!', x + 1.2, y + 1.4, { co: .46, thay: C.cam }); H.bui(x, y, 6, 1.6); H.sao(x, y, 6, 5, C.lua, .2); N.tieng('lua', .4, 1.4); }
       else if (c === 'chieng') { H.sao(x, y, 6, 6); H.bui(x, y, 2, 1); }
-      else { chuNoi('RẦM!', x + .5, y + 1.4, { co: .46, thay: C.cam }); H.sao(x, y, 7, 7); H.khung(.026); H.rung(.18); N.tieng('dau', .5, .85); }
-      soNoi(e.d, x + .7, y + .9); keu(e.vat); if (e.combo > 2 && e.combo % 5 === 0) { N.reo(4, 4 + min(8, e.combo / 5), .045, .24); }
+      else { chuNoi('RẦM!', x + 1.4, y + 1.5, { co: .46, thay: C.cam }); H.sao(x, y, 7, 7); H.khung(.026); H.rung(.18); N.tieng('dau', .5, .85); }
+      soNoi(e.d, x + (c === 'trung' ? 1 : 1.6), y + .95); keu(e.vat); if (e.combo > 2 && e.combo % 5 === 0) { N.reo(4, 4 + min(8, e.combo / 5), .045, .24); }
     },
     bat(e) { ga.nhun(-3); mat('cuoi', .5); if (e.vat === 'O') { chuNoi('OẠP!', e.x + .3, e.y + 1, { co: .46, thay: C.luc }); N.tieng('oap', .6, r2(.92, 1.1)); } else if (e.vat === 'S') { chuNoi('PHỊCH!', e.x + .3, e.y + 1, { co: .42, thay: C.rom }); H.manh(e.x, e.y, 10, 5, C.rom, R.ten.ga_cua); H.bui(e.x, e.y - .3, 5, 1.4); N.tieng('quet', .4, 1.4); } else if (e.vat === 'T') { chuNoi('TÙNG!', e.x + .3, e.y + 1, { co: .50, thay: C.son }); H.vong(e.x, e.y - .1, 0, 1.7, .42, C.vang); N.tieng('cai', .85, r2(.98, 1.03)); H.rung(.16); } else if (e.vat === 'h') { H.long(e.x, e.y - .1, 3, 2.4, 3); N.tieng('canh', .5, .85); } else { chuNoi('TÕM!', e.x + .4, e.y + 1.2, { co: .46, thay: C.diep }); H.nuoc(e.x, .1, 10, 6); N.tieng('tom', .5); H.rung(.18); } soNoi(e.d, e.x + .8, e.y + .5, { co: .34 }); },
-    suyt(e) { chuNoi('SUÝT!', e.x - .3, e.y + .5, { co: .42, thay: C.diep, theo: 3 }); N.tieng('vut', .42, r2(1.1, 1.3)); mat('so', .35); H.phong(-.02); },
+    suyt(e) { chuNoi('SUÝT!', e.x - .3, e.y + .5, { co: .42, thay: C.diep }); N.tieng('vut', .42, r2(1.1, 1.3)); mat('so', .35); H.phong(-.02); },
     chieng(e) { chuNoi('BOONG!', e.x + .8, e.y + 1.9, { co: .82, thay: C.vang, T: 1.1 }); for (let i = 0; i < 3; i++) H.hat(R.ten.song, e.x, e.y, 0, 0, 0, 0, .7 + i * .16, 4 + i * 5, { g: 0, kieu: 2, thay: i % 2 ? C.diep : C.vang, rx: PI / 2, tre: i * .07 }); H.nhay(.45); H.rung(.55); H.khung(.085); N.tieng('chieng', .95); N.diu(1.3, .3); rung(30); },
     meodau(e) { chuNoi('MÉO!', max(e.x, S.x) + 2.4, e.y + 1.2, { co: .84, thay: C.son, T: 1 }); soNoi(e.d, e.x + 1, e.y + .9, { co: .5 }); H.sao(e.x, e.y, 13, 9); H.vong(e.x, .06, .2, 2.4, .42, C.diep); H.rung(.62); H.khung(.09); N.tieng('meo', .8, r2(1, 1.1)); N.tieng('dau', .6, .8); rung(30); },
     meothua(e) { thang(e.d); }, quathua(e) { thang(e.d); }, caothua(e) { thang(e.d); },
@@ -172,7 +172,7 @@
     trum(e) { hudTrum(e.trum); N.tieng('cai', .8); N.tieng('cai', .8, 1, .16); N.tieng('cai', .9, .94, .32); if (e.trum === 'meo') N.tieng('meo', .6, .8, .5); else if (e.trum === 'cao') N.tieng('gu', .6, 1, .4); else if (e.trum === 'qua') for (let i = 0; i < 4; i++) N.tieng('quaqua', .4, r2(.85, 1.1), .3 + i * .14); },
     caolay() { N.tieng('gu', .6, 1.1); }, caovo() { N.tieng('vut', .5, .8); mat('so', .6); },
     caocham(e) { const c = S.trum; if (c) H.bui(c.x, .05, 8, 2); H.rung(.34); N.tieng('chamDat', .5, .8); void e; }, caolao() { N.tieng('cao', .5, r2(.95, 1.05)); N.tieng('lao', .3); },
-    caodau(e) { chuNoi('BỤP!', e.x + .5, 2.9, { co: .80, thay: C.vang, T: .95 }); soNoi(e.d, e.x + .9, 2.1, { co: .5 }); H.sao(e.x, 1.6, 13, 9); H.manh(e.x, 1.4, 6, 5, C.cam, R.ten.ga_cua); H.rung(.6); H.khung(.095); N.tieng('dau', .75, .85); N.tieng('cao', .6, 1.3, .06); rung(30); }, caobo() { N.tieng('gu', .4, 1.2); },
+    caodau(e) { chuNoi('BỤP!', e.x + 2.1, 3.1, { co: .80, thay: C.vang, T: .95 }); soNoi(e.d, e.x + 2.3, 2.2, { co: .5 }); H.sao(e.x, 1.6, 13, 9); H.manh(e.x, 1.4, 6, 5, C.cam, R.ten.ga_cua); H.rung(.6); H.khung(.095); N.tieng('dau', .75, .85); N.tieng('cao', .6, 1.3, .06); rung(30); }, caobo() { N.tieng('gu', .4, 1.2); },
     het(e) { nga(e); },
   };
   function manChu(s, thay) { const ngang = R.cssW > R.cssH, q = chu[s]; H.donChu(); if (q) H.viet(s, ngang ? .06 : 0, ngang ? .40 : .36, 0, { man: true, co: min(ngang ? .21 : .12, .86 * R.cssW / (q.a * q.k * R.cssH)), thay, T: 1.35, goc: -.045, net: 1.3 }); }
@@ -250,7 +250,7 @@
     N.kieu = N.kieu === 'im' ? 'cho' : N.kieu; N.chay(dt, 0, 0, 0); tGay -= dt; if (tGay <= 0 && tt === 'cho') gay(); if (gaGay > 0) gaGay -= dt; liecX *= 1 - min(1, dt * .5);
     ga.kieu = gaGay > 0 ? 'gay' : 'dung'; ga.mat = gaGay > 0 ? 'xiu' : 'thuong'; ga.liec += (liecX - ga.liec) * min(1, dt * 7); CAP_GA(dt, 0, 0); veKhung(dt);
   }
-  function gay() { tGay = r2(7, 11); gaGay = 1.25; ga.dap(); N.tieng('gay', .5); const k = R.cssW > R.cssH ? .05 : .034, q = E.chieu(R, .9, 1.9, 0); H.viet('Ò Ó O O!', kep(q[0] / R.cssW * 2 - 1 + .16, -.6, .62), kep(1 - q[1] / R.cssH * 2 + .06, -.8, .9), 0, { man: true, co: k, thay: C.diep, T: 1.3, goc: .10 }); }
+  function gay() { tGay = r2(7, 11); gaGay = 1.25; ga.dap(); N.tieng('gay', .5); const s = 'Ò Ó O O!', o = chu[s]; if (!o) return; const W = R.cssW, Hh = R.cssH, k = $('khung'), co = W > Hh ? .066 : .044, nua = o.a * o.k * co * Hh / 2, p = E.chieu(R, .75, 2.05, 0), px = kep(p[0] + nua * .7, k.offsetLeft + 16 + nua, k.offsetLeft + k.offsetWidth - 18 - nua), py = p[1] - co * Hh * .9; H.viet(s, px / W * 2 - 1, 1 - py / Hh * 2, 0, { man: true, co, thay: C.diep, T: 1.4, goc: .07 }); }
 
   // ------------------------------------------------------------------ vào chạy, ngã, kết ván
   let tVao = 1.1, doc0 = 0;
@@ -291,22 +291,22 @@
 
   // ------------------------------------------------------------------ các tấm phủ: bộ tranh, việc làng
   let phu = null, goiTu = null;
-  function moPhu(id) { N.mo(); goiTu = document.activeElement; phu = $(id); phu.hidden = false; G.khacLai(phu); N.tieng('xe', .22, 1.5); const d = phu.querySelector('.dong'); if (d) d.focus({ preventScroll: true }); }
-  function dongPhu(im) { if (!phu) return; phu.hidden = true; phu = null; canVe = true; truoc = performance.now(); if (!im) { N.tieng('go1', .3); if (goiTu && goiTu.focus) goiTu.focus({ preventScroll: true }); } }
+  function moPhu(id) { N.mo(); goiTu = document.activeElement; phu = $(id); phu.hidden = false; B.classList.add('coPhu'); G.khacLai(phu); N.tieng('xe', .22, 1.5); const d = phu.querySelector('.dong'); if (d) d.focus({ preventScroll: true }); }
+  function dongPhu(im) { if (!phu) return; phu.hidden = true; phu = null; B.classList.remove('coPhu'); canVe = true; truoc = performance.now(); if (!im) { N.tieng('go1', .3); if (goiTu && goiTu.focus) goiTu.focus({ preventScroll: true }); } }
   const anhTranh = [];
-  function inTo(i) { // in một tờ thu nhỏ của bức tranh thứ i: chưa tới thì chỉ có bản nét
+  function inTo(i, X0) { // in một tờ thu nhỏ của bức tranh thứ i: chưa tới thì chỉ có bản nét
     const mo = i <= LUU.mo, khoa = i + (mo ? 'm' : 'k') + LUU.giong; if (anhTranh[i] && anhTranh[i].khoa === khoa) return anhTranh[i];
     const w = 252, h = 316, cu = [R.cssW, R.cssH, R.tyLe], S0 = S, luu = { rev: E.rev.slice(), net: E.net, can, tuaK, xam, kieu: ga.kieu, mat: ga.mat, tt }; R.coKhung(w, h, 1.6);
     try {
-      S = G.taoVan({ giong: LUU.giong, tranh: i, hat: 11 + i, daHoc: 1 }); const X = [31, 47, 40, 52, 44][i]; while (S.x < X) { S.mien = 9; S.trui = false; S.nang = 0; if (!S.dat && S.y < -.4) { S.y = 0; S.vy = 0; S.dat = true; } S.buoc(1 / 60); S.het = false; } S.ev.length = 0; S.mien = 0; S.bamNhay(); for (let k = 0; k < 13; k++) S.buoc(1 / 60); S.ev.length = 0;
-      E.rev.fill(mo ? 1 : 0); E.net = 1; xam = 0; tuaK = 0; D.lamMoi(); D.tMo = -99; tt = 'choi'; dangGa(); CAP_GA(.4, 8, S.vy); veKhung(0, { can: .0 }); veKhung(0, { can: 0 });
+      S = G.taoVan({ giong: LUU.giong, tranh: i, hat: 11 + i, daHoc: 1 }); const X = X0 || [38, 38, 62, 62, 30][i]; while (S.x < X) { S.mien = 9; S.trui = false; S.nang = 0; if (!S.dat && S.y < -.4) { S.y = 0; S.vy = 0; S.dat = true; } S.buoc(1 / 60); S.het = false; } S.ev.length = 0; S.mien = 0; S.bamNhay(); for (let k = 0; k < 13; k++) S.buoc(1 / 60); S.ev.length = 0;
+      E.rev.fill(mo ? 1 : 0); E.net = 1; E.netTo = .6; E.fx2[2] = mo ? 0 : 1; xam = 0; tuaK = 0; D.lamMoi(); D.tMo = -99; D.hien = true; H.giauChu = true; tt = 'choi'; dangGa(); CAP_GA(.4, 8, S.vy); const q = { can: 1, yaw: .46, pitch: .15, d: 10.4, nx: -.20, ny: -.52, y: .15, troi: [.13, .115, .078] }; veKhung(0, q); veKhung(0, q);
       const c = document.createElement('canvas'); c.width = Math.round(w * 1.6); c.height = Math.round(h * 1.6); c.getContext('2d').drawImage(cv, 0, 0); c.khoa = khoa; anhTranh[i] = c;
-    } finally { S = S0; tt = luu.tt; E.rev.splice(0, 4, ...luu.rev); E.net = luu.net; can = luu.can; tuaK = luu.tuaK; xam = luu.xam; ga.kieu = luu.kieu; ga.mat = luu.mat; dangLai(); R.coKhung(...cu); D.lamMoi(); D.tMo = -99; canVe = true; }
+    } finally { D.hien = false; H.giauChu = false; E.netTo = 1; E.fx2[2] = 0; S = S0; tt = luu.tt; E.rev.splice(0, 4, ...luu.rev); E.net = luu.net; can = luu.can; tuaK = luu.tuaK; xam = luu.xam; ga.kieu = luu.kieu; ga.mat = luu.mat; dangLai(); R.coKhung(...cu); D.lamMoi(); D.tMo = -99; canVe = true; }
     return anhTranh[i];
   }
   function dangLai() { ga.trui = 0; ga.non = 0; ga.dc = 0; ga.vay = 0; }
   async function moBo() {
-    moPhu('bo'); const day = $('day'); day.innerHTML = G.TRANH.map((t, i) => `<article class="to3${i > LUU.mo ? ' khoa' : ''}" style="transform:rotate(${[-1.2, .9, -.7, 1.1, -1][i]}deg)"><i class="soi"></i><div class="giay3"><canvas width="252" height="316" role="img" aria-label="${t.ten}${i > LUU.mo ? ', chưa tô màu' : ''}"></canvas><h3>${t.ten}</h3><p>${t.phu}</p></div>${i > LUU.mo ? '<button class="nut" disabled data-khac="#e6d5a8 3 8">Chưa chạy tới</button>' : `<button class="nut${i === tranhCho ? '' : ' son'}" data-no-scene data-tranh="${i}" data-khac="${i === tranhCho ? '#fbf5e6' : '#c93a20'} 3.5 8">${i === tranhCho ? 'Đang chọn' : 'Chạy từ đây'}</button>`}</article>`).join('');
+    moPhu('bo'); const day = $('day'); day.innerHTML = G.TRANH.map((t, i) => `<article class="to3${i > LUU.mo ? ' khoa' : ''}" style="--g:${[-1.2, .9, -.7, 1.1, -1][i]}deg;--n:${i}"><i class="soi"></i><div class="du"><div class="giay3"><canvas width="252" height="316" role="img" aria-label="${t.ten}${i > LUU.mo ? ', chưa tô màu' : ''}"></canvas><h3>${t.ten}</h3><p>${t.phu}</p></div></div>${i > LUU.mo ? '<button class="nut" disabled data-khac="#e6d5a8 3 8">Chưa chạy tới</button>' : `<button class="nut${i === tranhCho ? '' : ' son'}" data-no-scene data-tranh="${i}" data-khac="${i === tranhCho ? '#fbf5e6' : '#c93a20'} 3.5 8">${i === tranhCho ? 'Đang chọn' : 'Chạy từ đây'}</button>`}</article>`).join('');
     G.khacLai(day); const o = day.children[tranhCho]; if (o) day.scrollLeft = o.offsetLeft - (day.clientWidth - o.offsetWidth) / 2;
     const thu = [...G.TRANH.keys()].sort((a, b) => abs(a - tranhCho) - abs(b - tranhCho)); for (const i of thu) { await nghi(); if (phu !== $('bo')) return; const a = inTo(i), c = day.children[i] && day.children[i].querySelector('canvas'); if (!c) return; c.width = a.width; c.height = a.height; c.getContext('2d').drawImage(a, 0, 0); }
   }
@@ -367,5 +367,5 @@
   }
 
   capTay(); moGame().catch(e => { console.error(e); khongVe(); });
-  G.thu = { get S() { return S; }, get tt() { return tt; }, get R() { return R; }, get E() { return E; }, get D() { return D; }, get H() { return H; }, get N() { return N; }, get ga() { return ga; }, get dung() { return dung; }, get may() { return may; }, batDau, veSan, moBo, moViec, moGiong, tamNghi, chayTiep, chon: chonTranh }; // cửa cho máy tự kiểm thử
+  G.thu = { get S() { return S; }, get tt() { return tt; }, get R() { return R; }, get E() { return E; }, get D() { return D; }, get H() { return H; }, get N() { return N; }, get ga() { return ga; }, get dung() { return dung; }, get may() { return may; }, batDau, veSan, moBo, moViec, moGiong, tamNghi, chayTiep, chon: chonTranh, inTo }; // cửa cho máy tự kiểm thử
 })();

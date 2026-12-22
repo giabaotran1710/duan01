@@ -64,9 +64,9 @@
     // {m, x, y, z, s, sx, sy, sz, ry, rz, r (bán kính để loại), thay, xa, net, f: hàm vẽ, pop}
     const ve1 = (d, nhan) => {
       const w = sau(d.x, d.y + d.r * .5, d.z); if (w < -d.r) return; const nx = ndcx(d.x, d.y, d.z), le = d.r / max(1.5, w * CAM.ty * CAM.a); if (w > 1 && (nx > 1.02 + le || nx < -1.02 - le)) return; if (w > 235) return;
-      if (D.che && !nhan) { const h = d.r * .8 / max(1.5, w * CAM.ty), dx = (nx - D.che[0]) * D.che[3], dy = ndcy(d.x, d.y, d.z) + h * .5 - D.che[1]; if (d.r > 1.5 && (Math.hypot(dx, dy) < D.che[2] * 1.12 + h * .35 || q0 && d.r > 2.5 && d.z > -16 && nx > q0[0] && nx < q0[1])) { d.tc = -1; return; } }
+      if (D.che && !nhan) { const h = d.r * .8 / max(1.5, w * CAM.ty), dx = (nx - D.che[0]) * D.che[3], dy = ndcy(d.x, d.y, d.z) + h * .5 - D.che[1]; if (d.r > 1.5 && (Math.hypot(dx, dy) < D.che[2] * 1.12 + h * .35 || q0 && d.r > 1.2 && d.z > -24 && nx > q0[0] && nx < q0[1])) { d.tc = -1; return; } }
       if (d.tc < 0) d.tc = now + abs(d.x - S.x) * .012 + max(0, -d.z) * .010;
-      let mo = 1; if (d.tc) { mo = (now - d.tc) / .55; if (mo <= 0) return; } else if (d.pop) { if (d.tp === undefined) { if (nx - le * .6 > .95) return; d.tp = max(now, D.tMo + max(0, abs(d.x - S.x) * .016 + max(0, -d.z) * .012)); } mo = (now - d.tp) / d.pop; if (mo <= 0) return; }
+      let mo = 1; if (D.hien) { /* in tờ thu nhỏ: mọi vật đã dựng xong */ } else if (d.tc) { mo = (now - d.tc) / .55; if (mo <= 0) return; } else if (d.pop) { if (d.tp === undefined) { if (nx - le * .6 > .95) return; d.tp = max(now, D.tMo + max(0, abs(d.x - S.x) * .016 + max(0, -d.z) * .012)); } mo = (now - d.tp) / d.pop; if (mo <= 0) return; }
       ma = ma >= 3900 ? 1000 : ma + 1; R.ma = ma; R.nhan = nhan; R.xa = d.xa || 0; R.net = d.net || 1; if (d.thay !== undefined) R.thay = d.thay; const bg = R.bong; if (d.ngoai || nhan && (d.x > S_x1 || d.x < S_x0)) R.bong = false;
       T.reset().tr(d.x, d.y, d.z); if (mo < 1) T.rx(-(1 - nay(mo)) * 1.45).sc(1, max(.05, min(1, mo * 1.6)), 1);
       if (d.f) d.f(d, nhan); else { if (d.ry) T.ry(d.ry); if (d.rz) T.rz(d.rz); T.sc(d.s * (d.sx || 1), d.s * (d.sy || 1), d.s * (d.sz || 1)); R.put(M[d.m]); } R.thay = -1; R.xa = 0; R.net = 1; R.bong = bg;
@@ -97,7 +97,7 @@
           else if (k === 3) { dd(l, 'gieng', X + 4.2, -.05, -5.4, 1); dd(l, 'chuoi', X + 8.4, -.05, -6.4, 1); caoNha(l, 'nhatranh', X + 13.6, -.05, -9.4, .92, { ry: -.18 }); }
           else { dd(l, 'tre', X + 3.4, -.05, -6.4, .9); dd(l, 'caydao', X + 9.4, -.05, -5.4, .95); dd(l, 'cayrom', X + 14, -.05, -7.2, .85); gaCon(l, X + 11, -4, 3); }
           // ruộng phía trước
-          for (let i = 0; i < 5; i++) dd(l, 'lau', X + rn() * 16, -1.2, 3.6 + rn() * 5, .34 + rn() * .16, { pop: .3 }); if (rn() < .8) for (let i = 0; i < 4; i++) dd(l, 'lasen', X + 2 + rn() * 12, -1.12, 4 + rn() * 5, .5 + rn() * .4, { pop: .3 }); if (k === 3) dd(l, 'hoasen', X + 7, -1.15, 5.2, 1, { pop: .3 }); if (k === 1 && CAM.k > .5) trau(l, X + 10, 7.6, -1.6, .85);
+          for (let i = 0; i < 2; i++) dd(l, 'lasen', X + rn() * 16, -1.14, 3.7 + rn() * 4, .42 + rn() * .3, { pop: .3 }); if (rn() < .8) for (let i = 0; i < 4; i++) dd(l, 'lasen', X + 2 + rn() * 12, -1.12, 4 + rn() * 5, .5 + rn() * .4, { pop: .3 }); if (k === 3) dd(l, 'hoasen', X + 7, -1.15, 5.2, 1, { pop: .3 }); if (k === 1 && CAM.k > .5) trau(l, X + 10, 7.6, -1.6, .85);
         } else if (b === 1) {
           for (let i = 0; i < 2; i++) dd(l, ['tre', 'cau', 'chuoi', 'cau', 'cayda'][Math.floor(rn() * 5)], X + rn() * 16, -.05, -14 - rn() * 10, .95 + rn() * .4, { pop: .5 });
           if (rn() < .55) caoNha(l, rn() < .6 ? 'nhatranh' : 'nhangoi', X + rn() * 14, -.05, -20 - rn() * 10, .95, { ry: rn() * .5 - .25 }); if (rn() < .6) dd(l, 'tre', X + rn() * 14, -.05, -27 - rn() * 6, 1.25);

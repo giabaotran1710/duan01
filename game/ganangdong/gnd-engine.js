@@ -314,6 +314,7 @@ void main(){
   float muc = max(net, m.a)*inN*(1.-smoothstep(.80,.99,g2.r*.55+g.g*.45)*.55);
   vec3 mm = uMuc;
   if (laVang>.5) mm = mix(uNhu*(.86+.45*pow(g.b,2.)+.20*sin(css.x*.02+css.y*.013+uT*2.)), vec3(.21,.05,.04), smoothstep(.40,.56,dot(c,vec3(.3,.55,.15)))); // nét vàng trên nền son, nét son trên chỗ dát vàng
+  if (uFx2.z>.5) c = vec3(.96,.91,.80)*(.90+.12*dot(c,vec3(.3,.55,.15)));   // tờ chưa tô màu: chỉ còn giấy và nét
   c = mix(c, mm, clamp(muc,0.,1.));
   // ánh vỏ điệp li ti
   float ld = smoothstep(.86,1.,g.b)*(.5+.5*sin(uT*1.7+g.g*40.+css.x*.01)); c += ld*.10*(1.-muc);

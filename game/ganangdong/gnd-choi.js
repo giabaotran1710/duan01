@@ -39,7 +39,8 @@
     const lien = (n) => { S.combo += n === undefined ? 1 : n; S.tCombo = 2.4; if (S.combo > S.comboMax) S.comboMax = S.combo; if (S.vang <= 0) { S.nang = Math.min(100, S.nang + 3.7 * (tai.nang || 1)); if (S.nang >= 100) { S.nang = 100; S.vang = 7; S.mien = 0; S.dem.vangLan++; ev('daicat'); } } };
 
     // ---- sinh màn
-    const napHang = (i, vong) => { const T = G.TRANH[i], h = []; const mo = vong > 0 || o.daHoc ? ['nghi'] : T.mo; mo.forEach(m => h.push(m)); const so = T.so + (o.daHoc && !vong ? 3 : 0); for (let k = 0; k < so; k++) h.push('*' + (k / so)); h.push('!' + T.trum); T.bac.forEach(m => h.push('&' + m)); if (T.trum === 'cao') h.push('@cao'); h.push('$'); return h; };
+    const napHang = (i, vong) => { const T = G.TRANH[i], h = []; const mo = vong > 0 || o.daHoc ? ['nghi'] : T.mo; mo.forEach(m => h.push(m)); const so = T.so + (o.daHoc && !vong ? 3 : 0); const cl = i === 2 || (i === 1 || i === 3) && rnd() < .5 ? -1 : Math.round(so * (.45 + rnd() * .25)); // mỗi bức có đất liền: một lần cưỡi lợn
+      for (let k = 0; k < so; k++) { h.push('*' + (k / so)); if (k === cl) h.push(i === 0 || i === 4 ? 'l1' : 'l2'); } h.push('!' + T.trum); T.bac.forEach(m => h.push('&' + m)); if (T.trum === 'cao') h.push('@cao'); h.push('$'); return h; };
     const boc = (i, vong, td) => { // bốc mẫu theo độ khó, tránh lặp
       const kho = Math.min(9, i * .85 + vong * 3.4 + td * 1.6 + (o.daHoc ? .5 : 0)), ung = []; let tong = 0;
       for (const [ma, tr, d0, d1, m] of BO) { if (tr.indexOf(String(i + 1)) < 0 || d0 > kho || d1 < kho - .8 || S.ganDay.indexOf(ma) >= 0 || ma === 'di') continue; if (m.hiem && S.coLon === S.moc.length) continue; const w = (m.hiem ? .7 : 1) * (tr.length <= 2 ? 2.0 : 1) / (1 + Math.max(0, kho - d0) * .28); ung.push([ma, w]); tong += w; }
