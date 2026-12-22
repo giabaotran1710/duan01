@@ -145,7 +145,7 @@
   }
   const TRUM = { cao: ['Cáo già', 3, 'cao'], meo: ['Mèo già đòi lễ', 3, 'meo'], ca: ['Cá chép vượt sóng', 5, 'ca'], qua: ['Đàn quạ', 3, 'qua'], phao: ['Tràng pháo tép', 0, 'phao'] };
   function hudTrum(k) { const [ten, n, h] = TRUM[k]; el.trum.children[0].style.backgroundImage = G.anhHinh(h); el.trum.children[1].textContent = ten; el.trum.children[2].innerHTML = '<i></i>'.repeat(n); delete hud.trumM; }
-  function deTua(nho, to, d) { const q = el.tua.children; q[0].textContent = nho; q[1].textContent = to; q[2].textContent = d > 0 ? '+' + so(d) : ''; q[2].hidden = !(d > 0); nayLai(el.tua, 'on'); H.tran = el.tua.offsetTop + el.tua.offsetHeight; clearTimeout(hTua); hTua = setTimeout(() => { H.tran = 0; }, 2500); } // bảng tên tranh, tiền thưởng đóng triện ngay trên bảng
+  function deTua(nho, to, d) { const q = el.tua.children; q[0].textContent = nho; q[1].textContent = to; q[2].textContent = d > 0 ? '+' + so(d) : ''; q[2].hidden = !(d > 0); nayLai(el.tua, 'on'); H.tran = el.tua.offsetTop + el.tua.offsetHeight + (d > 0 ? 24 : 0); clearTimeout(hTua); hTua = setTimeout(() => { H.tran = 0; }, 2500); } // bảng tên tranh, tiền thưởng đóng triện ngay trên bảng
   let hTua = 0;
 
   // ------------------------------------------------------------------ luật chơi báo gì thì hình và tiếng đáp lại thế ấy
@@ -387,20 +387,22 @@
   }
 
   // ------------------------------------------------------------------ điều khiển
-  const tay = new Map(), giu = new Set(), PHIM = { Space: 'n', ArrowUp: 'n', KeyW: 'n', ArrowDown: 'x', KeyS: 'x' };
+  const TREN = 'button,a,input,.tam,#ket,.hb-home,[role=dialog]'; let chamTay = -1e9; const tay = new Map(), giu = new Set(), PHIM = { Space: 'n', ArrowUp: 'n', KeyW: 'n', ArrowDown: 'x', KeyS: 'x' };
   const nhan = (k, b) => { (k === 'n' ? el.nutN : el.nutX).classList.toggle('nhan', b); }, thaHet = () => { tay.clear(); giu.clear(); nhan('n', false); nhan('x', false); };
   const conGiu = k => { for (const q of tay.values()) if (q.k === k) return true; for (const c of giu) if (PHIM[c] === k) return true; return false; }; // còn ngón hay phím khác đang giữ nút này
   function bam(k) { if (k === 'n') S.bamNhay(); else S.bamXuong(); xuLy(); nhan(k, true); }
   function tha(k) { if (conGiu(k)) return; if (k === 'n') S.thaNhay(); else S.thaXuong(); nhan(k, false); }
   function capTay() {
     addEventListener('pointerdown', e => {
-      if (e.target.closest && e.target.closest('button,a,input,.tam,#ket,.hb-home,[role=dialog]')) return; if (tt === 'in') { N.mo(); inXong(); doi('cho'); return; } if (tt === 'cho' && !phu) { N.mo(); const q = E.chieu(R, 0, .9, 0); if (Math.hypot(q[0] - e.clientX, q[1] - e.clientY) < R.cssH * .22 && gaGay <= 0) { gay(); H.long(0, .9, 3, 2.4, LUU.giong); } return; }
-      if (!dangChay()) return; const k = e.pointerType === 'mouse' ? (e.button === 2 ? 'x' : 'n') : e.clientX < innerWidth * .38 ? 'x' : 'n'; tay.set(e.pointerId, { k, y: e.clientY, x: e.clientX }); bam(k);
+      if (e.pointerType !== 'mouse') chamTay = e.timeStamp; if (e.target.closest && e.target.closest(TREN)) return; if (tt === 'in') { N.mo(); inXong(); doi('cho'); return; } if (tt === 'cho' && !phu) { N.mo(); const q = E.chieu(R, 0, .9, 0); if (Math.hypot(q[0] - e.clientX, q[1] - e.clientY) < R.cssH * .22 && gaGay <= 0) { gay(); H.long(0, .9, 3, 2.4, LUU.giong); } return; }
+      if (!dangChay() || e.pointerType === 'mouse') return; const k = e.clientX < innerWidth * .38 ? 'x' : 'n'; tay.set(e.pointerId, { k, y: e.clientY, x: e.clientX }); bam(k);
     });
-    addEventListener('pointermove', e => { if (tt === 'cho' || tt === 'giong') { chamCuoi = now; liecX = kep((e.clientX / innerWidth - .5) * 2.2, -1, 1); return; } const q = tay.get(e.pointerId); if (!q || !dangChay()) return; if (q.k === 'n' && !q.vuot && e.clientY - q.y > 38 && e.clientY - q.y > abs(e.clientX - q.x)) { q.vuot = true; q.k = 'x'; tha('n'); bam('x'); } });
-    const nhac = e => { const q = tay.get(e.pointerId); if (q) { tay.delete(e.pointerId); tha(q.k); } }; addEventListener('pointerup', nhac); addEventListener('pointercancel', nhac);
+    addEventListener('pointermove', e => { if (tt === 'cho' || tt === 'giong') { chamCuoi = now; liecX = kep((e.clientX / innerWidth - .5) * 2.2, -1, 1); return; } const q = tay.get(e.pointerType === 'mouse' ? 'm0' : e.pointerId); if (!q || !dangChay()) return; if (q.k === 'n' && !q.vuot && e.clientY - q.y > 38 && e.clientY - q.y > abs(e.clientX - q.x)) { q.vuot = true; q.k = 'x'; tha('n'); bam('x'); } });
+    const nhac = e => { if (e.pointerType !== 'mouse') chamTay = e.timeStamp; const q = tay.get(e.pointerId); if (q) { tay.delete(e.pointerId); tha(q.k); } }; addEventListener('pointerup', nhac); addEventListener('pointercancel', nhac);
     addEventListener('contextmenu', e => { if (dangChay() || e.target === cv) e.preventDefault(); }); cv.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); B.addEventListener('gesturestart', e => e.preventDefault());
-    addEventListener('mousedown', e => { if (e.button === 2 && tay.size && dangChay()) { giu.add('chuotPhai'); bam('x'); } }); addEventListener('mouseup', e => { if (e.button === 2 && giu.delete('chuotPhai')) tha('x'); }); // giữ chuột trái rồi bấm thêm chuột phải
+    // hai nút chuột đi đường riêng: đang giữ nút này mà bấm thêm nút kia thì trình duyệt không báo pointerdown nữa. Chuột giả sinh ra sau cú chạm thì bỏ qua
+    addEventListener('mousedown', e => { if ((e.button !== 0 && e.button !== 2) || e.timeStamp - chamTay < 1000 || !dangChay() || (e.target.closest && e.target.closest(TREN))) return; const k = e.button ? 'x' : 'n'; tay.set('m' + e.button, { k, y: e.clientY, x: e.clientX }); bam(k); });
+    addEventListener('mouseup', e => { const m = 'm' + e.button, q = tay.get(m); if (q) { tay.delete(m); tha(q.k); } });
     addEventListener('keydown', e => {
       chamCuoi = now; if (e.code === 'Tab' || e.code === 'Enter' || /^Arrow/.test(e.code) || e.code === 'Space') banPhim = true;
       if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const k = PHIM[e.code];

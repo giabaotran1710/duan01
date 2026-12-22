@@ -94,7 +94,7 @@
       for (let i = 0; i < chus.length; i++) { const c = chus[i]; c.t += dt; if (c.t >= c.T) { chus.splice(i--, 1); continue; } if (!c.man) { const q = Math.exp(-3.2 * dt); c.vx *= q; c.vy *= q; c.x += keo + c.vx * dt * 2; c.y += c.vy * dt * 2; } else if (c.troi && c.t > 0) { c.y += c.troi * dt; } c.ma = 3600 + i * 12; if (c.t > 0 && !H.giauChu) veChu(c); }
       // chớp trắng, nét tốc độ, sóng vàng
       H.chop = max(0, H.chop - dt * 4.2); H.net += (((o && o.net) || 0) - H.net) * min(1, dt * 8); E.fx[1] = H.chop * .85; E.fx[2] = H.net; if (S) { const p = E.chieu(R, S.x + .3, S.y + .8, 0); E.fx2[0] = p[0] / R.cssW; E.fx2[1] = 1 - p[1] / R.cssH; }
-      if (H.vangBat) { H.vang = min(90, H.vang + dt * (40 + H.vang * 5)); H.vx = S.x; H.vy = S.y + .8; E.gold[0] = H.vx; E.gold[1] = H.vy; E.gold[2] = H.vang; E.gold[3] = 1; } else if (H.vang > 0) { H.vang = min(H.vang, 24); H.vang -= dt * (24 + (24 - H.vang) * 3); E.gold[0] = S ? S.x : H.vx; E.gold[1] = S ? S.y + .8 : H.vy; E.gold[2] = max(0, H.vang); E.gold[3] = H.vang > 0 ? 1 : 0; } else E.gold[3] = 0;
+      if (H.vangBat) { H.vang = min(900, H.vang + dt * (40 + H.vang * 5)); /* đủ xa để phủ tới dãy núi cuối chân trời */ H.vx = S.x; H.vy = S.y + .8; E.gold[0] = H.vx; E.gold[1] = H.vy; E.gold[2] = H.vang; E.gold[3] = 1; } else if (H.vang > 0) { H.vang = min(H.vang, 24); H.vang -= dt * (24 + (24 - H.vang) * 3); E.gold[0] = S ? S.x : H.vx; E.gold[1] = S ? S.y + .8 : H.vy; E.gold[2] = max(0, H.vang); E.gold[3] = H.vang > 0 ? 1 : 0; } else E.gold[3] = 0;
     };
     H.xoa = function () { for (const h of ho) h.song = false; chus.length = 0; vet.length = 0; H.dung = H.no = H.cham = H.chop = H.net = 0; H.vang = 0; H.vangBat = false; H.moLua = 0; E.gold[3] = 0; };
     return H;

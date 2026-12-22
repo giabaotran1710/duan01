@@ -18,12 +18,12 @@
 ## 3. Luật
 **Thời gian và không gian là một.** Gà luôn chạy 8 m mỗi giây "trong tranh", cứ 4 m là một phách nhạc. Khó dần = cả thế giới (vật lý, quái, nhạc) chạy nhanh lên cùng một hệ số (x0,95 → x1,6), nên quỹ đạo nhảy tính theo mét không đổi: mẫu màn đã qua được ở tốc độ đầu thì qua được ở mọi tốc độ.
 
-| Thao tác | Điện thoại | Bàn phím | Tác dụng |
-|---|---|---|---|
-| Nhảy | chạm phần phải | Space / ↑ / W | chạm nhẹ 1,35 m, giữ 2,3 m |
-| Đẻ trứng | chạm khi đang trên không | như trên | hất gà lên, quả trứng rơi thẳng xuống: vỡ chum, hạ quái |
-| Xoè cánh lượn | giữ khi đang rơi | như trên | rơi chậm; trụi lông thì không lượn được |
-| Bổ nhào / trượt | nút trái hoặc vuốt xuống | ↓ / S | trên không: lao xuống tạo sóng xung kích; dưới đất: trượt bụng 0,52 s |
+| Thao tác | Điện thoại | Bàn phím | Chuột | Tác dụng |
+|---|---|---|---|---|
+| Nhảy | chạm phần phải | Space / ↑ / W | nút trái | chạm nhẹ 1,35 m, giữ 2,3 m |
+| Đẻ trứng | chạm khi đang trên không | như trên | như trên | hất gà lên, quả trứng rơi thẳng xuống: vỡ chum, hạ quái |
+| Xoè cánh lượn | giữ khi đang rơi | như trên | như trên | rơi chậm; trụi lông thì không lượn được |
+| Bổ nhào / trượt | nút trái hoặc vuốt xuống | ↓ / S | nút phải | trên không: lao xuống tạo sóng xung kích; dưới đất: trượt bụng 0,52 s |
 
 - 3 trứng mỗi lần rời đất (gà mái mơ 5); **chạm đất hoặc đạp trúng đầu quái là đầy lại**.
 - Đạp đầu quái: nảy đúng 1 phách, giữ thì nảy 2 phách. Quái đứng trên phách nên đạp liên hoàn khớp trống.
