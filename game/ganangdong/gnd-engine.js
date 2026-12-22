@@ -248,6 +248,9 @@ void main(){
   float gr = texture(uNoi, vL.xy*.7+vL.zx*.3).g-.5, nd = dot(n,uSun)+gr*.16, sh = 1.;
   if (uShOn>.5) { vec3 q = (uSunM*vec4(vW+n*.03,1.)).xyz*.5+.5; if (q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.&&q.z<1.) sh = texture(uSh, vec3(q.xy, q.z-.0016)); sh = smoothstep(.3,.7,sh+gr*.35); }
   float lit = smoothstep(.13,.19,nd)*sh;
+#ifdef CUT
+  if (vAt.z==200u) { lit = 1.; nd = .5; sh = 1.; }                // chữ khắc: in phẳng, không ăn bóng
+#endif
   for (int i=0;i<4;i++) if (uDen[i].w>0.) { float l = length((vW-uDen[i].xyz)*vec3(1.,.8,1.))+gr*.6; lit = max(lit, step(l, uDen[i].w)); if (l<uDen[i].w*.55) c = mix(c, mau(26), .22); }
   float gach; { vec2 q = vL.xy+vL.zz*vec2(.7,.3); float m = max(fwidth(q.x)+fwidth(q.y),1e-4), fr = exp2(floor(log2(.13/m))), g = abs(fract((q.x+q.y)*fr)-.5); gach = 1.-smoothstep(.16,.3,g); }
   float bien = (1.-smoothstep(.19,.42,nd))*step(.13,nd)*sh;
