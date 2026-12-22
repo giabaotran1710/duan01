@@ -4,1045 +4,707 @@
 <meta charset="UTF-8">
 <script src="../shared/js/maintenance.js?v=20261214m" data-game="hungbi"></script>
 <script src="../shared/js/sfx.js?v=20261125a" data-bank="hungbi"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Hứng bi</title>
-
-<style>
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-  user-select:none;
-}
-
-body{
-  height:100vh;
-  overflow:hidden;
-  background:linear-gradient(#061b33,#020914);
-  font-family:Arial,sans-serif;
-  color:white;
-}
-
-#game{
-  position:relative;
-  width:100vw;
-  height:100vh;
-  overflow:hidden;
-}
-
-#ui{
-  position:fixed;
-  top:12px;
-  left:12px;
-  z-index:10;
-  font-weight:bold;
-  font-size:18px;
-  text-shadow:0 2px 6px black;
-}
-
-#title{
-  position:fixed;
-  top:12px;
-  right:12px;
-  z-index:10;
-  font-weight:900;
-  color:#00eaff;
-}
-
-.lane{
-  position:absolute;
-  top:0;
-  bottom:90px;
-  border-left:2px solid rgba(255,255,255,.18);
-  border-right:2px solid rgba(255,255,255,.18);
-  background:rgba(255,255,255,.025);
-}
-
-.lane.locked{
-  opacity:.15;
-  filter:grayscale(1);
-}
-
-.laneLabel{
-  position:absolute;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%);
-  font-size:34px;
-  opacity:.25;
-  font-weight:900;
-}
-
-.ball{
-  position:absolute;
-  width:34px;
-  height:34px;
-  border-radius:50%;
-  box-shadow:0 0 16px currentColor;
-  z-index:3;
-}
-
-.ball.red{
-  background:#ff3131;
-  color:#ff3131;
-}
-
-.ball.green{
-  background:#26ff6a;
-  color:#26ff6a;
-}
-
-.gate{
-  position:absolute;
-  bottom:13%;
-  height:58px;
-  border-radius:16px;
-  border:3px solid white;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-weight:900;
-  font-size:15px;
-  cursor:pointer;
-  z-index:5;
-  transition:.18s;
-}
-
-.gate.red{
-  background:#c40022;
-  box-shadow:0 0 18px #ff3131;
-}
-
-.gate.green{
-  background:#00a83b;
-  box-shadow:0 0 18px #26ff6a;
-}
-
-.gate.locked{
-  opacity:.25;
-  pointer-events:none;
-}
-
-#gameOver{
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,.82);
-  display:none;
-  align-items:center;
-  justify-content:center;
-  flex-direction:column;
-  z-index:99;
-  text-align:center;
-}
-
-#gameOver h1{
-  color:#ff3131;
-  font-size:46px;
-  margin-bottom:12px;
-}
-
-#gameOver button{
-  padding:14px 28px;
-  border:none;
-  border-radius:14px;
-  font-size:18px;
-  font-weight:bold;
-  background:#00eaff;
-  cursor:pointer;
-}
-  
-  .laneTimer{
-  position:absolute;
-  top:48%;
-  left:50%;
-  transform:translateX(-50%);
-  font-size:15px;
-  font-weight:900;
-  color:#ffd700;
-  text-shadow:0 2px 6px #000;
-  z-index:4;
-}
-  
- .ball.purple{
-  background:#b14cff;
-  color:#b14cff;
-}
-
-.ball.yellow{
-  background:#ffd93d;
-  color:#ffd93d;
-}
-
-.ball.blue{
-  background:#2f80ff;
-  color:#2f80ff;
-}
-
-.ball.white{
-  background:#ffffff;
-  color:#ffffff;
-}
-  
-  .ball.brown{
-  background:#8b5a2b;
-  color:#8b5a2b;
-}
-
-#toast{
-  position:fixed;
-
-  top:20%;
-  left:50%;
-
-  background:rgba(0,0,0,.78);
-  color:white;
-
-  padding:3px 3px;
-  border-radius:5px;
-
-  font-weight:900;
-  z-index:50;
-
-  opacity:0;
-  pointer-events:none;
-
-  box-shadow:0 0 18px rgba(255,255,255,.25);
-
-  white-space:nowrap;
-}
-#toast.show{
-  animation:toastRun 5.8s forwards;
-}
-
-@keyframes toastRun{
-0%{
-  opacity:0;
-  transform:translateX(-180vw) translateY(-50%);
-}
-
-8%{
-  opacity:1;
-  transform:translateX(-50%) translateY(-50%);
-}
-
-14%{
-  transform:translateX(-56%) translateY(-50%);
-}
-
-18%{
-  transform:translateX(-50%) translateY(-50%);
-}
-
-84%{
-  opacity:1;
-  transform:translateX(-50%) translateY(-50%);
-}
-
-90%{
-  transform:translateX(-70%) translateY(-50%);
-}
-
-100%{
-  opacity:0;
-  transform:translateX(180vw) translateY(-50%);
-}}
-  
-  footer{
-  position: fixed;
-  bottom: 5px;
-  left: 10px;
-
-  font-size: 10px;
-  color: #aaa;
-  opacity: 0.7;
-  font-family: Tahoma; /*  kiểu version code */
-}
-  
-  #loadingScreen{
-  position:fixed;
-  inset:0;
-  background:#020914;
-  z-index:200;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-direction:column;
-  overflow:hidden;
-}
-
-#loadingScreen.hide{
-  display:none;
-}
-
-#loadingTrack{
-  position:relative;
-  width:100vw;
-  height:90px;
-}
-
-.loadBall{
-  position:absolute;
-  top:50%;
-  width:42px;
-  height:42px;
-  border-radius:50%;
-  transform:translate(-50%,-50%);
-  box-shadow:0 0 18px currentColor;
-  overflow:hidden;
-}
-
-.loadBall::after{
-  content:"";
-  position:absolute;
-  width:14px;
-  height:14px;
-  border-radius:50%;
-  top:7px;
-  left:8px;
-  background:rgba(255,255,255,.55);
-}
-  
-  #loadingTrack::after{
-  content:"";
-  position:absolute;
-  left:0;
-  right:0;
-  top:calc(50% + 24px);
-  height:4px;
-  background:linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
-}
-
-.fixedRed{
-  left:50%;
-}
-
-.redBall{
-  background:#ff3131;
-  color:#ff3131;
-}
-
-.greenBall{
-  background:#26ff6a;
-  color:#26ff6a;
-}
-
-.purpleBall{
-  background:#b14cff;
-  color:#b14cff;
-}
-
-.yellowBall{
-  background:#ffd93d;
-  color:#ffd93d;
-}
-
-.blueBall{
-  background:#2f80ff;
-  color:#2f80ff;
-}
-
-.brownBall{
-  background:#8b5a2b;
-  color:#8b5a2b;
-}
-
-.whiteBall{
-  background:#fff;
-  color:#fff;
-}
-
-.runner{
-  left:120vw;
-  animation:rollIn 1s linear forwards;
-}
-
-.rollOut{
-  animation:rollOutLeft 1s linear forwards;
-}
-
-@keyframes rollOutLeft{
-  to{
-    left:-120vw;
-    transform:translate(-50%,-50%) rotate(-900deg);
-  }
-}
-
-#loadingText{
-  margin-top:20px;
-  font-weight:900;
-  color:#00eaff;
-  letter-spacing:1px;
-}
-
-@keyframes rollIn{
-  from{
-    left:120vw;
-    transform:translate(-50%,-50%) rotate(0deg);
-  }
-  to{
-    left:50%;
-    transform:translate(-50%,-50%) rotate(-720deg);
-  }
-}
-
-
-</style>
-<style>
-/* ================= GIAO DIỆN MỚI ================= */
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;700;800&display=swap');
-body{
-  background:
-    radial-gradient(120% 60% at 50% 0%, #10325a 0%, transparent 60%),
-    radial-gradient(90% 50% at 50% 110%, #2a0f3d 0%, transparent 60%),
-    #040b17;
-  font-family:'Be Vietnam Pro',system-ui,sans-serif;
-}
-#game{height:100dvh;}
-#hud{
-  position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;z-index:10;
-  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;pointer-events:none;
-}
-.hudCard{
-  justify-self:start;min-width:92px;padding:7px 12px;border-radius:14px;
-  background:rgba(8,20,40,.72);border:1px solid rgba(120,200,255,.2);backdrop-filter:blur(6px);
-  box-shadow:0 6px 18px rgba(0,0,0,.35);
-}
-.hudCard.right{justify-self:end;text-align:right}
-.hudCard small{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;color:#8fb4d8;text-transform:uppercase}
-.hudCard b{font-family:'Baloo 2',sans-serif;font-size:24px;line-height:1;color:#fff}
-.hudCard .bar{height:5px;margin-top:5px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
-.hudCard .bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#ffb020,#ff3b55);transition:width .25s}
-#title{
-  position:static;padding:.2em .1em .1em;font-family:'Baloo 2',sans-serif;font-size:22px;font-weight:800;letter-spacing:.06em;
-  background:linear-gradient(180deg,#9ff6ff,#00c8ff);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 10px rgba(0,200,255,.45));
-}
-#legend{
-  position:fixed;top:calc(68px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:10;
-  display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:94vw;pointer-events:none;
-}
-#legend span{
-  display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:99px;font-size:11px;font-weight:800;
-  background:rgba(8,20,40,.7);border:1px solid rgba(255,255,255,.12);
-}
-#legend span i{width:11px;height:11px;border-radius:50%;display:inline-block}
-#legend span em{font-style:normal;padding:1px 6px;border-radius:6px;font-size:10px}
-#legend em.r{background:#e2183a}#legend em.g{background:#0bb04a}
-
-.lane{
-  top:0;bottom:0;border:0;
-  background:linear-gradient(180deg,rgba(80,170,255,.02),rgba(80,170,255,.07));
-  box-shadow:inset 1px 0 0 rgba(140,200,255,.13),inset -1px 0 0 rgba(140,200,255,.13);
-}
-.lane.locked{opacity:1;filter:none;background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 12px,rgba(255,255,255,.045) 12px 24px)}
-.lane.locked .laneLabel::before{content:'';display:block;font-size:22px;opacity:.9;margin-bottom:4px}
-.laneLabel{font-family:'Baloo 2',sans-serif;font-size:40px;opacity:.12;text-align:center}
-.lane.locked .laneLabel{opacity:.55;font-size:0}
-.laneTimer{top:calc(50% + 20px);font-family:'Baloo 2',sans-serif;font-size:16px;color:#ffd45c;background:rgba(0,0,0,.35);padding:1px 8px;border-radius:99px}
-.laneTimer:empty{display:none}
-
-.ball{width:34px;height:34px;box-shadow:0 0 18px currentColor,inset -5px -6px 10px rgba(0,0,0,.35);}
-.ball::after{content:'';position:absolute;left:7px;top:6px;width:11px;height:9px;border-radius:50%;background:rgba(255,255,255,.75);filter:blur(.5px)}
-.ball.red{background:radial-gradient(circle at 35% 30%,#ff9a9a,#ff2b3d 55%,#a8001a)}
-.ball.green{background:radial-gradient(circle at 35% 30%,#b5ffc9,#1fe15e 55%,#057a2b)}
-.ball.purple{background:radial-gradient(circle at 35% 30%,#e5b8ff,#a43cff 55%,#5a0aa3)}
-.ball.yellow{background:radial-gradient(circle at 35% 30%,#fff3b0,#ffcf26 55%,#b58700)}
-.ball.blue{background:radial-gradient(circle at 35% 30%,#b8d4ff,#2f7bff 55%,#0b3aa3)}
-.ball.white{background:radial-gradient(circle at 35% 30%,#fff,#e9f1ff 55%,#9fb3d1)}
-.ball.brown{background:radial-gradient(circle at 35% 30%,#d9a878,#8b5a2b 55%,#4a2c10)}
-
-.gate{
-  height:60px;border-radius:18px;border:0;font-family:'Baloo 2',sans-serif;font-size:17px;letter-spacing:.06em;color:#fff;
-  text-shadow:0 2px 3px rgba(0,0,0,.35);
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.25),0 8px 22px -4px var(--gl);
-  transition:transform .12s, background .18s;
-}
-.gate:active{transform:scale(.94)}
-.gate.red{background:linear-gradient(180deg,#ff5468,#d3122f);--gl:#ff3150}
-.gate.green{background:linear-gradient(180deg,#3ef07c,#0aa443);--gl:#1fe15e}
-.gate.locked{opacity:.18;filter:grayscale(.8)}
-
-#gameOver{background:rgba(2,8,18,.78);backdrop-filter:blur(6px)}
-.goCard,.startCard{
-  width:min(88vw,340px);padding:26px 22px 22px;border-radius:24px;text-align:center;
-  background:linear-gradient(180deg,rgba(18,38,70,.96),rgba(8,18,36,.96));
-  border:1px solid rgba(120,200,255,.22);box-shadow:0 24px 60px rgba(0,0,0,.6);
-  animation:popIn .4s cubic-bezier(.2,.9,.3,1.3);
-}
-@keyframes popIn{from{transform:scale(.7);opacity:0}}
-#gameOver h1{font-family:'Baloo 2',sans-serif;font-size:40px;margin:0 0 4px;color:#ff4d63;text-shadow:0 0 18px rgba(255,60,90,.5)}
-#finalScore{font-size:16px;font-weight:700;color:#d9e8ff}
-#bestLine{margin-top:4px;font-size:13px;color:#8fb4d8}
-.bigBtn,#gameOver button{
-  margin-top:18px;width:100%;padding:14px 0;border:0;border-radius:16px;font-family:'Baloo 2',sans-serif;font-size:20px;font-weight:800;
-  color:#04203a;background:linear-gradient(180deg,#8ff3ff,#00c8ff);box-shadow:0 5px 0 #0086b3,0 10px 20px rgba(0,180,255,.35);cursor:pointer;
-}
-.bigBtn:active,#gameOver button:active{transform:translateY(3px);box-shadow:0 2px 0 #0086b3}
-
-#startScreen{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;background:rgba(2,8,18,.7);backdrop-filter:blur(4px)}
-#startScreen.hide{display:none}
-.startCard h2{font-family:'Baloo 2',sans-serif;font-size:42px;line-height:1.2;padding:.16em .08em .08em;margin:6px 0 4px;background:linear-gradient(180deg,#b8f8ff,#00c8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.startCard .sub{font-size:13px;color:#9fc0e0;margin-bottom:14px}
-.startBalls{display:flex;justify-content:center;gap:8px;margin-bottom:6px}
-.startBalls .ball{position:relative;width:30px;height:30px}
-.rules{list-style:none;text-align:left;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.4;color:#d9e8ff}
-.rules li{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05)}
-.rules b{color:#fff}
-#toast{padding:8px 14px;border-radius:99px;font-size:13px;background:rgba(10,24,48,.92);border:1px solid rgba(120,200,255,.3)}
-footer{bottom:calc(4px + env(safe-area-inset-bottom));opacity:.45}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/css/footer.css?v=20261027174003">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <script src="../shared/js/fx.js?v=20261112a"></script>
-<style id="fx-hungbi">
-@keyframes gateHit{0%{transform:scale(1)}35%{transform:scale(1.18,.85)}70%{transform:scale(.95,1.1)}100%{transform:scale(1)}}
-.gate.hit{animation:gateHit .3s ease-out}
-@keyframes gateMiss{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.gate.miss{animation:gateMiss .25s ease-in-out}
-@keyframes ballIn{from{transform:scale(.2);opacity:0}}
-.ball{animation:ballIn .25s ease-out}
-@keyframes scoreBump{40%{transform:scale(1.4)}}
-#score.bump{display:inline-block;animation:scoreBump .3s cubic-bezier(.3,1.6,.5,1)}
-@media (prefers-reduced-motion:reduce){.gate.hit,.gate.miss,.ball,#score.bump{animation:none}}
+<style>
+/* Hứng bi - "máy bi ve": tủ gỗ, ống thủy tinh, đèn cổng đồng, bảng đèn hội chợ */
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#1a0e07;color:#f6ead0;font-family:'Be Vietnam Pro',system-ui,sans-serif}
+#game{position:fixed;inset:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#safe{position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top);visibility:hidden}
+
+/* ---------- Biển báo bi mới (thả xuống trên dây xích) ---------- */
+#toast{position:fixed;left:50%;top:0;z-index:40;pointer-events:none;transform:translate(-50%,-140%);
+  display:flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;border-radius:12px;white-space:nowrap;
+  background:linear-gradient(180deg,#a3241f,#6d1410);border:3px solid #d9b35a;
+  box-shadow:inset 0 0 0 2px #5a3a10,0 10px 24px rgba(0,0,0,.5);
+  font:800 15px/1.15 'Be Vietnam Pro',sans-serif;color:#fff3d6;text-shadow:0 1px 0 #3a0806}
+#toast::before,#toast::after{content:'';position:absolute;bottom:100%;width:3px;height:200px;
+  background:repeating-linear-gradient(180deg,#e7c873 0 5px,#8a6420 5px 8px)}
+#toast::before{left:22px}#toast::after{right:22px}
+#toast img{width:30px;height:30px;flex:none}
+#toast small{display:block;font-size:10px;letter-spacing:.14em;color:#ffd27a;font-weight:800}
+#toast.show{animation:signDrop 3.6s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes signDrop{
+  0%{transform:translate(-50%,-140%) rotate(0)}
+  12%{transform:translate(-50%,var(--ty)) rotate(-4deg)}
+  20%{transform:translate(-50%,var(--ty)) rotate(3deg)}
+  28%{transform:translate(-50%,var(--ty)) rotate(-1.5deg)}
+  36%,86%{transform:translate(-50%,var(--ty)) rotate(0)}
+  100%{transform:translate(-50%,-140%) rotate(0)}}
+
+/* ---------- Màn chờ: tấm biển men treo xích + nút bấm hội chợ ---------- */
+#startScreen{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(70% 55% at 50% 50%,rgba(10,5,2,.35),rgba(10,5,2,.78))}
+#startScreen.hide{display:none}
+.plate{position:relative;width:min(90vw,360px);padding:16px 16px 18px;border-radius:18px;text-align:center;
+  background:radial-gradient(120% 90% at 30% 10%,#fffaf0,#f1e2c2 60%,#dcc59a);color:#3a2412;
+  border:4px solid #c9a24a;box-shadow:inset 0 0 0 2px #7a5a1c,inset 0 0 26px rgba(120,80,20,.25),0 22px 50px rgba(0,0,0,.6);
+  animation:plateDrop .9s cubic-bezier(.3,1.45,.5,1) both .15s;transform-origin:50% -40px}
+@keyframes plateDrop{0%{transform:translateY(-110vh) rotate(-6deg)}70%{transform:translateY(0) rotate(2deg)}100%{transform:none}}
+.plate::before,.plate::after{content:'';position:absolute;bottom:100%;width:4px;height:100vh;
+  background:repeating-linear-gradient(180deg,#e7c873 0 6px,#8a6420 6px 10px)}
+.plate::before{left:36px}.plate::after{right:36px}
+.rivet{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#c9a24a 55%,#6b4b12)}
+.rivet.a{left:8px;top:8px}.rivet.b{right:8px;top:8px}.rivet.c{left:8px;bottom:8px}.rivet.d{right:8px;bottom:8px}
+.plate h2{font:800 13px/1 'Be Vietnam Pro',sans-serif;letter-spacing:.32em;color:#8e1b1b;margin:2px 0 8px}
+#howCv{display:block;width:100%;aspect-ratio:3/1.25;margin:0 auto}
+.caps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px;font-size:12px;line-height:1.3;font-weight:700;color:#4a2e16}
+.caps b{color:#8e1b1b}
+.pressRow{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+.arcadeBtn{position:relative;width:96px;height:96px;border-radius:50%;border:0;cursor:pointer;flex:none;
+  background:radial-gradient(circle at 50% 50%,#3a2412 0 60%,transparent 61%),radial-gradient(circle at 35% 30%,#fff3c4,#c9a24a 45%,#6b4b12 75%);
+  box-shadow:0 6px 0 #4a3008,0 12px 20px rgba(0,0,0,.45);transition:transform .08s,box-shadow .08s}
+.arcadeBtn::before{content:'';position:absolute;inset:13px;border-radius:50%;
+  background:radial-gradient(circle at 38% 30%,#ffb1a6,#f0302a 45%,#8a0c0c);
+  box-shadow:inset 0 -6px 10px rgba(0,0,0,.35),0 5px 0 #5c0707;transition:transform .08s,box-shadow .08s}
+.arcadeBtn::after{content:'';position:absolute;left:30px;top:24px;width:22px;height:12px;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(1px);transform:rotate(-25deg)}
+.arcadeBtn:active::before{transform:translateY(4px);box-shadow:inset 0 -3px 8px rgba(0,0,0,.4),0 1px 0 #5c0707}
+.arcadeBtn:focus-visible{outline:3px solid #ffd27a;outline-offset:4px}
+.pressTxt{text-align:left;font:800 22px/1 'Baloo 2',sans-serif;color:#8e1b1b;letter-spacing:.04em}
+.pressTxt small{display:block;margin-top:4px;font:700 11px/1.3 'Be Vietnam Pro',sans-serif;color:#6b4a2a;letter-spacing:0}
+.arrowHint{display:inline-block;animation:nudge 1s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(-5px)}}
+
+/* ---------- Kết thúc: vé điểm in ra từ khe máy ---------- */
+#gameOver{position:fixed;inset:0;z-index:35;display:none;align-items:flex-start;justify-content:center;background:rgba(8,4,2,.55)}
+#gameOver.on{display:flex}
+.slot{position:absolute;left:50%;top:var(--slotY,90px);width:min(76vw,300px);height:12px;transform:translateX(-50%);border-radius:6px;
+  background:linear-gradient(180deg,#000,#2a170b);box-shadow:0 0 0 3px #c9a24a,0 0 0 5px #6b4b12;z-index:2}
+.ticketWrap{position:absolute;left:50%;top:calc(var(--slotY,90px) + 6px);transform:translateX(-50%);width:min(70vw,270px);overflow:hidden;padding-bottom:30px}
+.ticket{position:relative;padding:22px 18px 20px;text-align:center;color:#3a2412;
+  background:linear-gradient(180deg,#e8d9b8 0,#fbf3e0 14px,#f6ead0 100%);
+  -webkit-mask:radial-gradient(circle 6px at 50% 100%,#0000 98%,#000) 0 0/16px 100% repeat-x;
+          mask:radial-gradient(circle 6px at 50% 100%,#0000 98%,#000) 0 0/16px 100% repeat-x;
+  filter:drop-shadow(0 10px 16px rgba(0,0,0,.5));animation:print 1.3s steps(14,end) both .35s}
+@keyframes print{from{transform:translateY(-100%)}to{transform:none}}
+.ticket .tk{font:800 11px/1 'Be Vietnam Pro',sans-serif;letter-spacing:.3em;color:#8e1b1b}
+.ticket .rule{height:0;border-top:2px dashed #b99a66;margin:10px 0}
+.ticket .big{font:800 64px/1 'Baloo 2',sans-serif;color:#2a1a0e;margin-top:6px}
+.ticket .lbl{font-size:12px;font-weight:700;color:#6b4a2a}
+.ticket .best{font-size:14px;font-weight:800;color:#3a2412}
+.stamp{position:absolute;right:10px;top:46px;padding:4px 8px;border:3px solid #c21f1f;border-radius:8px;color:#c21f1f;
+  font:800 13px/1 'Be Vietnam Pro',sans-serif;letter-spacing:.06em;transform:rotate(14deg) scale(1.6);opacity:0;display:none}
+.stamp.on{display:block;animation:stamp .35s cubic-bezier(.3,1.6,.5,1) forwards 1.8s}
+@keyframes stamp{to{transform:rotate(14deg) scale(1);opacity:.9}}
+#restartBtn{margin-top:14px;width:100%;padding:12px 0;border:0;border-radius:12px;cursor:pointer;
+  font:800 19px/1 'Baloo 2',sans-serif;color:#2a1a0e;letter-spacing:.04em;
+  background:linear-gradient(180deg,#fff0b5,#e2bd5c 45%,#b88a2c);box-shadow:inset 0 0 0 2px #7a5a1c,0 4px 0 #6b4b12}
+#restartBtn:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px #7a5a1c,0 1px 0 #6b4b12}
+
+footer.tbFooter{position:fixed;bottom:calc(3px + env(safe-area-inset-bottom));left:10px;font-size:10px;color:#c9a978;opacity:.55;font-family:Tahoma,sans-serif;z-index:5;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.plate,.ticket,#toast.show,.stamp.on,.arrowHint{animation-duration:.01s!important}}
 </style>
 </head>
 
 <body>
-
 <div id="game">
-  <div id="hud">
-    <div class="hudCard"><small>Điểm</small><b id="score">0</b></div>
-    <div id="title">HỨNG BI</div>
-    <div class="hudCard right"><small>Sai <span id="wrong">0</span>/50</small><div class="bar"><i id="wrongBar"></i></div></div>
-  </div>
-  <div id="legend"></div>
+  <canvas id="cv" aria-label="Máy hứng bi"></canvas>
   <div id="toast"></div>
-  <div id="loadingScreen">
-  <div id="loadingTrack">
-    <div class="loadBall redBall fixedRed"></div>
-    <div class="loadBall greenBall runner"></div>
-  </div>
-  <div id="loadingText">Đang chuẩn bị...</div>
-</div>
 
-  <div id="startScreen" class="hide">
-    <div class="startCard">
-      <div class="startBalls"><div class="ball red"></div><div class="ball green"></div><div class="ball purple"></div><div class="ball yellow"></div></div>
-      <h2>HỨNG BI</h2>
-      <div class="sub">Đổi màu cổng để hứng đúng bi</div>
-      <ul class="rules">
-        <li><i class="fa-solid fa-bullseye" aria-hidden="true"></i> <span>Chạm vào cổng để đổi <b>ĐỎ ⇄ XANH</b>. Bi đỏ vào cổng đỏ, bi xanh vào cổng xanh.</span></li>
-        <li><i class="fa-solid fa-heart-crack" aria-hidden="true"></i> <span>Sai <b>50 lần</b> là thua.</span></li>
-      </ul>
-      <button class="bigBtn" id="startBtn" type="button">BẮT ĐẦU</button>
+  <div id="startScreen">
+    <div class="plate" role="dialog" aria-labelledby="howTitle">
+      <i class="rivet a"></i><i class="rivet b"></i><i class="rivet c"></i><i class="rivet d"></i>
+      <h2 id="howTitle">CÁCH CHƠI</h2>
+      <canvas id="howCv" width="330" height="138"></canvas>
+      <div class="caps">
+        <span><b>Chạm</b> cổng để đổi màu đèn</span>
+        <span>Bi rơi vào cổng <b>cùng màu</b></span>
+        <span>Sai <b>50</b> lần là thua</span>
+      </div>
+      <div class="pressRow">
+        <button class="arcadeBtn" id="startBtn" type="button" aria-label="Bắt đầu"></button>
+        <div class="pressTxt"><span class="arrowHint">◂</span> BẮT ĐẦU<small>Bi lạ xuất hiện dần, xem bảng<br>chỉ dẫn dưới máy</small></div>
+      </div>
     </div>
   </div>
 
   <div id="gameOver">
-    <div class="goCard">
-      <h1>THUA RỒI!</h1>
-      <p id="finalScore"></p>
-      <p id="bestLine"></p>
-      <button id="restartBtn">Chơi lại</button>
-    </div>
+    <div class="slot"></div>
+    <div class="ticketWrap"><div class="ticket">
+      <div class="tk">VÉ ĐIỂM · HỨNG BI</div>
+      <div class="big" id="finalScore">0</div>
+      <div class="lbl">bi hứng đúng</div>
+      <div class="rule"></div>
+      <div class="best" id="bestLine"></div>
+      <div class="stamp" id="stamp">KỶ LỤC MỚI</div>
+      <button id="restartBtn" type="button">Chơi lại</button>
+    </div></div>
   </div>
 </div>
-  <footer class="tbFooter">Version: D20261103180000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
-  
+<div id="safe"></div>
+<footer class="tbFooter">Version: D20261222120000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 
 <script src="../shared/js/scores.js?v=20261116a"></script>
 <script>
-const game = document.getElementById("game");
-const scoreEl = document.getElementById("score");
-const wrongEl = document.getElementById("wrong");
-const gameOverBox = document.getElementById("gameOver");
-const finalScore = document.getElementById("finalScore");
-  const loadingScreen = document.getElementById("loadingScreen");
-const loadingTrack = document.getElementById("loadingTrack");
+'use strict';
+/* =====================================================================
+   LUẬT (giữ nguyên bản cũ): 5 làn, mở làn 3/4/5 ở giây 30/70/100,
+   bi lạ mở theo điểm 25/50/100/150, bi trắng mỗi 21 giây đổi màu mọi bi,
+   sai 50 lần là thua. Tốc độ rơi quy theo thời gian rơi của bản cũ
+   (2,4 px/khung trên quãng 0,92·H − 52) nên độ khó không đổi theo bố cục mới.
+   ===================================================================== */
+const game = document.getElementById('game');
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const toast = document.getElementById('toast');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let gameStarted = false;
-let T0 = 0;
-// Đồng hồ game chỉ chạy trong vòng rAF (dt bị kẹp) nên tự dừng khi tab ẩn / rAF ngừng
 let gameClock = 0;
-const gameNow = () => gameStarted ? gameClock / 1000 : 0;   // giây chơi kể từ lúc bấm BẮT ĐẦU
+const gameNow = () => gameStarted ? gameClock / 1000 : 0;
 
 const laneCount = 5;
 let openedLanes = 2;
 let score = 0;
 let wrong = 0;
 let running = true;
- 
-  let whiteEventActive = true;
 
 const initialFallSpeed = 2.4;
 const maxFallSpeed = initialFallSpeed * 1.3;
 let fallSpeed = initialFallSpeed;
-
 let spawnDelay = 950;
-let minSpawnDelay = spawnDelay * 0.7;
-
-const lanes = [];
-const gates = [];
-  
-  const toast = document.getElementById("toast");
+const minSpawnDelay = spawnDelay * 0.7;
+const unlockTimes = [null, null, 30, 70, 100];
 
 const specialBalls = [
-  {
-    score: 25,
-    className: "purple",
-    name: "Bi Tím",
-    validGate: "green",
-    message: "Item mới: Bi Tím đi qua cổng Xanh"
-  },
-  {
-    score: 50,
-    className: "yellow",
-    name: "Bi Vàng",
-    validGate: "red",
-    message: "Item mới: Bi Vàng đi qua cổng Đỏ"
-  },
-  {
-    score: 100,
-    className: "blue",
-    name: "Bi Xanh Dương",
-    validGate: "red",
-    message: "Item mới: Bi Xanh Dương đi qua cổng Đỏ"
-  },
-  {
-    score: 150,
-    className: "brown",
-    name: "Bi Nâu",
-    validGate: "green",
-    message: "Item mới: Bi Nâu đi qua cổng Xanh"
-  }
+  { score: 25,  className: 'purple', name: 'Bi Tím',        validGate: 'green' },
+  { score: 50,  className: 'yellow', name: 'Bi Vàng',       validGate: 'red'   },
+  { score: 100, className: 'blue',   name: 'Bi Xanh Dương', validGate: 'red'   },
+  { score: 150, className: 'brown',  name: 'Bi Nâu',        validGate: 'green' }
 ];
-
 const shownToast = new Set();
-  
-function playLoading(callback){
-  loadingScreen.classList.remove("hide");
-  loadingTrack.innerHTML = "";
 
-  const sequence = [
-    "redBall",
-    "greenBall",
-    "purpleBall",
-    "yellowBall",
-    "blueBall",
-    "brownBall",
-    "whiteBall"
-  ];
+/* ---------------- Bảng màu ---------------- */
+const COL = {
+  red:    ['#ffc2b8', '#ff3b3b', '#7d0b12', '#ff6b5e'],
+  green:  ['#d2ffe0', '#22d16a', '#07592b', '#7dffb0'],
+  purple: ['#ecd2ff', '#a64dff', '#45107d', '#d39bff'],
+  yellow: ['#fff6c4', '#ffc81f', '#8a5d00', '#fff09a'],
+  blue:   ['#cfe2ff', '#3a86ff', '#0b3389', '#9cc4ff'],
+  brown:  ['#f3d2ae', '#a8693a', '#43230b', '#e0a774'],
+  white:  ['#ffffff', '#eef3fb', '#8e9cb3', '#ffffff']
+};
+const LAMP = { red: '#ff3b3b', green: '#2ee07a' };
+const GLOW = { red: '255,70,60', green: '60,235,130', purple: '170,90,255', yellow: '255,205,40', blue: '70,140,255', brown: '200,130,70', white: '255,255,255' };
 
-  const ballSize = 42;
-  const spacing = 46;
-  const centerX = window.innerWidth / 2;
-  const balls = [];
+/* ---------------- Kích thước, bố cục ---------------- */
+let W = 0, H = 0, DPR = 1, land = false, L = {};
+const safeEl = document.getElementById('safe');
 
-  function easeOut(t){
-    return 1 - Math.pow(1 - t, 4);
+function layout(){
+  W = innerWidth; H = innerHeight;
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  land = W > H * 1.05;
+  const sat = parseFloat(getComputedStyle(safeEl).paddingTop) || 0;
+  const o = {};
+  if(!land){
+    o.cab = { x: 0, w: W };
+    o.top = sat + 102;
+    o.hopH = Math.max(40, Math.min(54, H * 0.062));
+    o.legend = { x: 8, y: H - 18 - 42, w: W - 16, h: 42 };
+    o.gateR = Math.min(W / laneCount * 0.38, 32);
+    o.gateY = o.legend.y - 12 - o.gateR;
+    o.sign = { x: 54, y: sat + 8, w: W - 54 - 86, h: 86 };
+    o.gauge = { x: W - 43, y: sat + 51, r: 34 };
+  } else {
+    const side = Math.min(W * 0.22, 260);
+    const cw = Math.max(260, Math.min(W - 2 * side - 24, H * (H > 600 ? .95 : 1.25)));
+    o.cab = { x: (W - cw) / 2, w: cw };
+    o.top = sat + 8;
+    o.hopH = Math.max(34, Math.min(50, H * 0.1));
+    o.gateR = Math.min(cw / laneCount * 0.36, H > 600 ? 40 : 30, H * 0.075);
+    o.gateY = H - 20 - o.gateR;
+    const lw = o.cab.x, rw = W - o.cab.x - o.cab.w;
+    const sw = Math.min(lw - 20, 230), sh = Math.min(140, H * 0.4);
+    o.sign = { x: lw / 2 - sw / 2, y: H * 0.5 - sh / 2 + 10, w: sw, h: sh };
+    const rx = o.cab.x + o.cab.w + rw / 2;
+    const gr = Math.max(26, Math.min(rw * 0.3, H * 0.16, 62));
+    o.gauge = { x: rx, y: sat + 18 + gr + 6, r: gr };
+    const ly = o.gauge.y + gr + 18, lwid = Math.min(rw - 18, 190);
+    o.legend = { x: rx - lwid / 2, y: ly + 18, w: lwid, h: Math.min(132, Math.max(60, H - ly - 40)) };
   }
+  o.laneW = o.cab.w / laneCount;
+  o.tubesTop = o.top + o.hopH;
+  o.tubeW = Math.min(o.laneW * 0.6, H > 700 && land ? 70 : 56);
+  o.ballR = Math.max(9, Math.min(17, o.tubeW * 0.5 - 3));
+  o.spawnY = o.tubesTop + 2;
+  o.catchY = o.gateY - o.gateR * 0.55;
+  o.felt = { x: o.cab.x + 5, y: o.tubesTop - 8, w: o.cab.w - 10, h: o.gateY + o.gateR + 10 - (o.tubesTop - 8) };
+  L = o;
+  bakeAll();
+}
+const laneX = i => L.cab.x + i * L.laneW + L.laneW / 2;
+// quãng rơi của bản cũ (px), dùng để quy tốc độ
+const oldDist = () => Math.max(200, 0.92 * H - 52);
 
-  function easeOutBack(t){
-    const c1 = 1.45;
-    const c3 = c1 + 1;
-    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+/* ---------------- Tiện ích vẽ ---------------- */
+function mk(w, h){ const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * DPR)); c.height = Math.max(1, Math.ceil(h * DPR)); const g = c.getContext('2d'); g.scale(DPR, DPR); return [c, g]; }
+function rr(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function brassV(g, y, h){ const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, '#7a5a1c'); gr.addColorStop(.3, '#f6dd92'); gr.addColorStop(.55, '#c9a24a'); gr.addColorStop(1, '#5e420f'); return gr; }
+function brassR(g, x, y, r){ const gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r); gr.addColorStop(0, '#fff3c4'); gr.addColorStop(.45, '#d4ad55'); gr.addColorStop(.85, '#7a5a1c'); gr.addColorStop(1, '#4a3008'); return gr; }
+function rng(seed){ let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function font(w, px, fam){ return `${w} ${px}px ${fam === 'b' ? "'Baloo 2'" : "'Be Vietnam Pro'"},system-ui,sans-serif`; }
+
+/* ---------------- Bi ve: thân (xoay) + ánh sáng (đứng yên) ---------------- */
+const SPR = {};
+function bakeMarble(name, r){
+  const s = r * 2 + 4, c0 = s / 2, C = COL[name];
+  const [core, g] = mk(s, s);
+  g.translate(c0, c0);
+  let gr = g.createRadialGradient(-r * .3, -r * .35, r * .1, 0, 0, r);
+  gr.addColorStop(0, C[0]); gr.addColorStop(.45, C[1]); gr.addColorStop(1, C[2]);
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+  g.save(); g.beginPath(); g.arc(0, 0, r - .5, 0, 7); g.clip();
+  // dải xoắn "mắt mèo" bên trong bi
+  const petals = name === 'white' ? ['#ff4a4a', '#ffcf2a', '#2f86ff', '#25d36b', '#a64dff', '#ff8a2a'] : [C[3], C[3], C[3]];
+  const n = petals.length;
+  for(let k = 0; k < n; k++){
+    g.save(); g.rotate(k * Math.PI * 2 / n + (name === 'white' ? 0 : .3));
+    g.beginPath(); g.moveTo(0, 0);
+    g.bezierCurveTo(r * .3, -r * .32, r * .85, -r * .3, r * 1.05, r * .02);
+    g.bezierCurveTo(r * .72, r * .1, r * .3, r * .12, 0, 0);
+    g.globalAlpha = name === 'white' ? .8 : .62; g.fillStyle = petals[k]; g.fill();
+    g.globalAlpha = .5; g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = .8; g.stroke();
+    g.restore();
   }
+  g.globalAlpha = 1;
+  gr = g.createRadialGradient(0, 0, r * .45, 0, 0, r);
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.28)');
+  g.fillStyle = gr; g.fillRect(-r, -r, r * 2, r * 2);
+  g.restore();
 
-  function animate(duration, update, done){
-    const start = performance.now();
+  const [shine, h] = mk(s, s);
+  h.translate(c0, c0);
+  h.save(); h.translate(-r * .36, -r * .42); h.rotate(-.55); h.scale(1, .62);
+  gr = h.createRadialGradient(0, 0, 0, 0, 0, r * .46);
+  gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.55, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  h.fillStyle = gr; h.beginPath(); h.arc(0, 0, r * .46, 0, 7); h.fill(); h.restore();
+  h.fillStyle = 'rgba(255,255,255,.35)'; h.beginPath(); h.arc(r * .4, r * .44, r * .12, 0, 7); h.fill();
+  h.strokeStyle = 'rgba(255,255,255,.28)'; h.lineWidth = 1.2; h.beginPath(); h.arc(0, 0, r - 1.6, .15, 1.45); h.stroke();
+  h.strokeStyle = 'rgba(0,0,0,.35)'; h.lineWidth = 1; h.beginPath(); h.arc(0, 0, r - .4, 0, 7); h.stroke();
 
-    function frame(now){
-      const t = Math.min((now - start) / duration, 1);
-      update(t);
+  const gs = r * 5; const [glow, q] = mk(gs, gs);
+  gr = q.createRadialGradient(gs / 2, gs / 2, 0, gs / 2, gs / 2, gs / 2);
+  gr.addColorStop(0, `rgba(${GLOW[name]},.42)`); gr.addColorStop(1, `rgba(${GLOW[name]},0)`);
+  q.fillStyle = gr; q.fillRect(0, 0, gs, gs);
+  return { core, shine, glow, s, gs };
+}
+function marbleSet(r){ const o = {}; for(const k in COL) o[k] = bakeMarble(k, r); return o; }
 
-      if(t < 1){
-        requestAnimationFrame(frame);
-      }else if(done){
-        done();
-      }
+/* ---------------- Đèn cổng ---------------- */
+function bakeBezel(R){
+  const s = R * 2 + 6; const [c, g] = mk(s, s); const o = s / 2;
+  g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(o, o + 4, R, R * .96, 0, 0, 7); g.fill();
+  g.fillStyle = brassR(g, o, o, R); g.beginPath(); g.arc(o, o, R, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(70,45,8,.9)'; g.lineWidth = 1.2; g.stroke();
+  g.fillStyle = '#1d1209'; g.beginPath(); g.arc(o, o, R * .8, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(255,240,190,.35)'; g.lineWidth = 1; g.beginPath(); g.arc(o, o, R * .8, .3, 2.4); g.stroke();
+  for(let k = 0; k < 4; k++){
+    const a = Math.PI / 4 + k * Math.PI / 2, x = o + Math.cos(a) * R * .9, y = o + Math.sin(a) * R * .9;
+    g.fillStyle = brassR(g, x, y, R * .08); g.beginPath(); g.arc(x, y, R * .075, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(60,40,10,.8)'; g.lineWidth = .8; g.beginPath(); g.moveTo(x - R * .05, y); g.lineTo(x + R * .05, y); g.stroke();
+  }
+  return { c, s };
+}
+function bakeLens(R, color, lit){
+  const r = R * .74, s = r * 2 + 2; const [c, g] = mk(s, s); const o = s / 2;
+  const base = lit ? (color === 'red' ? ['#ffe0d0', '#ff3b3b', '#7a0a0a'] : ['#e0ffe9', '#22d16a', '#064d24'])
+                   : (color === 'red' ? ['#7a3a34', '#4a1512', '#200605'] : ['#3d6b4f', '#14382a', '#06170f']);
+  const gr = g.createRadialGradient(o - r * .2, o - r * .25, r * .05, o, o, r);
+  gr.addColorStop(0, base[0]); gr.addColorStop(.5, base[1]); gr.addColorStop(1, base[2]);
+  g.fillStyle = gr; g.beginPath(); g.arc(o, o, r, 0, 7); g.fill();
+  // vân kính đèn
+  g.save(); g.beginPath(); g.arc(o, o, r, 0, 7); g.clip(); g.globalAlpha = lit ? .16 : .1; g.strokeStyle = '#fff'; g.lineWidth = 1;
+  for(let k = -4; k <= 4; k++){ g.beginPath(); g.arc(o, o, r * (.2 + Math.abs(k) * .2), 0, 7); g.stroke(); }
+  g.restore();
+  g.fillStyle = `rgba(255,255,255,${lit ? .55 : .18})`; g.beginPath(); g.ellipse(o - r * .3, o - r * .42, r * .38, r * .2, -.5, 0, 7); g.fill();
+  g.font = font(800, Math.round(r * .52), 'b'); g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = lit ? 'rgba(60,0,0,.35)' : 'rgba(0,0,0,.3)'; g.fillText(color === 'red' ? 'ĐỎ' : 'XANH', o, o + r * .14);
+  g.fillStyle = lit ? '#fff' : 'rgba(255,255,255,.35)'; g.fillText(color === 'red' ? 'ĐỎ' : 'XANH', o, o + r * .08);
+  return { c, s };
+}
+
+/* ---------------- Nền tĩnh (gỗ, nỉ, ống, phễu) - vẽ sẵn một lần ---------------- */
+let BG = null, FG = null, HOP = [], hopperBaked = false, introT0 = 0;
+function woodFill(g, x, y, w, h, seed){
+  const gr = g.createLinearGradient(x, y, x + w, y + h);
+  gr.addColorStop(0, '#5a3219'); gr.addColorStop(.5, '#4a2812'); gr.addColorStop(1, '#341a0a');
+  g.fillStyle = gr; g.fillRect(x, y, w, h);
+  const R = rng(seed); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  for(let i = 0; i < Math.max(40, w / 4); i++){
+    const yy = y + R() * h, a = .03 + R() * .07, amp = 2 + R() * 6, f = .004 + R() * .01, ph = R() * 6;
+    g.strokeStyle = R() < .5 ? `rgba(20,8,2,${a})` : `rgba(255,200,140,${a * .5})`; g.lineWidth = .6 + R() * 1.6;
+    g.beginPath(); for(let xx = x; xx <= x + w; xx += 12){ const v = yy + Math.sin(xx * f + ph) * amp; xx === x ? g.moveTo(xx, v) : g.lineTo(xx, v); } g.stroke();
+  }
+  g.restore();
+}
+function makeHopper(){
+  HOP = [];
+  const x0 = L.cab.x + 10, w = L.cab.w - 20, y1 = L.top + L.hopH - 14, r = Math.max(5, Math.min(8.5, L.hopH * .17));
+  const R = rng(1710), names = ['red', 'green', 'red', 'green', 'purple', 'yellow', 'blue', 'brown', 'white'];
+  const rows = Math.max(2, Math.floor((L.hopH - 18) / (r * 1.75)));
+  for(let row = 0; row < rows; row++){
+    const off = row % 2 ? r : 0, cy = y1 - r - row * r * 1.72;
+    for(let x = x0 + r + off; x < x0 + w - r; x += r * 2.02){
+      if(row === rows - 1 && R() < .35) continue;
+      HOP.push({ x: x + (R() - .5) * 1.5, y: cy, n: names[(R() * names.length) | 0], a: R() * 6, d: R() * 900 + row * 140 });
     }
-
-    requestAnimationFrame(frame);
   }
-
-  function applyBall(ball, x){
-    const rotate = x / ballSize * 360;
-    ball.style.left = `${x}px`;
-    ball.style.transform = `translate(-50%,-50%) rotate(${rotate}deg)`;
+  HOP.r = r;
+}
+function bakeAll(){
+  SPR.m = marbleSet(L.ballR);
+  SPR.mini = marbleSet(Math.max(5, Math.min(8.5, L.hopH * .17)));
+  SPR.leg = marbleSet(land ? 8 : 8.5);
+  SPR.bezel = bakeBezel(L.gateR);
+  SPR.lens = { red1: bakeLens(L.gateR, 'red', true), green1: bakeLens(L.gateR, 'green', true), red0: bakeLens(L.gateR, 'red', false), green0: bakeLens(L.gateR, 'green', false) };
+  makeHopper();
+  bakeBG(); bakeFG();
+}
+function bakeBG(){
+  const [c, g] = mk(W, H); BG = c;
+  woodFill(g, 0, 0, W, H, 7);
+  // tối góc
+  let gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75);
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  if(land){ // khung tủ giữa
+    g.fillStyle = 'rgba(0,0,0,.4)'; rr(g, L.cab.x - 10, 0, L.cab.w + 20, H, 14); g.fill();
+    woodFill(g, L.cab.x - 6, 0, L.cab.w + 12, H, 11);
+    g.fillStyle = brassV(g, 0, H); g.fillRect(L.cab.x - 8, 0, 3, H); g.fillRect(L.cab.x + L.cab.w + 5, 0, 3, H);
   }
-
-  function targetX(i, total){
-    return centerX - (total - 1 - i) * spacing;
+  // tấm nỉ xanh sau ống
+  const f = L.felt;
+  g.fillStyle = 'rgba(0,0,0,.6)'; rr(g, f.x - 3, f.y - 3, f.w + 6, f.h + 6, 12); g.fill();
+  gr = g.createLinearGradient(0, f.y, 0, f.y + f.h); gr.addColorStop(0, '#0d3a33'); gr.addColorStop(.6, '#0a2e29'); gr.addColorStop(1, '#061d1a');
+  g.fillStyle = gr; rr(g, f.x, f.y, f.w, f.h, 10); g.fill();
+  g.save(); rr(g, f.x, f.y, f.w, f.h, 10); g.clip();
+  const R = rng(3); for(let i = 0; i < f.w * f.h / 60; i++){ g.fillStyle = R() < .5 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.08)'; g.fillRect(f.x + R() * f.w, f.y + R() * f.h, 1, 1); }
+  // hoa văn kim cương mờ
+  g.strokeStyle = 'rgba(160,230,200,.04)'; g.lineWidth = 1;
+  for(let k = -f.h; k < f.w + f.h; k += 26){ g.beginPath(); g.moveTo(f.x + k, f.y); g.lineTo(f.x + k + f.h, f.y + f.h); g.moveTo(f.x + k, f.y + f.h); g.lineTo(f.x + k + f.h, f.y); g.stroke(); }
+  gr = g.createLinearGradient(0, f.y, 0, f.y + 30); gr.addColorStop(0, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(f.x, f.y, f.w, 30);
+  g.restore();
+  g.strokeStyle = brassV(g, f.y, f.h); g.lineWidth = 2; rr(g, f.x - 1, f.y - 1, f.w + 2, f.h + 2, 11); g.stroke();
+  // thân ống (lớp sau)
+  const tTop = L.tubesTop, tBot = L.gateY - L.gateR * .7;
+  for(let i = 0; i < laneCount; i++){
+    const x = laneX(i) - L.tubeW / 2;
+    gr = g.createLinearGradient(x, 0, x + L.tubeW, 0);
+    gr.addColorStop(0, 'rgba(190,240,255,.16)'); gr.addColorStop(.18, 'rgba(0,0,0,.18)'); gr.addColorStop(.82, 'rgba(0,0,0,.22)'); gr.addColorStop(1, 'rgba(190,240,255,.12)');
+    g.fillStyle = gr; g.fillRect(x, tTop, L.tubeW, tBot - tTop);
+    // số làn khắc trên nỉ
+    g.font = font(800, Math.round(L.laneW * .28), 'b'); g.textAlign = 'center'; g.fillStyle = 'rgba(160,230,200,.07)';
+    g.fillText(String(i + 1), laneX(i), (tTop + tBot) / 2 + L.laneW * .1);
   }
-
-  const firstBall = document.createElement("div");
-  firstBall.className = `loadBall ${sequence[0]}`;
-  loadingTrack.appendChild(firstBall);
-  balls.push(firstBall);
-  applyBall(firstBall, centerX);
-
-  let index = 1;
-
-  function nextBall(){
-    if(index >= sequence.length){
-      const startPositions = balls.map(ball => parseFloat(ball.style.left));
-
-      animate(900, t => {
-        const e = easeOut(t);
-
-        balls.forEach((ball, i) => {
-          const x = startPositions[i] + (-window.innerWidth * 1.5 - startPositions[i]) * e;
-          applyBall(ball, x);
-        });
-      }, () => {
-        loadingScreen.classList.add("hide");
-        callback();
-      });
-
-      return;
-    }
-
-    const runner = document.createElement("div");
-    runner.className = `loadBall ${sequence[index]}`;
-    loadingTrack.appendChild(runner);
-
-    const startX = window.innerWidth + 80;
-    const hitX = centerX + spacing;
-
-    applyBall(runner, startX);
-
-    animate(620, t => {
-      const e = easeOut(t);
-      const x = startX + (hitX - startX) * e;
-      applyBall(runner, x);
-    }, () => {
-      balls.push(runner);
-
-      const startPositions = balls.map(ball => parseFloat(ball.style.left));
-      const endPositions = balls.map((ball, i) => targetX(i, balls.length));
-
-      animate(240, t => {
-        const e = easeOutBack(t);
-
-        balls.forEach((ball, i) => {
-          const x = startPositions[i] + (endPositions[i] - startPositions[i]) * e;
-          applyBall(ball, x);
-        });
-      }, () => {
-        index++;
-        setTimeout(nextBall, 90);
-      });
-    });
+  // bảng hiệu (khung) và bảng chỉ dẫn (khung)
+  drawSignFrame(g); drawGaugeFace(g); drawLegendFrame(g);
+  // phễu kính chứa bi
+  drawHopperBox(g, false);
+  if(hopperBaked) drawHopperMarbles(g, 1e9);
+  drawHopperBox(g, true);
+}
+function drawHopperBox(g, front){
+  const x = L.cab.x + 8, y = L.top, w = L.cab.w - 16, h = L.hopH - 8;
+  if(!front){
+    g.fillStyle = 'rgba(0,0,0,.45)'; rr(g, x - 2, y - 2, w + 4, h + 10, 10); g.fill();
+    const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, 'rgba(20,40,45,.85)'); gr.addColorStop(1, 'rgba(8,18,20,.95)');
+    g.fillStyle = gr; rr(g, x, y, w, h, 9); g.fill();
+    return;
   }
-
-  setTimeout(nextBall, 300);
+  // kính phía trước
+  g.save(); rr(g, x, y, w, h, 9); g.clip();
+  let gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(.25, 'rgba(255,255,255,.04)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(x, y, w, h);
+  g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.moveTo(x + w * .08, y); g.lineTo(x + w * .16, y); g.lineTo(x + w * .1, y + h); g.lineTo(x + w * .02, y + h); g.fill();
+  g.restore();
+  g.strokeStyle = 'rgba(200,240,255,.35)'; g.lineWidth = 1.2; rr(g, x, y, w, h, 9); g.stroke();
+  // ống góp bằng đồng + miệng ống
+  const my = y + h - 2;
+  g.fillStyle = brassV(g, my, 10); rr(g, x - 3, my, w + 6, 10, 4); g.fill();
+  for(let i = 0; i < laneCount; i++){
+    const cx = laneX(i);
+    g.fillStyle = brassV(g, my + 6, 12); rr(g, cx - L.tubeW / 2 - 5, my + 6, L.tubeW + 10, 12, 4); g.fill();
+    g.fillStyle = '#120a04'; g.beginPath(); g.ellipse(cx, my + 7, L.tubeW / 2 - 2, 3, 0, 0, 7); g.fill();
+  }
+  for(const sx of [x + 6, x + w - 6]){ g.fillStyle = brassR(g, sx, my + 5, 3); g.beginPath(); g.arc(sx, my + 5, 2.6, 0, 7); g.fill(); }
 }
-  
- function spawnWhiteEventBall(){
-  if(!running) return;
-
-  const laneIndex = Math.floor(Math.random() * openedLanes);
-
-  const ball = document.createElement("div");
-  ball.className = "ball white";
-  ball.dataset.color = "white";
-  ball.dataset.validGate = "green";
-  ball.dataset.lane = laneIndex;
-  ball.dataset.specialWhite = "true";
-  ball.dataset.speedBonus = "1.8";
-
-  const w = laneWidth();
-  ball.style.left = `${laneIndex * w + w / 2 - 17}px`;
-  ball.style.top = `-40px`;
-
-  game.appendChild(ball);
+function drawHopperMarbles(g, t){
+  const s = SPR.mini, r = HOP.r;
+  for(const m of HOP){
+    let y = m.y;
+    if(t < m.d + 520){ if(t < m.d) continue; const k = (t - m.d) / 520; y = (L.top - 30) + (m.y - L.top + 30) * bounce(k); }
+    const sp = s[m.n];
+    g.save(); g.translate(m.x, y); g.rotate(m.a); g.drawImage(sp.core, -sp.s / 2, -sp.s / 2, sp.s, sp.s); g.restore();
+    g.drawImage(sp.shine, m.x - sp.s / 2, y - sp.s / 2, sp.s, sp.s);
+  }
+}
+function bounce(k){ const n = 7.5625, d = 2.75; if(k < 1 / d) return n * k * k; if(k < 2 / d) return n * (k -= 1.5 / d) * k + .75; if(k < 2.5 / d) return n * (k -= 2.25 / d) * k + .9375; return n * (k -= 2.625 / d) * k + .984375; }
+function bakeFG(){
+  const [c, g] = mk(W, H); FG = c;
+  const tTop = L.tubesTop + 14, tBot = L.gateY - L.gateR * .7;
+  for(let i = 0; i < laneCount; i++){
+    const x = laneX(i) - L.tubeW / 2, w = L.tubeW;
+    let gr = g.createLinearGradient(0, tTop, 0, tBot);
+    gr.addColorStop(0, 'rgba(255,255,255,.42)'); gr.addColorStop(.5, 'rgba(255,255,255,.2)'); gr.addColorStop(1, 'rgba(255,255,255,.08)');
+    g.fillStyle = gr; rr(g, x + w * .13, tTop, w * .11, tBot - tTop, w * .05); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(x + w * .78, tTop, w * .05, tBot - tTop);
+    g.strokeStyle = 'rgba(200,240,255,.32)'; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(x + .5, tTop - 14); g.lineTo(x + .5, tBot); g.moveTo(x + w - .5, tTop - 14); g.lineTo(x + w - .5, tBot); g.stroke();
+    // vòng đồng giữa thân ống
+    const my = (tTop + tBot) / 2;
+    g.fillStyle = brassV(g, my - 4, 8); rr(g, x - 3, my - 4, w + 6, 8, 3); g.fill();
+    // cổ ống trên đèn
+    g.fillStyle = brassV(g, tBot - 4, 12); rr(g, x - 5, tBot - 4, w + 10, 12, 4); g.fill();
+  }
 }
 
-function showToast(text){
-  toast.textContent = text;
-
-  toast.classList.remove("show");
-  void toast.offsetWidth;
-  toast.classList.add("show");
-
-  clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 5800);
+/* ---------------- Bảng hiệu, đồng hồ áp, bảng chỉ dẫn ---------------- */
+function drawSignFrame(g){
+  const s = L.sign;
+  g.fillStyle = 'rgba(0,0,0,.5)'; rr(g, s.x - 2, s.y + 3, s.w + 4, s.h + 4, 14); g.fill();
+  g.fillStyle = brassV(g, s.y, s.h); rr(g, s.x, s.y, s.w, s.h, 14); g.fill();
+  const gr = g.createLinearGradient(0, s.y, 0, s.y + s.h); gr.addColorStop(0, '#a3241f'); gr.addColorStop(1, '#5c100c');
+  g.fillStyle = gr; rr(g, s.x + 4, s.y + 4, s.w - 8, s.h - 8, 11); g.fill();
+  g.strokeStyle = 'rgba(255,220,160,.25)'; g.lineWidth = 1; rr(g, s.x + 12, s.y + 12, s.w - 24, s.h - 24, 7); g.stroke();
+  // tiêu đề
+  const ts = Math.round(Math.min(s.h * (land ? .2 : .26), s.w * .13));
+  g.font = font(800, ts, 'b'); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const ty = s.y + (land ? s.h * .36 : s.h * .4);
+  g.fillStyle = '#3a0806'; g.fillText('HỨNG BI', s.x + s.w / 2, ty + 2);
+  const tg = g.createLinearGradient(0, ty - ts, 0, ty); tg.addColorStop(0, '#fff6dc'); tg.addColorStop(1, '#ffc95c');
+  g.fillStyle = tg; g.fillText('HỨNG BI', s.x + s.w / 2, ty);
+  // ô số điểm
+  const od = odoRect();
+  g.fillStyle = '#0d0604'; rr(g, od.x - 5, od.y - 5, od.w + 10, od.h + 10, 7); g.fill();
+  g.strokeStyle = brassV(g, od.y - 5, od.h + 10); g.lineWidth = 2; rr(g, od.x - 5, od.y - 5, od.w + 10, od.h + 10, 7); g.stroke();
+  if(land){ g.font = font(800, 10); g.fillStyle = 'rgba(255,220,160,.7)'; g.fillText('ĐIỂM', s.x + s.w / 2, od.y + od.h + 20); }
+}
+function bulbs(){
+  const s = L.sign, out = [], step = 13, inset = 8;
+  const x0 = s.x + inset, y0 = s.y + inset, x1 = s.x + s.w - inset, y1 = s.y + s.h - inset;
+  const per = 2 * (x1 - x0 + y1 - y0), n = Math.floor(per / step);
+  for(let i = 0; i < n; i++){
+    let d = i * per / n, x, y;
+    if(d < x1 - x0){ x = x0 + d; y = y0; } else if((d -= x1 - x0) < y1 - y0){ x = x1; y = y0 + d; }
+    else if((d -= y1 - y0) < x1 - x0){ x = x1 - d; y = y1; } else { d -= x1 - x0; x = x0; y = y1 - d; }
+    out.push([x, y]);
+  }
+  return out;
+}
+function odoRect(){
+  const s = L.sign, n = 4;
+  const ch = land ? Math.min(40, s.h * .3) : Math.min(32, s.h * .38), cw = ch * .72;
+  const w = n * cw + (n - 1) * 3;
+  return { x: s.x + s.w / 2 - w / 2, y: s.y + (land ? s.h * .48 : s.h * .5), w, h: ch, cw, ch, n };
+}
+function drawGaugeFace(g){
+  const { x, y, r } = L.gauge;
+  g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.arc(x, y + 3, r + 4, 0, 7); g.fill();
+  g.fillStyle = brassR(g, x, y, r + 4); g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.fill();
+  let gr = g.createRadialGradient(x - r * .3, y - r * .3, 1, x, y, r);
+  gr.addColorStop(0, '#fffaf0'); gr.addColorStop(.8, '#efe0bd'); gr.addColorStop(1, '#c9b27f');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  const a0 = Math.PI * .75, a1 = Math.PI * 2.25, ang = v => a0 + (a1 - a0) * v / 50;
+  g.lineWidth = r * .14; g.strokeStyle = 'rgba(194,31,31,.85)'; g.beginPath(); g.arc(x, y, r * .78, ang(40), ang(50)); g.stroke();
+  g.strokeStyle = 'rgba(230,160,30,.7)'; g.beginPath(); g.arc(x, y, r * .78, ang(30), ang(40)); g.stroke();
+  for(let v = 0; v <= 50; v += 5){
+    const a = ang(v), big = v % 10 === 0;
+    g.strokeStyle = '#3a2412'; g.lineWidth = big ? 1.6 : .9;
+    g.beginPath(); g.moveTo(x + Math.cos(a) * r * (big ? .62 : .7), y + Math.sin(a) * r * (big ? .62 : .7)); g.lineTo(x + Math.cos(a) * r * .88, y + Math.sin(a) * r * .88); g.stroke();
+    if(big && r >= 44 && v > 0 && v < 50){ g.font = font(800, Math.round(r * .16)); g.fillStyle = '#3a2412'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(v, x + Math.cos(a) * r * .46, y + Math.sin(a) * r * .46); }
+  }
+  g.font = font(800, Math.max(8, Math.round(r * .2))); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#8e1b1b';
+  if(r >= 44){ g.font = font(800, 11); g.fillStyle = 'rgba(255,220,160,.75)'; g.fillText('SỐ LẦN SAI', x, y + r + 16); }
+  else g.fillText('SAI', x, y - r * .32);
+  g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r - 1.5, 3.6, 5.2); g.stroke();
+}
+function legendList(){
+  return [{ className: 'red', validGate: 'red' }, { className: 'green', validGate: 'green' }].concat(specialBalls.filter(b => shownToast.has(b.className)));
+}
+function drawLegendFrame(g){
+  const b = L.legend;
+  g.fillStyle = 'rgba(0,0,0,.45)'; rr(g, b.x, b.y + 2, b.w, b.h, 9); g.fill();
+  g.fillStyle = brassV(g, b.y, b.h); rr(g, b.x, b.y, b.w, b.h, 9); g.fill();
+  g.fillStyle = '#1d1209'; rr(g, b.x + 3, b.y + 3, b.w - 6, b.h - 6, 7); g.fill();
+  if(land){ g.font = font(800, 10); g.fillStyle = 'rgba(255,220,160,.6)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BẢNG CHỈ DẪN', b.x + b.w / 2, b.y + 14); }
+}
+let legendFlash = { name: null, t: 0 };
+function drawLegendItems(g, now){
+  const b = L.legend, list = legendList(), n = list.length;
+  const items = [];
+  if(!land){
+    const cw = Math.min(64, (b.w - 12) / Math.max(n, 2)), x0 = b.x + b.w / 2 - cw * n / 2;
+    list.forEach((it, i) => items.push([it, x0 + i * cw + cw / 2, b.y + b.h / 2, cw]));
+  } else {
+    const cols = n > 3 ? 2 : 1, rows = Math.ceil(n / cols), top = b.y + 28, rh = Math.min(30, (b.h - 34) / Math.max(rows, 1));
+    const cw = (b.w - 10) / cols;
+    list.forEach((it, i) => { const c = Math.floor(i / rows), r = i % rows; items.push([it, b.x + 5 + c * cw + cw / 2, top + r * rh + rh / 2, cw]); });
+  }
+  for(const [it, cx, cy] of items){
+    const sp = SPR.leg[it.className], lampC = it.validGate;
+    let sc = 1;
+    if(legendFlash.name === it.className){ const k = (now - legendFlash.t) / 1400; if(k < 1) sc = 1 + Math.sin(k * Math.PI * 4) * .25 * (1 - k); }
+    const mx = cx - 17;
+    g.save(); g.translate(mx, cy); g.scale(sc, sc);
+    g.drawImage(sp.core, -sp.s / 2, -sp.s / 2, sp.s, sp.s); g.drawImage(sp.shine, -sp.s / 2, -sp.s / 2, sp.s, sp.s); g.restore();
+    g.fillStyle = 'rgba(255,230,180,.6)'; g.beginPath(); g.moveTo(cx - 6, cy - 3.5); g.lineTo(cx - 1, cy); g.lineTo(cx - 6, cy + 3.5); g.fill();
+    const lx = cx + 12;
+    g.fillStyle = `rgba(${lampC === 'red' ? '255,60,50' : '50,230,120'},.25)`; g.beginPath(); g.arc(lx, cy, 11, 0, 7); g.fill();
+    g.fillStyle = LAMP[lampC]; g.beginPath(); g.arc(lx, cy, 7, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(lx - 2.2, cy - 2.4, 2.2, 0, 7); g.fill();
+    g.font = font(800, 8.5); g.textAlign = 'center'; g.textBaseline = 'top'; g.fillStyle = 'rgba(255,230,180,.75)';
+    g.fillText(lampC === 'red' ? 'ĐỎ' : 'XANH', lx, cy + 9);
+  }
 }
 
-function checkSpecialUnlock(){
-  specialBalls.forEach(item => {
-    if(score >= item.score && !shownToast.has(item.className)){
-      shownToast.add(item.className);
-      showToast(item.message);
-      renderLegend();
-    }
-  });
-}
+/* ---------------- Trạng thái động ---------------- */
+const balls = [];          // {lane, color, valid, p, spin, white, flash, born}
+const sinks = [];          // bi đang chìm vào đèn
+const drops = [];          // tấm khoá rơi khi mở làn
+const gates = [];          // {color, flipT, flash, flashOk, shakeT}
+for(let i = 0; i < laneCount; i++) gates.push({ color: 'red', flipT: -1e9, flash: 0, ok: true, shakeT: -1e9 });
+let shownScore = 0, needle = 0, needleV = 0, over = false, overT = 0;
 
-// Bảng nhỏ: bi nào vào cổng nào (thêm dần khi mở khoá bi mới)
-function renderLegend(){
-  const col = { red:"#ff2b3d", green:"#1fe15e", purple:"#a43cff", yellow:"#ffcf26", blue:"#2f7bff", brown:"#8b5a2b" };
-  const list = [{ className:"red", validGate:"red" }, { className:"green", validGate:"green" }]
-    .concat(specialBalls.filter(b => shownToast.has(b.className)));
-  document.getElementById("legend").innerHTML = list.map(b =>
-    `<span><i style="background:${col[b.className]};box-shadow:0 0 8px ${col[b.className]}"></i>→<em class="${b.validGate === "red" ? "r" : "g"}">${b.validGate === "red" ? "ĐỎ" : "XANH"}</em></span>`).join("");
+function setGateColor(i){
+  const gt = gates[i];
+  gt.color = gt.color === 'red' ? 'green' : 'red';
+  gt.flipT = performance.now();
+  if(window.SFX) SFX.play('tap', { vol: .5 });
 }
-renderLegend();
+function toggleGateAt(x, y){
+  if(!gameStarted || !running) return;
+  const i = Math.floor((x - L.cab.x) / L.laneW);
+  if(i < 0 || i >= laneCount || i >= openedLanes) return;
+  if(y < L.gateY - L.gateR * 2 || y > L.gateY + L.gateR * 1.7) return;
+  setGateColor(i);
+}
+cv.addEventListener('pointerdown', e => { e.preventDefault(); toggleGateAt(e.clientX, e.clientY); });
+addEventListener('keydown', e => { const k = +e.key; if(k >= 1 && k <= 5 && gameStarted && running && k - 1 < openedLanes) setGateColor(k - 1); });
 
 function getBallData(){
-  const available = [
-    {
-      className: "red",
-      validGate: "red"
-    },
-    {
-      className: "green",
-      validGate: "green"
-    }
-  ];
-
-  specialBalls.forEach(item => {
-    if(score >= item.score){
-      available.push(item);
-    }
-  });
-
+  const available = [{ className: 'red', validGate: 'red' }, { className: 'green', validGate: 'green' }];
+  specialBalls.forEach(item => { if(score >= item.score) available.push(item); });
   return available[Math.floor(Math.random() * available.length)];
 }
-
-function laneWidth(){
-  return window.innerWidth / laneCount;
+function spawnBall(forcedLane = null){
+  if(!running) return;
+  const lane = forcedLane !== null ? forcedLane : Math.floor(Math.random() * openedLanes);
+  const d = getBallData();
+  balls.push({ lane, color: d.className, valid: d.validGate, p: 0, spin: Math.random() * 6, white: false, flash: 0, born: performance.now(), bonus: 1 });
 }
-
-function createLanes(){
-  for(let i = 0; i < laneCount; i++){
-    const lane = document.createElement("div");
-    lane.className = "lane";
-    lane.style.left = `${i * (100 / laneCount)}%`;
-lane.style.width = `${100 / laneCount}%`;
-
-    const label = document.createElement("div");
-label.className = "laneLabel";
-label.textContent = i + 1;
-lane.appendChild(label);
-
-const timer = document.createElement("div");
-timer.className = "laneTimer";
-timer.id = `timerLane${i}`;
-lane.appendChild(timer);
-
-    game.appendChild(lane);
-    lanes.push(lane);
-
-    const gate = document.createElement("div");
-    gate.className = "gate red";
-    gate.textContent = "ĐỎ";
-    gate.dataset.color = "red";
-    gate.dataset.index = i;
-
-    gate.onclick = () => {
-      if(gate.classList.contains("locked")) return;
-
-      if(gate.dataset.color === "red"){
-        gate.dataset.color = "green";
-        gate.className = "gate green";
-        gate.textContent = "XANH";
-      }else{
-        gate.dataset.color = "red";
-        gate.className = "gate red";
-        gate.textContent = "ĐỎ";
-      }
-
-      updateGateSize();
-    };
-
-    game.appendChild(gate);
-    gates.push(gate);
-  }
-
-  updateLaneLock();
-  updateGateSize();
+function spawnWhiteEventBall(){
+  if(!running) return;
+  const lane = Math.floor(Math.random() * openedLanes);
+  balls.push({ lane, color: 'white', valid: 'green', p: 0, spin: 0, white: true, flash: 0, born: performance.now(), bonus: 1.8 });
 }
-
-function updateGateSize(){
-  const w = laneWidth();
-
-  gates.forEach((gate, i) => {
-    gate.style.left = `${i * w + w * 0.12}px`;
-    gate.style.width = `${w * 0.76}px`;
-  });
+function spawnWave(){
+  if(Math.floor(gameNow()) < 50){ spawnBall(); return; }
+  if(Math.random() > 0.05 || openedLanes < 2){ spawnBall(); return; }
+  const a = Math.floor(Math.random() * openedLanes);
+  let b = Math.floor(Math.random() * openedLanes);
+  while(b === a) b = Math.floor(Math.random() * openedLanes);
+  spawnBall(a); spawnBall(b);
 }
-
-function updateLaneLock(){
-  lanes.forEach((lane, i) => {
-    lane.classList.toggle("locked", i >= openedLanes);
-  });
-
-  gates.forEach((gate, i) => {
-    gate.classList.toggle("locked", i >= openedLanes);
-  });
-
+function transformAllBalls(){
+  balls.forEach(b => { if(b.white) return; const t = getBallData(); b.color = t.className; b.valid = t.validGate; b.flash = 1; });
+  showToast('Bi Trắng', 'Mọi bi đang rơi đổi màu!', 'white');
 }
-
 function openNewLane(){
   if(openedLanes < laneCount){
+    const i = openedLanes;
     openedLanes++;
-    updateLaneLock();
+    drops.push({ lane: i, t: performance.now() });
+    try{ FX.burst(laneX(i), (L.tubesTop + L.gateY) / 2, { n: 24, colors: ['#f6dd92', '#c9a24a', '#ffffff'], shapes: ['square', 'circle'], speed: 260, gravity: 500, size: 6, life: .8 }); }catch(e){}
     if(window.SFX) SFX.play('whoosh');
   }
 }
 
-function spawnBall(forcedLane = null){
-  if(!running) return;
-
-  const laneIndex = forcedLane !== null
-    ? forcedLane
-    : Math.floor(Math.random() * openedLanes);
-
-  const ballData = getBallData();
-
-  const ball = document.createElement("div");
-  ball.className = `ball ${ballData.className}`;
-  ball.dataset.color = ballData.className;
-  ball.dataset.validGate = ballData.validGate;
-  ball.dataset.lane = laneIndex;
-
-  const w = laneWidth();
-  ball.style.left = `${laneIndex * w + w / 2 - 17}px`;
-  ball.style.top = `-40px`;
-
-  game.appendChild(ball);
+/* ---------------- Biển báo ---------------- */
+function showToast(title, text, ballName){
+  const el = COL[ballName] ? marbleImg(ballName) : '';
+  toast.innerHTML = `${el}<span><small>${title.toUpperCase()}</small>${text}</span>`;
+  toast.style.setProperty('--ty', (land ? 14 : L.top + 6) + 'px');
+  toast.classList.remove('show'); void toast.offsetWidth; toast.classList.add('show');
 }
-  
-  
-function randomBallType(){
-  const types = [
-    { className:"red", validGate:"red" },
-    { className:"green", validGate:"green" }
-  ];
-
+const imgCache = {};
+function marbleImg(name){
+  if(!imgCache[name]){ const b = bakeMarbleRaw(name, 14); imgCache[name] = b; }
+  return `<img alt="" src="${imgCache[name]}">`;
+}
+function bakeMarbleRaw(name, r){
+  const keep = DPR; DPR = 2; const sp = bakeMarble(name, r); DPR = keep;
+  const c = document.createElement('canvas'); c.width = c.height = sp.core.width; const g = c.getContext('2d');
+  g.drawImage(sp.core, 0, 0); g.drawImage(sp.shine, 0, 0); return c.toDataURL();
+}
+function checkSpecialUnlock(){
   specialBalls.forEach(item => {
-    if(score >= item.score){
-      types.push({
-        className:item.className,
-        validGate:item.validGate
-      });
+    if(score >= item.score && !shownToast.has(item.className)){
+      shownToast.add(item.className);
+      showToast('Bi mới', `${item.name} → cổng ${item.validGate === 'red' ? 'ĐỎ' : 'XANH'}`, item.className);
+      legendFlash = { name: item.className, t: performance.now() };
+      bakeBG();
     }
   });
-
-  return types[Math.floor(Math.random() * types.length)];
-}
-  
- function spawnWave(){
-  const gameTime = Math.floor(gameNow());
-
-  if(gameTime < 50){
-    spawnBall();
-    return;
-  }
-
-  const doubleChance = 0.05;
-
-  if(Math.random() > doubleChance || openedLanes < 2){
-    spawnBall();
-    return;
-  }
-
-  const firstLane = Math.floor(Math.random() * openedLanes);
-  let secondLane = Math.floor(Math.random() * openedLanes);
-
-  while(secondLane === firstLane){
-    secondLane = Math.floor(Math.random() * openedLanes);
-  }
-
-  spawnBall(firstLane);
-  spawnBall(secondLane);
-}
-function transformAllBalls(){
-  document.querySelectorAll(".ball").forEach(ball => {
-    if(ball.dataset.specialWhite === "true") return;
-
-    const type = randomBallType();
-
-    ball.className = `ball ${type.className}`;
-    ball.dataset.color = type.className;
-    ball.dataset.validGate = type.validGate;
-  });
-
-  showToast("Bi Trắng đặc biệt: toàn bộ bi đã đổi màu!");
 }
 
-const BALLCOL={red:'#ff2b3d',green:'#1fe15e',purple:'#a43cff',yellow:'#ffcf26',blue:'#2f7bff',white:'#ffffff',brown:'#8b5a2b'};
+/* ---------------- Hứng bi ---------------- */
 let combo = 0;
-function popGate(g, cls){ if(!g) return; g.classList.remove('hit','miss'); void g.offsetWidth; g.classList.add(cls); }
-function fxCatch(ball, ok, gate){
-  if(window.SFX){ if(ok){ SFX.play('pick', { pitch: 0.9 + (combo % 8) * 0.05 }); if((combo + 1) % 10 === 0) setTimeout(()=>SFX.play('level'), 120); } else SFX.play('bad'); }
-  try{
-    const r = ball.getBoundingClientRect(), x = r.left + r.width/2, y = r.top + r.height/2, col = BALLCOL[ball.dataset.color] || '#fff';
-    if(ok){
-      combo++;
-      FX.burst(x, y, { n: 12 + Math.min(combo, 12), colors:[col,'#ffffff'], shapes:['circle','star'], speed: 220, spread: 3.14, angle: -1.57, gravity: 420, size: 7, life:.7 });
-      FX.ring(x, y, col, 46, 3); popGate(gate,'hit');
-      if(combo > 0 && combo % 10 === 0){
-        FX.text(innerWidth/2, innerHeight*.35, 'x' + combo + ' COMBO', { color:'#ffd25a', font:'900 34px system-ui,sans-serif', shadow:'0 3px 0 #7a4a00', dur:1100 });
-        FX.burst(innerWidth/2, innerHeight*.35, { n: 30, colors:['#ffd25a','#ffffff','#ff6aa2','#6fc8ff'], shapes:['star'], speed:340, gravity:300, size:9, life:1 });
-      }
-      const sc = document.getElementById('score'); if(sc){ sc.classList.remove('bump'); void sc.offsetWidth; sc.classList.add('bump'); }
-    }else{
-      combo = 0;
-      FX.burst(x, y, { n: 12, colors:['#ff4d68','#ffffff','#7a1530'], shapes:['tri','square'], speed: 240, gravity: 560, size: 6, life:.6 });
-      popGate(gate,'miss'); FX.shake(game, 5, 240);
-      const wb = document.getElementById('wrongBar'); if(wb){ FX.pulse(wb, 'rgba(255,77,104,.9)', 500); }
-    }
-  }catch(e){}
-}
-function checkBall(ball){
-
-  if(ball.dataset.specialWhite === "true"){
+function checkBall(b){
+  const x = laneX(b.lane), y = L.catchY;
+  if(b.white){
     try{
-      const r = ball.getBoundingClientRect();
-      ['#ff2b3d','#ffcf26','#1fe15e','#2f7bff','#a43cff'].forEach((c,i)=>setTimeout(()=>FX.ring(r.left+r.width/2, r.top+r.height/2, c, 120 + i*60, 5), i*90));
-      FX.burst(r.left+r.width/2, r.top+r.height/2, { n: 40, colors:['#ff2b3d','#ffcf26','#1fe15e','#2f7bff','#a43cff','#ffffff'], shapes:['star','circle'], speed: 420, gravity: 100, size: 9, life: 1.1 });
+      ['#ff2b3d', '#ffcf26', '#1fe15e', '#2f7bff', '#a43cff'].forEach((c, i) => setTimeout(() => FX.ring(x, y, c, 120 + i * 60, 5), i * 90));
+      FX.burst(x, y, { n: 40, colors: ['#ff2b3d', '#ffcf26', '#1fe15e', '#2f7bff', '#a43cff', '#ffffff'], shapes: ['star', 'circle'], speed: 420, gravity: 100, size: 9, life: 1.1 });
     }catch(e){}
     if(window.SFX) SFX.play('win');
     transformAllBalls();
     return;
   }
-
-  const laneIndex = Number(ball.dataset.lane);
-  const validGate = ball.dataset.validGate;
-  const gateColor = gates[laneIndex].dataset.color;
-
-  fxCatch(ball, validGate === gateColor, gates[laneIndex]);
-  if(validGate === gateColor){
-    score++;
-    checkSpecialUnlock();
-  }else{
-    wrong++;
-  }
-
-  scoreEl.textContent = score;
-  wrongEl.textContent = wrong;
-  document.getElementById("wrongBar").style.width = Math.min(100, wrong / 50 * 100) + "%";
-
-  if(wrong >= 50){
-    endGame();
-  }
+  const gt = gates[b.lane], ok = b.valid === gt.color;
+  gt.flash = 1; gt.ok = ok; if(!ok) gt.shakeT = performance.now();
+  sinks.push({ lane: b.lane, color: b.color, spin: b.spin, t: performance.now() });
+  if(window.SFX){ if(ok){ SFX.play('pick', { pitch: 0.9 + (combo % 8) * 0.05 }); if((combo + 1) % 10 === 0) setTimeout(() => SFX.play('level'), 120); } else SFX.play('bad'); }
+  try{
+    const c = '#' + GLOW[b.color].split(',').map(v => (+v).toString(16).padStart(2, '0')).join('');
+    if(ok){
+      combo++;
+      FX.burst(x, y, { n: 12 + Math.min(combo, 12), colors: [c, '#ffffff', '#f6dd92'], shapes: ['circle', 'star'], speed: 220, spread: 3.14, angle: -1.57, gravity: 420, size: 7, life: .7 });
+      FX.ring(x, L.gateY, c, 46, 3);
+      if(combo % 10 === 0){
+        FX.text(innerWidth / 2, innerHeight * .38, 'x' + combo + ' COMBO', { color: '#ffd25a', font: "800 34px 'Baloo 2',system-ui,sans-serif", shadow: '0 3px 0 #7a1b10', dur: 1100 });
+        FX.burst(innerWidth / 2, innerHeight * .38, { n: 30, colors: ['#ffd25a', '#ffffff', '#ff6a5e', '#7dffb0'], shapes: ['star'], speed: 340, gravity: 300, size: 9, life: 1 });
+      }
+    } else {
+      combo = 0;
+      FX.burst(x, y, { n: 12, colors: ['#ff4d68', '#ffffff', '#3a2412'], shapes: ['tri', 'square'], speed: 240, gravity: 560, size: 6, life: .6 });
+      FX.shake(game, 5, 240);
+    }
+  }catch(e){}
+  if(ok){ score++; checkSpecialUnlock(); } else wrong++;
+  if(wrong >= 50) endGame();
 }
-  
 
 function endGame(){
-  running = false;
+  if(!running) return;
+  running = false; over = true; overT = performance.now();
   if(window.SFX) SFX.play('lose');
-  try{ FX.shake(game, 10, 500); FX.burst(innerWidth/2, innerHeight*.45, { n: 34, colors:['#ff4d68','#ffffff','#ffcf26'], shapes:['tri','square'], speed: 380, gravity: 600, size: 8, life: 1 }); }catch(e){}
-  if (window.Scores) Scores.submit('hungbi', Math.floor(score));
-  gameOverBox.style.display = "flex";
-  finalScore.textContent = `Điểm của bạn: ${score}`;
-  let best = 0;
-  try { best = Math.max(score, +localStorage.getItem("hungbi_best") || 0); localStorage.setItem("hungbi_best", best); } catch(e) {}
-  document.getElementById("bestLine").textContent = `Kỷ lục: ${best}`;
+  try{ FX.shake(game, 10, 500); }catch(e){}
+  if(window.Scores) Scores.submit('hungbi', Math.floor(score));
+  let best = 0, prev = 0;
+  try{ prev = +localStorage.getItem('hungbi_best') || 0; best = Math.max(score, prev); localStorage.setItem('hungbi_best', best); }catch(e){ best = score; }
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('bestLine').textContent = `Kỷ lục: ${best}`;
+  document.getElementById('stamp').classList.toggle('on', score > prev && score > 0);
+  const go = document.getElementById('gameOver');
+  go.style.setProperty('--slotY', (land ? 24 : L.sign.y + L.sign.h + 4) + 'px');
+  setTimeout(() => go.classList.add('on'), 650);
 }
 
 function difficultyStep(){
@@ -1050,114 +712,261 @@ function difficultyStep(){
   spawnDelay = Math.max(minSpawnDelay, spawnDelay - 25);
 }
 
-// Sinh bi / tăng độ khó / bi trắng đều tính theo thời gian chơi trong rAF
-// (trước đây dùng setTimeout nên vẫn sinh bi khi tab ẩn trong lúc bi không rơi)
+/* ---------------- Vòng lặp ---------------- */
 const FRAME_MS = 1000 / 60, MAX_DT = 50;
 let lastFrame = 0, spawnAcc = 0, diffAcc = 0, whiteAcc = 0;
 
-  function moveBalls(now){
-  if(!running) return;
-
-  if(typeof now !== "number") now = performance.now();
-  const dt = lastFrame ? Math.max(0, Math.min(MAX_DT, now - lastFrame)) : FRAME_MS;
-  lastFrame = now;
+function update(dt){
   gameClock += dt;
-
-  diffAcc += dt;
-  if(diffAcc >= 5000){ diffAcc -= 5000; difficultyStep(); }
-  spawnAcc += dt;
-  if(spawnAcc >= spawnDelay){ spawnAcc = Math.min(spawnAcc - spawnDelay, spawnDelay); spawnWave(); }
-  whiteAcc += dt;
-  if(whiteAcc >= 21000){ whiteAcc -= 21000; spawnWhiteEventBall(); }
-
-  const k = dt / FRAME_MS;   // = 1 ở 60fps
-  const balls = document.querySelectorAll(".ball");
-
-  balls.forEach(ball => {
-    let y = parseFloat(ball.style.top);
-    const speedBonus = Number(ball.dataset.speedBonus || 1);
-
-    y += fallSpeed * speedBonus * k;
-    ball.style.top = `${y}px`;
-
-    if(y + 34 >= window.innerHeight - window.innerHeight * 0.08 - 58){
-      checkBall(ball);
-      ball.remove();
-    }
-  });
-
-  requestAnimationFrame(moveBalls);
-}
-
-createLanes();
-
-playLoading(() => {
-  document.getElementById("startScreen").classList.remove("hide");
-});
-
-document.getElementById("startBtn").addEventListener("click", () => {
-  document.getElementById("startScreen").classList.add("hide");
-  gameStarted = true;
-  T0 = performance.now();
-  gameClock = 0; lastFrame = 0;
-  diffAcc = 5000;          // như difficultyLoop cũ: bước độ khó đầu tiên ngay khi bắt đầu
-  spawnAcc = spawnDelay;   // như spawnLoop cũ: sinh bi ngay khi bắt đầu
-  whiteAcc = 0;            // bi trắng đầu tiên ở giây 21
-  moveBalls();
-});
-document.addEventListener("visibilitychange", () => { lastFrame = 0; });
-
-const unlockTimes = [
-  null,
-  null,
-  30,
-  70,
-  100
-];
-
-function updateUnlockTimers(){
+  diffAcc += dt; if(diffAcc >= 5000){ diffAcc -= 5000; difficultyStep(); }
+  spawnAcc += dt; if(spawnAcc >= spawnDelay){ spawnAcc = Math.min(spawnAcc - spawnDelay, spawnDelay); spawnWave(); }
+  whiteAcc += dt; if(whiteAcc >= 21000){ whiteAcc -= 21000; spawnWhiteEventBall(); }
   const now = Math.floor(gameNow());
-
-  for(let i = 0; i < laneCount; i++){
-    const timer = document.getElementById(`timerLane${i}`);
-    if(!timer) continue;
-
-    if(i < openedLanes){
-      timer.textContent = "";
-      continue;
-    }
-
-    const remain = unlockTimes[i] - now;
-
-    if(remain > 0){
-      timer.textContent = `${remain}s`;
-    }else{
-      timer.textContent = "";
-      if(i === openedLanes){
-        openNewLane();
-      }
-    }
-  }
-
-  if(running){
-    requestAnimationFrame(updateUnlockTimers);
+  if(openedLanes < laneCount && unlockTimes[openedLanes] - now <= 0) openNewLane();
+  const k = dt / FRAME_MS, D = oldDist();
+  for(let i = balls.length - 1; i >= 0; i--){
+    const b = balls[i];
+    b.p += fallSpeed * b.bonus * k / D;
+    b.spin += (b.white ? .18 : .07) * k;
+    if(b.flash > 0) b.flash = Math.max(0, b.flash - dt / 500);
+    if(b.p >= 1){ balls.splice(i, 1); checkBall(b); if(!running) break; }
   }
 }
 
-updateUnlockTimers();
+function frame(t){
+  const dt = lastFrame ? Math.max(0, Math.min(MAX_DT, t - lastFrame)) : FRAME_MS;
+  lastFrame = t;
+  if(gameStarted && running) update(dt);
+  draw(t, dt);
+  requestAnimationFrame(frame);
+}
 
-window.addEventListener("resize", () => {
-  updateGateSize();
-  // đặt lại vị trí ngang của bi đang rơi theo làn mới
-  const w = laneWidth();
-  document.querySelectorAll(".ball[data-lane]").forEach(b => { b.style.left = `${Number(b.dataset.lane) * w + w / 2 - 17}px`; });
-});
-  document.getElementById("restartBtn").addEventListener("click", () => {
-  location.reload();
-});
+function draw(now, dt){
+  const g = ctx;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.drawImage(BG, 0, 0, W, H);
+  // bi rơi vào phễu lúc mở máy
+  if(!hopperBaked){
+    const t = now - introT0;
+    g.save(); g.beginPath(); rr(g, L.cab.x + 8, L.top, L.cab.w - 16, L.hopH - 8, 9); g.clip();
+    drawHopperMarbles(g, t); g.restore();
+    drawHopperBox(g, true);
+    if(t > 1700){ hopperBaked = true; bakeBG(); }
+  }
+  // ánh đèn hắt lên nỉ
+  g.globalCompositeOperation = 'lighter';
+  for(let i = 0; i < laneCount; i++){
+    if(i >= openedLanes) continue;
+    const gt = gates[i], x = laneX(i), dim = over ? .25 : 1;
+    const a = (.22 + gt.flash * .5) * dim, rad = L.gateR * (2.6 + gt.flash);
+    const gr = g.createRadialGradient(x, L.gateY, 0, x, L.gateY, rad);
+    const c = gt.flash > .05 && !gt.ok ? '255,40,40' : (gt.color === 'red' ? '255,60,50' : '50,230,120');
+    gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`);
+    g.fillStyle = gr; g.fillRect(x - rad, L.gateY - rad, rad * 2, rad * 2);
+  }
+  const by = b => L.spawnY + Math.min(1, b.p) * (L.catchY - L.spawnY);
+  for(const b of balls){ const sp = SPR.m[b.color]; g.drawImage(sp.glow, laneX(b.lane) - sp.gs / 2, by(b) - sp.gs / 2, sp.gs, sp.gs); }
+  g.globalCompositeOperation = 'source-over';
+  // bi
+  for(const b of balls){
+    const sp = SPR.m[b.color], x = laneX(b.lane), y = by(b);
+    const age = (now - b.born) / 220, sc = age < 1 ? .35 + .65 * (1 - Math.pow(1 - age, 3)) : 1;
+    const sz = sp.s * sc;
+    g.save(); g.translate(x, y); if(!RM) g.rotate(b.spin); g.drawImage(sp.core, -sz / 2, -sz / 2, sz, sz); g.restore();
+    g.drawImage(sp.shine, x - sz / 2, y - sz / 2, sz, sz);
+    if(b.flash > 0){ g.globalAlpha = b.flash; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, L.ballR * sc, 0, 7); g.fill(); g.globalAlpha = 1; }
+    if(b.white){ g.strokeStyle = `hsla(${(now / 4) % 360},100%,70%,.8)`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, L.ballR + 4 + Math.sin(now / 90) * 2, 0, 7); g.stroke(); }
+  }
+  // bi chìm vào đèn
+  for(let i = sinks.length - 1; i >= 0; i--){
+    const s = sinks[i], k = (now - s.t) / 160;
+    if(k >= 1){ sinks.splice(i, 1); continue; }
+    const sp = SPR.m[s.color], x = laneX(s.lane), y = L.catchY + (L.gateY - L.catchY) * k, sz = sp.s * (1 - k * .8);
+    g.globalAlpha = 1 - k; g.drawImage(sp.core, x - sz / 2, y - sz / 2, sz, sz); g.drawImage(sp.shine, x - sz / 2, y - sz / 2, sz, sz); g.globalAlpha = 1;
+  }
+  g.drawImage(FG, 0, 0, W, H);
+  drawLocks(g, now);
+  drawGates(g, now);
+  drawHUD(g, now, dt);
+  drawLegendItems(g, now);
+  if(over){ const k = Math.min(1, (now - overT) / 700); g.fillStyle = `rgba(10,4,2,${.35 * k})`; g.fillRect(0, 0, W, H); }
+}
+
+function drawLocks(g, now){
+  const mid = (L.tubesTop + L.gateY) / 2;
+  for(let i = 0; i < laneCount; i++){
+    const x = laneX(i), tw = L.tubeW;
+    const drop = drops.find(d => d.lane === i);
+    if(i >= openedLanes || (drop && now - drop.t < 900)){
+      let k = 0;
+      if(drop){ k = (now - drop.t) / 900; }
+      // kính mờ của ống còn khoá
+      if(i >= openedLanes){
+        g.fillStyle = 'rgba(8,20,18,.72)'; g.fillRect(x - tw / 2, L.tubesTop + 14, tw, L.gateY - L.gateR * .7 - L.tubesTop - 14);
+        g.save(); g.beginPath(); g.rect(x - tw / 2, L.tubesTop + 14, tw, L.gateY - L.tubesTop); g.clip();
+        g.strokeStyle = 'rgba(200,240,255,.06)'; g.lineWidth = 6;
+        for(let yy = L.tubesTop - tw; yy < L.gateY; yy += 16){ g.beginPath(); g.moveTo(x - tw / 2, yy + tw); g.lineTo(x + tw / 2, yy); g.stroke(); }
+        g.restore();
+      }
+      const pw = Math.min(L.laneW * .78, 62), ph = 64;
+      g.save();
+      g.translate(x, mid + k * k * (H * .7)); g.rotate(k * (i % 2 ? 1.4 : -1.4)); g.globalAlpha = 1 - k * k;
+      g.fillStyle = 'rgba(0,0,0,.45)'; rr(g, -pw / 2 + 2, -ph / 2 + 4, pw, ph, 9); g.fill();
+      g.fillStyle = brassV(g, -ph / 2, ph); rr(g, -pw / 2, -ph / 2, pw, ph, 9); g.fill();
+      g.strokeStyle = 'rgba(70,45,8,.8)'; g.lineWidth = 1; rr(g, -pw / 2 + 3, -ph / 2 + 3, pw - 6, ph - 6, 7); g.stroke();
+      // ổ khoá
+      g.strokeStyle = '#3a2412'; g.lineWidth = 3; g.beginPath(); g.arc(0, -ph * .2, 6.5, Math.PI, 0); g.lineTo(6.5, -ph * .2 + 4); g.moveTo(-6.5, -ph * .2); g.lineTo(-6.5, -ph * .2 + 4); g.stroke();
+      g.fillStyle = '#3a2412'; rr(g, -9, -ph * .2 + 2, 18, 13, 3); g.fill();
+      g.fillStyle = '#c9a24a'; g.beginPath(); g.arc(0, -ph * .2 + 8, 2, 0, 7); g.fill();
+      const remain = Math.max(0, unlockTimes[i] - Math.floor(gameNow()));
+      g.fillStyle = '#1d1209'; rr(g, -pw / 2 + 7, ph * .14, pw - 14, 17, 4); g.fill();
+      g.font = font(800, 13, 'b'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffd27a';
+      g.fillText(i >= openedLanes ? remain + 's' : 'MỞ', 0, ph * .14 + 9.5);
+      g.restore();
+    }
+  }
+}
+
+function drawGates(g, now){
+  const B = SPR.bezel;
+  for(let i = 0; i < laneCount; i++){
+    const gt = gates[i], open = i < openedLanes;
+    let x = laneX(i), y = L.gateY;
+    const sk = (now - gt.shakeT) / 260; if(sk < 1) x += Math.sin(sk * 30) * 5 * (1 - sk);
+    g.drawImage(B.c, x - B.s / 2, y - B.s / 2, B.s, B.s);
+    const fk = Math.min(1, (now - gt.flipT) / 150);
+    const shownColor = fk < .5 ? (gt.color === 'red' ? 'green' : 'red') : gt.color;
+    const lit = open && !over;
+    const lens = SPR.lens[shownColor + (lit ? '1' : '0')];
+    const sy = RM ? 1 : Math.max(.06, Math.abs(Math.cos(fk * Math.PI)));
+    g.save(); g.translate(x, y); g.scale(1, sy); g.drawImage(lens.c, -lens.s / 2, -lens.s / 2, lens.s, lens.s); g.restore();
+    if(gt.flash > 0){
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = gt.flash * .7;
+      g.fillStyle = gt.ok ? '#ffffff' : '#ff2020'; g.beginPath(); g.arc(x, y, L.gateR * .74, 0, 7); g.fill();
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      gt.flash = Math.max(0, gt.flash - 1 / 14);
+    }
+  }
+}
+
+function drawHUD(g, now, dt){
+  // đèn bảng hiệu chạy vòng
+  const bl = bulbs(), phase = Math.floor(now / 110);
+  for(let i = 0; i < bl.length; i++){
+    const [x, y] = bl[i];
+    const on = over ? false : (!gameStarted ? ((i + phase) % 3 === 0) : RM ? true : ((i + phase) % 4 !== 0));
+    if(on){ g.fillStyle = 'rgba(255,200,90,.28)'; g.beginPath(); g.arc(x, y, 5.5, 0, 7); g.fill(); }
+    g.fillStyle = on ? '#fff1c2' : '#5a3a1a'; g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill();
+  }
+  // bộ đếm điểm kiểu trống quay
+  const od = odoRect();
+  shownScore += (score - shownScore) * Math.min(1, dt / 1000 * 10);
+  if(Math.abs(score - shownScore) < .002) shownScore = score;
+  const n = Math.max(od.n, String(score).length);
+  for(let p = 0; p < n; p++){
+    const place = Math.pow(10, p), v = shownScore / place;
+    const digit = Math.floor(v) % 10;
+    const rem = shownScore % place;
+    let frac = p === 0 ? (shownScore - Math.floor(shownScore)) : (rem > place - 1 ? rem - (place - 1) : 0);
+    const cx = od.x + (n - 1 - p) * (od.cw + 3) - (n - od.n) * (od.cw + 3) / 2;
+    g.save(); rr(g, cx, od.y, od.cw, od.ch, 3); g.clip();
+    const gr = g.createLinearGradient(0, od.y, 0, od.y + od.ch);
+    gr.addColorStop(0, '#9c8b6c'); gr.addColorStop(.25, '#f8efdb'); gr.addColorStop(.75, '#f8efdb'); gr.addColorStop(1, '#9c8b6c');
+    g.fillStyle = gr; g.fillRect(cx, od.y, od.cw, od.ch);
+    g.font = font(800, Math.round(od.ch * .78), 'b'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#2a1a0e';
+    const yy = od.y + od.ch / 2 + od.ch * .06 - frac * od.ch;
+    g.fillText(digit, cx + od.cw / 2, yy); g.fillText((digit + 1) % 10, cx + od.cw / 2, yy + od.ch);
+    const sh = g.createLinearGradient(0, od.y, 0, od.y + od.ch);
+    sh.addColorStop(0, 'rgba(0,0,0,.45)'); sh.addColorStop(.3, 'rgba(0,0,0,0)'); sh.addColorStop(.7, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.45)');
+    g.fillStyle = sh; g.fillRect(cx, od.y, od.cw, od.ch);
+    g.restore();
+  }
+  // kim đồng hồ "sai" có lò xo
+  const { x, y, r } = L.gauge;
+  const acc = (wrong - needle) * 160 - needleV * 12, s = dt / 1000;
+  needleV += acc * s; needle += needleV * s;
+  const a0 = Math.PI * .75, a1 = Math.PI * 2.25, a = a0 + (a1 - a0) * Math.max(-1, Math.min(51, needle)) / 50;
+  g.fillStyle = '#1d1209'; rr(g, x - r * .36, y + r * .3, r * .72, r * .3, 3); g.fill();
+  g.font = font(800, Math.max(9, Math.round(r * .24)), 'b'); g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = wrong >= 40 ? '#ff6b5e' : '#ffd27a'; g.fillText(`${wrong}/50`, x, y + r * .46);
+  g.save(); g.translate(x, y); g.rotate(a);
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.moveTo(-r * .16, 2.5); g.lineTo(r * .82, 1.5); g.lineTo(-r * .16, -1.5); g.fill();
+  g.fillStyle = '#c21f1f'; g.beginPath(); g.moveTo(-r * .18, 2); g.lineTo(r * .82, 0); g.lineTo(-r * .18, -2); g.fill();
+  g.restore();
+  g.fillStyle = brassR(g, x, y, r * .12); g.beginPath(); g.arc(x, y, r * .11, 0, 7); g.fill();
+  if(wrong >= 40 && !over && Math.floor(now / 300) % 2){ g.fillStyle = 'rgba(255,40,40,.18)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+}
+
+/* ---------------- Hình minh hoạ "Cách chơi" ---------------- */
+function drawHow(){
+  const c = document.getElementById('howCv'), g = c.getContext('2d');
+  const s = 2; c.width = 330 * s; c.height = 138 * s; g.scale(s, s);
+  const keep = DPR; DPR = 2;
+  const R = 26, bez = bakeBezel(R), lr = bakeLens(R, 'red', true), lg = bakeLens(R, 'green', true), mr = bakeMarble('red', 11), mg = bakeMarble('green', 11);
+  DPR = keep;
+  const put = (sp, x, y) => g.drawImage(sp.c, x - sp.s / 2, y - sp.s / 2, sp.s, sp.s);
+  const ball = (sp, x, y) => { g.drawImage(sp.core, x - sp.s / 2, y - sp.s / 2, sp.s, sp.s); g.drawImage(sp.shine, x - sp.s / 2, y - sp.s / 2, sp.s, sp.s); };
+  const panel = x => { g.fillStyle = 'rgba(120,80,20,.1)'; rr(g, x, 4, 102, 130, 12); g.fill(); g.strokeStyle = 'rgba(120,80,20,.3)'; g.lineWidth = 1; g.stroke(); };
+  // 1. chạm đổi màu
+  panel(2);
+  put(bez, 34, 82); put(lr, 34, 82); put(bez, 76, 82); put(lg, 76, 82);
+  g.strokeStyle = '#8e1b1b'; g.lineWidth = 2.5; g.lineCap = 'round';
+  g.beginPath(); g.arc(55, 66, 18, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+  g.fillStyle = '#8e1b1b'; g.beginPath(); g.moveTo(71, 55); g.lineTo(73, 64); g.lineTo(64, 61); g.fill();
+  g.strokeStyle = 'rgba(142,27,27,.5)'; g.lineWidth = 2; g.beginPath(); g.arc(34, 82, 31, 0, 7); g.stroke();
+  g.beginPath(); g.arc(34, 82, 37, 0, 7); g.globalAlpha = .4; g.stroke(); g.globalAlpha = 1;
+  // ngón tay chạm (chấm tròn có bóng)
+  g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(40, 112, 10, 4, 0, 0, 7); g.fill();
+  g.fillStyle = '#f1c9a5'; rr(g, 30, 92, 15, 28, 7); g.fill(); g.strokeStyle = '#a5714a'; g.lineWidth = 1.2; g.stroke();
+  g.fillStyle = '#fff6ee'; rr(g, 33, 94, 9, 7, 3); g.fill();
+  // 2. rơi đúng màu
+  panel(114);
+  const tube = (x, top, bot) => { const gr = g.createLinearGradient(x - 13, 0, x + 13, 0); gr.addColorStop(0, 'rgba(120,180,200,.35)'); gr.addColorStop(.5, 'rgba(255,255,255,.15)'); gr.addColorStop(1, 'rgba(120,180,200,.35)'); g.fillStyle = gr; g.fillRect(x - 13, top, 26, bot - top); g.strokeStyle = 'rgba(70,110,120,.6)'; g.lineWidth = 1; g.strokeRect(x - 13, top, 26, bot - top); };
+  tube(143, 14, 84); tube(193, 14, 84);
+  ball(mr, 143, 52); ball(mg, 193, 52);
+  g.strokeStyle = 'rgba(58,36,18,.35)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(143, 30); g.lineTo(143, 40); g.moveTo(193, 30); g.lineTo(193, 40); g.stroke(); g.setLineDash([]);
+  const bz2 = bez, sc = .78; g.save(); g.translate(143, 104); g.scale(sc, sc); put(bz2, 0, 0); put(lr, 0, 0); g.restore();
+  g.save(); g.translate(193, 104); g.scale(sc, sc); put(bz2, 0, 0); put(lr, 0, 0); g.restore();
+  g.lineWidth = 4; g.strokeStyle = '#1f8a45'; g.beginPath(); g.moveTo(129, 30); g.lineTo(135, 36); g.lineTo(147, 22); g.stroke();
+  g.strokeStyle = '#c21f1f'; g.beginPath(); g.moveTo(181, 22); g.lineTo(195, 36); g.moveTo(195, 22); g.lineTo(181, 36); g.stroke();
+  // 3. đồng hồ sai
+  panel(226);
+  const gx = 277, gy = 72, gr = 38;
+  g.fillStyle = brassR(g, gx, gy, gr + 4); g.beginPath(); g.arc(gx, gy, gr + 4, 0, 7); g.fill();
+  g.fillStyle = '#fbf3e0'; g.beginPath(); g.arc(gx, gy, gr, 0, 7); g.fill();
+  const a0 = Math.PI * .75, a1 = Math.PI * 2.25, ang = v => a0 + (a1 - a0) * v / 50;
+  g.lineWidth = 6; g.lineCap = 'butt'; g.strokeStyle = '#c21f1f'; g.beginPath(); g.arc(gx, gy, gr * .78, ang(40), ang(50)); g.stroke();
+  for(let v = 0; v <= 50; v += 10){ const a = ang(v); g.strokeStyle = '#3a2412'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(gx + Math.cos(a) * gr * .62, gy + Math.sin(a) * gr * .62); g.lineTo(gx + Math.cos(a) * gr * .88, gy + Math.sin(a) * gr * .88); g.stroke(); }
+  g.font = font(800, 12, 'b'); g.fillStyle = '#3a2412'; g.textAlign = 'center'; g.fillText('50', gx + Math.cos(ang(50)) * gr * .45, gy + Math.sin(ang(50)) * gr * .45 + 4);
+  g.save(); g.translate(gx, gy); g.rotate(ang(47)); g.fillStyle = '#c21f1f'; g.beginPath(); g.moveTo(-6, 2.5); g.lineTo(gr * .8, 0); g.lineTo(-6, -2.5); g.fill(); g.restore();
+  g.fillStyle = brassR(g, gx, gy, 5); g.beginPath(); g.arc(gx, gy, 4.5, 0, 7); g.fill();
+  g.font = font(800, 10); g.fillStyle = '#8e1b1b'; g.fillText('SAI', gx, gy - 12);
+}
+
+/* ---------------- Khởi động ---------------- */
+function start(){
+  document.getElementById('startScreen').classList.add('hide');
+  gameStarted = true;
+  gameClock = 0; lastFrame = 0;
+  diffAcc = 5000;          // bước độ khó đầu tiên ngay khi bắt đầu (như bản cũ)
+  spawnAcc = spawnDelay;   // sinh bi ngay khi bắt đầu
+  whiteAcc = 0;            // bi trắng đầu tiên ở giây 21
+  if(!hopperBaked){ hopperBaked = true; bakeBG(); }
+  if(window.SFX) SFX.play('whoosh');
+}
+document.getElementById('startBtn').addEventListener('click', start);
+document.getElementById('restartBtn').addEventListener('click', () => location.reload());
+document.addEventListener('visibilitychange', () => { lastFrame = 0; });
+addEventListener('resize', () => { layout(); });
+
+layout();
+drawHow();
+introT0 = performance.now();
+requestAnimationFrame(frame);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { bakeAll(); drawHow(); });
 </script>
 
 <script src="../shared/js/activity.js?v=20261103ban" defer></script>
-<script src="../shared/js/home-btn.js?v=20261201a" defer data-pos="tl" data-shape="round"></script>
+<script src="../shared/js/home-btn.js?v=20261201a" defer data-pos="tl" data-shape="round" data-color="#4a2812" data-ink="#f6dd92"></script>
 </body>
 </html>
