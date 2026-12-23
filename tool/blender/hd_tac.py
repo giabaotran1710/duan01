@@ -53,7 +53,8 @@ def dong(ten, bo, kem=None):
     V = []; NN = []; F = []; C = []; M = []; SO = []; n = 0
     for sdf, to, lo, hi, b in bo:
         v, N, f = luoi(sdf, lo, hi, b); kq = to(v, N); c, nh, kl = kq[:3]; SO.append(kq[3] if len(kq) > 3 else np.full((len(v), 3), -1.)); V.append(v); NN.append(N); F.append(f + n); C.append(np.clip(c, 0, 1)); M.append(np.stack([np.broadcast_to(nh, len(v)), np.broadcast_to(kl, len(v))], -1)); n += len(v)
-    V = np.concatenate(V); NN = np.concatenate(NN); F = np.concatenate(F); C = np.concatenate(C); M = np.concatenate(M); q = 12000; b6 = lambda a: base64.b64encode(a.tobytes()).decode()
+    V = np.concatenate(V); NN = np.concatenate(NN); F = np.concatenate(F); C = np.concatenate(C); M = np.concatenate(M); kem = dict(kem or {}); q = kem.pop('q', 12000);   # q nhỏ cho mô hình cao quá 2,7 đơn vị
+    b6 = lambda a: base64.b64encode(a.tobytes()).decode()
     MAU[ten] = dict(q=q, p=b6(np.round(V * q).astype('<i2')), n=b6(np.round(NN * 127).astype('i1')), c=b6(np.round(np.concatenate([C, M], -1) * 255).astype('u1')), i=b6(F.astype('<u2')), **(kem or {}))
     if kem and 'ms' in kem: MAU[ten]['s'] = b6(np.round(np.clip(np.concatenate(SO) / .10, -1, 1) * 127).astype('i1'))
     print(f'{ten:9s} {len(V):6d} đỉnh {len(F):6d} tam giác'); return V, NN, F, C, M
@@ -144,8 +145,8 @@ def heo(kieu, nho=0):
     dong(('n_' if nho else '') + kieu, [(sdf, to, (-.92, -.04, -1.14), (.92, 1.78, 1.14), .082 if nho else K['buoc'] if kieu == 'sat' else max(.043, K['buoc']))], dict(mat=[round(float(a), 3) for a in (ex, ey, ez)], rm=rm_, cao=round(y0 + ty, 3), ty=y0))
 
 # ---------- chuột dây cót ----------
-def chuot(kieu):
-    s = 1.0; S = dict(linh=('#5f7fb8', '#e9dfc8', '#d8433c'), trom=('#6b5a86', '#d9cfe0', '#2a2233'), bom=('#2f3440', '#f2c14a', '#e2472f'), khien=('#4d9a80', '#f0e4c4', '#e8a33a'), trum=('#a3324a', '#f3dcb8', '#f0b63c'), na=('#6d8f3a', '#f0e4c0', '#f2c14a'), bay=('#c774c4', '#fbe6f2', '#ffd84a'), trong=('#c2483c', '#f5e2c0', '#2f3f7a'))[kieu]; tron_ = kieu == 'bom'
+def chuot(kieu, S_=None, k_=1.1, them=()):   # S_, k_, them: dành cho quái riêng của từng nơi (hd_tac2.py)
+    s = 1.0; S = dict(linh=('#5f7fb8', '#e9dfc8', '#d8433c'), trom=('#6b5a86', '#d9cfe0', '#2a2233'), bom=('#2f3440', '#f2c14a', '#e2472f'), khien=('#4d9a80', '#f0e4c4', '#e8a33a'), trum=('#a3324a', '#f3dcb8', '#f0b63c'), na=('#6d8f3a', '#f0e4c0', '#f2c14a'), bay=('#c774c4', '#fbe6f2', '#ffd84a'), trong=('#c2483c', '#f5e2c0', '#2f3f7a')).get(kieu, S_); tron_ = kieu == 'bom'
     R = (.40, .37, .56) if not tron_ else (.47, .46, .50); y0 = .42 if not tron_ else .50
     def than(P):
         d = elip(P, (0, y0, -.02), R); d = hoa(d, elip(P, (0, y0 - .02, .42 if not tron_ else .40), (.23, .22, .30)), .16); return d
@@ -177,7 +178,7 @@ def chuot(kieu):
         if kieu == 'na': bang = np.minimum(np.minimum(.055 - np.abs(y - y0 - .20 - z * .25), vo), .9 - z); so = bang; go_ = tron(.05 - np.minimum(nang(v, (0, .24, .74), (0, .50, .80), .0), np.minimum(ongcong(v, [(0, .50, .80), (.17, .60, .82), (.20, .82, .84)], [0, 0, 0]), ongcong(v, [(0, .50, .80), (-.17, .60, .82), (-.20, .82, .84)], [0, 0, 0]))), -.006, .004); C = pha(C, go_, '#a8652f')
         if kieu == 'bay': r_ = np.hypot(np.abs(x) - .125, y - y0 - .10); so = np.minimum(np.minimum(.150 - r_, r_ - .098), z - .1); so = np.maximum(so, np.minimum(np.minimum(.035 - np.abs(y - y0 - .10), vo), .2 - z))
         if kieu == 'trong': mu_ = tron(y, y0 + .355, y0 + .37) * (np.hypot(x, z - .12) < .28); C = pha(C, mu_, '#2f3f7a'); C = pha(C, mu_ * tron(.03 - np.abs(y - y0 - .43), 0, .008), '#ffcf4a'); so = np.where(mu_ > .1, -.1, np.minimum(np.minimum(.028 - np.abs(np.abs(x) - .15 - y * .1), y - y0 + .05), np.minimum(vo, .34 - z)))
-        if kieu in ('linh', 'khien', 'trum'): so = np.minimum(np.minimum(.034 - np.abs(np.abs(x) - .115), y - y0 + .05), np.minimum(vo, .34 - z))
+        if kieu in ('linh', 'khien', 'trum') or S_: so = np.minimum(np.minimum(.034 - np.abs(np.abs(x) - .115), y - y0 + .05), np.minimum(vo, .34 - z))
         if kieu == 'trom':
             so = np.minimum(np.minimum(.085 - np.abs(y - y0 - .10), z - .24), vo); du = hoa(elip(v, (.10, y0 + .34, -.34), (.27, .25, .25)), nang(v, (.12, y0 + .56, -.36), (.16, y0 + .70, -.40), .07, .10), .05); tui = tron(-du, -.022, .002); C = pha(C, tui, '#c79a5b'); C = pha(C, tui * tron(.02 - np.abs(y - y0 - .56), 0, .008), '#7a4a22'); nh = np.where(tui > .5, .9, nh); kl = np.where(tui > .5, 0, kl); so = np.where(tui > .1, -.1, so); gan = np.where(tui > .1, -.1, gan)
         if kieu == 'bom': so = np.minimum(np.minimum(.05 - np.abs(z + .12), y - y0 + .05), vo); co = tron(y, y0 + .40, y0 + .43) * (np.hypot(x, z + .10) < .16); C = pha(C, co, '#d9a441'); so = np.where(co > .1, -.1, so)
@@ -193,7 +194,7 @@ def chuot(kieu):
         def vm(P): q = tru(P, (0, y0 + .47, .02)); a = np.arctan2(q[..., 0], q[..., 2]); rr = np.hypot(q[..., 0], q[..., 2]); r0 = .185 + .12 * np.clip(q[..., 1] + .14, 0, .4); h = .10 + .075 * np.cos(a * 6); d = np.maximum(np.abs(rr - r0) - .024, np.maximum(q[..., 1] - h, -q[..., 1] - .16)) * .8; g = np.round(a / (np.pi / 3)) * np.pi / 3; return hoa(d, np.linalg.norm(q - np.stack([np.sin(g) * .235, np.full_like(g, .19), np.cos(g) * .235], -1), axis=-1) - .040, .01)
         bo.append((vm, lambda v, N: (pha(pha(np.ones((len(v), 3)), np.ones(len(v)), '#ffc22e'), tron(v[:, 1], y0 + .615, y0 + .63), '#ff5a6a'), .22, .9, np.stack([np.full(len(v), -1.), np.full(len(v), -1.), np.full(len(v), -1.)], -1)), (-.34, y0 + .28, -.32), (.34, y0 + .74, .36), .026))
     ex, ey = .125, y0 + .10; zz = np.linspace(1.0, .1, 400); d = than(np.stack([np.full(400, ex), np.full(400, ey), zz], -1)); ez = zz[np.argmax(d < 0)]
-    k = dict(linh=1.12, trom=1.05, bom=1.15, khien=1.22, trum=2.35, na=1.10, bay=1.10, trong=1.18)[kieu]
+    k = dict(linh=1.12, trom=1.05, bom=1.15, khien=1.22, trum=2.35, na=1.10, bay=1.10, trong=1.18).get(kieu, k_); bo += list(them)
     dong('c_' + kieu, bo, dict(mat=[round(float(a), 3) for a in (ex, ey, ez)], rm=.082, cao=round(y0 + R[1], 3), ty=y0, sau=round(-.02 - R[2], 3), k=k, ms=[S[1], S[2], '#e0a93f']))
 
 # ---------- đồ rời ----------
@@ -298,6 +299,7 @@ def vat2():
     dong('bongbay', [(bb, lambda v, N: (pha(pha(np.ones((len(v), 3)), np.ones(len(v)), '#ff5a6a'), tron(.10 - v[:, 1], 0, .02), '#c4304a'), .12, 0), (-.5, -.05, -.5), (.5, 1.2, .5), .062)])
 TAC = dict(gom=lambda: heo('gom'), caosu=lambda: heo('caosu'), sat=lambda: heo('sat'), kinh=lambda: heo('kinh'), linh=lambda: chuot('linh'), trom=lambda: chuot('trom'), bom=lambda: chuot('bom'), khienc=lambda: chuot('khien'), trum=lambda: chuot('trum'), vat=vat, go=lambda: heo('go'), daquang=lambda: heo('daquang'), phao=lambda: heo('phao'), vang=lambda: heo('vang'), nho=lambda: [heo(k, 1) for k in ('gom', 'caosu', 'sat', 'kinh', 'go', 'daquang', 'phao', 'vang')], na=lambda: chuot('na'), bay=lambda: chuot('bay'), trong=lambda: chuot('trong'), lon=lon, latdat=latdat, hutbui=hutbui, ketsat=ketsat, bualon=bualon, vat2=vat2)
 if __name__ == '__main__':
+    import os; exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hd_tac2.py'), encoding='utf8').read(), 'hd_tac2.py', 'exec'))   # quái, boss và đồ của bảy nơi thêm sau
     chon = sys.argv[2:] or list(TAC)
     for t in chon: TAC[t]()
     if sys.argv[1].endswith('.json'): json.dump(MAU, open(sys.argv[1], 'w')); sys.exit()

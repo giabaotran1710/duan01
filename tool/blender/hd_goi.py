@@ -1,8 +1,8 @@
-"""Heo đại chiến: gói ảnh nướng của hd_san.py vào game. python3 tool/blender/hd_goi.py <thư mục có 5 thư mục phòng> game/heodaichien"""
+"""Heo đại chiến: gói ảnh nướng của hd_san.py vào game. python3 tool/blender/hd_goi.py <thư mục có các thư mục phòng> game/heodaichien [phòng...]"""
 import sys, os, json, base64, numpy as np
 from PIL import Image
-v, r = sys.argv[1:3]; os.makedirs(os.path.join(r, 'phong'), exist_ok=True)
-for p in ('dochoi', 'bep', 'tam', 'diahat', 'mainha'):
+v, r = sys.argv[1:3]; TAT = ('dochoi', 'bep', 'tam', 'diahat', 'mainha', 'bida', 'tulanh', 'gacxep', 'banhkem', 'banco', 'phongkhach', 'xuong'); os.makedirs(os.path.join(r, 'phong'), exist_ok=True)
+for p in sys.argv[3:] or TAT:
     d = os.path.join(v, p)
     if not os.path.exists(os.path.join(d, 'do.json')): print('chưa có', p); continue
     ra = lambda t: os.path.join(r, 'phong', p + '-' + t + '.webp')

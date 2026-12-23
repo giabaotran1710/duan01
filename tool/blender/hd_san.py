@@ -1,5 +1,5 @@
-"""Heo đại chiến: năm căn phòng ban đêm (Cycles). python3 tool/blender/hd_san.py <phòng> <việc> <thư mục ra> [mức mẫu]
-Phòng: dochoi | bep | tam | diahat | mainha.
+"""Heo đại chiến: các căn phòng ban đêm (Cycles). python3 tool/blender/hd_san.py <phòng> <việc> <thư mục ra> [mức mẫu]
+Phòng: dochoi | bep | tam | diahat | mainha, và bảy nơi ở hd_san2.py.
 Việc: xem (ảnh thử) · san (mặt sàn nhìn thẳng xuống) · duoi (mặt đất phía dưới) · sang (lưới độ sáng) · quanh (ảnh toàn cảnh để phản chiếu) · do (nướng đồ vật + lưới).
 Trục Blender: x ngang, y ra xa người chơi, z lên. Trong game: (x, z, -y)."""
 import bpy, sys, math, random, os
@@ -311,7 +311,8 @@ def mainha():
     DUOI = (san_ve('duoi', -70, 70, -70, 78, pho, 7, -34), -34); r3 = random.Random(9)
     for i in range(170): cau((r3.uniform(-62, 62), r3.uniform(-62, 70), -33), r3.uniform(.35, .8), vl('ds' + str(i % 3), ['#ffc46a', '#ffe0a8', '#ff9a5a'][i % 3], .5, phat=16), seg=8, sc=(1, 1, .3)); PHANG.append(TINH.pop())
     troi('#2a3a7a', .85); sun = den('SUN', (0, 0, 20), '#a8c4ff', 3.4, angle=.03); sun.rotation_euler = Vector((.62, -.38, -1.0)).to_track_quat('-Z', 'Y').to_euler(); den('AREA', (0, 0, 12), '#ffcf9a', 900, size=16); den('AREA', (14, 12, 6), '#ffb070', 900, (0, 0, 0), size=5)
-{'dochoi': dochoi, 'bep': bep, 'tam': tam_, 'diahat': diahat, 'mainha': mainha}[phong]()
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hd_san2.py'), encoding='utf8').read(), 'hd_san2.py', 'exec'))   # bảy nơi thêm sau
+{'dochoi': dochoi, 'bep': bep, 'tam': tam_, 'diahat': diahat, 'mainha': mainha, 'bida': bida, 'tulanh': tulanh, 'gacxep': gacxep, 'banhkem': banhkem, 'banco': banco, 'phongkhach': phongkhach, 'xuong': xuong}[phong]()
 
 # ---------- xuất ----------
 def aces(x): return np.clip((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0, 1)
@@ -334,7 +335,7 @@ elif viec == 'san':   # nhìn thẳng xuống, giấu đồ khỏi ống kính n
     an(TINH); an([DUOI[0]] if DUOI else []); c = cam((0, 0, 40)); c.data.type = 'ORTHO'; c.data.ortho_scale = GY * 2; c.data.sensor_fit = 'VERTICAL'; anh('san.webp', ve(GX * 112, GY * 112, c), q=80)
 elif viec == 'duoi':
     if DUOI:
-        an(TINH); an([o for o in S.objects if o.name.startswith('san')]); an([o for o in PHANG if o.location.z > -20 and phong != 'mainha' or phong == 'mainha' and o.location.z > -20]); n = 30 if phong == 'bep' else 70; c = cam((0, 2, 40)); c.data.type = 'ORTHO'; c.data.ortho_scale = n * 2; c.data.sensor_fit = 'VERTICAL'; anh('duoi.webp', ve(1024, 1024, c), q=74)
+        an(TINH); an([o for o in S.objects if o.name.startswith('san')]); an([o for o in PHANG if o.location.z > -20]); n = 70 if phong == 'mainha' else 30; c = cam((0, 2, 40)); c.data.type = 'ORTHO'; c.data.ortho_scale = n * 2; c.data.sensor_fit = 'VERTICAL'; anh('duoi.webp', ve(1024, 1024, c), q=74)
 elif viec == 'sang':
     m = vl('trang', '#ffffff', 1)
     for o in S.objects:

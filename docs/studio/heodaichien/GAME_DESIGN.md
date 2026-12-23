@@ -18,24 +18,46 @@ Heo khổng lồ được ghép từ mảnh của đúng những con đang có t
 ## Nội dung
 - **8 loại heo:** Gốm, Cao Su, Sắt, Thủy Tinh có sẵn; Gỗ, Dạ Quang, Phao, Vàng mở bằng điều ước.
 - **16 món quà**, sau mỗi đợt dậm lên một trong ba hộp để chọn.
-- **5 nơi:** phòng đồ chơi (tàu chạy ngang), bàn bếp (hất rơi khỏi mép, bếp nóng), phòng tắm (sàn trơn, bong bóng), đĩa hát (sàn quay, dậm đúng nhịp nhạc), mái nhà (gió, sét).
-- **9 loại chuột, 5 trùm**, mỗi trùm một điểm yếu riêng: Chuột Trùm đâm tường thì choáng, Lật Đật dậm theo nhịp lắc thì ngã, Robot Hút Bụi nuốt mảnh thì nghẹn, Két Sắt chỉ đau khi mở cửa, Cái Búa chỉ đau khi cắm xuống mái.
-- **Hết ván:** đập con heo, xu góp vào 12 điều ước, mỗi điều ước mở một món quà hoặc một loại heo. Ba heo con nặn từ mảnh vỡ theo sang ván sau. Thua thì giữ nửa số xu.
-- **Chế độ:** Đêm 1 đến 9 (chuột đông và dai dần), thử thách mỗi ngày (cùng một ván cho mọi người trong ngày), hai người chung một máy.
+- **12 nơi, mỗi ván bốc ngẫu nhiên 5 nơi khác nhau** (chủ dự án chốt). Sức quái theo chặng 1 đến 5, không theo nơi, nên nơi nào cũng có thể ra ở chặng nào. Nơi vừa chơi ván trước ít gặp lại; ván đầu tiên luôn mở ở Phòng đồ chơi; Mái nhà nếu có thì luôn là chặng cuối.
+- Mỗi nơi có **một món đặc trưng, một loại chuột riêng và một boss riêng**. Boss của bảy nơi mới đều gục vì chính món đặc trưng ở đó:
 
-## Số đo cân bằng (máy tự chơi, `node tool/heodaichien-check.js <ván> <kiểu> <mở hết quà> <đêm>`)
-| Kiểu chơi | Đêm | Thắng | Giây mỗi ván |
+| Nơi | Món chỉ có ở đó | Chuột riêng | Boss và cách hạ |
 |---|---|---|---|
-| mò | 1 | 6% | – |
-| khá | 1 | 90% | 297 |
-| khá | 4 | 100% | 440 |
-| khá | 9 | 30% | 272 |
+| Phòng đồ chơi | tàu hoả chạy ngang | Chuột Ná | Chuột Trùm: nhử đâm tường |
+| Bàn bếp | mép bàn, bếp nóng | Chuột Lon | Lật Đật: dậm theo nhịp lắc |
+| Phòng tắm | sàn trơn, bong bóng | Chuột Bóng Bay | Robot Hút Bụi: cho nuốt mảnh |
+| Đĩa hát | sàn quay, nhịp nhạc | Chuột Trống | Két Sắt: đợi mở cửa |
+| Mái nhà | gió, sét | (gộp ba loại) | Cái Búa: đánh lúc cắm xuống mái |
+| Bàn bi-a | bi húc nhau, sáu lỗ | Chuột Cơ | Bi Số Tám: dậm cho lăn kẹt lỗ |
+| Ngăn đá | băng mỏng dậm hai lần thì vỡ | Cánh Cụt | Người Tuyết: đứng lên băng thì thụt hố |
+| Gác xép | bẫy chuột | Nhện Dây Cót | Hộp Hề: nhảy vào bẫy |
+| Bánh sinh nhật | năm ngọn nến, tắt hết thì nổ pháo hoa | Chuột Bếp | Bánh Quy Gừng: đâm vào nến đang cháy |
+| Bàn cờ | quân Xe quét cả hàng | Quân Mã | Vua Cờ: đứng trong hàng Xe quét |
+| Phòng khách | chân mèo vồ | Cuộn Len | Quạt Điện: mèo vồ trúng thì đổ |
+| Xưởng đồ chơi | băng chuyền, máy dập | Chuột Thợ | Xe Tăng Thiếc: đứng dưới máy dập |
 
-Máy phản xạ đều hơn người nên người chơi thật sẽ khó hơn các số này.
+- **Hết ván:** đập con heo, xu góp vào 12 điều ước, mỗi điều ước mở một món quà hoặc một loại heo. Ba heo con nặn từ mảnh vỡ theo sang ván sau. Thua thì giữ nửa số xu.
+- **Chế độ:** Độ khó mức 1 đến 9 (chuột đông và dai dần, `HD.khoMuc`), thử thách mỗi ngày (cùng một ván cho mọi người trong ngày), hai người chung một máy.
+
+## Số đo cân bằng (máy tự chơi, `node tool/heodaichien-check.js <ván> <kiểu> <mở hết quà> <mức>`)
+| Kiểu chơi | Độ khó | Mở hết quà | Thắng | Giây mỗi ván |
+|---|---|---|---|---|
+| mò (kéo bừa) | 1 | không | 0% | – |
+| khá | 1 | không | 100% | 337 |
+| khá | 5 | có | 93% | 469 |
+| khá | 9 | có | 60% | 620 |
+
+Mỗi dòng 15 đến 21 ván. Máy phản xạ đều hơn người nên người chơi thật sẽ khó hơn các số này.
 
 ## Tệp
-- `hd-luat.js` luật (chạy cả trong node), `hd-hinh.js` chất liệu, vết nứt, heo khổng lồ; `hd-canh.js` sân khấu và hiệu ứng; `hd-choi.js` điều khiển, giao diện, lưu; `hd-am.js` âm thanh và 5 bài nhạc.
+- `hd-luat.js` luật chung, `hd-noi.js` kho map: món đặc trưng, quái và boss của từng nơi (cả hai chạy được trong node), `hd-canhnoi.js` hình của các món đó; `hd-hinh.js` chất liệu, vết nứt, heo khổng lồ; `hd-canh.js` sân khấu và hiệu ứng; `hd-choi.js` điều khiển, giao diện, lưu; `hd-am.js` âm thanh, mỗi nơi một bài nhạc.
 - Sinh tự động, đừng sửa tay:
   - `hd-mau.js` ← `tool/blender/hd_tac.py` rồi `tool/heodaichien-gon.mjs` để bớt tam giác
-  - `phong/*` ← `tool/blender/hd_san.py <phòng> <việc>` (việc `san`, `do`, `quanh`, `sang`, `duoi`) rồi `tool/blender/hd_goi.py`
+  - `phong/<nơi>-quai.js` ← `tool/blender/hd_tac2.py` rồi `tool/heodaichien-gon.mjs`: quái, boss và đồ của bảy nơi mới, chỉ tải khi vào nơi đó
+  - `phong/*` còn lại ← `tool/blender/hd_san.py <phòng> <việc>` (việc `san`, `do`, `quanh`, `sang`, `duoi`) rồi `tool/blender/hd_goi.py`
   - `qua.webp` ← `tool/blender/hd_qua.py`
+
+## Thêm một nơi mới
+1. `hd-noi.js`: một dòng ở `HD.PHONG`, một mục ở `NOI` (món đặc trưng), quái ở `NAO`, boss ở `TRUM`. Đo bằng `tool/heodaichien-check.js`.
+2. Cảnh nền: thêm hàm trong `tool/blender/hd_san2.py`; quái và boss: `tool/blender/hd_tac2.py`; đóng gói bằng `hd_goi.py` và `heodaichien-gon.mjs`.
+3. `hd-canhnoi.js`: hình món đặc trưng ở `VE`, dáng boss ở `BOSS`. `hd-canh.js`: ánh sáng ở `DEN`. `hd-am.js`: bài nhạc ở `NHAC`. `hd-choi.js`: gợi ý ở `MEO_TRUM`.
