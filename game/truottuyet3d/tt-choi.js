@@ -1,5 +1,5 @@
 /* Trượt tuyết - điều khiển, giao diện, vòng lặp. */
-import Canh from './tt-canh.js?v=20261223x'; import A from './tt-am.js';
+import Canh from './tt-canh.js?v=20261223y'; import A from './tt-am.js';
 const TT = window.TT, $ = i => document.getElementById(i), kep = (v, a, b) => v < a ? a : v > b ? b : v, so = n => Math.round(n).toLocaleString('vi-VN');
 const doc = (k, m) => { try { return JSON.parse(localStorage.getItem(k)) ?? m; } catch (e) { return m; } }, ghi = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} };
 let kyLuc = parseInt(doc('ski3d_best2', 0), 10) || 0, L = Object.assign({ mo: ['len'], chon: 'len', hoc: 0, so: [], xa: 0 }, doc('ski3d_2', {})); A.bat = doc('ski3d_tieng', 1) !== 0;
@@ -15,7 +15,7 @@ const doiN = d => { A.keu('bam'); xem = hang[(hang.indexOf(xem) + d + 4) % 4]; i
 const veSanh = () => { xem = L.chon; C.di = 0; C.he = 0; C.khiS = L.xa ? [0, 2, 4, 3][Math.random() * 4 | 0] : 4; C.dat('sanh'); canh('sanh'); veChon(); A.che('sanh'); $('soXong').textContent = L.so.length + '/12'; $('kyLuc').textContent = kyLuc ? 'Kỷ lục ' + so(kyLuc) + ' điểm' : 'Người khổng lồ đang ngủ. Đừng làm ồn.'; $('dung').hidden = $('soS').hidden = true; };
 const man = f => { $('che').classList.add('kin'); setTimeout(() => { f(); requestAnimationFrame(() => $('che').classList.remove('kin')); }, 290); };
 /* mở màn: máy quay phóng từ trên cao xuống trong lúc ván đã chạy. Chạm hay bấm phím thì phóng nhanh hơn và lái được ngay. */
-let vao = null; const moMan = dai => { if (giam) return; vao = { t: 0, dai: dai ? 2.6 : 1.5, mau: 1 }; document.body.dataset.vao = 1; C.roiK = 0; };
+let vao = null; const moMan = dai => { if (giam) return; vao = { t: 0, dai: dai ? 4.8 : 2.4, mau: 1 }; if (dai) for (const k of ['vat', 'doc', 'khe']) G[k] = G[k].filter(v => v.s > 130 || k === 'vat' && v.k !== 'cong' && Math.abs(v.x - TT.tam(G, v.s)) > TT.rong(G, v.s) + 2.5); /* chưa gặp vật cản khi máy quay còn ở trên cao */ document.body.dataset.vao = 1; C.roiK = 0; };
 const hetVao = () => { vao = null; C.roiK = undefined; delete document.body.dataset.vao; }, nhipVao = dt => { vao.t += dt * vao.mau; nhayP = 0; C.roiK = Math.min(1, vao.t / vao.dai); if (C.roiK >= 1) hetVao(); };
 const batDau = ngay => { A.mo(); const di = () => { G = TT.moi({ hat: TT.thu?.hat || (Math.random() * 1e9 | 0), nguoi: L.chon }); C.chon(L.chon); C.bat(G); canh('choi'); diemV = 0; hudCu = {}; daMo = []; $('mang').innerHTML = tim.repeat(G.mang); A.che('choi', 0); dungLai = false; day = L.hoc < 5 ? 0 : null; dayT = 0; ngonTay.clear(); phim = {}; veHud(); vao = null; moMan(!ngay); };
   if (ngay) return man(di); A.keu('nhay', { dung: 1 }); canh('di'); C.diT = 0.0001; setTimeout(() => man(di), 520); };
