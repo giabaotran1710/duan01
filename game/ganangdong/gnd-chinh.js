@@ -399,7 +399,7 @@
   }
 
   // ------------------------------------------------------------------ điều khiển
-  const TREN = 'button,a,input,.tam,#ket,.hb-home,[role=dialog]'; let chamTay = -1e9; const tay = new Map(), giu = new Set(), PHIM = { Space: 'n', ArrowUp: 'n', KeyW: 'n', ArrowDown: 'x', KeyS: 'x', ArrowRight: 'l', KeyD: 'l', ShiftLeft: 'l', ShiftRight: 'l' };
+  const TREN = 'button,a,input,.tam,#ket,[role=dialog]'; let chamTay = -1e9; const tay = new Map(), giu = new Set(), PHIM = { Space: 'n', ArrowUp: 'n', KeyW: 'n', ArrowDown: 'x', KeyS: 'x', ArrowRight: 'l', KeyD: 'l', ShiftLeft: 'l', ShiftRight: 'l' };
   const nhan = (k, b) => { (k === 'n' ? el.nutN : k === 'l' ? el.nutL : el.nutX).classList.toggle('nhan', b); }, thaHet = () => { tay.clear(); giu.clear(); nhan('n', false); nhan('x', false); nhan('l', false); };
   const trungLao = e => { const q = el.nutL.getBoundingClientRect(); if (!q.width) return false; const r = q.width / 2 + 9; return Math.hypot(e.clientX - q.left - q.width / 2, e.clientY - q.top - q.height / 2) < r; };
   const conGiu = k => { for (const q of tay.values()) if (q.k === k) return true; for (const c of giu) if (PHIM[c] === k) return true; return false; }; // còn ngón hay phím khác đang giữ nút này
