@@ -44,8 +44,8 @@ const START = () => {
     const ctx = await browser.newContext({ viewport: { width: v.width, height: v.height }, isMobile: !!v.m, hasTouch: !!v.m, deviceScaleFactor: 1, ...(v.m ? { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Mobile Safari/537.36' } : {}) });
     await ctx.route('**/*', rt => { const h = new URL(rt.request().url()).hostname; return OKHOST.test(h) ? rt.continue() : rt.abort(); });
     await ctx.route('**/maintenance.json*', rt => rt.fulfill({ contentType: 'application/json', body: '{"all":{"on":false},"games":{}}' }));
-    await ctx.addInitScript(() => { try { localStorage.setItem('player_name', 'Thử nút'); localStorage.setItem('lb_name_asked', '1'); } catch (e) {} });
-    const page = await ctx.newPage(); page.on('dialog', d => d.dismiss().catch(() => {}));
+    await ctx.addInitScript(() => { try { localStorage.setItem('player_name', 'Thử nút'); localStorage.setItem('lb_name_asked', '1'); localStorage.setItem('cs.tutorialDone', '1'); } catch (e) {} });
+    let page = await ctx.newPage(); page.on('dialog', d => d.dismiss().catch(() => {}));
     page.on('pageerror', e => o.errs.push(String(e.message).slice(0, 160)));
     const shot = async k => { try { o[k] = await page.evaluate(DUMP); await page.screenshot({ path: path.join(OUT, r.key + '-' + vn + '-' + k + '.jpg'), type: 'jpeg', quality: 62, timeout: 15000 }); } catch (e) { o.errs.push(k + ': ' + e.message.slice(0, 100)); } };
     try {
@@ -56,14 +56,41 @@ const START = () => {
       else for (let i = 0; i < 4; i++) { const t = await page.evaluate(START); if (!t) break; o.clicks.push(t); try { await page.click('[data-ck]', { timeout: 2500 }); } catch (e) { await page.evaluate(() => { const e = document.querySelector('[data-ck]'); if (e) e.click(); }); } await page.evaluate(() => document.querySelectorAll('[data-ck]').forEach(e => e.removeAttribute('data-ck'))).catch(() => {}); await page.waitForTimeout(1000); }
       await page.waitForTimeout(1200);
       await shot('b');
-      // thử nút cố định: bấm lần 1 hiện hỏi, bấm lần 2 rời game
-      if (cfg.tap) { const has = await page.evaluate(() => { const h = [...document.querySelectorAll('[data-home]')].find(e => { const r = e.getBoundingClientRect(); if (r.width < 4) return false; const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return t && (t === e || e.contains(t)); }); if (h) h.setAttribute('data-tk', '1'); return !!h; });
-        if (has) { await page.click('[data-tk]', { timeout: 3000 }).catch(e => o.errs.push('tap1 ' + e.message.slice(0, 80))); await page.waitForTimeout(250); o.after1 = page.url().replace(base, ''); await shot('c'); if (page.url().endsWith(r.file)) await page.click('[data-tk]', { timeout: 3000 }).catch(e => o.errs.push('tap2 ' + e.message.slice(0, 80))); await page.waitForTimeout(1800); o.after2 = page.url().replace(base, ''); } else o.after2 = 'KHÔNG CÓ NÚT'; }
+      // bật từng bảng đang ẩn có nút trang chủ (bảng thua, tạm dừng...) để xem bố cục
+      if (cfg.force) for (let i = 0; i < 4; i++) {
+        const nm = await page.evaluate(() => {
+          document.querySelectorAll('[data-fz]').forEach(e => { e.style.cssText = e.getAttribute('data-fz'); e.removeAttribute('data-fz'); });
+          const seen = e => { const r = e.getBoundingClientRect(); if (r.width < 4) return false; const c = getComputedStyle(e); if (c.visibility === 'hidden') return false; for (let p = e; p; p = p.parentElement) if (+getComputedStyle(p).opacity < .05) return false; return true; };
+          const h = [...document.querySelectorAll('[data-home]')].find(e => !e.__f && !seen(e)); if (!h) return null; h.__f = 1;
+          const ch = []; for (let p = h; p && p !== document.body; p = p.parentElement) ch.push(p);
+          for (const p of ch.reverse()) { p.setAttribute('data-fz', p.style.cssText); p.hidden = false; p.classList.remove('hidden', 'hide'); if (getComputedStyle(p).display === 'none') { p.classList.add('show', 'on', 'open', 'active'); if (getComputedStyle(p).display === 'none') p.style.setProperty('display', 'flex', 'important'); } const c = getComputedStyle(p); if (+c.opacity < .9) p.style.setProperty('opacity', '1', 'important'); if (c.visibility === 'hidden') p.style.setProperty('visibility', 'visible', 'important'); if (c.pointerEvents === 'none') p.style.setProperty('pointer-events', 'auto', 'important'); }
+          const top = ch.find(p => /fixed|absolute/.test(getComputedStyle(p).position)) || ch[0]; top.style.setProperty('z-index', '2147480000', 'important');
+          return top.id || top.className || 'x';
+        });
+        if (!nm) break; (o.force = o.force || []).push(nm); await page.waitForTimeout(700); await shot('f' + i);
+      }
+      // thử nút cố định bằng cú chạm / bấm chuột thật theo toạ độ; game vẽ quá chậm thì gọi click trực tiếp và ghi lại
+      const MARK = () => { document.querySelectorAll('[data-tk]').forEach(e => e.removeAttribute('data-tk')); const h = [...document.querySelectorAll('[data-home]')].find(e => { const r = e.getBoundingClientRect(); if (r.width < 4) return false; const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return t && (t === e || e.contains(t)); }); if (!h) return null; h.setAttribute('data-tk', '1'); const r = h.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, ngay: h.getAttribute('data-home') === 'ngay', w: Math.round(r.width), h: Math.round(r.height) }; };
+      const here = () => page.url().endsWith(r.file);
+      const hit = async p => { const q = v.m ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y); await Promise.race([q.catch(() => {}), page.waitForTimeout(6000)]); };
+      const tapHome = async (tag, sh) => {
+        const p = await page.evaluate(MARK).catch(() => null); if (!p) return (o[tag] = 'không có nút ở màn này');
+        const z = { ngay: p.ngay, co: p.w + 'x' + p.h }; o[tag] = z;
+        await hit(p); await page.waitForTimeout(500); z.lan1 = here() ? 'ở lại' : 'về';
+        if (here()) { if (sh) await shot('c'); const on = await page.evaluate(() => !!document.querySelector('.hb-on,.hb-tip.on')).catch(() => 0); z.nhac = !!on; const p2 = await page.evaluate(MARK).catch(() => null); if (p2) { if (!on) await hit(p2); await hit(p2); } await page.waitForTimeout(1500); z.lan2 = here() ? 'ở lại' : 'về'; }
+        if (here()) { await page.evaluate(() => { const e = document.querySelector('[data-tk]'); if (e) { e.click(); if (e.isConnected) e.click(); } }).catch(() => {}); await page.waitForTimeout(2000); z.click = here() ? 'ở lại' : 'về'; }
+      };
+      if (cfg.tap && !cfg.force) {
+        await tapHome('choi', 1);
+        const f2 = await ctx.newPage(); await page.close().catch(() => {}); page = f2; page.on('dialog', d => d.dismiss().catch(() => {}));
+        await page.goto(base + r.file, { waitUntil: 'load', timeout: 25000 }); await page.waitForTimeout((cfg.wait && cfg.wait[r.key]) || 2600);
+        await tapHome('menu', 0);
+      }
     } catch (e) { o.errs.push('LỖI ' + e.message.slice(0, 160)); }
     await ctx.close().catch(() => {});
   };
   const jobs = []; for (const r of routes) for (const v of cfg.views) jobs.push([r, v]);
-  await Promise.all([0, 1, 2].map(async () => { while (jobs.length) { const [r, v] = jobs.shift(); await Promise.race([one(r, v), new Promise(z => setTimeout(z, 80000))]); process.stdout.write('.'); } }));
+  await Promise.all([0, 1, 2].map(async () => { while (jobs.length) { const [r, v] = jobs.shift(); await Promise.race([one(r, v), new Promise(z => setTimeout(z, 110000))]); process.stdout.write('.'); } }));
   fs.writeFileSync(path.join(OUT, 'kq-' + sh + '.json'), JSON.stringify(res));
   await browser.close().catch(() => {}); srv.close(); process.exit(0);
 })();
