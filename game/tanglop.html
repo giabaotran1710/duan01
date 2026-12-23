@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<script src="../shared/js/maintenance.js?v=20261214m" data-game="tanglop"></script>
+<script src="../shared/js/scene.js" data-game="tanglop"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1c1c3b">
+<title>Tầng tầng lớp lớp</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Quicksand:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/css/rotate-lock.css?v=20261128b">
+<script src="../shared/js/rotate-lock.js?v=20261128b"></script>
+<style>
+/* Kế hoạch thiết kế: một hộp đèn giấy. Những tờ giấy khoét lỗ chồng lên nhau, trong cùng có một cảnh nhỏ sáng đèn.
+   Mỗi màn một bộ màu, từ khung sẫm ngoài cùng tới tờ sáng trong cùng. Chữ tiêu đề là chữ giấy nhiều lớp (Paytone One), chữ thường Quicksand.
+   Nguyên tắc: (1) mọi thứ là giấy: có mép sáng, có bóng, không phát sáng kiểu neon; (2) rãnh và tờ giấy cùng màu để biết cái nào điều khiển cái nào;
+   (3) khoảnh khắc chính là lúc các lỗ thẳng hàng, máy quay đi xuyên qua từng lớp vào tới cảnh bên trong. */
+:root{--f:#232347;--ink:#e9e4ff;--c0:#4f3a6d;--c1:#8f4169;--c2:#cb5650;--c3:#ea8d4c;--c4:#f5c266;--paper:#fffaf0;--dark:#2a1f3d;
+  --title:'Paytone One','Baloo 2',system-ui,sans-serif;--body:'Quicksand',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#1c1c3b}
+body{color:var(--ink);font:700 15px/1.45 var(--body);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:3px solid #ffd45e;outline-offset:3px}
+#bg{position:fixed;inset:0;width:100%;height:100%}
+.scr{position:fixed;inset:0;display:none;padding:max(12px,env(safe-area-inset-top)) 16px max(26px,calc(18px + env(safe-area-inset-bottom)))}
+.scr.on{display:flex}
+/* mọi mảnh giấy bấm được: mép sáng ở trên, bóng gọn sát mép và bóng rộng */
+.pc{background-color:var(--pb,var(--paper));color:var(--pi,var(--dark));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -1.5px 0 rgba(20,8,30,.14),0 2px 2px rgba(12,6,24,.34),0 8px 14px rgba(12,6,24,.32);
+  transition:transform .16s cubic-bezier(.3,1.5,.5,1),box-shadow .16s}
+@media (hover:hover){.pc:hover{transform:translateY(-3px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -1.5px 0 rgba(20,8,30,.14),0 3px 3px rgba(12,6,24,.3),0 14px 20px rgba(12,6,24,.34)}}
+.pc:active{transform:translateY(2px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 1px 1px rgba(12,6,24,.4),0 2px 4px rgba(12,6,24,.3)}
+.ib{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ib svg{width:22px;height:22px}
+
+/* ---------- menu ---------- */
+#menu{flex-direction:column;align-items:center;gap:14px}
+h1{margin:44px 0 0;font:400 clamp(42px,13.4vw,64px)/1.08 var(--title);text-align:center;color:var(--paper);
+  text-shadow:0 2px 0 #f5c266,0 4px 0 #f5c266,0 6px 0 #ea8d4c,0 8px 0 #ea8d4c,0 10px 0 #cb5650,0 12px 0 #cb5650,0 14px 1px rgba(12,6,24,.5),0 22px 22px rgba(12,6,24,.5)}
+h1 span{display:block}
+.modes{width:min(420px,100%);display:grid;gap:11px;margin-top:auto}
+.mb{position:relative;min-height:64px;border-radius:12px;display:flex;align-items:center;gap:14px;padding:8px 18px 8px 12px;text-align:left}
+.mb svg{width:48px;height:48px;flex:none}
+.mb b{font:400 20px/1.2 var(--title);flex:1}
+.mb i{font:700 15px/1.2 var(--body);opacity:.92}
+.mb.t{--pb:#fffaf0;min-height:54px}.mb.t svg{width:38px;height:38px;margin:0 5px}
+.mb.k1{--pb:#ea8d4c;--pi:#2b1206}.mb.k2{--pb:#c04c49;--pi:#fff6ee}.mb.k3{--pb:#5a417d;--pi:#fff3ff}
+.foot{display:flex;gap:12px}
+
+/* ---------- chơi ---------- */
+#play{flex-direction:column;align-items:center;gap:8px}
+.top{width:min(1000px,100%);display:flex;align-items:center;gap:10px}
+.ttl{flex:1;text-align:center;font:400 19px/1.2 var(--title);color:var(--ink);white-space:nowrap}
+.ttl small{display:block;font:700 13px/1.2 var(--body);opacity:.85}
+.cnt{display:flex;align-items:center;gap:10px;padding:4px 20px 4px 14px;border-radius:9px;font:400 30px/1.15 var(--title);font-variant-numeric:tabular-nums;transform:none!important}
+.cnt svg{width:26px;height:26px}
+.cnt.low{--pb:#cb4a47;--pi:#fff}
+.cnt.bump b{animation:bump .22s}
+.cnt b{font-weight:400;min-width:1.25em;text-align:center}
+@keyframes bump{40%{transform:translateY(-3px) scale(1.14)}}
+.cnt b{display:inline-block}
+.stage{flex:1;align-self:stretch;position:relative;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.wait{position:absolute;inset:0;display:grid;place-items:center;font:400 22px var(--title);color:var(--ink);pointer-events:none}
+.res{position:absolute;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.res.on{display:flex}
+.res.on>*{animation:drop .5s cubic-bezier(.2,1.35,.4,1) both}.res.on>*:nth-child(2){animation-delay:.09s}.res.on>*:nth-child(3){animation-delay:.18s}
+@keyframes drop{from{opacity:0;transform:translateY(-34px) rotate(-3deg)}}
+.res h2{margin:0;font:400 33px/1.2 var(--title);color:var(--paper);text-shadow:0 2px 0 var(--c4),0 4px 0 var(--c3),0 6px 0 var(--c2),0 12px 14px rgba(12,6,24,.5)}
+.tagl{padding:7px 18px;border-radius:8px;font-size:16px;box-shadow:0 2px 2px rgba(12,6,24,.34),0 6px 10px rgba(12,6,24,.28)}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.cb{min-height:52px;padding:0 28px;border-radius:12px;font:400 19px/1.2 var(--title);--pb:#f5c266;--pi:#2b1a08}
+.cb.alt{--pb:#fffaf0;--pi:#2a1f3d}
+.hand{position:absolute;width:58px;height:58px;margin:-14px 0 0 -20px;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(12,6,24,.45));animation:hand 1.7s ease-in-out infinite}
+@keyframes hand{0%{opacity:0;transform:translateX(-46px)}18%{opacity:1;transform:translateX(-46px)}62%{opacity:1;transform:translateX(46px)}80%,100%{opacity:0;transform:translateX(46px)}}
+
+/* ---------- cách chơi ---------- */
+.modal{position:fixed;inset:0;z-index:5;background:rgba(14,10,28,.66);display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.card{width:min(400px,100%);max-height:100%;overflow:auto;border-radius:18px;padding:20px 18px 18px;background:var(--paper);color:var(--dark);text-align:center;box-shadow:inset 0 2px 0 #fff,0 3px 3px rgba(12,6,24,.4),0 24px 50px rgba(12,6,24,.55);animation:drop .4s cubic-bezier(.2,1.3,.4,1)}
+.card h2{margin:0 0 12px;font:400 26px/1.2 var(--title)}
+.how{display:grid;gap:10px;margin:0 0 16px;text-align:left}
+.how div{display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:center;font-size:15.5px}
+.how svg{width:118px;height:78px;border-radius:10px;display:block}
+.how .p1{animation:p1 2.4s ease-in-out infinite}.how .p2{animation:p2 2.4s ease-in-out infinite}.how .p3{animation:p3 2.4s ease-in-out infinite}
+@keyframes p1{0%,20%{transform:translateX(0)}45%,100%{transform:translateX(18px)}}
+@keyframes p2{0%,22%{transform:translateX(0)}34%{transform:translateX(4px)}46%,100%{transform:translateX(0)}}
+@keyframes p3{0%,20%{transform:translate(var(--x),var(--y))}60%,100%{transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* màn rộng: khung giấy bên trái, rãnh bên phải */
+@media (min-width:860px) and (orientation:landscape){
+  #menu{display:none;grid-template-columns:1fr min(420px,38vw);grid-template-rows:1fr auto auto 1fr;column-gap:48px;align-items:center;padding:24px max(40px,calc(50vw - 520px))}
+  #menu.on{display:grid}
+  h1{grid-column:2;grid-row:2;margin:0;text-align:left;font-size:58px}.modes{grid-column:2;grid-row:3;margin-top:22px}.foot{grid-column:2;grid-row:4;align-self:start;margin-top:18px}
+}
+@media (max-height:680px) and (orientation:portrait){h1{margin-top:30px;font-size:40px}.mb{min-height:56px}.mb svg{width:42px;height:42px}.mb.t{min-height:48px}.modes{gap:9px}}
+@media (max-width:389px){.top{gap:7px}.top .ib{width:42px;height:42px}.top .ib svg{width:20px;height:20px}.cnt{padding:4px 12px 4px 9px;font-size:26px;gap:6px}.cnt svg{width:20px;height:20px}.ttl{font-size:17px}.ttl small{font-size:12px}}
+@media (max-width:349px){.cnt{padding:4px 10px}.cnt svg{display:none}.top .ib{width:40px;height:40px}}
+body:not(.m) .hb-home{display:none!important}
+</style>
+<link rel="stylesheet" href="../shared/css/footer.css?v=20261027174003">
+</head>
+<body class="m">
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<section class="scr on" id="menu">
+  <h1 aria-label="Tầng tầng lớp lớp"><span>Tầng tầng</span><span>lớp lớp</span></h1>
+  <div class="modes">
+    <button class="mb pc t" data-m="tut"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 12v13h12v12h13" fill="none" stroke="#2a1f3d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="13" r="6.500" fill="#ea8d4c" stroke="#fffaf0" stroke-width="2"/><path d="M36 31l1.800 3.800 4.200.5-3.100 2.900.8 4.200-3.700-2.100-3.700 2.100.8-4.200-3.100-2.900 4.200-.5z" fill="#ffd45e"/></svg><b>Học chơi</b><i id="s-tut"></i></button>
+    <button class="mb pc k1" data-m="kho"><svg data-n="3"></svg><b>Khó</b><i id="s-kho"></i></button>
+    <button class="mb pc k2" data-m="rkho"><svg data-n="4"></svg><b>Rất khó</b><i id="s-rkho"></i></button>
+    <button class="mb pc k3" data-m="skho"><svg data-n="5"></svg><b>Siêu khó</b><i id="s-skho"></i></button>
+  </div>
+  <div class="foot"><button class="ib pc" id="help" aria-label="Cách chơi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8.500a4 4 0 117 2.600c-1.400 1.300-3 1.900-3 4.100"/><path d="M12 19.800v.1"/></svg></button><button class="ib pc snd" aria-label="Bật tắt âm thanh"></button></div>
+</section>
+
+<section class="scr" id="play">
+  <div class="top">
+    <button class="ib pc" id="back" aria-label="Về menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="ib pc" id="again" aria-label="Chơi lại màn này"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7.200 7.200 0 107.200-7.200H7"/><path d="M10 1.500L6.500 4.800 10 8.200"/></svg></button>
+    <div class="ttl"><span id="lv">Màn 1</span><small id="md">Khó</small></div>
+    <button class="ib pc snd" aria-label="Bật tắt âm thanh"></button>
+    <div class="cnt pc" id="cnt" role="status" aria-label="Số lần vuốt còn lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M7.500 7.500L3 12l4.500 4.500M16.500 7.500L21 12l-4.500 4.500"/></svg><b id="left">0</b></div>
+  </div>
+  <div class="stage" id="stage"><canvas id="cv" aria-label="Khung giấy nhiều lớp. Vuốt hoặc bấm phím mũi tên để trượt."></canvas><div class="wait" id="wait" hidden>Đang cắt giấy…</div>
+    <svg class="hand" id="hand" viewBox="0 0 48 48" hidden aria-hidden="true"><path d="M17 25V9.500a3.500 3.500 0 017 0V21l10.500 2.200c2.700.6 4.500 2.600 4.300 5.300L38 38c-.4 4-3 6-6.500 6H24c-2.400 0-4-1-5.400-2.800L10.500 31c-2.300-3 1.300-6.400 4.200-4.200z" fill="#fffaf0" stroke="#2a1f3d" stroke-width="2.400" stroke-linejoin="round"/></svg>
+    <div class="res" id="res"><h2 id="rT"></h2><div class="tagl pc" id="rP"></div><div class="row" id="rB"></div></div>
+  </div>
+</section>
+
+<div class="modal" id="modal" role="dialog" aria-label="Cách chơi"><div class="card"><h2>Cách chơi</h2><div class="how">
+  <div><svg viewBox="0 0 118 78" aria-hidden="true"><rect width="118" height="78" fill="#d9cfe8"/><g fill="none" stroke="#2f2145" stroke-width="13" stroke-linecap="round"><path stroke="#cb5650" stroke-width="30" d="M28 24h18M28 57h18" opacity=".0"/><path d="M36 24h40M36 55h40"/></g><g class="p1"><circle cx="38" cy="24" r="8" fill="#fffaf0"/><circle cx="38" cy="24" r="3.600" fill="#cb5650"/><circle cx="54" cy="55" r="8" fill="#fffaf0"/><circle cx="54" cy="55" r="3.600" fill="#ea8d4c"/></g></svg>Vuốt một cái, mọi chốt cùng đi một nấc.</div>
+  <div><svg viewBox="0 0 118 78" aria-hidden="true"><rect width="118" height="78" fill="#d9cfe8"/><g fill="none" stroke="#2f2145" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M36 24h40M36 57h18v-1"/></g><g class="p1"><circle cx="38" cy="24" r="8" fill="#fffaf0"/><circle cx="38" cy="24" r="3.600" fill="#cb5650"/></g><g class="p2"><circle cx="54" cy="57" r="8" fill="#fffaf0"/><circle cx="54" cy="57" r="3.600" fill="#ea8d4c"/></g></svg>Chốt vướng thành rãnh thì đứng yên.</div>
+  <div><svg viewBox="0 0 118 78" aria-hidden="true"><rect width="118" height="78" fill="#5a417d"/><circle cx="59" cy="39" r="17" fill="#fff1c4"/><g fill-rule="evenodd"><path class="p3" style="--x:-9px;--y:6px" fill="#f5c266" d="M-30-30h180v140h-180zM59 20a19 19 0 100 38 19 19 0 000-38z"/><path class="p3" style="--x:10px;--y:-5px" fill="#ea8d4c" d="M-30-30h180v140h-180zM59 14a25 25 0 100 50 25 25 0 000-50z"/><path class="p3" style="--x:6px;--y:7px" fill="#cb5650" d="M-30-30h180v140h-180zM59 8a31 31 0 100 62 31 31 0 000-62z"/></g></svg>Đưa mọi chốt về sao cùng lúc, trước khi hết lượt vuốt.</div>
+</div><button class="cb pc" id="ok">Đã hiểu</button></div></div>
+
+<script src="../shared/js/scores.js?v=20261223a"></script>
+<script src="tanglop/tanglop-core.js?v=20261223a"></script>
+<script src="tanglop/tanglop-art.js?v=20261223a"></script>
+<script src="tanglop/tanglop.js?v=20261223a"></script>
+<script src="../shared/js/activity.js?v=20261103ban" defer></script>
+<script src="../shared/js/home-btn.js?v=20261201a" defer data-pos="tl" data-shape="round" data-color="#fffaf0" data-ink="#2a1f3d"></script>
+<footer class="tbFooter">Version: D20261223080000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+</body>
+</html>

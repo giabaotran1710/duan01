@@ -25,6 +25,7 @@ Kho có nhiều cách làm hình đã chạy thật. Đọc bảng chọn trư�
 | Cảnh 3D thật, xoay camera | 3. Three.js | Dùng bản vendor, không CDN |
 | Cả game mang chất liệu tranh in, tranh vẽ tay mà vẫn chuyển động 3D | 8. Mộc bản WebGL2 | Bộ dựng riêng của Gà năng động |
 | Cảnh/vật vector, vật lý, hạt | 5. Canvas 2D bằng mã | Phải đạt chuẩn "không thô" bên dưới |
+| Cảnh êm, nhiều lớp có chiều sâu mà vẫn 2D | 9. Giấy cắt lớp | Vẽ sẵn từng tờ rồi trượt |
 | Nút, icon HUD, biểu tượng | 6. SVG / kho icon GI | Không dùng emoji |
 | Bàn cờ, thẻ bài, lưới, menu | 7. DOM + CSS | Thêm `motion.js` để quân trượt |
 
@@ -93,6 +94,13 @@ Có thể trộn: nền canvas + nhân vật sprite + HUD DOM/SVG là mẫu ph�
 - **Ưu:** chất liệu riêng hẳn, nhẹ (cả game khoảng 500 KB), máy quay tự do. **Nhược:** phải tự tạc từng vật; nét mực cần độ nét màn hình từ 1 trở lên.
 - **Lưu ý khi sửa:** đặt lại `T.reset()` trước mỗi vật; các mảnh của cùng một vật dùng chung `R.ma` để không hiện nét ở mối ghép; phông phải nạp xong mới khắc chữ.
 - Kiểm: `node tool/ganangdong-check.js` cho máy tự chơi, tìm chỗ không thể vượt qua.
+
+## 9. Giấy cắt lớp (canvas 2D, vẽ sẵn)
+
+- **Dùng ở:** Tầng tầng lớp lớp (`game/tanglop/tanglop-art.js`), Gió mùa (`game/giomua/giomua-art.js`, bản đầu, bóng mỏng hơn).
+- **Cách:** hàm `paper(g, path, màu, độ cao, ...)` dán một tờ giấy: hai bóng đổ (rộng và sát mép), thớ giấy, mép hứng sáng. `path` có thể khoét lỗ (evenodd), bóng tự rơi vào trong lỗ. Mỗi tờ vẽ sẵn vào canvas phụ, lúc chơi chỉ `drawImage` nên trượt nhiều lớp vẫn nhẹ.
+- **Màu:** mỗi cảnh một họ màu, tờ ngoài sẫm, tờ trong sáng dần; không viền đen.
+- **Lưu ý:** `shadowBlur` không theo `scale()` nên phải nhân với tỉ lệ điểm ảnh; thớ giấy để rất nhạt, đậm lên là thành nhiễu.
 
 ## Hướng đã thử và lưu ý
 
