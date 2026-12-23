@@ -1,0 +1,38 @@
+# TẠM: chụp mọi game để xem nút về trang chủ. Không gộp vào main.
+name: Tạm - nút trang chủ
+on:
+  push:
+    branches: ['claude/tmp-nut-nha']
+permissions:
+  contents: write
+jobs:
+  chup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        s: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --no-save playwright@1.48.2
+      - run: npx playwright install --with-deps chromium
+      - run: node tool/tmp-nut-nha.js ${{ matrix.s }}/10
+      - uses: actions/upload-artifact@v4
+        with: { name: 'kq-${{ matrix.s }}', path: tool-out }
+  gom:
+    needs: chup
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: kq, merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd kq && echo "${{ github.sha }}" > sha.txt
+          git init -q && git checkout -q -b kq && git add -A
+          git -c user.name=tmp -c user.email=tmp@users.noreply.github.com commit -qm "Ảnh chụp nút trang chủ"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" kq:claude/tmp-nut-nha-ket-qua
