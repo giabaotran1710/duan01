@@ -108,14 +108,14 @@ const NOI = HD.NOI = {
     buoc(G, p, dt) { for (const m of G.noi.mang) { if (!(m.ho > 0)) continue; m.ho -= dt; m.hoT += dt; if (m.ho <= 0) { m.nut = 0; ev(G, 'dongbang', { x: m.x, y: m.y, r: m.r }); continue; } const r = m.r * .84; for (const c of G.dich) if (song(c) && dat(c) && !laTrum(c) && H(c.x - m.x, c.y - m.y) < r) { ev(G, 'rotnuoc', { x: c.x, y: c.y }); chet(G, c, 'roi'); } for (const c of G.xu) dayRa(c, m.x, m.y, r); if (m.hoT > .5) for (const D of G.dan) if (D.st === 'chay') for (const h of D.heo) if (!(h.bay > 0)) dayRa(h, m.x, m.y, r + .1); } },
     dam(G, D, r, n, he) { if (he === 1) NOI.tulanh.nut(G, D.x, D.y, D.R * .7); }
   },
-  /* bẫy chuột: ai giẫm cũng sập */
+  /* bẫy chuột: ai giẫm cũng sập; lúc đánh boss thì heo không làm sập, để dành nhử boss */
   gacxep: {
     vao: (G, p) => ({ bay: p.bay.map(([x, y, h], i) => ({ id: i, x, y, h, cho: 0 })) }),
     sap(G, b) { b.cho = 6; ev(G, 'sap', { x: b.x, y: b.y }); },
-    dinh(G, c) { for (const b of G.noi && G.noi.bay || []) if (!(b.cho > 0) && H(b.x - c.x, b.y - c.y) < c.r + .9) { NOI.gacxep.sap(G, b); c.x = b.x; c.y = b.y; guc(G, c, 4.4, 'Dính bẫy!', 30); return true; } return false; },
-    buoc(G, p, dt) { for (const b of G.noi.bay) { if (b.cho > 0) { if ((b.cho -= dt) <= 0) ev(G, 'lenbay', { x: b.x, y: b.y }); continue; } if (G.pha !== 'danh') continue; let sap = 0; for (const c of G.dich.slice()) if (song(c) && dat(c) && !laTrum(c) && H(c.x - b.x, c.y - b.y) < .72 + c.r * .4) { sap = 1; for (const q of G.dich.slice()) if (song(q) && dat(q) && !laTrum(q) && H(q.x - b.x, q.y - b.y) < 1.15 + q.r * .5) danh(G, q, 130 * LUC(G), 'no', G.dan[0], b.x, b.y, 5); break; } if (!sap) for (const D of G.dan) if (D.st === 'chay' && D.heo.some(h => !(h.bay > 0) && H(h.x - b.x, h.y - b.y) < .62)) { sap = 1; danhDan(G, D, b.x, b.y, 1.1, 3, 0, 0); break; } if (sap) NOI.gacxep.sap(G, b); } },
-    dam(G, D, r) { for (const b of G.noi.bay) if (!(b.cho > 0) && H(b.x - D.x, b.y - D.y) < D.R + .5) NOI.gacxep.sap(G, b); },
-    nguy(G, D, them) { if (D.st === 'chay') for (const b of G.noi.bay) if (!(b.cho > 0)) them(b.x, b.y, .9, .9); }
+    dinh(G, c) { for (const b of G.noi && G.noi.bay || []) if (!(b.cho > 0) && H(b.x - c.x, b.y - c.y) < c.r + .5) { NOI.gacxep.sap(G, b); c.x = b.x; c.y = b.y; guc(G, c, 4.4, 'Dính bẫy!', 30); return true; } return false; },
+    buoc(G, p, dt) { for (const b of G.noi.bay) { if (b.cho > 0) { if ((b.cho -= dt) <= 0) ev(G, 'lenbay', { x: b.x, y: b.y }); continue; } if (G.pha !== 'danh') continue; let sap = 0; for (const c of G.dich.slice()) if (song(c) && dat(c) && !laTrum(c) && H(c.x - b.x, c.y - b.y) < .72 + c.r * .4) { sap = 1; for (const q of G.dich.slice()) if (song(q) && dat(q) && !laTrum(q) && H(q.x - b.x, q.y - b.y) < 1.15 + q.r * .5) danh(G, q, 130 * LUC(G), 'no', G.dan[0], b.x, b.y, 5); break; } if (!sap && !G.dich.some(laTrum)) for (const D of G.dan) if (D.st === 'chay' && D.heo.some(h => !(h.bay > 0) && H(h.x - b.x, h.y - b.y) < .62)) { sap = 1; danhDan(G, D, b.x, b.y, 1.1, 3, 0, 0); break; } if (sap) NOI.gacxep.sap(G, b); } },
+    dam(G, D, r) { if (!G.dich.some(laTrum)) for (const b of G.noi.bay) if (!(b.cho > 0) && H(b.x - D.x, b.y - D.y) < D.R + .5) NOI.gacxep.sap(G, b); },
+    nguy(G, D, them) { if (D.st === 'chay' && !G.dich.some(laTrum)) for (const b of G.noi.bay) if (!(b.cho > 0)) them(b.x, b.y, .9, .9); }
   },
   /* năm ngọn nến: dậm tắt hết thì pháo hoa nổ */
   banhkem: {
