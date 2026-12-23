@@ -92,6 +92,28 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
 .stamp.show{animation:stamp .45s cubic-bezier(.2,.9,.3,1.3) forwards}
 .stamp.ok{color:var(--ok)}.stamp.bad{color:var(--bad)}
 @keyframes stamp{to{opacity:.85;transform:scale(1) rotate(-14deg)}}
+/* dấu ĐÚNG giáng mạnh: rơi nhanh dần, chạm giấy ở mốc 35% (khoảng 150 ms, khớp HIT trong mã), lún rồi nảy về */
+.stamp{box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3.5px currentColor}
+.stamp.ok.show{animation:slam .42s linear forwards}
+@keyframes slam{0%{opacity:0;transform:scale(3.6) rotate(-4deg);animation-timing-function:cubic-bezier(.6,0,1,.6)}35%{opacity:1;transform:scale(.88) rotate(-15deg)}60%{opacity:.92;transform:scale(1.05) rotate(-14deg)}100%{opacity:.88;transform:scale(1) rotate(-14deg)}}
+.splat{position:absolute;pointer-events:none;overflow:visible;mix-blend-mode:multiply;animation:splat .16s cubic-bezier(.1,.9,.3,1)}
+@keyframes splat{from{opacity:0;transform:scale(.45)}}
+/* chuỗi đúng liền nhau: vệt bút dạ quang, gạch đếm năm vạch, con số lăn lên */
+.streak{position:absolute;right:22px;bottom:112px;display:flex;align-items:center;gap:8px;padding:5px 12px 4px;font:400 24px/1 var(--hand);color:var(--ink);background:linear-gradient(100deg,#f8ea7c,var(--hl) 30%,#f8ea7c);border-radius:3px 12px 4px 10px;transform:rotate(-3deg);pointer-events:none;animation:swipe .22s ease-out}
+.streak svg{height:24px;width:auto;overflow:visible}
+.streak path{fill:none;stroke:var(--bad);stroke-width:2.6;stroke-linecap:round}
+.streak path:last-child{stroke-dasharray:1;animation:pen .18s .16s ease-out both}
+.roll{display:inline-block;height:1.05em;overflow:hidden;font-size:1.3em;color:var(--bad);vertical-align:middle;text-align:center}
+.roll>span{display:block;transform:translateY(-50%);animation:roll .32s .06s cubic-bezier(.2,.9,.3,1.3) backwards}
+.roll b{display:block;height:1.05em;font-weight:400;line-height:1.05em}
+@keyframes roll{from{transform:none}}
+@keyframes swipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+/* lật trang: tờ đề cũ gập về gáy bên trái, lộ câu mới */
+.leaf{position:absolute;inset:0;z-index:3;max-width:none;pointer-events:none;transform-origin:0 50%;backface-visibility:hidden;box-shadow:12px 0 26px rgba(0,0,0,.28)}
+.leaf *{animation:none!important;transition:none!important}
+.leaf .stamp.show{opacity:.88;transform:scale(1) rotate(-14deg)}
+/* viền màn thấm mực đỏ theo tiếng tích tắc cuối giờ */
+#edge{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 5px rgba(200,64,47,.75),inset 0 0 70px 12px rgba(200,64,47,.6)}
 
 .answers{flex:0 0 clamp(260px,30vw,360px);display:flex;flex-direction:column;background:#fffdf7;border-radius:4px;padding:12px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
 .answers h3{margin:0 0 8px;font:800 11px/1 var(--body);letter-spacing:.2em;color:#b0423a;display:flex;justify-content:space-between}
@@ -109,6 +131,15 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
 .opt.wrong{border-color:var(--bad);background:#fbeceb;animation:shake .35s}
 .opt:disabled{cursor:default}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* mảnh giấy che đáp án: chỉ là lớp phủ của chính nút, nên bấm lúc đang lật vẫn ăn */
+.opt.flap::before{content:'';position:absolute;inset:-1.5px;z-index:2;border-radius:10px;border:1.5px solid #d9c9a3;background:repeating-linear-gradient(135deg,#efe4c8 0 6px,#f6eed9 6px 12px);transform-origin:50% 0;animation:flap .3s calc(90ms + var(--k)*45ms) cubic-bezier(.5,0,.8,.5) both}
+@keyframes flap{0%{transform:perspective(520px) rotateX(0)}90%{opacity:1}100%{transform:perspective(520px) rotateX(88deg);opacity:0}}
+/* nét bút chấm bài: gạch chéo ô chọn sai, khoanh ô đúng */
+.mark{position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:visible;pointer-events:none}
+.mark path{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;opacity:.88;animation:pen .15s ease-out backwards}
+.mark.x path{stroke:var(--bad)}.mark.x path+path{animation-delay:.17s}
+.mark.o path{stroke:var(--ok);animation-duration:.42s;animation-delay:.34s}
+@keyframes pen{from{stroke-dashoffset:1;opacity:0}1%{opacity:.88}to{stroke-dashoffset:0}}
 .hint{margin-top:8px;font:400 17px/1.2 var(--hand);color:var(--mute);text-align:center;min-height:20px}
 
 /* ---------- phiếu điểm ---------- */
@@ -118,6 +149,11 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
 .card small{font:800 11px var(--body);letter-spacing:.2em;color:var(--ink2)}
 .card .score{position:relative;display:inline-block;margin:14px 0 4px;font:400 72px/1 var(--hand);color:var(--bad)}
 .card .score::after{content:'';position:absolute;inset:-12px -22px;border:3px solid var(--bad);border-radius:50%;transform:rotate(-8deg);opacity:.75}
+.card .score::after{transition:transform .22s cubic-bezier(.5,0,.8,.5),opacity .12s}
+.card .score.counting::after{opacity:0;transform:rotate(-20deg) scale(1.5)}
+.recSeal{position:absolute;right:16px;top:44px;z-index:2;font:800 17px/1.15 var(--body);letter-spacing:.08em;color:var(--bad);padding:8px 10px;border:3.5px solid currentColor;border-radius:9px;box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px currentColor;opacity:0;pointer-events:none}
+.recSeal.show{animation:slamRec .42s linear forwards}
+@keyframes slamRec{0%{opacity:0;transform:scale(3.6) rotate(24deg);animation-timing-function:cubic-bezier(.6,0,1,.6)}35%{opacity:1;transform:scale(.88) rotate(13deg)}60%{transform:scale(1.05) rotate(12deg)}100%{opacity:.9;transform:scale(1) rotate(12deg)}}
 .card .lab{font:400 20px var(--hand);color:var(--ink2)}
 .card .iqv{margin:14px 0 4px;font:400 26px var(--hand)}
 .card .iqv b{font-weight:400;background:linear-gradient(transparent 55%,var(--hl) 55% 90%,transparent 90%)}
@@ -155,6 +191,7 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
   .oddRow{gap:6px}.oddRow>div{width:calc(33% - 6px)}
   .hint{display:none}
   .stamp{right:14px;bottom:14px;font-size:20px}
+  .streak{right:10px;bottom:84px;font-size:20px;padding:4px 9px 3px}.streak svg{height:19px}
 }
 /* điện thoại thấp: đáp án về một hàng để tờ đề đủ chỗ */
 @media (orientation:portrait) and (max-height:720px){
@@ -162,7 +199,7 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
   .opt .pv svg{max-height:56px}
   .opts.n5 .opt .pv svg,.opts.n6 .opt .pv svg{max-height:56px}
 }
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}
 </style>
 <link rel="stylesheet" href="../shared/css/footer.css?v=20261027174003">
 </head>
@@ -204,8 +241,11 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
   </div>
 </section>
 
+<div id="edge" aria-hidden="true"></div>
+
 <section class="scr" id="over">
   <div class="card">
+    <div class="recSeal" id="recSeal" aria-hidden="true">KỶ LỤC<br>MỚI</div>
     <small>PHIẾU ĐIỂM</small><br>
     <div class="score" id="oScore">0</div>
     <div class="lab">câu trả lời đúng</div>
@@ -218,6 +258,7 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
 </section>
 
 <script src="../shared/js/scores.js?v=20261116a"></script>
+<script src="../shared/js/fx.js?v=20261112a"></script>
 <script src="thuthachiq/iq-core.js?v=20261219d"></script>
 <script>
 (function () {
@@ -233,15 +274,27 @@ const INK = '#1d2433', RED = '#c8402f';
 let AC = null, master = null;
 function ac() { if (AC) return AC; try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .7; master.connect(AC.destination); } catch (e) { AC = null; } return AC; }
 function tone(t, f, type, peak, dec, f2) { const o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dec); const g = AC.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dec); o.connect(g); g.connect(master); o.start(t); o.stop(t + dec + .05); }
+let nzBuf = null;
+function noise(t, f, q, peak, dec) { // tiếng giấy, bút, dấu: nhiễu trắng qua bộ lọc
+  if (!nzBuf) { nzBuf = AC.createBuffer(1, AC.sampleRate * .4 | 0, AC.sampleRate); const d = nzBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = AC.createBufferSource(), b = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = nzBuf; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dec);
+  s.connect(b); b.connect(g); g.connect(master); s.start(t); s.stop(t + dec + .03);
+}
 const SND = {
   tap() { tone(AC.currentTime, 520, 'triangle', .18, .08, 380); },
-  ok() { const t = AC.currentTime; [523.3, 659.3, 784].forEach((f, k) => tone(t + k * .07, f, 'triangle', .22, .35)); },
+  ok(run) { const t = AC.currentTime, up = Math.pow(2, Math.min(7, (run || 1) - 1) / 12); [523.3, 659.3, 784].forEach((f, k) => tone(t + k * .07, f * up, 'triangle', .22, .35)); }, // đúng liền càng dài, tiếng càng cao
+  stamp() { const t = AC.currentTime; tone(t, 150, 'sine', .5, .16, 55); noise(t, 420, .8, .35, .09); },
+  page() { noise(AC.currentTime, 2600, .7, .1, .22); },
+  pen() { const t = AC.currentTime; noise(t, 3200, 1.4, .13, .12); noise(t + .17, 3600, 1.4, .13, .12); },
+  count() { tone(AC.currentTime, 880, 'triangle', .07, .05); },
+  record() { const t = AC.currentTime; [523.3, 659.3, 784, 1046.5, 1318.5].forEach((f, k) => tone(t + .06 + k * .09, f, 'triangle', .2, .45)); },
   bad() { const t = AC.currentTime; tone(t, 220, 'sawtooth', .12, .3, 140); tone(t + .02, 165, 'triangle', .2, .4, 110); },
   tick() { tone(AC.currentTime, 1400, 'sine', .07, .04); },
   over() { const t = AC.currentTime; [392, 330, 262, 196].forEach((f, k) => tone(t + k * .16, f, 'triangle', .22, .5)); },
   start() { const t = AC.currentTime; [392, 523.3, 659.3, 784, 1046.5].forEach((f, k) => tone(t + k * .06, f, 'sine', .16, .3)); }
 };
-function sfx(n) { if (!save.snd || !ac()) return; if (AC.state === 'suspended') AC.resume(); try { SND[n](); } catch (e) {} }
+function sfx(n, a) { if (!save.snd || !ac()) return; if (AC.state === 'suspended') AC.resume(); try { SND[n](a); } catch (e) {} }
 function sndIcon() { $('sndBtn').innerHTML = (save.snd ? '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Âm thanh: bật' : '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Âm thanh: tắt'); }
 
 /* ---------- vẽ hình (SVG nét mực) ---------- */
@@ -566,9 +619,93 @@ function drawOpt(q, o) {
 const KIND_NAME = { series: 'DÃY', matrix: 'MA TRẬN', rotate: 'XOAY HÌNH', odd: 'KHÁC LOẠI', motion: 'DÃY HÌNH', algebra: 'PHÉP TÍNH HÌNH', grid: 'BẢNG SỐ', clock: 'ĐỒNG HỒ', domino: 'DOMINO', cubes: 'ĐẾM KHỐI', mirror: 'SOI GƯƠNG', net: 'GẤP HÌNH', balance: 'CÂN', code: 'MÃ HOÁ', logic: 'SUY LUẬN', pyramid: 'THÁP SỐ', polygon: 'ĐA GIÁC SỐ', dice: 'XÚC XẮC', quad: 'XOAY LẬT', cellmove: 'Ô DI CHUYỂN', overlay: 'CHỒNG HÌNH' };
 function pencilSVG() { return '<svg viewBox="0 0 20 62"><polygon points="4,14 16,14 16,52 10,61 4,52" fill="#f2b632" stroke="#8a5a0e" stroke-width="1"/><rect x="4" y="14" width="4" height="38" fill="#fbd572" opacity=".8"/><polygon points="4,52 16,52 10,61" fill="#f4d9b0"/><polygon points="8.4,58.5 11.6,58.5 10,61" fill="#2a2a2a"/><rect x="4" y="8" width="12" height="7" fill="#b9bcc4"/><rect x="4" y="1" width="12" height="8" rx="3" fill="#e9887e"/></svg>'; }
 
+/* ---------- hiệu ứng (giấy thi, mực dấu): chỉ để nhìn, không chạm vào luật, đồng hồ hay lượt bấm ---------- */
+const HIT = 150; // ms từ lúc dấu bắt đầu rơi tới lúc chạm giấy
+const INKS = ['#2f8f5b', '#1f6b42', '#4aa677'], REDS = ['#c8402f', '#9c2c1f', '#dc6a5b'];
+let fxTo = [], cRaf = 0, edgeAn = null;
+const still = () => FX.reduced();
+const later = (f, ms) => { fxTo.push(setTimeout(f, ms)); };
+function edgeOff() { if (edgeAn) { edgeAn.cancel(); edgeAn = null; } $('edge').style.opacity = ''; }
+function clearFx() { // gọi mỗi khi sang câu, hết đề, chơi lại, về bìa: không để hẹn giờ hay vòng đếm nào chạy chồng
+  fxTo.forEach(clearTimeout); fxTo = []; cancelAnimationFrame(cRaf); cRaf = 0; edgeOff();
+  document.querySelectorAll('.leaf,.splat,.streak').forEach(e => e.remove());
+  $('recSeal').classList.remove('show'); $('oScore').classList.remove('counting');
+}
+function makeLeaf(blank) { // bản sao tờ đề đang xem (câu đầu thì tờ trắng)
+  if (still()) return null;
+  const sh = document.querySelector('#play>.sheet');
+  sh.querySelectorAll('.leaf').forEach(e => e.remove());
+  const lf = sh.cloneNode(!blank); lf.classList.add('leaf'); lf.setAttribute('aria-hidden', 'true');
+  lf.querySelectorAll('[id]:not(defs *)').forEach(e => e.removeAttribute('id'));
+  return lf;
+}
+function turnPage(lf) {
+  sfx('page'); if (!lf) return;
+  document.querySelector('#play>.sheet').appendChild(lf);
+  lf.animate([{ transform: 'perspective(1500px) rotateY(0deg)' }, { transform: 'perspective(1500px) rotateY(-90deg)' }], { duration: 380, easing: 'cubic-bezier(.45,.05,.75,.6)', fill: 'forwards' }).onfinish = () => lf.remove();
+}
+function splat(el, cols, n) { // giọt mực bắn quanh con dấu, nằm lại trên giấy tới lúc lật trang
+  const w = el.offsetWidth, h = el.offsetHeight, R = Math.random; let g = '';
+  for (let i = 0; i < n; i++) {
+    const a = (i + R() * .8) / n * 2 * Math.PI, far = R() * R(), k = .56 + far * .5, r = (1 - far) * 3.4 + .8 + R() * 1.4;
+    g += '<ellipse rx="' + (r * (1.1 + far * 1.6)).toFixed(1) + '" ry="' + r.toFixed(1) + '" fill="' + cols[i % cols.length] + '" opacity="' + (.6 + R() * .3).toFixed(2) + '" transform="translate(' + (Math.cos(a) * w * k).toFixed(1) + ',' + (Math.sin(a) * (h * .5 + w * (k - .45))).toFixed(1) + ') rotate(' + (a * 180 / Math.PI).toFixed(0) + ')"/>';
+  }
+  el.insertAdjacentHTML('beforebegin', '<svg class="splat" aria-hidden="true" width="2" height="2" style="left:' + (el.offsetLeft + w / 2) + 'px;top:' + (el.offsetTop + h / 2) + 'px">' + g + '</svg>');
+}
+function stampHit(el, cols, n, shakeEl) {
+  sfx('stamp'); splat(el, cols, n + 4);
+  const c = FX.center(el);
+  FX.burst(c.x, c.y, { n: n, colors: cols, shapes: ['drop', 'circle'], speed: 330, gravity: 900, drag: 2, size: 7, life: .5 });
+  FX.shake(shakeEl, 5, 220);
+}
+function tallySVG(k) { // gạch đếm: bốn vạch đứng, vạch thứ năm gạch chéo; dài quá thì chỉ giữ hai nhóm cuối
+  if (k > 10) k = 5 + (k - 1) % 5 + 1;
+  let d = ''; for (let i = 0; i < k; i++) { const x = Math.floor(i / 5) * 36 + 4, j = i % 5; d += '<path pathLength="1" d="' + (j < 4 ? 'M' + (x + j * 7 + 1) + ',2 L' + (x + j * 7 - 1) + ',22' : 'M' + (x - 5) + ',18 L' + (x + 27) + ',5') + '"/>'; }
+  return '<svg viewBox="0 0 ' + (Math.floor((k - 1) / 5) * 36 + (k % 5 || 5) * 7 + 2) + ' 24">' + d + '</svg>';
+}
+function showStreak(k) {
+  if (k < 2) return;
+  $('stamp').insertAdjacentHTML('afterend', '<div class="streak" aria-hidden="true">' + tallySVG(k) + '<span>Liền <span class="roll"><span><b>' + (k - 1) + '</b><b>' + k + '</b></span></span> câu</span></div>');
+}
+function penMark(btn, kind) { // toạ độ theo đúng cỡ ô để nét không bị méo
+  const w = btn.offsetWidth, h = btn.offsetHeight, P = a => a.map(([c, ...v]) => c + v.map((x, i) => (x * (i % 2 ? h : w)).toFixed(1)).join(' ')).join('');
+  const d = kind === 'x' ? [P([['M', .12, .14], ['Q', .45, .42, .9, .88]]), P([['M', .9, .1], ['Q', .52, .5, .1, .9]])]
+    : [P([['M', .62, -.02], ['C', .2, -.1, -.05, .18, -.03, .54], ['C', -.01, .92, .28, 1.07, .58, 1.04], ['C', .9, 1.01, 1.06, .78, 1.03, .46], ['C', 1, .1, .74, -.07, .4, .03]])];
+  btn.insertAdjacentHTML('beforeend', '<svg class="mark ' + kind + '" aria-hidden="true" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' + d.map(x => '<path pathLength="1" d="' + x + '"/>').join('') + '</svg>');
+}
+function edgeTick(s) { // s = số giây còn lại (5..1), càng cạn càng đậm
+  const e = $('edge'), a = .4 + (5 - s) * .13;
+  if (still()) { e.style.opacity = .35; return; }
+  if (edgeAn) edgeAn.cancel();
+  edgeAn = e.animate([{ opacity: 0 }, { opacity: a, offset: .16 }, { opacity: 0 }], { duration: 760, easing: 'ease-out' });
+}
+function countUp(c, rec) { // phiếu điểm: đếm điểm và IQ, xong thì khoanh đỏ, có kỷ lục thì đóng dấu
+  const sc = $('oScore'), iq = $('oIq'), i0 = iqOf(0), i1 = iqOf(c);
+  const done = () => {
+    cRaf = 0; sc.textContent = c; iq.textContent = i1; sc.classList.remove('counting');
+    $('oRec').textContent = rec ? 'Kỷ lục mới!' : 'Kỷ lục: ' + save.best + ' câu';
+    if (!rec) return;
+    const seal = $('recSeal'); seal.classList.add('show');
+    later(() => {
+      stampHit(seal, REDS, 16, document.querySelector('#over .card')); sfx('record');
+      FX.rain({ n: 44, colors: ['#fbf6e9', '#f5e04a', '#c8402f', '#c9d8e6', '#2f8f5b'], shapes: ['square', 'line'], size: 9 });
+    }, still() ? 0 : HIT);
+  };
+  if (still() || !c) return done();
+  sc.textContent = 0; iq.textContent = i0; $('oRec').textContent = ''; sc.classList.add('counting');
+  const t0 = performance.now() + 320, ms = Math.min(1300, 450 + c * 45); let was = 0, beep = 0;
+  cRaf = requestAnimationFrame(function f(t) {
+    const k = Math.max(0, Math.min(1, (t - t0) / ms)), e = 1 - (1 - k) * (1 - k), v = Math.round(c * e);
+    if (k >= 1) { sfx('count'); return done(); }
+    if (v !== was) { was = v; sc.textContent = v; if (t - beep > 60) { beep = t; sfx('count'); } }
+    iq.textContent = Math.round(i0 + (i1 - i0) * e);
+    cRaf = requestAnimationFrame(f);
+  });
+}
+
 /* ---------- vòng chơi ---------- */
 const MAX_MISS = 3;
-let st = 'menu', n = 0, right = 0, miss = 0, cur = null, recent = [], tLeft = 0, tMax = 1, lastT = 0, lastTick = -1, raf = 0, nextTo = 0, seed0 = 0;
+let st = 'menu', n = 0, right = 0, miss = 0, cur = null, recent = [], tLeft = 0, tMax = 1, lastT = 0, lastTick = -1, raf = 0, nextTo = 0, seed0 = 0, run = 0; // run: số câu đúng liền nhau, chỉ để hiển thị
 const iqOf = c => Math.min(165, Math.round(85 + c * 2.6));
 function show(id) { for (const s of document.querySelectorAll('.scr')) s.classList.toggle('on', s.id === id || (id === 'over' && s.id === 'play')); }
 function hud() {
@@ -580,7 +717,7 @@ function hud() {
 }
 function start() {
   ac(); sfx('start');
-  n = 0; right = 0; miss = 0; recent = []; seed0 = (Math.random() * 2 ** 31) >>> 0;
+  n = 0; right = 0; miss = 0; run = 0; recent = []; seed0 = (Math.random() * 2 ** 31) >>> 0;
   $('pencils').innerHTML = pencilSVG().repeat(MAX_MISS);
   show('play'); st = 'play'; next();
 }
@@ -590,13 +727,14 @@ function next() {
   let q = null;
   for (let k = 0; k < 6 && !q; k++) q = IQC.make(n, (seed0 + n * 104729 + k * 7) >>> 0, recent);
   if (!q) { n--; return gameOver(); }
+  const leaf = makeLeaf(n === 1); clearFx();
   cur = q; recent = [q.kind].concat(recent).slice(0, 4);
   $('qn').textContent = n; $('qkind').textContent = KIND_NAME[q.kind]; $('tier').textContent = 'BẬC ' + q.tier;
   $('ask').textContent = q.ask;
   $('fig').innerHTML = drawStem(q);
   const box = $('opts'); box.className = 'opts n' + q.opts.length; box.innerHTML = '';
   q.opts.forEach((o, i) => {
-    const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = '<span class="bub">' + 'ABCDEFGH'[i] + '</span><span class="pv">' + drawOpt(q, o) + '</span>';
+    const b = document.createElement('button'); b.className = still() ? 'opt' : 'opt flap'; b.style.setProperty('--k', i); b.innerHTML = '<span class="bub">' + 'ABCDEFGH'[i] + '</span><span class="pv">' + drawOpt(q, o) + '</span>';
     b.setAttribute('aria-label', 'Đáp án ' + 'ABCDEFGH'[i]);
     b.addEventListener('click', () => pick(i));
     box.appendChild(b);
@@ -604,7 +742,7 @@ function next() {
   $('stamp').className = 'stamp';
   $('hint').textContent = 'Tô một ô để trả lời';
   tMax = tLeft = IQC.timeFor(q.tier); lastT = performance.now(); lastTick = -1; st = 'play';
-  hud(); loop();
+  hud(); turnPage(leaf); loop();
 }
 function loop() {
   cancelAnimationFrame(raf);
@@ -614,33 +752,31 @@ function loop() {
     tLeft -= dt;
     $('timeBar').style.transform = 'scaleX(' + Math.max(0, tLeft / tMax) + ')';
     $('timer').classList.toggle('low', tLeft < 8); $('tline').classList.toggle('low', tLeft < 8);
-    const s = Math.ceil(tLeft); if (s !== lastTick) { lastTick = s; if (s <= 5 && s > 0) sfx('tick'); }
+    const s = Math.ceil(tLeft); if (s !== lastTick) { lastTick = s; if (s <= 5 && s > 0) { sfx('tick'); edgeTick(s); } }
     if (tLeft <= 0) return pick(-1);
     raf = requestAnimationFrame(f);
   });
 }
 function pick(i) {
   if (st !== 'play') return;
-  st = 'show'; cancelAnimationFrame(raf);
+  st = 'show'; cancelAnimationFrame(raf); edgeOff();
   const btns = $('opts').children, ok = i === cur.ans;
-  for (const b of btns) b.disabled = true;
+  for (const b of btns) { b.disabled = true; b.classList.remove('flap'); }
   if (i >= 0) btns[i].classList.add('pick');
   btns[cur.ans].classList.add('right');
   const stp = $('stamp');
-  if (ok) { right++; sfx('ok'); stp.textContent = 'ĐÚNG'; stp.className = 'stamp ok show'; $('hint').textContent = 'Chính xác!'; }
-  else { miss++; sfx('bad'); if (i >= 0) btns[i].classList.add('wrong'); stp.textContent = i < 0 ? 'HẾT GIỜ' : 'SAI'; stp.className = 'stamp bad show'; $('hint').textContent = 'Đáp án đúng là ' + 'ABCDEFGH'[cur.ans]; }
+  if (ok) { right++; run++; sfx('ok', run); later(() => { stampHit(stp, INKS, 8 + Math.min(run, 8), document.querySelector('#play>.sheet')); showStreak(run); }, still() ? 0 : HIT); stp.textContent = 'ĐÚNG'; stp.className = 'stamp ok show'; $('hint').textContent = 'Chính xác!'; }
+  else { miss++; run = 0; sfx('bad'); if (i >= 0) { btns[i].classList.add('wrong'); penMark(btns[i], 'x'); } sfx('pen'); penMark(btns[cur.ans], 'o'); stp.textContent = i < 0 ? 'HẾT GIỜ' : 'SAI'; stp.className = 'stamp bad show'; $('hint').textContent = 'Đáp án đúng là ' + 'ABCDEFGH'[cur.ans]; }
   hud();
   nextTo = setTimeout(() => { if (miss >= MAX_MISS) gameOver(); else next(); }, ok ? 900 : 1900);
 }
 function gameOver() {
-  st = 'over'; cancelAnimationFrame(raf); clearTimeout(nextTo); sfx('over');
+  st = 'over'; cancelAnimationFrame(raf); clearTimeout(nextTo); clearFx(); sfx('over');
   const rec = right > save.best; if (rec) { save.best = right; store(); }
   try { if (window.Scores && right > 0) Scores.submit('thuthachiq', right); } catch (e) {}
-  $('oScore').textContent = right; $('oIq').textContent = iqOf(right);
-  $('oRec').textContent = rec ? 'Kỷ lục mới!' : 'Kỷ lục: ' + save.best + ' câu';
-  show('over');
+  show('over'); countUp(right, rec);
 }
-function toMenu() { st = 'menu'; cancelAnimationFrame(raf); clearTimeout(nextTo); $('best').textContent = save.best; show('menu'); }
+function toMenu() { st = 'menu'; cancelAnimationFrame(raf); clearTimeout(nextTo); clearFx(); $('best').textContent = save.best; show('menu'); }
 
 document.addEventListener('visibilitychange', () => { if (!document.hidden && st === 'play') { lastT = performance.now(); loop(); } });
 window.addEventListener('resize', () => { if (st !== 'menu') hud(); });
@@ -655,6 +791,6 @@ window.__iq = { get q() { return cur; }, get st() { return st; }, pick, draw: q 
 </script>
 <script src="../shared/js/activity.js?v=20261103ban" defer></script>
 <script src="../shared/js/home-btn.js?v=20261201a" defer data-pos="lt" data-pos-land="lb" data-shape="square" data-color="#1d2433e6" data-ink="#f5e04a"></script>
-<footer class="tbFooter">Version: D20261219010000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<footer class="tbFooter">Version: D20261223063000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 </body>
 </html>

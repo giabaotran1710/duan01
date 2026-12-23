@@ -96,7 +96,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 <link rel="stylesheet" href="../shared/css/footer.css?v=20261027174003">
 </head>
 <body>
-<footer class="tbFooter">Version: D20261202230000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<footer class="tbFooter">Version: D20261223061824 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 <canvas id="cv"></canvas>
 
 <button id="pauseBtn" aria-label="Tạm dừng" hidden>
@@ -331,7 +331,7 @@ function step(dt) {
       m.c.push({ rax, ray, rbx, rby, mn: kn > 0 ? 1 / kn : 0, mt: kt > 0 ? 1 / kt : 0, bounce: vn < -90 ? -m.e * vn : 0, Pn: 0, Pt: 0, d: p[2], vn });
     }
     const imp = -Math.min(0, m.c[0].vn);
-    if (imp > 160) { const o = A === shield ? B : B === shield ? A : null; if (o && o.hit <= 0) { o.hit = .12; sfx('bump', { vol: Math.min(1, imp / 700), pitch: rr(.9, 1.15) }); } else if (!o && imp > 260 && (A.hit <= 0)) { A.hit = .18; sfx('hit', { vol: Math.min(.7, imp / 900), pitch: rr(.9, 1.1) }); } }
+    if (imp > 160) { const o = A === shield ? B : B === shield ? A : null; if (o && o.hit <= 0) { o.hit = .12; shieldFx(o, m, imp, rr(.9, 1.15)); } else if (!o && imp > 260 && (A.hit <= 0)) { A.hit = .18; sfx('hit', { vol: Math.min(.7, imp / 900), pitch: rr(.9, 1.1) }); } }
   }
   for (let it = 0; it < 8; it++) {
     for (const m of man) {
@@ -367,21 +367,87 @@ function step(dt) {
   for (const b of bodies) if (!b.kin) upd(b);
 }
 
+/* ======================= Hiệu ứng (chỉ để nhìn và nghe) =======================
+   Không đụng vào vật lý hay luật chơi. Dùng bộ số ngẫu nhiên riêng F() thay cho R() để không lấy mất số của phần sinh chướng ngại.
+   Không dùng shared/js/fx.js ở đây vì hạt của nó lấy Math.random, chạy tiếp khi tạm dừng và nằm đè lên tấm thiệp. */
+const calm = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+const PCAP = Math.min(window.innerWidth, window.innerHeight) < 700 ? 90 : 150, RCAP = 36, GRAZE = 5;
+const WOOD = { box: 1, plank: 1, tiny: 1 }, SPARK = ['#fff6e6', '#ffcf5a', '#ff9d3c'], RUBBER = ['#ff5a5f', '#ff5a5f', '#ff8f86', '#c92a3a'];
+let fseed = 20261, fxT = 0, sndAt = 0, shakeAt = 0, grazeAt = 0, freeze = 0, flash = 0;
+let parts = [], ribbons = [], notes = [];
+const shk = { a: 0, t: 0, d: 1, x: 1, y: 0 }, sq = { s: 0, v: 0, a: 0 };
+const F = () => (fseed = fseed * 16807 % 2147483647) / 2147483647, fr = (a, b) => a + F() * (b - a), fp = a => a[Math.floor(F() * a.length)];
+function fxReset() { parts = []; ribbons = []; notes = []; fxT = sndAt = shakeAt = grazeAt = freeze = flash = 0; shk.a = 0; sq.s = sq.v = 0; }
+function addPart(p) { if (parts.length >= PCAP) parts.shift(); p.t = 0; p.r = fr(0, 6.283); p.vr = fr(-14, 14); parts.push(p); }
+function shake(px, dur, nx, ny) { // px: điểm ảnh trên màn, tối đa 10
+  if (calm.matches) return;
+  const a = Math.min(10, px) / S; if (a < shk.a * (1 - shk.t / shk.d)) return;
+  shk.a = a; shk.t = 0; shk.d = dur; shk.x = nx; shk.y = ny;
+}
+// khiên gạt trúng đồ: mỗi vật chỉ nổ hiệu ứng một lần trong 0,25 giây, tiếng cách nhau ít nhất 0,07 giây
+function shieldFx(o, m, imp, pitch) {
+  if (o.fxAt > fxT) return;
+  o.fxAt = fxT + .25;
+  const k = clamp((imp - 160) / 900, 0, 1), heavy = clamp(o.br / 40, .5, 1);
+  if (fxT >= sndAt) { sndAt = fxT + .07; sfx(k > .3 ? 'hit' : 'bump', { vol: .3 + .6 * k, pitch: pitch * (1.05 - .25 * k * heavy) }); }
+  if (calm.matches || balloonDead) return;
+  const sg = m.A === shield ? 1 : -1, nx = m.nx * sg, ny = m.ny * sg, an = Math.atan2(ny, nx), x = m.p[0][0], y = m.p[0][1];
+  const svx = clamp(shield.vx * .45, -420, 420), svy = clamp(shield.vy * .45, -420, 420); // văng theo đà khiên, không rớt lại phía sau
+  for (let i = 0, n = 3 + Math.round(k * 6); i < n; i++) { const a = an + fr(-1.3, 1.3), v = fr(120, 220 + 260 * k); addPart({ k: 1, x, y, vx: Math.cos(a) * v + svx, vy: Math.sin(a) * v + svy, l: fr(.16, .32), s: fr(1.5, 2.6), c: fp(SPARK), g: 200 }); }
+  if (WOOD[o.c]) for (let i = 0, n = 2 + Math.round(k * 6); i < n; i++) { const a = an + fr(-1, 1), v = fr(60, 130 + 190 * k); addPart({ k: 2, x, y, vx: Math.cos(a) * v + svx, vy: Math.sin(a) * v + svy - 40, l: fr(.4, .75), s: fr(5, 9), c: PAL[o.c][0], c2: PAL[o.c][1], g: 560 }); }
+  if (k > .2 && fxT >= shakeAt) { shakeAt = fxT + .22; shake((1 + 4 * k) * heavy, .16, nx, ny); }
+}
+// đồ sượt qua bóng: bóng móp theo hướng vật, vật đi khỏi mà bóng còn nguyên thì mới hiện chữ
+const probe = { t: 'c', x: 0, y: 0, r: 0 };
+function grazeFx() {
+  probe.x = balloon.x; probe.y = balloon.y; probe.r = BAL_R + GRAZE;
+  for (const b of bodies) {
+    if (b === shield || b.gz === 2 || (trap && trap.pinned && b === trap.plank)) continue;
+    const dx = b.x - balloon.x, dy = b.y - balloon.y, r = b.br + probe.r;
+    let d = 0, mm = null;
+    if (dx * dx + dy * dy < r * r) for (const m of collideAll(probe, b)) for (const p of m.p) if (p[2] > d) { d = p[2]; mm = m; }
+    if (mm) {
+      // đồ nằm yên cạnh bóng (đang được khiên đỡ) thì không tính là sượt
+      if (Math.hypot(b.vx, b.vy + speed) > 60) b.gz = 1;
+      if (b.gz && !calm.matches) { const s = Math.min(1, .45 + .55 * d / GRAZE); if (s > sq.s) { sq.s = s; sq.v = 0; sq.a = Math.atan2(mm.ny, mm.nx); } }
+    } else if (b.gz) {
+      b.gz = 2; if (fxT < grazeAt) continue;
+      grazeAt = fxT + 1; notes.push({ x: (dx > 0 ? -1 : 1) * 54, t: 0, l: .85 });
+      sfx('whoosh', { vol: .35, pitch: 1.25 });
+    }
+  }
+}
+function popFx() {
+  if (calm.matches) return;
+  freeze = .09; flash = .14; sq.s = 0; shake(10, .42, .8, .6);
+  for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283 + fr(-.2, .2), v = fr(120, 380); addPart({ k: 3, x: balloon.x + Math.cos(a) * 12, y: balloon.y + Math.sin(a) * 14, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, l: fr(.55, 1), s: fr(4, 9), c: fp(RUBBER), g: 460 }); }
+  for (let i = 0; i < 10; i++) { const a = fr(0, 6.283), v = fr(200, 460); addPart({ k: 1, x: balloon.x, y: balloon.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: fr(.15, .3), s: 2, c: '#fff', g: 0 }); }
+}
+// dây giấy bắn từ hai bên, vẽ sau lưng chướng ngại nên không che đồ cần né; toạ độ theo màn hình
+function streamers(cols) {
+  if (calm.matches) return;
+  const half = Math.min(FW / 2, 210);
+  for (let i = 0; i < 18; i++) {
+    const sd = i % 2 ? 1 : -1; if (ribbons.length >= RCAP) ribbons.shift();
+    ribbons.push({ x: FW / 2 + sd * half, y: by0() + fr(-30, 60), vx: -sd * fr(40, 380), vy: -fr(260, 520), t: 0, l: fr(1.5, 2.3), n: i % 3 ? fr(26, 46) : 0, r: fr(0, 6.283), vr: fr(-3, 3), ph: fr(0, 6), c: cols[i % cols.length] });
+  }
+}
+
 /* ======================= Trạng thái ván ======================= */
 const BAL_R = 19, SH_R = 25, START_Y = -90;
 let state = 'menu', camY = 0, alt = 0, runBest = 0, nextY = 0, elapsed = 0, zoneIdx = 0, speed = 0;
 let camp = 0, campCool = 0, trap = null;
 let still = 0, stillAx = 0, stillAy = 0, flankCool = 0, flankSide = 1;
-let target = { x: 0, sy: 0 }, drag = null, parts = [], popAt = 0, balloonDead = false, idleT = 0, passedBest = false;
+let target = { x: 0, sy: 0 }, drag = null, popAt = 0, balloonDead = false, idleT = 0, passedBest = false;
 const balloon = { t: 'c', x: 0, y: 0, r: BAL_R };
 const by0 = () => FH * .64;            // vị trí bóng trên màn (đơn vị logic)
 const ZONES = [
   { m: 0, name: 'Phố mái ngói', sub: 'xuất phát', top: '#8fd3ff', bot: '#fde3c1' },
-  { m: 250, name: 'Biển mây', sub: '250 m', top: '#5bb6f5', bot: '#d3f1ff' },
-  { m: 600, name: 'Trời chiều', sub: '600 m', top: '#f2876a', bot: '#ffd391' },
-  { m: 1000, name: 'Đêm sao', sub: '1000 m', top: '#1b1f4a', bot: '#4a3a7a' },
-  { m: 1500, name: 'Ngoài khí quyển', sub: '1500 m', top: '#05060f', bot: '#1d1446' },
-  { m: 2200, name: 'Dải ngân hà', sub: '2200 m', top: '#0b0420', bot: '#3a0f4f' },
+  { m: 250, name: 'Biển mây', sub: '250 m', top: '#5bb6f5', bot: '#d3f1ff', giay: ['#fff', '#ff5a5f', '#ffcf5a'] },
+  { m: 600, name: 'Trời chiều', sub: '600 m', top: '#f2876a', bot: '#ffd391', giay: ['#fff6e6', '#ff5a5f', '#7a4fc9'] },
+  { m: 1000, name: 'Đêm sao', sub: '1000 m', top: '#1b1f4a', bot: '#4a3a7a', giay: ['#ffcf5a', '#6fd6cf', '#fff6e6'] },
+  { m: 1500, name: 'Ngoài khí quyển', sub: '1500 m', top: '#05060f', bot: '#1d1446', giay: ['#6fd6cf', '#a99bff', '#fff6e6'] },
+  { m: 2200, name: 'Dải ngân hà', sub: '2200 m', top: '#0b0420', bot: '#3a0f4f', giay: ['#ff8fc7', '#a99bff', '#ffcf5a'] },
 ];
 
 function difficulty() {
@@ -492,7 +558,7 @@ function spawnNext() {
 
 /* ======================= Ván chơi ======================= */
 function reset() {
-  bodies = []; events = []; parts = []; lastPat = '';
+  bodies = []; events = []; fxReset(); lastPat = '';
   camY = START_Y - by0(); alt = 0; runBest = 0; elapsed = 0; zoneIdx = 0; balloonDead = false; passedBest = false; camp = 0; campCool = 0; trap = null; still = 0; stillAx = target.x; stillAy = target.sy; flankCool = 0;
   balloon.x = 0; balloon.y = START_Y;
   shield = circle(0, START_Y - 110, SH_R, { kin: true, c: 'shield' });
@@ -515,8 +581,7 @@ function resume() { if (state !== 'pause' || (window.RotateLock && RotateLock.lo
 function pop() {
   balloonDead = true; state = 'dying'; popAt = performance.now(); drag = null;
   sfx('pop');
-  const sx = balloon.x, sy = balloon.y;
-  for (let i = 0; i < 26; i++) { const a = R() * 6.283, v = rr(80, 320); parts.push({ x: sx, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: rr(.5, .9), t: 0, s: rr(3, 7), c: R() < .7 ? '#ff5a5f' : '#fff' }); }
+  popFx();
   const h = Math.floor(alt), isRec = h > save.best;
   if (isRec) save.best = h; persist();
   try { if (window.Scores && h > 0) Scores.submit('hotongbong', h); } catch (e) {}
@@ -540,11 +605,11 @@ function showZone(z) {
 
 function update(dt) {
   const D = difficulty(); speed = D.speed;
-  camY -= speed * dt; elapsed += dt;
+  camY -= speed * dt; elapsed += dt; fxT += dt;
   balloon.y = camY + by0(); balloon.x = Math.sin(elapsed * 1.3) * 3;
   alt = Math.max(0, (START_Y - balloon.y) / 10);
-  if (!passedBest && save.best > 20 && alt > save.best) { passedBest = true; sfx('level', { vol: .45, pitch: 1.25 }); }
-  if (zoneIdx + 1 < ZONES.length && alt >= ZONES[zoneIdx + 1].m) { zoneIdx++; showZone(ZONES[zoneIdx]); }
+  if (!passedBest && save.best > 20 && alt > save.best) { passedBest = true; sfx('level', { vol: .45, pitch: 1.25 }); streamers(['#ffcf5a', '#fff6e6', '#ff5a5f']); }
+  if (zoneIdx + 1 < ZONES.length && alt >= ZONES[zoneIdx + 1].m) { zoneIdx++; showZone(ZONES[zoneIdx]); streamers(ZONES[zoneIdx].giay); }
   while (nextY > camY - 160) spawnNext();
   for (let i = events.length - 1; i >= 0; i--) if (events[i].y > camY) { const e = events[i]; events.splice(i, 1); e.fire(); }
   // khiên bám theo ngón tay (đi cùng máy quay)
@@ -610,6 +675,7 @@ function update(dt) {
     if (dx * dx + dy * dy > r * r) continue;
     if (collideAll(balloon, b).some(m => m.p.some(p => p[2] > .8))) { pop(); return; }
   }
+  grazeFx();
 }
 
 /* ======================= Điều khiển ======================= */
@@ -719,14 +785,21 @@ function drawBody(b) {
   else { const c = Math.cos(b.a), s = Math.sin(b.a), v = b.v[0], k = .55; g.beginPath(); g.arc(SX(b.x + (v[0] * c - v[1] * s) * k), SY(b.y + (v[0] * s + v[1] * c) * k), 3, 0, 6.283); g.fill(); }
 }
 function drawBalloon() {
-  if (balloonDead) return;
-  const x = SX(balloon.x), y = SY(balloon.y), sway = Math.sin(elapsed * 2.1) * 6;
+  const x = SX(balloon.x), y = SY(balloon.y);
+  if (balloonDead) { // khung khựng lúc vỡ: bóng phồng trắng một nhịp
+    if (freeze > 0) { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y, BAL_R + 5, BAL_R + 8, 0, 0, 6.283); g.fill(); g.lineWidth = 3; g.strokeStyle = '#ff5a5f'; g.stroke(); }
+    return;
+  }
+  const sway = Math.sin(elapsed * 2.1) * 6;
   g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y + 25);
   g.bezierCurveTo(x + sway, y + 45, x - sway, y + 62, x + sway * .5, y + 82); g.stroke();
+  const bent = Math.abs(sq.s) > .01;
+  if (bent) { g.save(); g.translate(x, y); g.rotate(sq.a); g.scale(1 - .3 * sq.s, 1 + .18 * sq.s); g.rotate(-sq.a); g.translate(-x, -y); }
   g.fillStyle = '#c92a3a'; g.beginPath(); g.moveTo(x - 4, y + 26); g.lineTo(x + 4, y + 26); g.lineTo(x, y + 21); g.fill();
   const gr = g.createRadialGradient(x - 7, y - 9, 3, x, y, 26); gr.addColorStop(0, '#ff9a8e'); gr.addColorStop(.55, '#ff5a5f'); gr.addColorStop(1, '#c92a3a');
   g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, BAL_R + 1, BAL_R + 4, 0, 0, 6.283); g.fill();
   g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(x - 7, y - 10, 4, 7, -.5, 0, 6.283); g.fill();
+  if (bent) g.restore();
 }
 function drawShield() {
   if (!shield || state === 'menu') return;
@@ -763,18 +836,62 @@ function drawTape() { // thước đo độ cao ở mép phải
   g.textAlign = 'left';
 }
 function drawParts(dt) {
+  g.lineCap = 'round';
   for (let i = parts.length - 1; i >= 0; i--) {
     const p = parts[i]; p.t += dt; if (p.t > p.l) { parts.splice(i, 1); continue; }
-    p.vy += 400 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-    g.globalAlpha = 1 - p.t / p.l; g.fillStyle = p.c; g.fillRect(SX(p.x) - p.s / 2, SY(p.y) - p.s / 2, p.s, p.s * .6);
+    p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+    const x = SX(p.x), y = SY(p.y), s = p.s;
+    g.globalAlpha = Math.min(1, (1 - p.t / p.l) * 1.8);
+    if (p.k === 1) { g.strokeStyle = p.c; g.lineWidth = s; g.beginPath(); g.moveTo(x, y); g.lineTo(x - p.vx * .035, y - p.vy * .035); g.stroke(); continue; } // tia lửa
+    g.save(); g.translate(x, y); g.rotate(p.r); g.fillStyle = p.c;
+    if (p.k === 2) { g.beginPath(); g.moveTo(-s, -s * .28); g.lineTo(s * .7, -s * .34); g.lineTo(s, s * .1); g.lineTo(-s * .8, s * .3); g.closePath(); g.fill(); g.strokeStyle = p.c2; g.lineWidth = 1; g.stroke(); } // dăm gỗ
+    else { g.scale(1, .55 + .45 * Math.sin(p.t * 16 + p.vr)); g.beginPath(); g.moveTo(-s, 0); g.quadraticCurveTo(-s * .3, -s * 1.1, s, -s * .35); g.quadraticCurveTo(s * .35, s * .1, s * .5, s * .7); g.quadraticCurveTo(-s * .2, s * .2, -s, 0); g.fill(); } // mảnh cao su cong
+    g.restore();
   }
-  g.globalAlpha = 1;
+  g.globalAlpha = 1; g.lineCap = 'butt';
 }
-function render(dt) {
-  g.setTransform(DPR * S, 0, 0, DPR * S, 0, 0);
-  drawSky(); drawTown(); drawBestLine();
+function drawRibbons(dt) {
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  for (let i = ribbons.length - 1; i >= 0; i--) {
+    const p = ribbons[i]; p.t += dt; if (p.t > p.l || p.y > FH + 60) { ribbons.splice(i, 1); continue; }
+    const dr = 1 - 1.5 * dt; p.vx *= dr; p.vy = p.vy * dr + 330 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+    g.globalAlpha = Math.min(.9, (1 - p.t / p.l) * 2.2);
+    g.save(); g.translate(p.x, p.y); g.rotate(p.r);
+    if (p.n) { g.strokeStyle = p.c; g.lineWidth = 3; g.beginPath(); for (let k = 0; k <= 18; k++) { const u = k / 18, yy = Math.sin(u * 11 + p.ph + p.t * 7) * (2 + 4 * u); k ? g.lineTo((u - .5) * p.n, yy) : g.moveTo(-.5 * p.n, yy); } g.stroke(); }
+    else { g.fillStyle = p.c; g.scale(1, Math.cos(p.t * 9 + p.ph)); g.fillRect(-4, -2.5, 8, 5); }
+    g.restore();
+  }
+  g.globalAlpha = 1; g.lineCap = 'butt';
+}
+function drawNotes(dt) { // chữ nằm chếch dưới bóng, tránh che đồ đang rơi từ trên xuống
+  for (let i = notes.length - 1; i >= 0; i--) {
+    const n = notes[i]; n.t += dt; if (n.t > n.l) { notes.splice(i, 1); continue; }
+    const u = n.t / n.l, z = calm.matches ? 1 : u < .18 ? .6 + u / .18 * .55 : Math.max(1, 1.15 - (u - .18) * 1.2);
+    g.save(); g.globalAlpha = Math.min(1, (1 - u) * 2.5); g.translate(SX(balloon.x) + n.x, SY(balloon.y) + 40 - (calm.matches ? 0 : 16 * u)); g.scale(z, z);
+    g.font = '800 17px "Baloo 2",sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#263049'; g.strokeText('Sát nút!', 0, 0); g.fillStyle = '#ffcf5a'; g.fillText('Sát nút!', 0, 0);
+    g.restore();
+  }
+}
+// dt: thời gian thật của khung (0 khi tạm dừng), wdt: thời gian của cảnh (0 trong lúc khựng)
+function render(dt, wdt) {
+  const k = DPR * S; let ox = 0, oy = 0;
+  if (shk.a > 0) {
+    shk.t += dt;
+    if (shk.t >= shk.d) shk.a = 0;
+    else { const u = shk.t / shk.d, q = shk.a * (1 - u) * (1 - u), w = shk.t * 75; ox = (shk.x * Math.cos(w) - shk.y * .4 * Math.sin(w * 1.3)) * q; oy = (shk.y * Math.cos(w) + shk.x * .4 * Math.sin(w * 1.3)) * q; }
+  }
+  if (sq.s || sq.v) { // lò xo tắt dần: bóng móp rồi rung lại hình cũ
+    sq.v += (-520 * sq.s - 16 * sq.v) * wdt; sq.s = clamp(sq.s + sq.v * wdt, -1, 1);
+    if (Math.abs(sq.s) < .01 && Math.abs(sq.v) < .2) sq.s = sq.v = 0;
+  }
+  g.setTransform(k, 0, 0, k, 0, 0);
+  drawSky(); // trời và thước đo đứng yên khi rung nên không hở mép
+  g.setTransform(k, 0, 0, k, ox * k, oy * k);
+  drawTown(); drawBestLine(); drawRibbons(wdt);
   for (const b of bodies) drawBody(b);
-  drawBalloon(); drawShield(); drawParts(dt);
+  drawBalloon(); drawShield(); drawParts(wdt); drawNotes(wdt);
+  g.setTransform(k, 0, 0, k, 0, 0);
+  if (flash > 0) { g.globalAlpha = .55 * flash / .14; g.fillStyle = '#fff'; g.fillRect(0, 0, FW, FH); g.globalAlpha = 1; flash -= dt; }
   if (state !== 'menu') drawTape();
 }
 
@@ -783,8 +900,10 @@ function frame(now) {
   const dt = Math.min(.033, (now - last) / 1000); last = now;
   if (state === 'play') update(dt);
   else if (state === 'menu') { idleT += dt; elapsed = idleT; camY = START_Y - by0() + Math.sin(idleT * .8) * 4; balloon.y = START_Y; balloon.x = Math.sin(idleT * 1.3) * 3; }
-  else if (state === 'dying') { elapsed += dt; step(dt); }
-  render(dt);
+  else if (state === 'dying' && freeze <= 0) { elapsed += dt; fxT += dt; step(dt); }
+  const rdt = state === 'pause' ? 0 : Math.max(0, dt), hold = freeze > 0;
+  if (hold) freeze -= rdt;
+  render(rdt, hold ? 0 : rdt);
   requestAnimationFrame(frame);
 }
 reset(); state = 'menu';
