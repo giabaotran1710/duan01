@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<script src="../shared/js/maintenance.js?v=20261214m" data-game="hongom"></script>
+<script src="../shared/js/scene.js" data-game="hongom"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a0f0a">
+<title>Hồn Gốm</title>
+<link rel="preload" href="hongom/font/alegreya-vietnamese-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../shared/css/footer.css?v=20261027174003">
+<link rel="stylesheet" href="hongom/hg.css?v=20261223a">
+</head>
+<body class="xuong">
+<canvas id="cv" aria-label="Con rồng men lam bơi lượn trên mặt bình gốm. Giữ để lặn, buông để vọt lên."></canvas>
+
+<div id="hud" hidden>
+  <div id="diem" aria-label="Điểm"><b id="so">0</b><span id="lien" hidden></span></div>
+  <div id="mang" aria-label="Số vết nứt còn chịu được"></div>
+  <div id="lo" aria-hidden="true"><svg viewBox="0 0 200 16" preserveAspectRatio="none"><path class="n" d="M4 9C40 4 78 12 110 7s60 1 86 1"/><path class="d" d="M4 9C40 4 78 12 110 7s60 1 86 1" pathLength="100"/></svg></div>
+  <button id="nDung" class="bieu" aria-label="Tạm dừng" data-no-scene><svg viewBox="0 0 24 24"><path d="M8.500 5c-.4 4.500.3 9.500 0 14M15.500 5c.4 5-.2 9.500 0 14"/></svg></button>
+  <div id="trum" hidden><span id="trumTen"></span><i id="trumMau"></i></div>
+</div>
+<div id="noi" aria-hidden="true"></div>
+<div id="tieude" aria-live="polite"><b></b><span></span></div>
+<div id="nhac" aria-live="assertive"></div>
+
+<section id="menu" class="man" hidden>
+  <header><h1>Hồn Gốm</h1><p id="mPhu">Mỗi lần bay, một chiếc bình</p></header>
+  <div class="duoi">
+    <button id="mDon" class="don" data-no-scene></button>
+    <button id="bChoi" class="su to" data-no-scene>Thổi hồn vào bình</button>
+    <nav><button id="bKe" data-no-scene>Kệ gốm <b id="demKe"></b></button><button id="bRong" data-no-scene>Đổi rồng</button><button id="bCach" data-no-scene>Cách chơi</button><button id="bTieng" data-no-scene>Tiếng: bật</button></nav>
+  </div>
+</section>
+
+<section id="ket" class="man" hidden>
+  <header><p id="kMoi" hidden>Dáng mới lên kệ</p><h2 id="kTen"></h2><p id="kTho"></p></header>
+  <div class="duoi">
+    <div id="kDiem"><b></b><span></span></div>
+    <p id="kDon" hidden></p>
+    <button id="bLai" class="su to" data-no-scene>Nặn bình nữa</button>
+    <nav><button id="bAnh" data-no-scene>Lưu ảnh bình</button><button id="bKe2" data-no-scene>Kệ gốm</button><button id="bVe" data-no-scene>Về xưởng</button></nav>
+  </div>
+</section>
+
+<section id="dung" class="phu" hidden role="dialog" aria-labelledby="dH"><div class="dia">
+  <h2 id="dH">Tạm nghỉ tay</h2><p id="dDon"></p>
+  <button id="bTiep" class="su to" data-no-scene>Bay tiếp</button>
+  <nav><button id="bDungLai" data-no-scene>Nặn lại từ đầu</button><button id="bTieng2" data-no-scene>Tiếng: bật</button><button id="bBo" data-no-scene>Về xưởng</button></nav>
+</div></section>
+
+<section id="ke" class="trai" hidden role="dialog" aria-labelledby="keH">
+  <header><h2 id="keH">Kệ gốm</h2><button class="bieu dong" aria-label="Đóng" data-no-scene><svg viewBox="0 0 24 24"><path d="M6 6c4 3.500 8 8 12 12M18 6C14 9.500 10 14 6 18"/></svg></button></header>
+  <p>Bạn bay thế nào, bình ra dáng thế ấy. Ở tầng nào lâu, bình phình ở tầng đó.</p>
+  <div id="luoiKe"></div>
+</section>
+
+<section id="rong" class="man" hidden>
+  <header><h2 id="rTen"></h2><p id="rMo"></p></header>
+  <div class="duoi"><div id="rHang" role="group" aria-label="Chọn rồng"></div><button id="bChonR" class="su to" data-no-scene>Chọn</button><nav><button id="bRve" data-no-scene>Quay lại</button></nav></div>
+</section>
+
+<section id="cach" class="phu" hidden role="dialog" aria-labelledby="cH"><div class="dia rong">
+  <h2 id="cH">Cách chơi</h2>
+  <ol><li><b>Giữ</b> màn hình để rồng lặn, <b>buông</b> tay để nước đẩy rồng vọt lên trời.</li><li>Giữ lại ngay trước khi chạm nước để cắm đầu xuống thật dốc. Nét vẽ liền thì lần sau bay cao hơn và được nhiều điểm hơn.</li><li>Đang ở trên cao mà bổ nhào thì phá được thuyền giặc và đánh được trùm.</li><li>Mỗi lần va chạm, bình nứt một vết. Nứt ba vết là bình vào lò. Lọ kim nhũ vá được một vết.</li><li>Nhặt kim nhũ cho đầy vệt vàng ở mép trên để hoá rồng lửa.</li></ol>
+  <button id="bHieu" class="su to" data-no-scene>Đã hiểu</button>
+</div></section>
+<div id="baoTin" role="status"></div>
+<footer class="tbFooter">Version: D20261223093000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<script src="../shared/js/scores.js?v=20261223b" defer></script>
+<script src="hongom/hg-ve.js?v=20261223a" defer></script>
+<script src="hongom/hg-hinh.js?v=20261223a" defer></script>
+<script src="hongom/hg-rong.js?v=20261223a" defer></script>
+<script src="hongom/hg-luat.js?v=20261223a" defer></script>
+<script src="hongom/hg-canh.js?v=20261223a" defer></script>
+<script src="hongom/hg-binh.js?v=20261223a" defer></script>
+<script src="hongom/hg-am.js?v=20261223a" defer></script>
+<script src="hongom/hg-choi.js?v=20261223a" defer></script>
+<script src="../shared/js/activity.js?v=20261103ban" defer></script>
+<script src="../shared/js/home-btn.js?v=20261201a" defer data-pos="tr" data-shape="square" data-color="#1a0f0acc" data-ink="#f3ead8"></script>
+</body>
+</html>

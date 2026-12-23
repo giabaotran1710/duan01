@@ -24,7 +24,8 @@ Kho có nhiều cách làm hình đã chạy thật. Đọc bảng chọn trư�
 | Vật thể 3D nhìn thật nhưng game vẫn 2D | 2. Blender → sprite | Cần `pip install bpy` |
 | Cảnh 3D thật, xoay camera | 3. Three.js | Dùng bản vendor, không CDN |
 | Cả game mang chất liệu tranh in, tranh vẽ tay mà vẫn chuyển động 3D | 8. Mộc bản WebGL2 | Bộ dựng riêng của Gà năng động |
-| Một vật 3D nhìn mỗi hướng ra một hình, bóng đổ là trò chơi | 9. Khối ba bóng | Lõi riêng của Vật thể xuyên tường |
+| Một vật 3D nhìn mỗi hướng ra một hình, bóng đổ là trò chơi | 10. Khối ba bóng | Lõi riêng của Vật thể xuyên tường |
+| Tranh vẽ trên chất liệu bóng (gốm sứ), một nét vẽ đổi được nhiều kiểu men | 11. Mặt men WebGL2 | Bộ dựng riêng của Hồn Gốm |
 | Cảnh/vật vector, vật lý, hạt | 5. Canvas 2D bằng mã | Phải đạt chuẩn "không thô" bên dưới |
 | Cảnh êm, nhiều lớp có chiều sâu mà vẫn 2D | 9. Giấy cắt lớp | Vẽ sẵn từng tờ rồi trượt |
 | Nút, icon HUD, biểu tượng | 6. SVG / kho icon GI | Không dùng emoji |
@@ -119,9 +120,19 @@ Có thể trộn: nền canvas + nhân vật sprite + HUD DOM/SVG là mẫu ph�
 
 Thêm game vào dòng "Dùng ở" của hướng tương ứng, hoặc thêm mục mới nếu là kỹ thuật chưa có trong bảng.
 
-## 9. Khối ba bóng (tạc hình từ bóng đổ)
+## 10. Khối ba bóng (tạc hình từ bóng đổ)
 
 - **Dùng ở:** Vật thể xuyên tường. `xt-hinh.js` (kho bóng đa giác), `xt-khoi.js` (lõi, chạy được cả trong node), `xt-canh.js` (cảnh Three.js).
 - **Cách:** mỗi bóng là lưới khoảng cách có dấu 128×128; khối là giao ba lăng trụ, lấy lưới bằng dual contouring nên cạnh sắc. Shader đọc lại ba lưới đó để tính pháp tuyến, tô màu theo nhát tạc và thếp vàng đúng cạnh, không cần UV hay ảnh.
 - **Chất sơn mài:** màu tuyến tính đậm (son, ngọc, vàng), vân bằng nhiễu, vệt sáng giả hộp đèn, AO lấy từ chính lưới khoảng cách.
 - **Thêm khối mới:** thêm hình vào `XT_HINH`, thêm bộ ba vào `XT_KHOI_DS`, rồi chạy `node tool/xuyentuong-check.js`.
+
+## 11. Mặt men WebGL2 (tranh vẽ trên gốm)
+
+Dùng ở `game/hongom/` (`hg-ve.js` bộ dựng, `hg-hinh.js` hoạ tiết, `hg-rong.js` con rồng, `hg-binh.js` chiếc bình 3D).
+
+- Lượt 1 chỉ ghi **độ đậm bột màu** (lam, đỏ nâu, lục, phủ), chưa có màu thật. Lượt 2 mới "nung": tra bảng `HG.MEN` để ra hoa lam, hoa nâu, men ngọc, tam thái hay men đen. Nhờ vậy vẽ một bộ hoạ tiết mà có năm phong cách, và quét lửa đổi men ngay giữa màn hình được.
+- Nét bút là dải tam giác có độ dày thay đổi và mép loang; đừng dùng nét đều của canvas, trông như hình vẽ kỹ thuật.
+- Vết nứt nằm ở một canvas riêng, kênh đỏ là nứt, kênh lục là vá vàng.
+- Bình là mặt tròn xoay tính bằng tia trong shader, dáng lấy từ mảng bán kính, nên không cần mô hình 3D. Tranh trên bình vẽ sẵn một tờ, chỉ con rồng vẽ lại mỗi khung.
+- Ưu: rất riêng, tệp nhẹ (chỉ có mã và phông). Nhược: viết shader lâu, cần WebGL2.
