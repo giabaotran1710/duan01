@@ -1,6 +1,6 @@
 # Heo đại chiến: thiết kế
 
-Trạng thái: **bản đầy đủ, chờ chủ dự án duyệt**. Trang chủ vẫn để "Sắp ra mắt", chưa ghi bảng xếp hạng (`HD.RA_MAT = false` trong `hd-choi.js`).
+Trạng thái: **đã ra mắt 23/12/2026**, có trên trang chủ và bảng xếp hạng (điểm là số xu cao nhất một ván). Logo trang chủ là cảnh 3D lặp, dựng lại bằng `node tool/heodaichien-logo.js`.
 
 ## Ý tưởng
 Đêm xuống, đàn heo đất trong nhà sống dậy để giữ tiền tiết kiệm trước băng chuột dây cót. Bối cảnh chung chung, không gắn với nước nào (chủ dự án đã chốt).

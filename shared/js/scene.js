@@ -66,6 +66,7 @@
     matchuoc: ['tiles', '#0f3b3a', '#1f6f5f', '#f7b7c8'],
     xoaygach: ['tiles', '#0e2a2f', '#f1e6cc', '#bb3a2c'],
     tanglop: ['iris', '#232347', '#cb5650', '#f5c266'],
+    heodaichien: ['iris', '#2a1458', '#1f66c8', '#ffc83d'],
     hongom: ['iris', '#1a0f0a', '#2b55ad', '#f3f7f5'],
     codomino: ['curtain', '#0f4a3c', '#5a3620', '#d2aa55'],
     thuthachiq: ['blinds', '#2b1e15', '#fbf6e9', '#f5e04a'],

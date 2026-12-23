@@ -4,7 +4,7 @@
 const HD = window.HD, A = HD.AM, $ = i => document.getElementById(i), kep = (v, a, b) => v < a ? a : v > b ? b : v, KHOA = 'heodaichien2', PI = Math.PI, ng = Math.random;
 const LUU = Object.assign({ quy: 0, uoc: 0, max: 0, van: 0, thang: 0, day: 0, tieng: 1, dem: 1, chon: 1, loai: 0, con: null, ngay: null, vua: [] }, (() => { try { return JSON.parse(localStorage.getItem(KHOA) || '{}'); } catch (e) { return {}; } })()), ghi = () => { if (HD.khongGhi) return; try { localStorage.setItem(KHOA, JSON.stringify(LUU)); } catch (e) { } };
 /* bản thử: chưa ghi bảng xếp hạng. Khi ra mắt đổi thành true và thêm 'heodaichien' vào scores.js */
-HD.RA_MAT = false;
+HD.RA_MAT = true;
 /* mười hai điều ước: [tên, số xu, mở ra: heo hay quà] */
 HD.UOC = [['một con diều', 250, 'bua', 'giay'], ['xe đạp mới', 450, 'heo', 'go'], ['tai nghe', 650, 'bua', 'trong'], ['cây đàn ghi ta', 850, 'heo', 'daquang'], ['máy ảnh', 1000, 'bua', 'chuong'], ['chuyến đi biển', 1200, 'bua', 'phaogiay'], ['lều cắm trại', 1400, 'heo', 'phao'], ['kính thiên văn', 1600, 'bua', 'bive'], ['một chú cún', 1800, 'bua', 'denpin'], ['nhà trên cây', 2100, 'bua', 'hopnhac'], ['chuyến tàu đêm', 2400, 'bua', 'trung'], ['chuyến bay khinh khí cầu', 2800, 'heo', 'vang']];
 const moDuoc = tat => { const n = tat ? 99 : LUU.uoc; return { loai: HD.LOAI.slice(0, 4).concat(HD.UOC.filter((u, i) => i < n && u[2] === 'heo').map(u => u[3])), bua: Object.keys(HD.BUA).slice(0, 8).concat(HD.UOC.filter((u, i) => i < n && u[2] === 'bua').map(u => u[3])) }; };
