@@ -24,6 +24,7 @@ Kho có nhiều cách làm hình đã chạy thật. Đọc bảng chọn trư�
 | Vật thể 3D nhìn thật nhưng game vẫn 2D | 2. Blender → sprite | Cần `pip install bpy` |
 | Cảnh 3D thật, xoay camera | 3. Three.js | Dùng bản vendor, không CDN |
 | Cả game mang chất liệu tranh in, tranh vẽ tay mà vẫn chuyển động 3D | 8. Mộc bản WebGL2 | Bộ dựng riêng của Gà năng động |
+| Một vật 3D nhìn mỗi hướng ra một hình, bóng đổ là trò chơi | 9. Khối ba bóng | Lõi riêng của Vật thể xuyên tường |
 | Cảnh/vật vector, vật lý, hạt | 5. Canvas 2D bằng mã | Phải đạt chuẩn "không thô" bên dưới |
 | Cảnh êm, nhiều lớp có chiều sâu mà vẫn 2D | 9. Giấy cắt lớp | Vẽ sẵn từng tờ rồi trượt |
 | Nút, icon HUD, biểu tượng | 6. SVG / kho icon GI | Không dùng emoji |
@@ -49,7 +50,7 @@ Có thể trộn: nền canvas + nhân vật sprite + HUD DOM/SVG là mẫu ph�
 
 ## 3. Three.js / WebGL (3D thật)
 
-- **Dùng ở:** Mạt chược Ao Sen (`matchuoc/matchuoc-3d.js`, WebGL2), Bida (`game-bida/replay3d.js`), Block jump, Trượt tuyết 3D, Xây tháp, Vật thể xuyên tường, Bowling, Phi tiêu trăng rằm, Phá gạch (mỗi game một tệp `game/<id>/<id>-3d.js`, bản 2D cũ giữ làm dự phòng với `?2d`).
+- **Dùng ở:** Mạt chược Ao Sen (`matchuoc/matchuoc-3d.js`, WebGL2), Bida (`game-bida/replay3d.js`), Block jump, Trượt tuyết 3D, Xây tháp, Bowling, Phi tiêu trăng rằm, Phá gạch (mỗi game một tệp `game/<id>/<id>-3d.js`, bản 2D cũ giữ làm dự phòng với `?2d`).
 - **WebGPU:** Dũng sĩ diệt yêu dùng `three/webgpu` r187 (`game/dungsidietyeu/vendor/three.webgpu.min.js`, có cả TSL và bloom), tự chạy WebGL2 khi máy không có WebGPU, `?webgl` ép WebGL2. Vật liệu đặc biệt (nước, dung nham) viết bằng TSL; không dùng `ShaderMaterial`/`onBeforeCompile`/`PointsMaterial` vì không chạy trên bộ dựng này. Kiểm bằng `tool/dsdy-check.js` (workflow riêng `dsdy-check.yml`, chỉ chạy khi PR đụng tới game; SwiftShader trên CI rất chậm nên mọi bước có hạn giờ).
 - Dùng bản vendor `game/game-bida/vendor/three.module.min.js` (chạy offline); không thêm link CDN mới.
 - **Ưu:** chiều sâu, camera, ánh sáng, đổ bóng.
@@ -117,3 +118,10 @@ Có thể trộn: nền canvas + nhân vật sprite + HUD DOM/SVG là mẫu ph�
 ## Khi làm xong một hướng mới
 
 Thêm game vào dòng "Dùng ở" của hướng tương ứng, hoặc thêm mục mới nếu là kỹ thuật chưa có trong bảng.
+
+## 9. Khối ba bóng (tạc hình từ bóng đổ)
+
+- **Dùng ở:** Vật thể xuyên tường. `xt-hinh.js` (kho bóng đa giác), `xt-khoi.js` (lõi, chạy được cả trong node), `xt-canh.js` (cảnh Three.js).
+- **Cách:** mỗi bóng là lưới khoảng cách có dấu 128×128; khối là giao ba lăng trụ, lấy lưới bằng dual contouring nên cạnh sắc. Shader đọc lại ba lưới đó để tính pháp tuyến, tô màu theo nhát tạc và thếp vàng đúng cạnh, không cần UV hay ảnh.
+- **Chất sơn mài:** màu tuyến tính đậm (son, ngọc, vàng), vân bằng nhiễu, vệt sáng giả hộp đèn, AO lấy từ chính lưới khoảng cách.
+- **Thêm khối mới:** thêm hình vào `XT_HINH`, thêm bộ ba vào `XT_KHOI_DS`, rồi chạy `node tool/xuyentuong-check.js`.
