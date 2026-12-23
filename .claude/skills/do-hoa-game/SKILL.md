@@ -26,6 +26,7 @@ Kho có nhiều cách làm hình đã chạy thật. Đọc bảng chọn trư�
 | Cả game mang chất liệu tranh in, tranh vẽ tay mà vẫn chuyển động 3D | 8. Mộc bản WebGL2 | Bộ dựng riêng của Gà năng động |
 | Một vật 3D nhìn mỗi hướng ra một hình, bóng đổ là trò chơi | 10. Khối ba bóng | Lõi riêng của Vật thể xuyên tường |
 | Tranh vẽ trên chất liệu bóng (gốm sứ), một nét vẽ đổi được nhiều kiểu men | 11. Mặt men WebGL2 | Bộ dựng riêng của Hồn Gốm |
+| Nhân vật 3D tròn trịa có thể nứt, vỡ; bối cảnh như ảnh dựng phim mà vẫn nhẹ | 12. Tạc hình khoảng cách + phòng nướng sẵn | Heo đại chiến |
 | Cảnh/vật vector, vật lý, hạt | 5. Canvas 2D bằng mã | Phải đạt chuẩn "không thô" bên dưới |
 | Cảnh êm, nhiều lớp có chiều sâu mà vẫn 2D | 9. Giấy cắt lớp | Vẽ sẵn từng tờ rồi trượt |
 | Nút, icon HUD, biểu tượng | 6. SVG / kho icon GI | Không dùng emoji |
@@ -136,3 +137,18 @@ Dùng ở `game/hongom/` (`hg-ve.js` bộ dựng, `hg-hinh.js` hoạ tiết, `hg
 - Vết nứt nằm ở một canvas riêng, kênh đỏ là nứt, kênh lục là vá vàng.
 - Bình là mặt tròn xoay tính bằng tia trong shader, dáng lấy từ mảng bán kính, nên không cần mô hình 3D. Tranh trên bình vẽ sẵn một tờ, chỉ con rồng vẽ lại mỗi khung.
 - Ưu: rất riêng, tệp nhẹ (chỉ có mã và phông). Nhược: viết shader lâu, cần WebGL2.
+
+## 12. Tạc hình khoảng cách + phòng nướng sẵn
+
+Dùng ở `game/heodaichien/` (`tool/blender/hd_tac.py` tạc nhân vật, `hd_san.py` dựng và nướng phòng, `hd_goi.py` gói vào game, `hd_qua.py` dựng bộ biểu tượng quà; `tool/heodaichien-gon.mjs` bớt tam giác).
+
+- **Nhân vật:** ghép khối tròn bằng hàm khoảng cách trong numpy, hoà mép mềm, rồi `skimage` marching cubes ra lưới. Hình liền khối, tròn như đồ sứ, không lộ mối ghép như ghép khối cầu trong Blender. Hoạ tiết sơn cũng là trường khoảng cách (thuộc tính `son`) nên mép sắc ở mọi cỡ.
+- **Nứt và vỡ:** 13 hạt Voronoi dùng chung cho vết nứt trong shader và cho dao cắt mảnh, nên heo vỡ đúng theo vết nứt đang thấy.
+- **Bối cảnh:** Blender Cycles nướng sàn nhìn thẳng xuống (giấu đồ vật nhưng giữ bóng), đồ vật nướng vào một ảnh 2048. Trong game chúng không cần đèn nên rất nhẹ mà vẫn như ảnh dựng phim.
+- **Vật động ăn khớp với cảnh:** lưới độ sáng 60×106 cho biết chỗ nào trên sàn sáng hay tối, ảnh toàn cảnh nhỏ để phản chiếu, một đèn đổ bóng thật.
+- **Đàn đông (40 con trở lên):** vẽ theo lô (`K.lo`), mỗi loại một lệnh vẽ, độ sáng riêng từng con lấy từ lưới độ sáng.
+- **Bớt tam giác bằng meshoptimizer sau khi tạc:** chỉ bỏ đỉnh, không dời đỉnh, nên màu và nước sơn giữ nguyên. Heo nhỏ còn một nửa số tam giác mà nhìn không ra khác.
+- **Nướng nhiều phòng:** chạy nền từng phòng một, mỗi phòng 3 đến 5 phút; ẩn đèn khỏi tia bóng loáng kẻo sàn có vệt trắng.
+- **Biểu tượng và logo:** biểu tượng quà dựng khối đơn giản trong Blender rồi kết xuất cả bảng 4×4 một lần (chừng 20 giây). Logo trang chủ chụp thẳng mô hình trong game thành ảnh nền trong, CSS lo chuyển động.
+- Đừng để màu trắng/kem ở chỗ đèn chiếu gắt khi nướng: sẽ cháy trắng như lỗi hình.
+- Ưu: đẹp nhất trong các cách 3D đã làm, đổi góc máy tuỳ ý. Nhược: khoảng 2 MB cho mô hình và gần 1 MB cho mỗi sân (tải dần khi tới), sân tĩnh, mỗi sân mới phải nướng lại vài phút.
