@@ -1,5 +1,13 @@
-/* Nút về Trang chủ cho các game chưa có sẵn.
- * Dùng: <script src="../home-btn.js?v=..." defer data-pos="tr" data-shape="tab" data-color="#3b82f6"></script>
+/* Nút về Trang chủ dùng chung cho các game.
+ * CÁCH 1 (ưu tiên) - nút CỐ ĐỊNH nằm trong giao diện game: đặt thẳng trong HTML của game một nút có data-home, file này lo phần bấm và biểu tượng.
+ *    <button type="button" class="hb-ic" data-home aria-label="Về trang chủ" title="Về trang chủ"></button>   nút vuông chỉ có biểu tượng, cho thanh trên / hàng nút
+ *    <button type="button" class="hb-link" data-home="ngay">Trang chủ</button>                                 nút chữ, cho bảng menu / bảng kết thúc
+ *    Dùng class nút sẵn có của game thay cho hb-ic / hb-link cũng được. Có ít nhất một nút data-home thì KHÔNG hiện nút kéo.
+ *    data-home (để trống)  bấm lần đầu hiện "Bấm lần nữa để về trang chủ", bấm lại trong 3 giây mới rời game: dùng ở màn đang chơi
+ *    data-home="ngay"      bấm là về luôn: chỉ dùng ở menu và bảng kết thúc, nơi không mất ván đang dở
+ *    Kiểu dáng: shared/css/home-btn.css
+ * CÁCH 2 - nút KÉO được, chỉ cho game không còn chỗ trống:
+ *    <script src="../home-btn.js?v=..." defer data-pos="tr" data-shape="tab" data-color="#3b82f6"></script>
  *  data-pos      vị trí khi màn dọc: tl tr bl br (góc), lt lb rt rb (cạnh trái/phải, phần trên/dưới), tc bc (giữa trên/dưới)
  *  data-pos-land vị trí khi màn ngang (bỏ trống thì dùng data-pos)
  *  data-shape    round | tab | chip | square | leaf  (mỗi game một kiểu cho hợp chủ đề)
@@ -135,7 +143,73 @@
     place(b, best);
   }
 
+  function goHome() {
+    var go = function () { location.href = HOME; };
+    if (typeof window.sceneTransition === 'function') { try { window.sceneTransition(go); return; } catch (err) {} }
+    go();
+  }
+
+  // ---------- Nút cố định [data-home] ----------
+  // Nghe ở document (pha capture) nên nút trong bảng game vẽ thêm sau bằng innerHTML cũng chạy.
+  var armed = null, armT = null, tip = null;
+  function dress(root) {
+    var l = (root || document).querySelectorAll('[data-home]');
+    for (var i = 0; i < l.length; i++) {
+      var b = l[i];
+      if (b.__hb) continue;
+      b.__hb = true;
+      b.setAttribute('data-no-scene', '');
+      if (!b.querySelector('svg')) {
+        b.insertAdjacentHTML('afterbegin', ICON);
+        needGI(b);
+      }
+    }
+  }
+  function disarm() {
+    clearTimeout(armT);
+    if (armed) armed.classList.remove('hb-on');
+    armed = null;
+    if (tip) tip.classList.remove('on');
+  }
+  function arm(b) {
+    disarm();
+    armed = b; b.classList.add('hb-on');
+    if (!tip) { tip = document.createElement('div'); tip.className = 'hb-tip'; tip.setAttribute('role', 'status'); document.body.appendChild(tip); }
+    tip.textContent = 'Bấm lần nữa để về trang chủ';
+    var r = b.getBoundingClientRect(), t = tip.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+    var x = Math.max(8, Math.min(W - t.width - 8, r.left + r.width / 2 - t.width / 2));
+    var y = r.bottom + 8 + t.height > H ? r.top - t.height - 8 : r.bottom + 8;
+    tip.style.left = x + 'px'; tip.style.top = Math.max(8, y) + 'px';
+    tip.classList.add('on');
+    armT = setTimeout(disarm, 3000);
+  }
+  function fixedBtn(e) { return e.target && e.target.closest ? e.target.closest('[data-home]') : null; }
+  function initFixed() {
+    // Chỉ chặn lần nhả tay của chính lần bấm vào nút: kéo từ bàn chơi rồi nhả trên nút thì game vẫn phải nhận được.
+    var down = false;
+    ['pointerdown', 'mousedown', 'touchstart'].forEach(function (ev) {
+      document.addEventListener(ev, function (e) { down = !!fixedBtn(e); if (down) e.stopPropagation(); }, { capture: true, passive: true });
+    });
+    ['pointerup', 'mouseup', 'touchend'].forEach(function (ev) {
+      document.addEventListener(ev, function (e) { if (down && fixedBtn(e)) e.stopPropagation(); }, { capture: true, passive: true });
+    });
+    document.addEventListener('click', function (e) {
+      var b = fixedBtn(e);
+      if (!b) { if (armed) disarm(); return; }
+      e.stopPropagation(); e.preventDefault();
+      if (b.getAttribute('data-home') === 'ngay' || armed === b) { disarm(); goHome(); } else arm(b);
+    }, true);
+    // Phím cách / Enter khi nút đang được chọn: không để game bắt phím này
+    document.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && fixedBtn(e)) e.stopPropagation(); }, true);
+    window.addEventListener('resize', disarm);
+    dress();
+    if (window.MutationObserver) new MutationObserver(function (m) {
+      for (var i = 0; i < m.length; i++) if (m[i].addedNodes.length) { dress(); return; }
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
   function init() {
+    if (document.querySelector('[data-home]')) { initFixed(); return; }
     if (document.querySelector('.hb-home')) return;
     var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
     var b = document.createElement('button');
@@ -199,9 +273,7 @@
         return;
       }
       clearTimeout(t);
-      var go = function () { location.href = HOME; };
-      if (typeof window.sceneTransition === 'function') { try { window.sceneTransition(go); return; } catch (err) {} }
-      go();
+      goHome();
     });
     document.body.appendChild(b);
     window.__hbPlace = function (p) { b.classList.remove('hb-free'); place(b, p); var r = b.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
