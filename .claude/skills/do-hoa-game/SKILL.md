@@ -150,5 +150,6 @@ Dùng ở `game/heodaichien/` (`tool/blender/hd_tac.py` tạc nhân vật, `hd_s
 - **Bớt tam giác bằng meshoptimizer sau khi tạc:** chỉ bỏ đỉnh, không dời đỉnh, nên màu và nước sơn giữ nguyên. Heo nhỏ còn một nửa số tam giác mà nhìn không ra khác.
 - **Nướng nhiều phòng:** chạy nền từng phòng một, mỗi phòng 3 đến 5 phút; ẩn đèn khỏi tia bóng loáng kẻo sàn có vệt trắng.
 - **Biểu tượng và logo:** biểu tượng quà dựng khối đơn giản trong Blender rồi kết xuất cả bảng 4×4 một lần (chừng 20 giây). Logo trang chủ chụp thẳng mô hình trong game thành ảnh nền trong, CSS lo chuyển động.
+- **Cảnh ngoài trời chạy dài (`game/truottuyet3d/`):** không nướng; mặt đất là vòng đệm các hàng ngang tính một lần, chuyển động (nhịp thở) làm trong shader; trời, núi xa, cực quang vẽ bằng một shader duy nhất; đổi không khí từng vùng chỉ bằng một bảng màu dùng chung cho mọi chất liệu. Vật ở xa dùng bản nhẹ `_x`.
 - Đừng để màu trắng/kem ở chỗ đèn chiếu gắt khi nướng: sẽ cháy trắng như lỗi hình.
 - Ưu: đẹp nhất trong các cách 3D đã làm, đổi góc máy tuỳ ý. Nhược: khoảng 2 MB cho mô hình và gần 1 MB cho mỗi sân (tải dần khi tới), sân tĩnh, mỗi sân mới phải nướng lại vài phút.
