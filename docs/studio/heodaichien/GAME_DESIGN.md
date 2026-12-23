@@ -8,8 +8,8 @@ Trạng thái: **bản đầy đủ, chờ chủ dự án duyệt**. Trang chủ
 Bản thử đầu là búng heo theo lượt, chủ dự án thấy giống Đại bác vũ trụ và Phá gạch nên **bỏ hẳn kéo ngắm và bắn nảy**. Đừng đưa lối đó trở lại.
 
 ## Lối chơi "Gộp và Vỡ" (một ngón tay, thời gian thực)
-1. **Kéo:** cả đàn heo nhỏ chạy theo ngón tay. Chạy đủ đà thì vòng sáng khép kín.
-2. **Nhấc tay:** cả đàn gộp thành một con heo khổng lồ rồi dậm xuống. Đàn càng đông và đà càng đủ thì cú dậm càng rộng.
+1. **Kéo:** cả đàn heo nhỏ chạy theo ngón tay. Vòng sáng khép dần trong khoảng hai giây; chưa khép thì chưa gộp được, để người chơi không gộp và vỡ liên tục.
+2. **Nhấc tay khi vòng sáng đã khép:** cả đàn gộp thành một con heo khổng lồ rồi dậm xuống. Đàn càng đông thì cú dậm càng rộng. Heo to đứng ít nhất gần một giây rồi mới vỡ được.
 3. **Đứng yên:** heo to hút xu, gắn lại heo vỡ và nén lực. Dậm trúng lúc địch sắp ra đòn là đỡ đòn.
 4. **Kéo lần nữa:** heo to vỡ tung về phía đó, mảnh bay ra làm đạn, đàn heo lại chạy.
 
