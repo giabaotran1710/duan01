@@ -41,14 +41,15 @@ const START = () => {
   const res = {};
   const one = async (r, vn) => {
     const v = VIEWS[vn], o = { errs: [], clicks: [] }; res[r.key + '-' + vn] = o;
-    const ctx = await browser.newContext({ viewport: { width: v.width, height: v.height }, isMobile: !!v.m, hasTouch: !!v.m, deviceScaleFactor: 1 });
+    const ctx = await browser.newContext({ viewport: { width: v.width, height: v.height }, isMobile: !!v.m, hasTouch: !!v.m, deviceScaleFactor: 1, ...(v.m ? { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Mobile Safari/537.36' } : {}) });
     await ctx.route('**/*', rt => { const h = new URL(rt.request().url()).hostname; return OKHOST.test(h) ? rt.continue() : rt.abort(); });
+    await ctx.route('**/maintenance.json*', rt => rt.fulfill({ contentType: 'application/json', body: '{"all":{"on":false},"games":{}}' }));
     await ctx.addInitScript(() => { try { localStorage.setItem('player_name', 'Thử nút'); localStorage.setItem('lb_name_asked', '1'); } catch (e) {} });
     const page = await ctx.newPage(); page.on('dialog', d => d.dismiss().catch(() => {}));
     page.on('pageerror', e => o.errs.push(String(e.message).slice(0, 160)));
     const shot = async k => { try { o[k] = await page.evaluate(DUMP); await page.screenshot({ path: path.join(OUT, r.key + '-' + vn + '-' + k + '.jpg'), type: 'jpeg', quality: 62, timeout: 15000 }); } catch (e) { o.errs.push(k + ': ' + e.message.slice(0, 100)); } };
     try {
-      await page.goto(base + r.file, { waitUntil: 'load', timeout: 25000 }); await page.waitForTimeout(2600);
+      await page.goto(base + r.file, { waitUntil: 'load', timeout: 25000 }); await page.waitForTimeout((cfg.wait && cfg.wait[r.key]) || 2600);
       await shot('a');
       const steps = (cfg.steps && cfg.steps[r.key]) || null;
       if (steps) { for (const s of steps) { try { if (s.startsWith('js:')) await page.evaluate(s.slice(3)); else if (/^\d+$/.test(s)) await page.waitForTimeout(+s); else await page.click(s, { timeout: 3000 }); o.clicks.push(s); } catch (e) { o.clicks.push('HỎNG ' + s); } await page.waitForTimeout(700); } }
@@ -62,7 +63,7 @@ const START = () => {
     await ctx.close().catch(() => {});
   };
   const jobs = []; for (const r of routes) for (const v of cfg.views) jobs.push([r, v]);
-  await Promise.all([0, 1, 2].map(async () => { while (jobs.length) { const [r, v] = jobs.shift(); await Promise.race([one(r, v), new Promise(z => setTimeout(z, 70000))]); process.stdout.write('.'); } }));
+  await Promise.all([0, 1, 2].map(async () => { while (jobs.length) { const [r, v] = jobs.shift(); await Promise.race([one(r, v), new Promise(z => setTimeout(z, 80000))]); process.stdout.write('.'); } }));
   fs.writeFileSync(path.join(OUT, 'kq-' + sh + '.json'), JSON.stringify(res));
   await browser.close().catch(() => {}); srv.close(); process.exit(0);
 })();
