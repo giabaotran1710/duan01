@@ -18,7 +18,7 @@ Rừng tóc, Vai băng (khe nứt), Cánh tay (hai bên là vực), Lòng bàn t
 Bốn người trượt khác chỉ số, mười hai chuyện trong sổ, bản đồ lộ dần, bảng xếp hạng (id `truottuyet3d`, điểm lưu máy `ski3d_best2`, tiến trình `ski3d_2`).
 
 ## Mở màn
-Từ sảnh: thấy cả người khổng lồ từ trên mây (1,75 giây) rồi rơi xuống sau lưng người trượt (2,3 giây). Trượt lại: chỉ rơi xuống (1,35 giây). Chạm hay bấm phím để bỏ qua; máy bật giảm chuyển động thì không chiếu.
+Máy quay phóng từ trên cao xuống sau lưng người trượt, người trượt chạy ngay từ khung đầu (từ sảnh 2,6 giây, trượt lại 1,5 giây). Không chiếu người khổng lồ ở đây (chủ dự án đã chốt). Chạm hay bấm phím thì phóng nhanh hơn; máy bật giảm chuyển động thì không chiếu.
 
 ## Tệp
 `tt-luat.js` luật (chạy được trong node), `tt-hinh.js` chất liệu và mô hình, `tt-canh.js` dựng cảnh, `tt-am.js` âm thanh, `tt-choi.js` điều khiển và giao diện, `tt-mau.js` mô hình nén (`tool/blender/tt_tac.py` rồi `tool/truottuyet-gon.mjs`). Cân bằng: `node tool/truottuyet-check.js 40`. Logo: `node tool/truottuyet-logo.js`.
