@@ -861,6 +861,56 @@ body{
   .btn-row .btn{flex:1 1 0;max-height:76px}
   #btnShare{flex:0 0 46px!important}
 }
+
+/* ================= HIỆU ỨNG KHO HÀNG =================
+   Hai lớp nằm ngoài #board nên render() dựng lại ô không làm mất hiệu ứng.
+   fxFloor: dưới hộp và người (vệt kéo, sàn tối lại khi xong màn); fxTop: trên cùng (bụi, khớp ô, đèn). */
+.fx-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#fxFloor{z-index:0}
+#fxTop{z-index:6}
+.fx-layer>span{position:absolute;display:block}
+.board .entity{z-index:1}
+.cell.fx-up{overflow:visible;z-index:3}
+.fx-puff{border-radius:50%;background:radial-gradient(circle at 42% 36%,rgba(244,239,226,.95),rgba(214,206,188,.7) 45%,rgba(190,182,165,0) 72%)}
+.fx-skid{--k:rgba(38,32,24,.42)}
+.fx-skid.h{background:linear-gradient(var(--k),var(--k)) 0 80%/100% 2px no-repeat,linear-gradient(var(--k),var(--k)) 0 95%/100% 2px no-repeat}
+.fx-skid.v{background:linear-gradient(var(--k),var(--k)) 15% 0/2px 100% no-repeat,linear-gradient(var(--k),var(--k)) 85% 0/2px 100% no-repeat}
+.fx-hit{border-radius:3px;background:#fff3c4;box-shadow:0 0 6px rgba(255,226,122,.9)}
+.fx-flash{background:#fffbe0;border-radius:3px}
+.fx-ring{border:3px solid #ffd84a;border-radius:4px;box-shadow:0 0 0 1px rgba(29,27,23,.55),inset 0 0 0 1px rgba(29,27,23,.35)}
+/* bốn ke góc kẹp hộp vào ô */
+.fx-latch{--g:linear-gradient(#2ecc71,#2ecc71);filter:drop-shadow(0 0 1px #0b3d20);
+  background:var(--g) 0 0/32% 4px,var(--g) 0 0/4px 32%,var(--g) 100% 0/32% 4px,var(--g) 100% 0/4px 32%,
+    var(--g) 0 100%/32% 4px,var(--g) 0 100%/4px 32%,var(--g) 100% 100%/32% 4px,var(--g) 100% 100%/4px 32%;background-repeat:no-repeat}
+.fx-dim{inset:0;background:rgba(18,14,8,.5)}
+/* đèn kho treo trên từng hộp */
+.fx-lamp::before{content:"";position:absolute;left:-14%;right:-14%;top:-46%;bottom:0;clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);
+  background:linear-gradient(rgba(255,246,205,.8),rgba(255,232,150,.2) 58%,rgba(255,226,122,0) 85%)}
+.fx-lamp::after{content:"";position:absolute;inset:0;border-radius:3px;background:radial-gradient(circle at 50% 30%,rgba(255,240,180,.26),transparent 72%);
+  box-shadow:0 0 0 2px #ffe27a,0 0 14px 3px rgba(255,214,74,.7)}
+
+/* Phiếu thắng: mộc sao đóng từng cái lên ô trống, xong mới hiện nút */
+#winOverlay .star-row{gap:10px;margin:6px 0 14px}
+#winOverlay .star{width:66px;height:66px;display:flex;align-items:center;justify-content:center;font-size:40px;line-height:1;
+  color:rgba(58,42,20,.2);border:2px dashed rgba(58,42,20,.38);border-radius:50%}
+#winOverlay .star.active{color:#b3261e;border:4px double #b3261e;background:rgba(179,38,30,.08);rotate:var(--tilt);animation:stampIn .26s cubic-bezier(.5,0,.9,.6) backwards}
+#winOverlay .star:nth-child(1){--tilt:-11deg}
+#winOverlay .star:nth-child(2){--tilt:4deg}
+#winOverlay .star:nth-child(3){--tilt:-5deg}
+#winOverlay.settled .star.active{animation:none}
+@keyframes stampIn{
+  0%{opacity:0;transform:scale(2.5)}
+  60%{opacity:1;transform:scale(.9)}
+  100%{opacity:1;transform:scale(1)}
+}
+.win-buttons.wait{opacity:0;transform:translateY(8px)}
+.win-buttons{transition:opacity .18s ease-out,transform .22s ease-out}
+#winOverlay.settled .win-buttons{transition:none}
+#winOverlay.stamping .win-dialog{overflow:hidden}   /* mộc phóng to lúc rơi xuống không được làm hiện thanh cuộn */
+@media (prefers-reduced-motion:reduce){
+  #winOverlay,#winOverlay .win-dialog,#winOverlay .star.active{animation:none}
+  .win-buttons{transition:none}
+}
   </style>
 <link rel="stylesheet" href="../shared/css/footer.css?v=20261027174003">
 </head>
@@ -916,6 +966,8 @@ body{
 
     <div class="board-wrapper">
       <div class="board" id="board"></div>
+      <div class="fx-layer" id="fxFloor" aria-hidden="true"></div>
+      <div class="fx-layer" id="fxTop" aria-hidden="true"></div>
     </div>
 
     <div class="btn-row">
@@ -933,6 +985,7 @@ body{
 </div>
 
   <script src="../shared/js/motion.js?v=20261130a"></script>
+  <script src="../shared/js/fx.js?v=20261112a"></script>
   <script src="level-worker.js"></script>
   <script>
     (function() {
@@ -1168,6 +1221,166 @@ let devPressTimer = null;
       const btnChallenge = document.getElementById("btnChallenge");
       const titleEl = document.querySelector(".title");
       const movesSelector = document.getElementById("movesSelector");
+
+      // ============ HIỆU ỨNG KHO HÀNG ============
+      // Hạt vẽ trong lớp riêng của bàn (không dùng FX.burst/FX.ring): canvas của fx.js không xoá giữa chừng được,
+      // mà hoàn tác, chơi lại hay đổi màn phải sạch ngay. fx.js chỉ dùng để rung tấm phiếu khi đóng mộc.
+      const fxFloor = document.getElementById('fxFloor');
+      const fxTop = document.getElementById('fxTop');
+      const FX_TOP_MAX = 44, FX_SKID_MAX = 10;
+      const fxTimers = new Set();
+      const litBoxes = new Set();    // hộp đã sáng đèn khi xong màn: "r,c"
+      let bumpUntil = 0;
+
+      function calm() { return !window.Motion || Motion.reduced || !fxTop.animate; }
+      function fxLater(fn, ms) {
+        const t = setTimeout(() => { fxTimers.delete(t); fn(); }, ms);
+        fxTimers.add(t);
+      }
+      // Hoàn tác, chơi lại, đổi màn: xoá sạch hình và hẹn giờ còn dang dở
+      function clearFx() {
+        fxTimers.forEach(clearTimeout);
+        fxTimers.clear();
+        litBoxes.clear();
+        fxFloor.textContent = fxTop.textContent = '';
+        bumpUntil = 0;
+      }
+      function cellAt(r, c) { return boardEl.children[r * boardData[0].length + c] || null; }
+      function cellBox(r, c) {
+        const e = cellAt(r, c);
+        return e && { x: e.offsetLeft, y: e.offsetTop, s: e.offsetWidth };
+      }
+      // Một mảnh hiệu ứng; có frames thì chạy xong tự gỡ, không có thì nằm lại tới khi clearFx()
+      function fxNode(layer, cls, x, y, w, h, frames, opt, key) {
+        if (frames && layer.childElementCount >= (layer === fxTop ? FX_TOP_MAX : FX_SKID_MAX)) {
+          if (layer === fxTop) return null;
+          layer.firstElementChild.remove();
+        }
+        const n = document.createElement('span');
+        n.className = cls;
+        if (key) n.dataset.k = key;
+        n.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+        layer.appendChild(n);
+        if (frames) n.animate(frames, Object.assign({ easing: 'ease-out', fill: 'both' }, opt)).onfinish = () => n.remove();
+        return n;
+      }
+      function fxPuff(x, y, size, dx, dy, delay) {
+        fxNode(fxTop, 'fx-puff', x - size / 2, y - size / 2, size, size, [
+          { opacity: 0, transform: 'scale(.35)' },
+          { opacity: .9, transform: `translate(${dx * .5}px,${dy * .5}px) scale(.85)`, offset: .22 },
+          { opacity: 0, transform: `translate(${dx}px,${dy}px) scale(1.6)` }
+        ], { duration: 380 + Math.random() * 140, delay });
+      }
+      const fxRnd = (a, b) => a + Math.random() * (b - a);
+
+      // Hộp vừa bị đẩy tới (r, c): bụi bốc ở chân hộp dọc quãng trượt, sàn cũ hằn hai vệt kéo
+      function pushDust(r, c, dr, dc) {
+        if (calm()) return;
+        const b = cellBox(r - dr, c - dc);
+        if (!b) return;
+        const s = b.s, step = s + 2, N = 6;
+        for (let i = 0; i < N; i++) {
+          const t = i / (N - 1), size = s * fxRnd(.24, .42), side = i % 2 ? 1 : -1;
+          if (dc) fxPuff(b.x + s * (.5 - dc * .4) + dc * step * t, b.y + s * fxRnd(.86, .95), size, -dc * s * fxRnd(.15, .4), -s * fxRnd(.06, .22), t * 90);
+          else fxPuff(b.x + s * (.5 + side * .42), b.y + s * .88 + dr * step * t, size, side * s * fxRnd(.16, .34), -s * fxRnd(.02, .14), t * 90);
+        }
+        const len = step + 1;
+        fxNode(fxFloor, 'fx-skid ' + (dc ? 'h' : 'v'), b.x - (dc < 0 ? 2 : 0), b.y - (dr < 0 ? 2 : 0), dc ? len : s, dr ? len : s,
+          [{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: .8, offset: .45 }, { opacity: 0 }], { duration: 1500, delay: 60, easing: 'linear' });
+      }
+
+      function nudge(cell, dx, dy) {
+        const e = cell && cell.querySelector('.entity');
+        if (!e) return;
+        cell.classList.add('fx-up');
+        const a = e.animate([{ translate: '0px 0px' }, { translate: `${dx}px ${dy}px`, offset: .35 }, { translate: '0px 0px' }], { duration: 150, easing: 'ease-out' });
+        a.onfinish = a.oncancel = () => cell.classList.remove('fx-up');
+      }
+      // Đi vào tường, hoặc đẩy hộp mà phía sau kẹt: nhích tới rồi dội lại
+      function bump(dr, dc, withBox) {
+        const now = performance.now();
+        if (calm() || now < bumpUntil) return;   // giữ phím vào tường thì không rung liên tục
+        bumpUntil = now + 170;
+        const { r, c } = playerPos, k = withBox ? 1 : 0;
+        const b = cellBox(r + dr * k, c + dc * k);
+        if (!b) return;
+        const s = b.s;
+        nudge(cellAt(r, c), dc * s * .13, dr * s * .13);
+        Motion.squash(cellAt(r, c).querySelector('.entity'), dc, dr, { ms: 150, k: .1 });
+        if (withBox) nudge(cellAt(r + dr, c + dc), dc * s * .05, dr * s * .05);
+        // vạch chạm ở đúng mép bị chặn
+        const mx = b.x + s / 2 + dc * (s / 2 + 1), my = b.y + s / 2 + dr * (s / 2 + 1), L = s * .56;
+        fxNode(fxTop, 'fx-hit', mx - (dc ? 2 : L / 2), my - (dc ? L / 2 : 2), dc ? 4 : L, dc ? L : 4,
+          [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)', offset: .3 }, { opacity: 0, transform: 'scale(1.15)' }], { duration: 170, delay: 35 });
+        for (const side of [-1, 1]) fxPuff(mx + (dc ? 0 : side * s * .3), my + (dc ? s * .4 : 0), s * .22, dc ? -dc * s * .16 : side * s * .2, side * s * .06 - s * .06, 45);
+      }
+
+      // Hộp vào ô đích: chớp, khung sơn lan ra, bốn ke góc kẹp lại, tiếng "cạch" đúng lúc hộp tới nơi
+      const LAND_MS = 95;
+      function landOnTarget(r, c) {
+        const b = cellBox(r, c), key = r + ',' + c;
+        if (calm()) {
+          clickSound();
+          if (b && fxTop.animate) fxNode(fxTop, 'fx-flash', b.x, b.y, b.s, b.s, [{ opacity: .5 }, { opacity: 0 }], { duration: 260 }, key);
+          return;
+        }
+        fxLater(clickSound, LAND_MS);
+        if (!b) return;
+        fxNode(fxTop, 'fx-flash', b.x, b.y, b.s, b.s, [{ opacity: 0 }, { opacity: .9, offset: .15 }, { opacity: 0 }], { duration: 210, delay: LAND_MS - 25 }, key);
+        fxNode(fxTop, 'fx-ring', b.x, b.y, b.s, b.s, [{ opacity: 0, transform: 'scale(.95)' }, { opacity: 1, transform: 'scale(1.12)', offset: .12 }, { opacity: 0, transform: 'scale(2.1)' }], { duration: 440, delay: LAND_MS }, key);
+        const g = b.s * .07;
+        fxNode(fxTop, 'fx-latch', b.x - g, b.y - g, b.s + g * 2, b.s + g * 2, [
+          { opacity: 0, transform: 'scale(1.55)' }, { opacity: 1, transform: 'scale(.94)', offset: .26 }, { opacity: 1, transform: 'scale(1)', offset: .38 },
+          { opacity: 1, transform: 'scale(1)', offset: .72 }, { opacity: 0, transform: 'scale(1)' }], { duration: 560, delay: LAND_MS - 50 }, key);
+      }
+      // hộp bị đẩy khỏi đích ngay sau khi vào: bỏ hiệu ứng khớp ô còn dang dở ở ô đó
+      function dropFxAt(r, c) {
+        fxTop.querySelectorAll(`[data-k="${r},${c}"]`).forEach(n => n.remove());
+      }
+      function clickSound() {
+        beep(2300, 0.02, "square", 0.05);       // chốt sập
+        beep(210, 0.1, "triangle", 0.16);       // thùng gỗ chạm khung
+        fxLater(() => beep(1250, 0.05, "triangle", 0.07), 45);
+      }
+
+      // Xong màn: sàn tối lại, đèn treo bật lần lượt trên từng hộp. Trả về số ms cần để bật hết.
+      function lampOn(key, still) {
+        if (litBoxes.has(key) && !still) return;
+        litBoxes.add(key);
+        const [r, c] = key.split(',').map(Number), b = cellBox(r, c);
+        if (!b) return;
+        const n = fxNode(fxTop, 'fx-lamp', b.x, b.y, b.s, b.s);
+        if (still || calm()) return;
+        n.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: .35, offset: .45 }, { opacity: 1 }], { duration: 170 });
+        Motion.pop(cellAt(r, c).querySelector('.entity'), { scale: 1.1, ms: 200 });
+      }
+      function boxKeys() {
+        const keys = [];
+        boardData.forEach((row, r) => row.forEach((ch, c) => { if (ch === '*') keys.push(r + ',' + c); }));
+        return keys;
+      }
+      function lightBoxes(lastR, lastC) {
+        // hộp vừa đẩy vào sáng sau cùng
+        const last = lastR + ',' + lastC, keys = boxKeys().sort((a, b) => (a === last) - (b === last));
+        const dim = fxNode(fxFloor, 'fx-dim');
+        dim.style.cssText = '';
+        if (calm()) { keys.forEach(k => lampOn(k)); return 0; }
+        dim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 130, fill: 'backwards' });
+        const start = 240, step = Math.max(40, Math.min(110, 440 / keys.length));
+        keys.forEach((k, i) => fxLater(() => {
+          lampOn(k);
+          beep(1900, 0.015, "square", 0.03);      // công tắc
+          beep(440 + i * 90, 0.09, "triangle", 0.08);
+        }, start + i * step));
+        return start + (keys.length - 1) * step + 200;
+      }
+      // Cỡ ô đổi (xoay máy, đổi cửa sổ): bỏ mảnh đang bay, đặt lại đèn vào đúng chỗ mới
+      function relayoutFx() {
+        fxFloor.textContent = fxTop.textContent = '';
+        if (!gameWon || !litBoxes.size) return;
+        fxNode(fxFloor, 'fx-dim').style.cssText = '';
+        litBoxes.forEach(k => lampOn(k, true));
+      }
 
       // ============ GAME FUNCTIONS ============
       function saveStars(){
@@ -1519,6 +1732,9 @@ let levelLoading = false, levelLoadSeq = 0;
 async function loadLevel(levelIndex, forceNew = false) {
     const seq = ++levelLoadSeq;
     levelLoading = true;
+    clearTimeout(winTimer);
+    winSeen = false;
+    clearFx();
     try {
         await loadLevelInner(levelIndex, forceNew, seq);
     } finally {
@@ -1809,7 +2025,7 @@ else
 
       function movePlayer(dr, dc) {
         // đã chạm nền tối đóng bảng thắng: đi tiếp thì bảng hiện lại, để còn nút qua màn
-        if (gameWon && !levelLoading && !document.getElementById('winOverlay')) { showWinOverlay(); return; }
+        if (gameWon && !levelLoading && !document.getElementById('winOverlay')) { recallWin(); return; }
         if (gameWon || levelLoading) return;
 
         const pr = playerPos.r, pc = playerPos.c;
@@ -1817,13 +2033,13 @@ else
         const currentCell = getCell(pr, pc);
         const nextCell = getCell(nr, nc);
 
-        if (nextCell === '#') { setFacing(dr, dc); return; }
+        if (nextCell === '#') { setFacing(dr, dc); bump(dr, dc, false); return; }
         let pushed = false, landed = false;
 
         if (isBox(nextCell)) {
           const nnr = nr + dr, nnc = nc + dc;
           const beyondCell = getCell(nnr, nnc);
-          if (!isFloor(beyondCell)) { setFacing(dr, dc); return; }
+          if (!isFloor(beyondCell)) { setFacing(dr, dc); bump(dr, dc, true); return; }
 
           saveState();
 
@@ -1833,9 +2049,6 @@ else
           setCell(nnr, nnc, beyondIsTarget ? '*' : '$');
           if (boxWasOnTarget && !beyondIsTarget) boxesOnTarget--;
           if (!boxWasOnTarget && beyondIsTarget) boxesOnTarget++;
-          if (!boxWasOnTarget && beyondIsTarget) {
-    beep(750, 0.12, "triangle");
-}
           pushed = true; landed = beyondIsTarget;
 
           const playerWasOnTarget = currentCell === '+';
@@ -1862,16 +2075,19 @@ beep(170, 0.08, "square");
 
         playerFacing = dirName(dr, dc);
         render();
+        if (pushed) {
+          dropFxAt(nr, nc);
+          pushDust(nr + dr, nc + dc, dr, dc);
+          if (landed) landOnTarget(nr + dr, nc + dc);
+        }
         animateStep(nr, nc, dr, dc, pushed, landed);
         updateInfo();
         checkWin();
       }
 
-      // Người và hộp trượt từ ô cũ sang ô mới thay vì nhảy cóc; hộp vào đích thì nảy lên
+      // Người và hộp trượt từ ô cũ sang ô mới thay vì nhảy cóc; hộp vào đích thì lún xuống rồi khớp vào ô
       function animateStep(r, c, dr, dc, pushed, landed) {
         if (!window.Motion) return;
-        const cols = boardData[0].length;
-        const cellAt = (y, x) => boardEl.children[y * cols + x];
         const pc = cellAt(r, c), pe = pc && pc.querySelector('.entity');
         if (!pe) return;
         const step = pc.offsetWidth + 2;
@@ -1881,8 +2097,12 @@ beep(170, 0.08, "square");
         const bc = cellAt(r + dr, c + dc), be = bc && bc.querySelector('.entity');
         if (!be) return;
         Motion.slide(be, -dc * step, -dr * step, { ms: 130 });
-        if (landed) { Motion.pop(be, { delay: 120, scale: 1.2 }); Motion.pop(bc, { delay: 120, scale: 1.06 }); }
+        if (landed) Motion.pop(be, { delay: 110, scale: .86, ms: 220 });
       }
+
+      let winTimer = 0, wonAt = 0;
+      let winSeen = false;           // bảng thắng của lượt này đã diễn xong một lần: mở lại thì hiện đủ ngay
+      let winSteps = [];             // các bước đóng mộc còn chờ
 
      function checkWin() {
     if (boxesOnTarget === totalBoxes) {
@@ -1908,16 +2128,30 @@ beep(170, 0.08, "square");
         updateInfo();
         if (!dailyMode && !isSharedLevel) pregenerateNext();
 
-        setTimeout(() => { if (gameWon) showWinOverlay(); }, 300);   // bấm Chơi lại trong 0,3 giây thì không hiện bảng đè lên màn mới
+        wonAt = performance.now();
+        const box = [playerPos.r, playerPos.c], d = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] }[playerFacing];
+        const lampMs = lightBoxes(box[0] + d[0], box[1] + d[1]);
+        clearTimeout(winTimer);
+        winTimer = setTimeout(autoShowWin, Math.max(300, lampMs));   // bấm Chơi lại trước lúc này thì không hiện bảng đè lên màn mới
     }
 }
       
-      
+      function autoShowWin() {
+        if (!gameWon || document.getElementById('winOverlay')) return;
+        // đang mở bảng chọn màn thì đợi, không đè lên
+        if (document.getElementById('levelPopup').style.display === 'flex') { winTimer = setTimeout(autoShowWin, 300); return; }
+        showWinOverlay();
+      }
+      // Đi tiếp hoặc chạm vào bàn đã xong: gọi bảng ra ngay, khỏi chờ đèn (0,3 giây đầu bỏ qua vì thường là phím còn giữ)
+      function recallWin() {
+        if (performance.now() - wonAt >= 300) showWinOverlay();
+      }
 
       function undo() {
         if (gameWon || levelLoading) return;
         if (history.length === 0) return;
 
+        clearFx();
         const prev = history.pop();
         boardData = prev.grid;
         playerPos = prev.playerPos;
@@ -1962,6 +2196,10 @@ async function nextLevel() {
 
 function showWinOverlay() {
     removeWinOverlay();
+    clearTimeout(winTimer);
+    fxTimers.forEach(clearTimeout);
+    fxTimers.clear();
+    boxKeys().forEach(k => lampOn(k));   // gọi bảng ra sớm: hộp nào chưa sáng thì sáng luôn
 
     const overlay = document.createElement('div');
     overlay.id = "winOverlay";
@@ -2009,7 +2247,7 @@ function showWinOverlay() {
             <div class="win-text">Hoàn thành!</div>
             ${challengeInfo}
             ${noteHtml}
-            <div class="win-buttons">
+            <div class="win-buttons wait">
                 <button class="btn btn-accent" id="btnWinRetry">CHƠI LẠI</button>
                 ${
                     canNext
@@ -2024,14 +2262,34 @@ function showWinOverlay() {
 
     document.body.appendChild(overlay);
 
+    // Mộc sao đóng từng cái, xong mới hiện nút. Nút bấm được ngay cả khi chưa hiện; chạm vào phiếu thì hiện đủ luôn.
     const stars = overlay.querySelectorAll(".star");
-    for (let i = 0; i < starCount; i++) {
-        setTimeout(() => {
-            stars[i].classList.add("active");
-            beep(900, 0.05, "triangle");
-            setTimeout(() => beep(1200, 0.05, "triangle"), 45);
-            setTimeout(() => beep(1500, 0.07, "triangle"), 90);
-        }, i * 250);
+    const dialog = overlay.querySelector(".win-dialog");
+    const buttons = overlay.querySelector(".win-buttons");
+    const settle = () => {
+        winSteps.forEach(clearTimeout);
+        winSteps = [];
+        winSeen = true;
+        overlay.classList.remove("stamping");
+        overlay.classList.add("settled");
+        for (let i = 0; i < starCount; i++) stars[i].classList.add("active");
+        buttons.classList.remove("wait");
+    };
+    if (winSeen || calm()) {
+        if (!winSeen) stampSound(starCount - 1);
+        settle();
+    } else {
+        const first = 240, gap = 250;
+        overlay.classList.add("stamping");
+        for (let i = 0; i < starCount; i++) {
+            winSteps.push(setTimeout(() => stars[i].classList.add("active"), first + i * gap));
+            winSteps.push(setTimeout(() => {          // lúc mộc chạm giấy
+                stampSound(i);
+                if (window.FX) FX.shake(dialog, 4, 150);
+            }, first + i * gap + 150));
+        }
+        winSteps.push(setTimeout(() => { winSeen = true; overlay.classList.remove("stamping"); buttons.classList.remove("wait"); }, first + starCount * gap + 80));
+        dialog.addEventListener("pointerdown", settle, { once: true });
     }
 
     document.getElementById("btnWinRetry").addEventListener("click", () => {
@@ -2053,7 +2311,14 @@ if (btnWinNext) {
     });
 }
 
+      function stampSound(i) {
+        beep(120, 0.1, "triangle", 0.2);
+        beep(900 + i * 300, 0.09, "triangle", 0.06);
+      }
+
       function removeWinOverlay() {
+        winSteps.forEach(clearTimeout);
+        winSteps = [];
         const existing = document.getElementById('winOverlay');
         if (existing) existing.remove();
       }
@@ -2293,7 +2558,7 @@ boardWrapper.addEventListener("touchstart", e => {
 boardWrapper.addEventListener("touchend", e => {
     if (gameWon) {
         // đã chạm nền tối đóng bảng thắng: chạm vào bàn thì bảng hiện lại
-        if (!levelLoading && !document.getElementById('winOverlay')) showWinOverlay();
+        if (!levelLoading && !document.getElementById('winOverlay')) recallWin();
         return;
     }
 
@@ -2503,11 +2768,11 @@ function hideLevelPopup(){
 let resizeTimer = null;
 window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { if (boardData && boardData.length) { render(); } }, 80);
+    resizeTimer = setTimeout(() => { if (boardData && boardData.length) { render(); relayoutFx(); } }, 80);
 });
 
 window.addEventListener("load", () => {
-    if (boardData && boardData.length) render();
+    if (boardData && boardData.length) { render(); relayoutFx(); }
 
     document.getElementById("levelSelector").onclick = showLevelPopup;
 
@@ -2565,7 +2830,7 @@ margin-top:15px;
     </div>
 </div>
 <script src="../shared/js/activity.js?v=20261103ban" defer></script>
-<footer class="tbFooter">Version: D20261027174003 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<footer class="tbFooter">Version: D20261223062500 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 <script src="../shared/js/home-btn.js?v=20261201a" defer data-pos="lt" data-pos-land="tl" data-shape="tab" data-color="#451a03e6" data-ink="#fde68a"></script>
 </body>
 </html>
