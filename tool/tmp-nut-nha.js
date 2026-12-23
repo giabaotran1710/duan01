@@ -90,7 +90,7 @@ const START = () => {
     await ctx.close().catch(() => {});
   };
   const jobs = []; for (const r of routes) for (const v of cfg.views) jobs.push([r, v]);
-  await Promise.all([0, 1, 2].map(async () => { while (jobs.length) { const [r, v] = jobs.shift(); await Promise.race([one(r, v), new Promise(z => setTimeout(z, 110000))]); process.stdout.write('.'); } }));
+  await Promise.all([0, 1, 2].map(async () => { while (jobs.length) { const [r, v] = jobs.shift(); await Promise.race([one(r, v), new Promise(z => setTimeout(z, 200000))]); process.stdout.write('.'); } }));
   fs.writeFileSync(path.join(OUT, 'kq-' + sh + '.json'), JSON.stringify(res));
   await browser.close().catch(() => {}); srv.close(); process.exit(0);
 })();
