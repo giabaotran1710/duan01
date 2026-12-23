@@ -1,5 +1,5 @@
 /* Trượt tuyết - điều khiển, giao diện, vòng lặp. */
-import Canh from './tt-canh.js'; import A from './tt-am.js';
+import Canh from './tt-canh.js?v=20261223u'; import A from './tt-am.js';
 const TT = window.TT, $ = i => document.getElementById(i), kep = (v, a, b) => v < a ? a : v > b ? b : v, so = n => Math.round(n).toLocaleString('vi-VN');
 const doc = (k, m) => { try { return JSON.parse(localStorage.getItem(k)) ?? m; } catch (e) { return m; } }, ghi = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} };
 let kyLuc = parseInt(doc('ski3d_best2', 0), 10) || 0, L = Object.assign({ mo: ['len'], chon: 'len', hoc: 0, so: [], xa: 0 }, doc('ski3d_2', {})); A.bat = doc('ski3d_tieng', 1) !== 0;
