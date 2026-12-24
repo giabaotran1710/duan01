@@ -1,0 +1,46 @@
+# Kiểm tra Pháp sư phép: luật chơi trên Node, rồi chơi thử trong trình duyệt với camera giả chiếu ảnh bàn tay thật (xem tool/phapsuphep-check.js).
+name: Kiểm tra Pháp sư phép
+on:
+  pull_request:
+    paths:
+      - 'game/phapsuphep.html'
+      - 'game/phapsuphep/**'
+      - 'tool/phapsuphep-check.js'
+      - '.github/workflows/phapsuphep-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  phapsuphep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save playwright@1.48.2
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y ffmpeg xvfb
+      # ảnh bàn tay mẫu của MediaPipe, ghép thành video 640x480: 0, 1, 2, 4, 5 ngón, mỗi dáng 2,5 giây
+      - name: Làm video bàn tay cho camera giả
+        run: |
+          mkdir -p tool-out/tay && cd tool-out/tay
+          for f in fist pointing_up victory woman_hands right_hands; do curl -sSf -o $f.jpg https://storage.googleapis.com/mediapipe-assets/$f.jpg; done
+          K="scale=-2:400,pad=640:480:(ow-iw)/2:(oh-ih)/2:color=0x9a9a9a,setsar=1"
+          ffmpeg -loglevel error -y -loop 1 -t 2.5 -i fist.jpg -loop 1 -t 2.5 -i pointing_up.jpg -loop 1 -t 2.5 -i victory.jpg -loop 1 -t 2.5 -i woman_hands.jpg -loop 1 -t 2.5 -i right_hands.jpg \
+            -filter_complex "[0]$K[a];[1]$K[b];[2]$K[c];[3]crop=300:300:0:540,$K[d];[4]crop=360:382:0:0,$K[e];[a][b][c][d][e]concat=n=5,fps=10,format=yuv420p" tay.y4m
+      - run: xvfb-run -a --server-args="-screen 0 1400x1000x24" node tool/phapsuphep-check.js tool-out/tay/tay.y4m
+        timeout-minutes: 20
+      # ảnh chụp được đẩy lên nhánh riêng phapsuphep-ket-qua (xem không cần tải file zip); xoá nhánh khi xong việc
+      - name: Đẩy ảnh lên nhánh kết quả
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd tool-out/phapsuphep
+          git init -q && git checkout -q -b kq && git add -A
+          git -c user.name=phapsuphep-check -c user.email=phapsuphep-check@users.noreply.github.com commit -qm "Kết quả kiểm tra Pháp sư phép"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" kq:phapsuphep-ket-qua

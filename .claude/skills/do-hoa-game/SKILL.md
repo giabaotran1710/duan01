@@ -28,6 +28,7 @@ Kho có nhiều cách làm hình đã chạy thật. Đọc bảng chọn trư�
 | Tranh vẽ trên chất liệu bóng (gốm sứ), một nét vẽ đổi được nhiều kiểu men | 11. Mặt men WebGL2 | Bộ dựng riêng của Hồn Gốm |
 | Nhân vật 3D tròn trịa có thể nứt, vỡ; bối cảnh như ảnh dựng phim mà vẫn nhẹ | 12. Tạc hình khoảng cách + phòng nướng sẵn | Heo đại chiến |
 | Đồ vật 3D rơi, chồng, đổ theo vật lý thật | 13. Rapier + gỗ tính trong shader | Rút khối |
+| Điều khiển bằng bàn tay trước camera; nhân vật Blender chụp sẵn thành dải hình trên canvas 2D | 14. MediaPipe + dải hình Blender | Pháp sư phép |
 | Cảnh/vật vector, vật lý, hạt | 5. Canvas 2D bằng mã | Phải đạt chuẩn "không thô" bên dưới |
 | Cảnh êm, nhiều lớp có chiều sâu mà vẫn 2D | 9. Giấy cắt lớp | Vẽ sẵn từng tờ rồi trượt |
 | Nút, icon HUD, biểu tượng | 6. SVG / kho icon GI | Không dùng emoji |
@@ -163,3 +164,12 @@ Dùng ở `game/rutkhoi/` (`rk-luat.js` luật và vật lý, chạy được c�
 - **Gỗ và sơn:** không dùng ảnh; vân gỗ khối đặc, đầu nhúng sơn, viền đồng đều tính trong `onBeforeCompile`. Mọi khối vẽ chung một `InstancedMesh`.
 - **Căn phòng:** một ảnh toàn cảnh 360 độ 45 KB (`tool/blender/rk_phong.py` dựng, `rk_goi.py` làm mờ và tính 9 hệ số ánh sáng), dùng cho cả nền lẫn phản chiếu.
 - **Lưu ý:** tệp Rapier nặng 4,3 MB (khoảng 1,7 MB khi tải), chỉ nạp ở game cần. Game vật lý khác nên dùng chung tệp này.
+
+## 14. Điều khiển bằng camera (MediaPipe) + dải hình Blender
+
+Dùng ở `game/phapsuphep/` (`ps-tay.js`, `ps-worker.js`, `ps-nhan.js` camera và MediaPipe; `ps-doc.js` đếm ngón; `ps-luat.js` luật; `ps-ve.js` vẽ; `ps-choi.js` vòng chơi).
+
+- **Nhận bàn tay:** `game/phapsuphep/mp/` (MediaPipe Tasks Vision 1.5.0, giấy phép Apache 2.0), chạy trong worker, GPU hỏng thì tự sang CPU. Hình camera không rời máy; `ps-nhan.js` chặn luôn số liệu sử dụng thư viện gửi về Google.
+- **Độ nhạy:** hạ ngưỡng nhận tay không giúp gì. Có tác dụng là soi phần giữa khung khi mất tay và làm sáng khung khi phòng tối.
+- **Hình:** quái và pháp sư mỗi con 8 khung (`tool/blender/ps_quai.py`), nền là một ảnh (`ps_nen.py`), `ps_goi.py` ghép lại; hiệu ứng phép vẽ bằng hạt sáng trên canvas. Cả bộ hình chưa tới 700 KB.
+- **Lưu ý:** cần tải khoảng 23 MB và phải có https. Game camera khác nên dùng chung thư mục `mp/`.
