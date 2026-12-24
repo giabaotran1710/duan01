@@ -165,6 +165,7 @@ Dùng ở `game/rutkhoi/` (`rk-luat.js` luật và vật lý, chạy được c�
 - **Căn phòng:** một ảnh toàn cảnh 360 độ 45 KB (`tool/blender/rk_phong.py` dựng, `rk_goi.py` làm mờ và tính 9 hệ số ánh sáng), dùng cho cả nền lẫn phản chiếu.
 - **Lưu ý:** tệp Rapier nặng 4,3 MB (khoảng 1,7 MB khi tải), chỉ nạp ở game cần. Game vật lý khác nên dùng chung tệp này.
 - **Bowling cũng dùng:** `game/bowling/bowling-rapier.js` chỉ lo sàn ki, đường bóng vẫn theo `bowling-core.js` (cũng là bản dự phòng khi không nạp được Rapier). Vật nhỏ cỡ gang tay phải nhân đơn vị lên (K = 10), để nguyên mét thì vật lún qua sàn; vật đứng được trên đáy tròn nhỏ thì đặt thêm một trụ mỏng ở chân, đáy khối lồi sẽ rung rồi tự đổ.
+- **Vườn trái cây cũng dùng:** `game/vuontraicay/vt-hieuung.js` (miếng quả vỡ, nước quả) và `vt-anhsang.js` (hậu kỳ: chụp bàn Canvas 2D thành ảnh rồi vẽ lại có sóng xung kích, hào quang, tia sáng). Lớp này nằm đè lên bàn, chỉ để nhìn, không đụng luật. Nền bàn sáng màu thì phải làm tối bàn một nhịp lúc nổ, và nén hào quang lại (`g/=1.+1.7*max`), nếu không cả bàn trắng xóa.
 
 ## 14. Điều khiển bằng camera (MediaPipe) + dải hình Blender
 
