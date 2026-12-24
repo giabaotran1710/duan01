@@ -91,7 +91,7 @@
     sudoku: ['blinds', '#172554', '#1d4ed8', '#e0e7ff'],
     timmaulac: ['tiles', '#2c1a10', '#c8322a', '#f0b42a'],
     dayhop: ['blinds', '#451a03', '#a16207', '#fde68a'],
-    cothu: ['curtain', '#3f2a0b', '#92400e', '#fde68a'],
+    cothu: ['curtain', '#143d27', '#2c7040', '#ffcb3d'],
     barricade: ['curtain', '#3b0764', '#6d28d9', '#fde68a'],
     ganangdong: ['iris', '#7c2d12', '#f59e0b', '#fff7ed'],
     dogdoku: ['blinds', '#422006', '#b45309', '#fef3c7'],
