@@ -42,6 +42,8 @@ const timKhoi = (page, tu, den) => page.evaluate(([tu, den]) => {
   return null;
 }, [tu, den]);
 const tt = page => page.evaluate(() => { const { van, canh: C } = window.__rutkhoi, V = van(); return { pha: V.pha, diem: V.diem, lyDo: V.lyDo, den: V.treo ? V.treo.den : -1, goc: C.goc, cao: C.cao, yNhin: C.yNhin, dinh: V.tangMoi * 0.6 }; });
+// đợi hiệu ứng trượt vào của giao diện chạy xong (máy CI vẽ 3D rất chậm)
+const yen = page => page.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity), null, { timeout: 30000, polling: 200 });
 const cho = (page, f, lau = 30000) => page.waitForFunction(f, null, { timeout: lau, polling: 50 });
 
 async function rut(page, tu, den) {
@@ -69,16 +71,16 @@ async function choi(browser, goc, [ten, w, h, cham]) {
     await page.goto(goc + 'game/rutkhoi.html', { waitUntil: 'load', timeout: 60000 });
     await page.waitForFunction(() => window.__rutkhoi && !document.getElementById('choi').disabled, null, { timeout: 90000 }); await page.waitForTimeout(2500);
     let s = await doKhung(page, ['.hang', '.cach', '#choi', '#mo .ve', 'footer']); dung(!s.length, `${ten}: màn mở gọn trong màn ${s.join(', ')}`); await anh('1-mo');
-    await page.click('#choi'); await page.waitForTimeout(1500);
+    await page.click('#choi'); await page.waitForTimeout(600); await yen(page);
     s = await doKhung(page, ['#tren .nut', '#dem', 'footer']); dung(!s.length, `${ten}: thanh trên không đè nhau ${s.join(', ')}`); await anh('2-choi');
     // bấm nút Trang chủ một lần chỉ hỏi lại, không rời game
     await page.click('#tren [data-home]'); dung(await page.locator('.hb-tip.on').count() === 1 && /rutkhoi/.test(page.url()), `${ten}: nút Trang chủ hỏi lại lần đầu`); await page.waitForTimeout(3200);
     // nhìn từ dưới đáy rồi mới rút, như người chơi đã báo
     await page.mouse.move(12, h * 0.6); await page.mouse.down(); await page.mouse.move(12, h * 0.5, { steps: 4 }); await page.mouse.move(12, h * 0.2, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(900);
     const thap = await tt(page); let t = null, lan = 0;
-    while (lan++ < 5) { t = await rut(page, 3, 9); if (t.pha === 'treo') break; if (t.pha === 'thua') { await cho(page, () => !document.getElementById('het').hidden); await page.click('#nua'); await page.waitForTimeout(500); } }
+    while (lan++ < 5) { t = await rut(page, 3, 9); if (t.pha === 'treo') { await cho(page, () => window.__rutkhoi.van().pha !== 'treo' || !document.getElementById('tha').hidden); await page.waitForTimeout(400); t = await tt(page); } if (t.pha === 'treo') break; if (t.pha === 'thua') { await cho(page, () => !document.getElementById('het').hidden); await page.click('#nua'); await page.waitForTimeout(500); } }
     dung(t.pha === 'treo', `${ten}: rút được khối bằng con trỏ (lần ${lan})`);
-    await cho(page, () => !document.getElementById('tha').hidden); await page.waitForTimeout(500);
+    await yen(page);
     const a = await tt(page); dung(a.cao > 0.3 && a.yNhin > a.dinh - 2.5, `${ten}: góc nhìn tự nâng từ ${thap.cao.toFixed(2)} lên ${a.cao.toFixed(2)}, nhìn vào đỉnh`); await anh('3-dat');
     s = await doKhung(page, ['#tren .nut', '#dem', '#tha', 'footer']); dung(!s.length, `${ten}: nút Thả không đè nút khác ${s.join(', ')}`);
     await page.mouse.move(w * 0.2, h * 0.5); await page.mouse.down(); await page.mouse.move(w * 0.2 + 60, h * 0.5 + 40, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(300);
@@ -89,7 +91,7 @@ async function choi(browser, goc, [ten, w, h, cham]) {
     await cho(page, () => ['rut', 'thua'].includes(window.__rutkhoi.van().pha), 60000); const c = await tt(page); await page.waitForTimeout(700); await anh('4-sau');
     dung(c.diem >= 1 || c.pha === 'thua', `${ten}: thả xong có kết quả (${c.pha}, ${c.diem} khối)`);
     if (c.pha !== 'thua') await page.evaluate(() => { window.__rutkhoi.van().gio = 0.05; });
-    await cho(page, () => !document.getElementById('het').hidden, 60000); await page.waitForTimeout(900);
+    await cho(page, () => !document.getElementById('het').hidden, 60000); await page.waitForTimeout(300); await yen(page);
     s = await doKhung(page, ['.the', 'footer']); dung(!s.length, `${ten}: bảng kết gọn trong màn ${s.join(', ')}`); const s2 = await doKhung(page, ['#lyDo', '.to', 'dl', '#nua', '#het .ve']); dung(!s2.length, `${ten}: chữ trong bảng kết không đè nhau ${s2.join(', ')}`); await anh('5-ket');
     if (await page.locator('#lb-name, .lb-name, .sc-ask').count()) await anh('5b');
     await page.click('#nua', { timeout: 8000 }); await page.waitForTimeout(700); const d = await tt(page); dung(d.pha === 'rut' && d.diem === 0, `${ten}: chơi lại được tháp mới`);
