@@ -27,6 +27,7 @@ Kho có nhiều cách làm hình đã chạy thật. Đọc bảng chọn trư�
 | Một vật 3D nhìn mỗi hướng ra một hình, bóng đổ là trò chơi | 10. Khối ba bóng | Lõi riêng của Vật thể xuyên tường |
 | Tranh vẽ trên chất liệu bóng (gốm sứ), một nét vẽ đổi được nhiều kiểu men | 11. Mặt men WebGL2 | Bộ dựng riêng của Hồn Gốm |
 | Nhân vật 3D tròn trịa có thể nứt, vỡ; bối cảnh như ảnh dựng phim mà vẫn nhẹ | 12. Tạc hình khoảng cách + phòng nướng sẵn | Heo đại chiến |
+| Đồ vật 3D rơi, chồng, đổ theo vật lý thật | 13. Rapier + gỗ tính trong shader | Rút khối |
 | Cảnh/vật vector, vật lý, hạt | 5. Canvas 2D bằng mã | Phải đạt chuẩn "không thô" bên dưới |
 | Cảnh êm, nhiều lớp có chiều sâu mà vẫn 2D | 9. Giấy cắt lớp | Vẽ sẵn từng tờ rồi trượt |
 | Nút, icon HUD, biểu tượng | 6. SVG / kho icon GI | Không dùng emoji |
@@ -153,3 +154,12 @@ Dùng ở `game/heodaichien/` (`tool/blender/hd_tac.py` tạc nhân vật, `hd_s
 - **Cảnh ngoài trời chạy dài (`game/truottuyet3d/`):** không nướng; mặt đất là vòng đệm các hàng ngang tính một lần, chuyển động (nhịp thở) làm trong shader; trời, núi xa, cực quang vẽ bằng một shader duy nhất; đổi không khí từng vùng chỉ bằng một bảng màu dùng chung cho mọi chất liệu. Vật ở xa dùng bản nhẹ `_x`.
 - Đừng để màu trắng/kem ở chỗ đèn chiếu gắt khi nướng: sẽ cháy trắng như lỗi hình.
 - Ưu: đẹp nhất trong các cách 3D đã làm, đổi góc máy tuỳ ý. Nhược: khoảng 2 MB cho mô hình và gần 1 MB cho mỗi sân (tải dần khi tới), sân tĩnh, mỗi sân mới phải nướng lại vài phút.
+
+## 13. Vật lý Rapier 3D + chất liệu tính trong shader
+
+Dùng ở `game/rutkhoi/` (`rk-luat.js` luật và vật lý, chạy được cả trong node; `rk-canh.js` cảnh Three.js; `rk-choi.js` điều khiển).
+
+- **Vật lý:** `game/rutkhoi/vendor/rapier3d.js` (bản compat 0.21.0, WASM nằm sẵn trong tệp, chạy offline, giấy phép Apache 2.0). Bước 1/120 giây, tay kéo là lò xo có trần lực nên khối chặt sẽ lôi cả tháp theo.
+- **Gỗ và sơn:** không dùng ảnh; vân gỗ khối đặc, đầu nhúng sơn, viền đồng đều tính trong `onBeforeCompile`. Mọi khối vẽ chung một `InstancedMesh`.
+- **Căn phòng:** một ảnh toàn cảnh 360 độ 45 KB (`tool/blender/rk_phong.py` dựng, `rk_goi.py` làm mờ và tính 9 hệ số ánh sáng), dùng cho cả nền lẫn phản chiếu.
+- **Lưu ý:** tệp Rapier nặng 4,3 MB (khoảng 1,7 MB khi tải), chỉ nạp ở game cần. Game vật lý khác nên dùng chung tệp này.
