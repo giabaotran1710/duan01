@@ -83,7 +83,7 @@ async function choi(browser, goc, kho) {
     try { const o = await moTrang(b, goc, ['tuchoi', 390, 844, 1], false); await o.page.click('#choi'); await cho(o.page, () => !document.getElementById('loi').hidden); await o.page.waitForTimeout(500); dung(await o.page.locator('#chep').isVisible() && !(await doKhung(o.page, ['#loiTen', '#loiChu', '#thuLai', '#chep', '#loi .ve'])).length, 'từ chối camera: hiện bảng báo và nút chép link'); await o.anh('1'); await o.ctx.close(); } catch (e) { dung(false, 'từ chối camera: ' + e.message.slice(0, 300)); }
     const p = await b.newPage({ viewport: { width: 390, height: 844 } }); await p.goto(goc + 'index.html', { waitUntil: 'load' }).catch(() => {}); await p.waitForTimeout(3000);
     await p.evaluate(() => { document.querySelectorAll('#intro-overlay').forEach(e => e.remove()); const e = document.getElementById('phapsuphep'); if (e) e.scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(1200); await p.screenshot({ path: path.join(OUT, 'trangchu.png') });
-    dung(await p.locator('#phapsuphep img').first().evaluate(e => e.complete && e.naturalWidth > 0).catch(() => false), 'trang chủ: biểu tượng Pháp sư phép tải được');
+    dung(await p.locator('.lg-ps').evaluateAll(l => l.some(e => e.getBoundingClientRect().width > 30)).catch(() => false), 'trang chủ: biểu tượng Pháp sư phép hiện ra');
     await b.close(); s.close(); fs.writeFileSync(path.join(OUT, 'ket-qua.txt'), [...loi.map(x => 'HỎNG ' + x), ...bao.map(x => 'đạt  ' + x)].join('\n') + '\n');
   }
   console.log(`\n${bao.length} đạt, ${loi.length} hỏng`); process.exitCode = loi.length ? 1 : 0;
