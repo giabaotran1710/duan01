@@ -4,6 +4,14 @@
  *  - Bấm các nút như "Chơi lại", "Bắt đầu", "Ván mới", "Về menu", "Trang chủ"…: màn đóng lại, nút được bấm
  *    khi màn đã che kín, rồi màn mở ra. Rời trang qua liên kết cũng đóng màn trước khi chuyển trang.
  *  - Game tự gọi được: window.sceneTransition(function () { ...đổi màn... }).
+ *  - Cảnh riêng của một game: tệp shared/js/canh/<id>.js nạp TRƯỚC scene.js, khai window.CANH_RIENG = {
+ *      dai: [đóng, giữ, mở], ngan: [đóng, giữ, mở] (ms; dai cho lần đầu, ngan cho các lần sau),
+ *      css, html, ve(el, W, H) dựng hình, khung(el, 'dong'|'mo', 0..1) nếu vẽ bằng canvas,
+ *      sap(el, 'vao'|'choi'|'ra') chỉnh nhẹ ngay trước khi chạy, tieng(T, 'dong'|'mo') tiếng động }.
+ *    tinh: true = hình lần nào cũng như nhau, khỏi vẽ lại cho lần sau.
+ *    Vẽ lỗi thì tự lùi về cảnh chung. Tiếng chỉ kêu khi game khai window.sceneMuted = () => đang tắt tiếng.
+ *  - sceneTransition.cho(promise): màn đang che thì chờ promise xong mới mở (tối đa 4 giây).
+ *  - sceneTransition.sau(fn): chạy fn khi người chơi bấm được trở lại (không che thì chạy ngay).
  *  - Thêm data-scene vào một nút để luôn có chuyển cảnh; data-no-scene để không bao giờ có.
  * Hiệu ứng chạy bằng CSS transition (theo thời gian thực), không đụng vào vòng lặp hay tốc độ khung hình của game. */
 (function () {
@@ -113,13 +121,17 @@
   };
   var t = THEMES[gameId] || ['iris', '#0f172a', '#1e293b', '#93c5fd'];
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var kind = reduce ? 'fade' : t[0];
+  var rieng = !reduce && window.CANH_RIENG || null;
+  var kind = reduce ? 'fade' : rieng ? 'rieng' : t[0];
 
   // Thời gian (ms): đóng màn, mở màn, và độ trễ lệch nhau tối đa giữa các mảnh của kiểu đó
   var CLOSE_MS = reduce ? 160 : kind === 'caro' ? 190 : 340, OPEN_MS = reduce ? 200 : kind === 'caro' ? 240 : 480, HOLD_MS = reduce ? 60 : kind === 'caro' ? 160 : 120;
   var STAGGER = { blinds: 7 * 30, tiles: (7 + 11) * 12, caro: 330 }[kind] || 0;
   var ENTRY_MIN_MS = reduce ? 250 : 650, ENTRY_MAX_MS = 2000;
 
+  function nhip(b) { CLOSE_MS = b[0]; HOLD_MS = b[1]; OPEN_MS = b[2]; if (el) { el.style.setProperty('--dong', b[0] + 'ms'); el.style.setProperty('--mo', b[2] + 'ms'); } }
+
+  var el = null;
   var CSS = [
     ':host{all:initial}',
     '*{box-sizing:border-box;margin:0;padding:0}',
@@ -167,6 +179,9 @@
     '.caro .margin{stroke:#e05a5a;opacity:.5}',
     '.caro.from .ink{stroke-dashoffset:1.01;transition:none}',
     '.caro.opening .ink,.caro.open .ink{opacity:0;transition:opacity .16s ease}',
+    // ---- cảnh riêng của game: thời lượng đổi được giữa lần đầu và các lần sau ----
+    '.root.rieng{--d:var(--dong)}.root.rieng.opening,.root.rieng.open{--d:var(--mo)}.root.rieng.open{display:none}',
+    '.root.rieng.instant *{transition:none!important;animation:none!important}',
     // ---- fade (người dùng chọn giảm chuyển động) ----
     '.fade .p{inset:0}',
     '.fade.opening .p,.fade.open .p{opacity:0}'
@@ -174,7 +189,8 @@
 
   function pieces() {
     var h = '', i, x, y;
-    if (kind === 'curtain') h = '<div class="p l"></div><div class="p r"></div>';
+    if (kind === 'rieng') h = rieng.html || '';
+    else if (kind === 'curtain') h = '<div class="p l"></div><div class="p r"></div>';
     else if (kind === 'caro') h = '<div class="grid"></div><svg class="inkbox" xmlns="http://www.w3.org/2000/svg"></svg>';
     else if (kind === 'iris') h = '<div class="p"></div><div class="ring"></div>';
     else if (kind === 'blinds') for (i = 0; i < 8; i++) h += '<div class="p" style="--i:' + i + '"></div>';
@@ -194,9 +210,51 @@
     host.setAttribute('style', HOST_CSS + (visible ? 'visibility:visible!important;pointer-events:auto!important;' : 'visibility:hidden!important;pointer-events:none!important;'));
   }
   var shadow = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
-  shadow.innerHTML = '<style>' + CSS + '</style><div class="root ' + kind + ' instant closed" style="--c1:' + t[1] + ';--c2:' + t[2] + ';--ac:' + t[3] + '">' +
+  function dung() {
+  shadow.innerHTML = '<style>' + CSS + (kind === 'rieng' ? rieng.css : '') + '</style><div class="root ' + kind + ' instant closed" style="--c1:' + t[1] + ';--c2:' + t[2] + ';--ac:' + t[3] + '">' +
     pieces() + '</div>';
-  var el = shadow.querySelector('.root');
+  el = shadow.querySelector('.root');
+  }
+  dung();
+  var raf = 0, timer2 = 0, lan = 0, veCo = '', AC = null;
+  // Dựng hình cho cảnh riêng; cùng cỡ màn mà đã dựng sẵn thì thôi. Lỗi: bỏ cảnh riêng, dùng cảnh chung.
+  function veRieng(lamMoi) {
+    if (!rieng) return;
+    var W = window.innerWidth || 360, H = window.innerHeight || 640, co = W + 'x' + H;
+    if (!lamMoi && veCo === co) return;
+    try { rieng.ve(el, W, H); veCo = co; if (rieng.khung) rieng.khung(el, 'dong', 1); } catch (e) {
+      if (window.console) console.warn('Cảnh riêng lỗi, dùng cảnh chung', e);
+      rieng = null; kind = t[0]; CLOSE_MS = 340; OPEN_MS = 480; HOLD_MS = 120;
+      STAGGER = { blinds: 7 * 30, tiles: (7 + 11) * 12 }[kind] || 0;
+      dung();
+    }
+  }
+  // Tiếng động nhỏ cho cảnh riêng: T.not(tần số, tần số cuối, giây, dạng sóng, độ to, trễ) và T.xao(giây, lọc từ, lọc tới, Q, độ to, trễ)
+  var T = {
+    not: function (f, f2, d, type, v, tre) {
+      var c = AC, x = c.currentTime + (tre || 0), o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, x); o.frequency.exponentialRampToValueAtTime(f2, x + d);
+      g.gain.setValueAtTime(.0001, x); g.gain.exponentialRampToValueAtTime(v, x + .006); g.gain.exponentialRampToValueAtTime(.0001, x + d);
+      o.connect(g).connect(c.destination); o.start(x); o.stop(x + d + .02);
+    },
+    xao: function (d, f, f2, Q, v, tre) {
+      var c = AC, x = c.currentTime + (tre || 0), n = Math.max(1, Math.ceil(c.sampleRate * d)), b = c.createBuffer(1, n, c.sampleRate), a = b.getChannelData(0);
+      for (var i = 0; i < n; i++) a[i] = Math.random() * 2 - 1;
+      var s = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = b; l.type = 'bandpass'; l.Q.value = Q; l.frequency.setValueAtTime(f, x); l.frequency.exponentialRampToValueAtTime(f2, x + d);
+      g.gain.setValueAtTime(.0001, x); g.gain.exponentialRampToValueAtTime(v, x + Math.min(.05, d * .3)); g.gain.exponentialRampToValueAtTime(.0001, x + d);
+      s.connect(l).connect(g).connect(c.destination); s.start(x);
+    }
+  };
+  function tieng(pha) {
+    if (!rieng || !rieng.tieng || !lan || !window.sceneMuted) return;   // lần mở lúc vào trang: im
+    try {
+      if (window.sceneMuted()) return;
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      rieng.tieng(T, pha);
+    } catch (e) {}
+  }
   // Caro: dựng lại trang vở theo cỡ màn hình. Giữa trang là một thế cờ: năm X liền chéo (nét mực vẽ dần) bị gạch đỏ,
   // xung quanh vài O chặn hai đầu; vài nước mờ rải rác cho có không khí ván đã đánh dở.
   function buildCaro() {
@@ -245,26 +303,63 @@
     ink.innerHTML = out;
   }
   if (kind === 'caro') { buildCaro(); document.addEventListener('DOMContentLoaded', buildCaro); }
+  if (rieng) {
+    nhip(rieng.dai); veRieng(true); if (rieng && rieng.sap) rieng.sap(el, 'vao');
+    // hình lấy từ mã của game: lúc này mới có
+    document.addEventListener('DOMContentLoaded', function () { veRieng(true); if (rieng && rieng.sap) rieng.sap(el, 'vao'); });
+  }
   hostState(true);
   (document.body || document.documentElement).appendChild(host);
 
   var busy = true, timer = 0;
-  function phase(name, instant) { el.className = 'root ' + kind + (instant ? ' instant ' : ' ') + name; }
+  function phase(name, instant) {
+    el.className = 'root ' + kind + (instant ? ' instant ' : ' ') + name;
+    if (!rieng || !rieng.khung) return;
+    cancelAnimationFrame(raf);
+    if (name === 'closed') rieng.khung(el, 'dong', 1);
+    else if (name === 'closing' || name === 'opening') {
+      var t1 = performance.now(), D = name === 'closing' ? CLOSE_MS : OPEN_MS, ten = name === 'closing' ? 'dong' : 'mo';
+      (function f() {
+        var k = Math.min(1, (performance.now() - t1) / D);
+        rieng.khung(el, ten, k);
+        if (k < 1) raf = requestAnimationFrame(f);
+      })();
+    }
+  }
+  // Người chơi bấm được trở lại
+  var dsSau = [], dangCho = 0;
+  function xong() { busy = false; var a = dsSau; dsSau = []; a.forEach(function (f) { try { f(); } catch (e) { setTimeout(function () { throw e; }); } }); }
 
   // Đóng màn (che kín) rồi gọi done
-  function cover(done) {
-    nClearTimeout(timer);
+  function cover(done, kieu) {
+    nClearTimeout(timer); nClearTimeout(timer2);
+    if (rieng) {
+      nhip(lan ? rieng.ngan : rieng.dai); lan++;
+      veRieng(); if (rieng && rieng.sap) rieng.sap(el, kieu || 'choi');
+    }
     hostState(true);
     if (kind === 'caro') buildCaro();
-    if (kind === 'diagonal' || kind === 'caro') { phase('from', true); void el.offsetWidth; }
-    phase('closing');
+    if (kind === 'diagonal' || kind === 'caro' || rieng) { phase('from', true); void el.offsetWidth; }
+    phase('closing'); tieng('dong');
     timer = nSetTimeout(function () { phase('closed'); if (done) done(); }, CLOSE_MS + STAGGER + 20);
   }
   // Mở màn (lộ game) rồi gọi done
   function reveal(done) {
     nClearTimeout(timer);
-    phase('opening');
-    timer = nSetTimeout(function () { phase('open'); hostState(false); if (done) done(); }, OPEN_MS + STAGGER + 30);
+    phase('opening'); tieng('mo');
+    // cảnh riêng: màn mở quá nửa là cho bấm luôn, khỏi đợi hết hoạt ảnh
+    if (rieng) timer2 = nSetTimeout(function () { host.style.setProperty('pointer-events', 'none', 'important'); if (done) done(); }, OPEN_MS * .6);
+    timer = nSetTimeout(function () {
+      phase('open'); hostState(false);
+      if (!rieng) { if (done) done(); return; }
+      timer2 = nSetTimeout(function () { if (!busy && rieng && !rieng.tinh) veRieng(true); }, 400);   // dựng sẵn cho lần sau
+    }, OPEN_MS + STAGGER + 30);
+  }
+
+  // Giữ màn che thêm HOLD_MS, và chờ game dựng bàn xong nếu game có nhờ (sceneTransition.cho), rồi mở
+  function moMan() {
+    var het = Date.now() + 4000;
+    nSetTimeout(function thu() { if (dangCho > 0 && Date.now() < het) nSetTimeout(thu, 25); else reveal(xong); }, HOLD_MS);
   }
 
   // Dùng cho game: sceneTransition(fn) — đóng màn, chạy fn khi đã che kín, rồi mở màn
@@ -273,9 +368,11 @@
     busy = true;
     cover(function () {
       try { if (fn) fn(); } catch (e) { setTimeout(function () { throw e; }); }
-      nSetTimeout(function () { reveal(function () { busy = false; }); }, HOLD_MS);
+      moMan();
     });
   }
+  sceneTransition.cho = function (p) { dangCho++; var h = function () { dangCho--; }; p.then(h, h); };
+  sceneTransition.sau = function (fn) { if (busy) dsSau.push(fn); else fn(); };
   window.sceneTransition = sceneTransition;
 
   // ---- vào game: mở màn khi trang đã tải (ít nhất ENTRY_MIN_MS để kịp thấy, tối đa ENTRY_MAX_MS) ----
@@ -284,12 +381,12 @@
     if (entered) return;
     entered = true;
     if (kind === 'caro') buildCaro();   // lúc nạp script cỡ cửa sổ có thể chưa đúng
-    nSetTimeout(function () { reveal(function () { busy = false; }); }, Math.max(0, ENTRY_MIN_MS - (Date.now() - t0)));
+    nSetTimeout(function () { reveal(xong); }, Math.max(0, ENTRY_MIN_MS - (Date.now() - t0)));
   }
   if (document.readyState === 'complete') enter(); else window.addEventListener('load', enter, { once: true });
   nSetTimeout(enter, ENTRY_MAX_MS);
   // Game đang bảo trì: lớp phủ bảo trì đã che kín, bỏ màn chuyển cảnh ngay
-  function dropForMaintenance() { if (maintenanceOn()) { nClearTimeout(timer); busy = false; phase('open', true); hostState(false); } }
+  function dropForMaintenance() { if (maintenanceOn()) { nClearTimeout(timer); nClearTimeout(timer2); phase('open', true); hostState(false); xong(); } }
   if (window.gameMaintenance) {
     if (window.gameMaintenance.ready) window.gameMaintenance.ready.then(dropForMaintenance);
     if (window.gameMaintenance.onChange) window.gameMaintenance.onChange(dropForMaintenance);
@@ -332,8 +429,8 @@
       cover(function () {
         location.href = url.href;
         // không rời trang được (bị chặn…) thì mở màn lại
-        nSetTimeout(function () { if (document.visibilityState === 'visible') reveal(function () { busy = false; }); }, 4000);
-      });
+        nSetTimeout(function () { if (document.visibilityState === 'visible') reveal(xong); }, 4000);
+      }, 'ra');
       return;
     }
 
@@ -343,7 +440,7 @@
     cover(function () {
       passing = true;
       try { node.click(); } catch (err) { setTimeout(function () { throw err; }); } finally { passing = false; }
-      nSetTimeout(function () { reveal(function () { busy = false; }); }, HOLD_MS);
+      moMan();
     });
   }, true);
 })();

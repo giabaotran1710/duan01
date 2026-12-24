@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <script src="../shared/js/maintenance.js?v=20261214m" data-game="xoaygach"></script>
-<script src="../shared/js/scene.js" data-game="xoaygach"></script>
+<script src="../shared/js/canh/xoaygach.js?v=20261225a"></script>
+<script src="../shared/js/scene.js?v=20261225a" data-game="xoaygach"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0e2a2f">
 <title>Xoay gạch</title>
@@ -568,11 +569,12 @@ function lose() {
 function begin(m, seed, title, text) {
   $('modal').classList.remove('on'); show('play'); music(!!save.snd); B = null; st = 'ready'; ctx.clearRect(0, 0, cv.width, cv.height); tLeft = LIMIT; clock();
   $('mName').textContent = m[0] === 't' ? 'Học chơi' : GB.MODES[m].name; $('wait').hidden = false;
-  setTimeout(() => {
-    newBoard(m, seed); $('wait').hidden = true;
+  const xay = new Promise(ok => setTimeout(() => {
+    newBoard(m, seed); $('wait').hidden = true; ok();
     const go = () => { st = 'play'; tickS = -1; last = performance.now(); };
-    if (title) modal(title, tutTiles(), text, [['Vào bàn', go]]); else go();
-  }, 60);
+    if (title) modal(title, tutTiles(), text, [['Vào bàn', go]]); else if (window.sceneTransition) sceneTransition.sau(() => { if (B && st === 'ready') go(); }); else go();   // đồng hồ chỉ chạy khi màn đã mở
+  }, 60));
+  if (window.sceneTransition) sceneTransition.cho(xay);
 }
 function tutTiles() { const k = { 0: [[1, 1, 0, 0], [1, 0, 1, 0], [1, 1, 1, 0]], 1: [[1, 2, 1, 2], [1, 1, 2, 2], [2, 2, 0, 0]], 2: [[1, 0, 1, 1], [2, 2, 0, 0], [1, 1, 0, 0]], 3: [[2, 0, 2, 0], [1, 1, 0, 0], [2, 1, 2, 1]] }[tutI]; return '<div class="tiles">' + k.map((a, j) => `<canvas data-k="${a.join('')}" width="${46 * DPR}" height="${46 * DPR}"></canvas>`).join('') + '</div>'; }
 new MutationObserver(() => { for (const c of $('mdX').querySelectorAll('canvas[data-k]')) { c.getContext('2d').drawImage(tileSprite(c.dataset.k.split('').map(Number), 46, 'tile'), 0, 0); c.removeAttribute('data-k'); } }).observe($('mdX'), { childList: true, subtree: true });
@@ -583,7 +585,8 @@ function stats() {
   for (const m of ['kho', 'rkho', 'skho']) { const w = save.win[m] || 0, b = (save.best || {})[m]; $('s-' + m).textContent = w ? `Đã thắng ${w}` : 'Chưa thắng'; $('r-' + m).innerHTML = b != null ? `Nhanh nhất<b>${fmt(b)}</b>` : ''; }
   $('s-tut').textContent = save.tut >= 4 ? 'Đã học xong' : `${save.tut}/4 bàn`;
 }
-for (const b of document.querySelectorAll('.mb')) b.addEventListener('click', e => { ac(); ripple(b, e); sfx('clack'); const m = b.dataset.m; setTimeout(() => m === 'tut' ? startTut(Math.min(save.tut, 3)) : startMode(m), 140); });
+for (const b of document.querySelectorAll('.mb')) b.addEventListener('click', e => { ac(); ripple(b, e); sfx('clack'); const m = b.dataset.m; const f = () => m === 'tut' ? startTut(Math.min(save.tut, 3)) : startMode(m); window.sceneTransition ? sceneTransition(f) : f(); });
+window.sceneMuted = () => !save.snd;
 $('back').onclick = () => { if (st === 'play' && B && B.mode[0] !== 't') { modal('Bỏ bàn này?', '', 'Bàn đang chơi sẽ mất.', [['Ở lại', () => {}], ['Về menu', menu, 1]]); } else menu(); };
 addEventListener('rotatelock', e => { if (e.detail && e.detail.locked && st === 'play') last = performance.now(); });
 let rz = 0; new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(layout); }).observe($('stage'));

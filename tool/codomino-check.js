@@ -109,6 +109,7 @@ const FB_INIT = `(function(){
 })();`;
 async function netPage(browser, base, vp, name, errs) {
   const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !vp.desk, hasTouch: true, deviceScaleFactor: 1 });
+  await ctx.route(/\/maint\/s[^?]*\.json/, r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: 'null' }));   // không theo bảng bảo trì đang chạy thật: kiểm chính game
   await ctx.addInitScript(n => { window.__codominoFast = 1; try { localStorage.setItem('player_name', n); localStorage.setItem('lb_name_asked', '1'); localStorage.setItem('lb_name_claimed', n); localStorage.setItem('codomino_v1', JSON.stringify({ snd: 0 })); } catch (e) {} }, name);
   const page = await ctx.newPage();
   page.on('pageerror', e => errs.add(name + ': ' + String(e.message).slice(0, 200)));
@@ -131,6 +132,7 @@ async function netPage(browser, base, vp, name, errs) {
   for (const sz of SIZES) {
     const tag = sz.w + 'x' + sz.h;
     const ctx = await browser.newContext({ viewport: { width: sz.w, height: sz.h }, isMobile: !sz.desk, hasTouch: true, deviceScaleFactor: 1 });
+    await ctx.route(/\/maint\/s[^?]*\.json/, r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: 'null' }));   // không theo bảng bảo trì đang chạy thật: kiểm chính game
     await ctx.addInitScript(() => { window.__codominoFast = 1; try { localStorage.setItem('player_name', 'kiemtra01'); localStorage.setItem('lb_name_asked', '1'); localStorage.setItem('lb_name_claimed', 'kiemtra01'); localStorage.setItem('codomino_v1', JSON.stringify({ snd: 0 })); } catch (e) {} });
     const page = await ctx.newPage();
     const errs = new Set();

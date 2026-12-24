@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8">
 <script src="../shared/js/maintenance.js?v=20261214m" data-game="latly"></script>
-<script src="../shared/js/scene.js" data-game="latly"></script>
+<script src="../shared/js/canh/latly.js?v=20261225a"></script>
+<script src="../shared/js/scene.js?v=20261225a" data-game="latly"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Lật ly</title><style>
 @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Mono:wght@400;500&display=swap');
 :root{--ink:#2a211c;--cream:#f5eddc;--paper:#fffaf0;--paper2:#efe2c8;--orange:#ef7654;--orange2:#d95735;--teal:#267f78;--teal2:#16645e;--line:rgba(42,33,28,.14);--shadow:0 22px 40px rgba(73,46,28,.16);--r1:18px;--r2:28px}
@@ -155,7 +156,8 @@ function launchConfetti(){els.confetti.replaceChildren();const g=GS();const cols
 function winWave(){if(!GS())return;gsap.fromTo(cellEls,{y:0},{y:-12,duration:.22,yoyo:true,repeat:1,ease:'power2.out',stagger:{amount:.55,from:'center',grid:'auto'},clearProps:'transform'});const c=document.querySelector('.win-card');if(c){gsap.fromTo(c,{y:30,rotation:-4,scale:.82},{y:0,rotation:0,scale:1,duration:.6,ease:'back.out(1.8)',delay:.15,clearProps:'transform'})}}
 function handleWin(){elapsedFrozenMs=currentElapsedMs();levelWon=true;stopTimer();updateTimerDisplay();sfxWin();els.winMoves.textContent=String(moveCount);els.winTime.textContent=formatTime(elapsedFrozenMs);els.overlay.classList.add('show');els.board.classList.add('shake');launchConfetti();winWave();if(solveModeOn)toggleSolveMode(false);if(winTimeout!==null)window.clearTimeout(winTimeout);winTimeout=window.setTimeout(()=>{els.overlay.classList.remove('show');els.board.classList.remove('shake');winTimeout=null;goToNewLevel()},WIN_NEXT_DELAY)}
 function goToNewLevel(){const result=generateLevel(previousLevelBoard);if(!result)return;previousLevelBoard=result.board.slice();cups=result.board.slice();levelInitialBoard=result.board.slice();minMoves=result.minWeight;els.min.textContent=String(minMoves);levelNumber++;moveCount=0;levelWon=false;updateStats();renderBoard();resetTimer()}
-function restartLevel(){if(levelWon)return;cups=levelInitialBoard.slice();moveCount=0;updateStats();renderBoard();resetTimer();if(solveModeOn)updateSolveHighlights()}
+function restartLevel(){if(levelWon)return;cups=levelInitialBoard.slice();moveCount=0;updateStats();renderBoard();resetTimer();if(window.sceneTransition)sceneTransition.sau(resetTimer);if(solveModeOn)updateSolveHighlights()}
+window.sceneMuted=()=>!soundOn;
 function toggleSound(){soundOn=!soundOn;els.sound.innerHTML=soundOn?'<i class="fa-solid fa-volume-high" aria-hidden="true"></i>':'<i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>';if(soundOn)ensureAudio()}
 function init(){buildBoardDOM();const result=generateLevel(null);previousLevelBoard=result.board.slice();cups=result.board.slice();levelInitialBoard=result.board.slice();minMoves=result.minWeight;els.min.textContent=String(minMoves);renderBoard();updateStats();resetTimer();
  let pressTimer=null,longPress=false,longPressUp=0;const clearPress=e=>{if(pressTimer!==null){clearTimeout(pressTimer);pressTimer=null}if(!e)return;if(e.type==='pointerup'){if(longPress)longPressUp=performance.now()}else if(e.type==='pointercancel'||e.buttons){longPress=false}};els.restart.addEventListener('pointerdown',()=>{longPress=false;longPressUp=0;clearPress();pressTimer=window.setTimeout(()=>{pressTimer=null;longPress=true;ensureAudio();toggleSolveMode()},3000)});for(const evt of ['pointerup','pointerleave','pointercancel'])els.restart.addEventListener(evt,clearPress);els.restart.addEventListener('click',e=>{const swallow=longPress&&longPressUp&&performance.now()-longPressUp<2000;longPress=false;longPressUp=0;if(swallow){e.preventDefault();return}ensureAudio();restartLevel()});els.sound.addEventListener('click',()=>{ensureAudio();toggleSound()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateTimerDisplay()})}
@@ -179,7 +181,7 @@ function setupStart(){
   for(const k of nb(i)){open[k]=!open[k];flip(k)}paint();cell.forEach(c=>c.classList.remove('tip'));if(byUser)sfxFlip(open[i]);
   if(open.every(Boolean)){done=true;demo.classList.add('won');say.textContent='Đúng rồi! Bàn đã sạch.';say.classList.add('ok');timer=setTimeout(()=>{sc=(sc+1)%SCEN.length;load()},1700)}
   else{say.textContent='Chưa sạch. Thử lại nhé.';timer=setTimeout(load,1700)}}
- function begin(){if(!alive)return;alive=false;clearTimeout(timer);ensureAudio();sfxClick();start.classList.add('leaving');app.inert=false;app.removeAttribute('aria-hidden');resetTimer();setTimeout(()=>{start.hidden=true},reduce?160:380);}
+ function begin(){if(!alive)return;alive=false;clearTimeout(timer);ensureAudio();sfxClick();start.classList.add('leaving');app.inert=false;app.removeAttribute('aria-hidden');resetTimer();if(window.sceneTransition)sceneTransition.sau(resetTimer);setTimeout(()=>{start.hidden=true},reduce?160:380);}
  go.addEventListener('click',begin);
  stSound.addEventListener('click',()=>{toggleSound();stSound.setAttribute('aria-pressed',String(soundOn));stSound.innerHTML=soundOn?'<i class="fa-solid fa-volume-high" aria-hidden="true"></i>':'<i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>'});
  // Ván chưa bắt đầu: đồng hồ đứng, nền không bấm được

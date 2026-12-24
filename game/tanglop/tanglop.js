@@ -195,7 +195,8 @@
     if (busy) return; busy = true; lv = lv || (mode === 'tut' ? Math.min(save.tut + 1, T.TUT_N) : save.lv[mode]); st = 'load'; L = null; spr = null; lay = null;
     pal = A.PAL[mode === 'tut' ? [0, 1, 3][lv - 1] : (lv - 1 + MODES.indexOf(mode) * 3) % A.PAL.length]; css(pal); show('play'); $('res').classList.remove('on'); $('hand').hidden = true;
     $('lv').textContent = mode === 'tut' ? 'Bài ' + lv : 'Màn ' + lv; $('md').textContent = mode === 'tut' ? 'Học chơi' : T.MODES[mode].name; $('left').textContent = ''; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); $('wait').hidden = false;
-    setTimeout(() => { try { L = mode === 'tut' ? T.tutorial(lv - 1) : T.level(mode, lv); paintBg(); reset(); layout(); music(true); } finally { $('wait').hidden = true; busy = false; } }, 40);
+    const cat = new Promise(ok => setTimeout(() => { try { L = mode === 'tut' ? T.tutorial(lv - 1) : T.level(mode, lv); paintBg(); reset(); layout(); music(true); } finally { $('wait').hidden = true; busy = false; ok(); } }, 40));
+    if (window.sceneTransition) sceneTransition.cho(cat);   // đang che màn thì cắt giấy xong mới mở
   }
   function stats() { for (const m of MODES) $('s-' + m).textContent = 'Màn ' + save.lv[m]; $('s-tut').textContent = save.tut >= T.TUT_N ? 'Đã xong' : save.tut + '/' + T.TUT_N; }
   function menu() { st = 'menu'; L = null; css(A.PAL[0]); show('menu'); music(false); stats(); paintBg(); }
@@ -206,7 +207,8 @@
     for (let i = 0; i <= n; i++) { const R = 22 - i * 16 / n, p = []; for (let j = 0; j < 40; j++) { const a = j / 40 * 6.2832, r = R * (1 + (i ? .05 : 0) * Math.cos((6 + i) * a + i)); p.push((24 + Math.cos(a) * r).toFixed(1) + ' ' + (24 + Math.sin(a) * r).toFixed(1)); } h += `<path d="M${p.join('L')}z" fill="${i === n ? '#fff1c4' : c[i]}" stroke="rgba(255,255,255,.45)" stroke-width=".8"/>`; }
     s.innerHTML = h;
   }
-  for (const b of document.querySelectorAll('.mb')) b.onclick = () => { sfx('tap'); start(b.dataset.m); };
+  for (const b of document.querySelectorAll('.mb')) b.onclick = () => { sfx('tap'); const f = () => start(b.dataset.m); window.sceneTransition ? sceneTransition(f) : f(); };
+  window.sceneMuted = () => !save.snd;
   $('back').onclick = () => { sfx('tap'); menu(); };
   $('again').onclick = () => { if (L && (st === 'play' || st === 'lost')) { sfx('tap'); reset(); } };
   $('help').onclick = () => { sfx('tap'); $('modal').classList.add('on'); $('ok').focus({ preventScroll: true }); };
