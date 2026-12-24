@@ -103,14 +103,14 @@
   /* thông số siêu khó (dùng chung cho mọi tranh) */
   var CFG = {
     /* tranh dày đặc: nhiều vật hơn, nhỏ hơn, sát nhau hơn; mỗi loại vật được xuất hiện nhiều hơn (capMul) để có nhiều "vật giống nhau" gây nhiễu */
-    tierName: 'Siêu khó', count: 34, capMul: 1.5, diffs: 8, sf: .78, gap: 5, time: 180,
+    tierName: 'Siêu khó', count: 34, capMul: 1.5, diffs: 8, sf: .76, gap: 5, time: 180,
     /* kiểu khác biệt, lặp lại = hay gặp hơn: hoạ tiết là nhiều nhất */
     kinds: ['pattern', 'pattern', 'pattern', 'pattern', 'pattern', 'mood', 'mood', 'variant', 'variant', 'color', 'shade', 'size', 'stretch', 'tilt', 'flip', 'move'],
     existMin: 1, existMax: 2,   // số vật chỉ có ở một trong hai ảnh (A có B không, hoặc B có A không)
     existPx: 300,               // vật phải đủ lớn (điểm ảnh) mới được chọn để biến mất/xuất hiện
     moodPx: 45,
-    /* chênh lệch rất nhỏ */
-    dh: 36, dl: 18, sizeR: 1.15, moveD: 9, tilt: .12, stretch: 1.13, shade: 14,
+    /* chênh lệch rất nhỏ (tranh nét đậm lộ thay đổi rõ hơn nên các mức này nhỏ hơn bản tranh cũ, để độ khó giữ nguyên) */
+    dh: 36, dl: 18, sizeR: 1.12, moveD: 7, tilt: .09, stretch: 1.095, shade: 14,
     minPx: 40,      // số điểm ảnh tối thiểu phải đổi (ở khung 800x600) để một điểm khác được dùng
     patMin: 60      // riêng hoạ tiết (1 đốm/1 sọc nhỏ) được phép nhỏ hơn một chút
   };
@@ -329,10 +329,21 @@
     };
   }
 
+  /* kiểu bóng của vật theo chỗ nó đứng: 'f' trên mặt phẳng, 'n' nổi trên nước, 'w' treo/dán trên tường, còn lại (trời, vũ trụ, dưới biển) không có bóng */
+  function shadeOf(themeId, o) {
+    var th = THEMES.filter(function (t) { return t.id === themeId; })[0], z = th.zones[o.zone];
+    if (themeId === 'space') return null;
+    if (themeId === 'beach' && o.zone === 'sea') return 'n';
+    if (z && z[0] === 'f') return 'f';
+    if ((themeId === 'stream' || themeId === 'river') && (o.zone === 'water' || o.zone === 'bridgez')) return 'n';
+    if (o.zone === 'wall') return 'w';
+    if (themeId === 'party' && o.zone !== 'sky') return 'f';
+    return null;
+  }
   function drawScene(g, lv, side) {
     A.drawBackground(g, lv.theme, lv.mood, lv.bgSeed);
     var arr = lv[side], i;
-    for (i = 0; i < arr.length; i++) A.drawObject(g, arr[i]);
+    for (i = 0; i < arr.length; i++) A.drawObject(g, arr[i], shadeOf(lv.theme, arr[i]));
   }
 
   /* vẽ lên canvas (kích thước điểm ảnh bất kỳ, tỉ lệ 4:3) */
