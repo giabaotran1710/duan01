@@ -128,7 +128,7 @@
     var d = m === 1 ? 'M' + n1(x - w * .42) + ' ' + n1(y + w * .12) + 'H' + n1(x + w * .42)
       : m === 2 ? 'M' + n1(x - w * .5) + ' ' + n1(y + w * .36) + 'Q' + x + ' ' + n1(y - w * .3) + ' ' + n1(x + w * .5) + ' ' + n1(y + w * .36)
       : 'M' + n1(x - w * .5) + ' ' + n1(y - w * .08) + 'Q' + x + ' ' + n1(y + w * .7) + ' ' + n1(x + w * .5) + ' ' + n1(y - w * .08);
-    K(d, c || INK, Math.max(2.2, w * .19));
+    K(d, c || INK, Math.max(1.7, w * .14));
   }
   /* các điểm rải trong một vùng theo hạt giống của vật: n điểm đầu luôn giống nhau dù n đổi,
      nên thêm/bớt 1 hoạ tiết (đốm, quả...) chỉ làm xuất hiện/mất đúng 1 cái */

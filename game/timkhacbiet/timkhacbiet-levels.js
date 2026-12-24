@@ -110,9 +110,11 @@
     existPx: 300,               // vật phải đủ lớn (điểm ảnh) mới được chọn để biến mất/xuất hiện
     moodPx: 45,
     /* chênh lệch rất nhỏ (tranh nét đậm lộ thay đổi rõ hơn nên các mức này nhỏ hơn bản tranh cũ, để độ khó giữ nguyên) */
-    dh: 36, dl: 18, sizeR: 1.12, moveD: 7, tilt: .09, stretch: 1.095, shade: 14,
+    dh: 36, dl: 18, sizeR: 1.11, moveD: 6.5, tilt: .085, stretch: 1.09, shade: 14,
     minPx: 40,      // số điểm ảnh tối thiểu phải đổi (ở khung 800x600) để một điểm khác được dùng
-    patMin: 60      // riêng hoạ tiết (1 đốm/1 sọc nhỏ) được phép nhỏ hơn một chút
+    patMin: 60,     // riêng hoạ tiết (1 đốm/1 sọc nhỏ) được phép nhỏ hơn một chút
+    /* trần số điểm ảnh đổi của từng kiểu: chỗ nào lộ hơn mức này thì chọn vật khác, để không có điểm khác quá dễ thấy */
+    maxPx: { exist: 1500, pattern: 620, variant: 370, flip: 1000, color: 1400, shade: 1450, size: 1700, move: 1700, tilt: 1000, stretch: 800, mood: 84 }
   };
 
   /* ---------- hình chữ nhật ---------- */
@@ -197,13 +199,13 @@
   function isFoot(o, theme) { var z = theme.zones[o.zone]; return !!z && z[0] === 'f'; }
 
   function makeMod(kind, o, list, cfg, theme, r, hits) {
-    var T = TYPES[o.t], b = clone(o), ra = rectOf(o), rb, q, sgn = r() < .5 ? -1 : 1, ang, d, yb, rcU, s2 = o.s * o.s, mp = cfg.minPx, rr, tg, vv, p2;
+    var T = TYPES[o.t], b = clone(o), ra = rectOf(o), rb, q, sgn = r() < .5 ? -1 : 1, mx = cfg.maxPx, ang, d, yb, rcU, s2 = o.s * o.s, mp = cfg.minPx, rr, tg, vv, p2;
     switch (kind) {
       case 'missing': case 'extra':
-        if (T.area * s2 < cfg.existPx) return null;
+        if (T.area * s2 < cfg.existPx || T.area * s2 > mx.exist) return null;
         rb = ra; break;
       case 'mood':
-        if (!T.mood || !T.moodOn(o) || T.moodPx * s2 < cfg.moodPx) return null;
+        if (!T.mood || !T.moodOn(o) || T.moodPx * s2 < cfg.moodPx || T.moodPx * s2 > mx.mood) return null;
         b.m = ((o.m || 0) + 1 + Math.floor(r() * 2)) % 3; rb = ra; break;
       case 'pattern':
         /* hơn/kém đúng 1 hoạ tiết */
@@ -211,15 +213,17 @@
         p2 = o.p + sgn;
         if (p2 < T.pat[0] || p2 > T.pat[1]) p2 = o.p - sgn;
         if (p2 < T.pat[0] || p2 > T.pat[1]) return null;
-        if ((T.patPx[Math.min(o.p, p2) - T.pat[0]] || 0) * s2 < cfg.patMin) return null;
+        q = (T.patPx[Math.min(o.p, p2) - T.pat[0]] || 0) * s2;
+        if (q < cfg.patMin || q > mx.pattern) return null;
         b.p = p2; rb = ra; break;
       case 'color':
-        if (T.colorPx * Math.min(1, cfg.dh / 36) * s2 < mp) return null;
+        if (T.colorPx * Math.min(1, cfg.dh / 36) * s2 < mp || T.colorPx * s2 > mx.color) return null;
         b.h = o.h + sgn * cfg.dh;
         if (T.low) { b.l = clamp(o.l + (o.l > 55 ? -1 : 1) * cfg.dl, 8, 97); }
         if (colorGap(o, b) < 70) return null;
         rb = ra; break;
       case 'size':
+        if (T.area * s2 > mx.size) return null;
         yb = o.y + T.ext[3] * o.s;
         rr = r() < .5 ? cfg.sizeR : 1 / cfg.sizeR;
         if (T.area * s2 * Math.abs(1 - rr * rr) < mp) { rr = cfg.sizeR; if (T.area * s2 * (rr * rr - 1) < mp) return null; }
@@ -227,28 +231,28 @@
         b.y = isFoot(o, theme) ? yb - T.ext[3] * b.s : o.y;
         rb = rectOf(b); break;
       case 'move':
-        if (T.area * s2 < mp * 1.2) return null;
+        if (T.area * s2 < mp * 1.2 || T.area * s2 > mx.move) return null;
         ang = Math.floor(r() * 8) * Math.PI / 4 + (r() - .5) * .3; d = cfg.moveD * (.85 + r() * .3);
         b.x = o.x + Math.cos(ang) * d; b.y = o.y + Math.sin(ang) * d * (isFoot(o, theme) ? .5 : 1);
         rb = rectOf(b); break;
       case 'tilt':
-        if (T.notilt || T.tiltPx * Math.min(1, cfg.tilt / .2) * s2 < mp * 1.7) return null;
+        if (T.notilt || T.tiltPx * Math.min(1, cfg.tilt / .2) * s2 < mp * 1.7 || T.tiltPx * s2 > mx.tilt) return null;
         b.r = (o.r || 0) + sgn * cfg.tilt; rb = rectOf(b); break;
       case 'stretch':
-        if (T.stretchPx * Math.min(1, (cfg.stretch - 1) / .2) * s2 < mp * 2) return null;
+        if (T.stretchPx * Math.min(1, (cfg.stretch - 1) / .2) * s2 < mp * 2 || T.stretchPx * s2 > mx.stretch) return null;
         b.sx = (o.sx || 1) * (r() < .5 ? cfg.stretch : 1 / cfg.stretch); rb = rectOf(b); break;
       case 'shade':
-        if (T.shadePx * Math.min(1, cfg.shade / 14) * s2 < mp) return null;
+        if (T.shadePx * Math.min(1, cfg.shade / 14) * s2 < mp || T.shadePx * s2 > mx.shade) return null;
         b.l = clamp(o.l + (o.l > 55 ? -1 : 1) * cfg.shade, 8, 97);
         if (colorGap(o, b) < 45) return null;
         rb = ra; break;
       case 'flip':
-        if (!T.asym || (T.flipPx[o.v] || 0) * s2 < mp) return null;
+        if (!T.asym || (T.flipPx[o.v] || 0) * s2 < mp || T.flipPx[o.v] * s2 > mx.flip) return null;
         b.f = -o.f; rb = rectOf(b); break;
       case 'variant':
         if (T.vmax < 2) return null;
         tg = [];
-        for (vv = 0; vv < T.vmax; vv++) if (vv !== o.v && ((T.varPx[o.v] || [])[vv] || 0) * s2 >= mp) tg.push(vv);
+        for (vv = 0; vv < T.vmax; vv++) if (vv !== o.v && (q = ((T.varPx[o.v] || [])[vv] || 0) * s2) >= mp && q <= mx.variant) tg.push(vv);
         if (!tg.length) return null;
         b.v = tg[Math.floor(r() * tg.length)]; rb = ra; break;
       default: return null;
