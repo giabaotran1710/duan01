@@ -228,10 +228,18 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
   </div>
 </div>
 
-<footer class="tbFooter" id="footer">Version: D20261128120000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<footer class="tbFooter" id="footer">Version: D20261224163000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 <script src="../shared/js/scores.js?v=20261116a"></script>
 <script src="bowling/bowling-core.js?v=1"></script>
-<script type="module" src="bowling/bowling-3d.js?v=20261215t"></script>
+<script type="module" src="bowling/bowling-3d.js?v=20261225a"></script>
+<script type="module">
+/* Vật lý ki bằng Rapier (thư viện dùng chung với Rút khối). Không tải được thì chơi bằng lõi cũ. */
+const het = new Promise((_, no) => setTimeout(() => no(new Error('chờ quá lâu')), 25000));
+Promise.race([het, Promise.all([import('./rutkhoi/vendor/rapier3d.js'), import('./bowling/bowling-rapier.js?v=20261225a')]).then(async ([m, b]) => {
+  const R = m.default && m.default.World ? m.default : m; await R.init(); return b.taoRapier(R, window.BW);
+})]).then((S) => { window.BWR = S; }, (e) => { window.BWR = null; console.warn('Bowling: chưa nạp được Rapier, dùng vật lý cũ', e); })
+  .finally(() => window.dispatchEvent(new Event('bwr-xong')));
+</script>
 <script>
 (function () {
   'use strict';
@@ -391,10 +399,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
 
   function throwBall(power, ang) {
     var c = cond();
-    sim = new BW.Sim(c, pins, { tiltSign: G.tilt, phase: G.phase, t0: laneT, ev: onEv });
+    sim = new (window.BWR || BW.Sim)(c, pins, { tiltSign: G.tilt, phase: G.phase, t0: laneT, ev: onEv });
     sim.before = sim.standing();
     sim.launch(ball.x, ang, 4.8 + 4.6 * power, ball.spin);
-    state = 'roll'; stT = 0; $('hint').classList.add('off');
+    state = 'roll'; stT = 0; hitT = 0; $('hint').classList.add('off');
     sfx('shoot', { vol: 0.5 + power * 0.4 });
     sfx('roll', { pitch: 0.9 + power * 0.2, vol: 0.85 });
     save.x = ball.x; store();
@@ -443,7 +451,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
   }
   function endSweep() {
     if (sweep.full) pins = BW.rack();
-    else pins.forEach(function (p) { if (p.st !== 0) { p.st = 3; } p.vx = p.vz = 0; p.wob = 0; });
+    else pins.forEach(function (p) { if (p.st !== 0) { p.st = 3; } p.vx = p.vz = 0; p.wob = 0; p.q = null; });
     sweep = null; sim = null;
     state = 'aim'; stT = 0;
     drawSheet(); drawPinMap(); drawLaneTag();
@@ -496,8 +504,18 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
     $('hint').classList.toggle('off', (save.games || 0) > 1 && G.fi > 0);
     if (!resume) persist();
   }
-  $('playBtn').onclick = function () { begin(false); };
-  $('resumeSave').onclick = function () { begin(true); };
+  // chưa nạp xong vật lý ki thì nút chơi đợi, để cả ván dùng một kiểu vật lý
+  var doi = null;
+  function vao(resume) {
+    if (window.BWR !== undefined) { begin(resume); return; }
+    doi = { resume: resume }; $(resume ? 'resumeSave' : 'playBtn').textContent = 'Đang xếp ki…';
+  }
+  addEventListener('bwr-xong', function () {
+    $('playBtn').textContent = 'Vào làn'; $('resumeSave').textContent = 'Chơi tiếp ván dở';
+    if (doi && state === 'menu') { var d = doi; doi = null; begin(d.resume); }
+  });
+  $('playBtn').onclick = function () { vao(false); };
+  $('resumeSave').onclick = function () { vao(true); };
   $('helpBtn').onclick = function () { openOv('help'); };
   $('helpOk').onclick = function () { openOv(paused ? 'pause' : state === 'menu' ? 'menu' : null); };
   $('againBtn').onclick = function () { begin(false); };
@@ -632,7 +650,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
     var tilt = p.st === 0 ? 0 : p.tilt, dx = p.dx, dz = p.dz;
     if (p.st === 0 && p.wob > 0) { tilt = p.wob * 0.35 * Math.sin(p.wobT * 26); dx = 1; dz = 0; }
     var sT = Math.sin(tilt), cT = Math.cos(tilt);
-    var baseY = p.st === 2 ? 0.045 : 0;
+    var baseY = p.q ? p.y : p.st === 2 ? 0.045 : 0;
     var lift = p.drop || 0;
     var b = P(p.x, baseY + lift, p.z), tp = P(p.x + dx * PIN_H * sT, baseY + lift + PIN_H * cT, p.z + dz * PIN_H * sT);
     var ax = tp[0] - b[0], ay = tp[1] - b[1], L = Math.hypot(ax, ay) || 1, nx = -ay / L, ny = ax / L, s = (b[2] + tp[2]) / 2;
@@ -666,7 +684,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
     g.globalAlpha = 1;
   }
   function drawBall(bx, by, bz, roll, spin, gutter) {
-    var y = gutter ? BW.BALL_R - 0.07 : BW.BALL_R, c = P(bx, y, bz), R = BW.BALL_R * c[2];
+    var y = by || (gutter ? BW.BALL_R - 0.07 : BW.BALL_R), c = P(bx, y, bz), R = BW.BALL_R * c[2];
     var sh = P(bx, gutter ? -0.07 : 0, bz);
     g.fillStyle = 'rgba(30,10,4,.35)'; g.beginPath(); g.ellipse(sh[0], sh[1], R * 0.95, R * 0.3, 0, 0, 6.29); g.fill();
     if (ready(BALL_IMG)) {
@@ -786,7 +804,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
     });
     if (c.post) items.push({ z: c.post.z, fn: drawPost.bind(null, c.post) });
     var b = sim && sim.ball;
-    if (b && b.st > 0) items.push({ z: b.z, fn: function () { drawBall(b.x, 0, b.z, b.roll, b.spin, b.st === 2); } });
+    if (b && b.st > 0) items.push({ z: b.z, fn: function () { drawBall(b.x, b.y, b.z, b.roll, b.spin, b.st === 2); } });
     else if (state === 'aim' || state === 'menu') items.push({ z: 0, fn: function () {
       var pull = aim && aim.mode === 'pull' ? aim.power : 0;
       drawBall(ball.x, 0, -pull * 0.35, performance.now() / 900, ball.spin, false);
@@ -847,7 +865,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
     });
     S3.post = c.post || null;
     var b = sim && sim.ball;
-    if (b && b.st > 0) S3.ball = { x: b.x, z: b.z, roll: b.roll, spin: b.spin, gutter: b.st === 2 };
+    if (b && b.st > 0) S3.ball = { x: b.x, z: b.z, roll: b.roll, spin: b.spin, gutter: b.st === 2, y: b.y, q: b.q };
     else if (state === 'aim' || state === 'menu') {
       var pull = aim && aim.mode === 'pull' ? aim.power : 0;
       S3.ball = { x: ball.x, z: -pull * 0.35, roll: performance.now() / 900, spin: ball.spin, gutter: false };
@@ -858,7 +876,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
   }
 
   /* ---------- vòng lặp ---------- */
-  var last = performance.now(), acc = 0, STEP = 1 / 240;
+  var last = performance.now(), acc = 0, hitT = 0, STEP = 1 / 240;
   function loop(now) {
     requestAnimationFrame(loop);
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -866,11 +884,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offse
     stT += dt;
     if (shake > 0) shake = Math.max(0, shake - dt * 30);
     if (state === 'roll' && sim) {
+      // Rapier: chậm lại một nhịp khi bóng chạm ki để thấy ki văng
+      if (sim.firstHit && window.BWR) { hitT += dt; if (hitT < 0.9 && !reduce) dt *= hitT < 0.6 ? 0.42 : 0.42 + (hitT - 0.6) / 0.3 * 0.58; }
       acc += dt; var n = 0;
       while (acc >= STEP && n < 20) { sim.step(STEP); acc -= STEP; n++; if (sim.done) break; }
       if (sim.ball.st === 0 && !sim.firstHit && sim.ball.z < 17) sim.blocked = true;
       var bz = sim.ball.st > 0 ? sim.ball.z : HEAD;
-      var tz = Math.max(-3, Math.min(HEAD - 5.2, bz - 3.1));
+      var tz = Math.max(-3, Math.min(HEAD - (window.BWR ? 3.5 : 5.2), bz - 3.1));
       cam.z += (tz - cam.z) * Math.min(1, dt * 7);
       var txx = sim.ball.st === 1 ? sim.ball.x * 0.35 : cam.x;
       cam.x += (txx - cam.x) * Math.min(1, dt * 3);
