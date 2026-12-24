@@ -35,6 +35,7 @@ body{background:radial-gradient(circle at 82% 11%,#fffbd0 0,#ffe066 34px,rgba(25
 #game{background:radial-gradient(circle at 30% 40%,rgba(255,255,255,.07) 0 22%,transparent 23%) 0 0/46px 46px,radial-gradient(circle at 70% 75%,rgba(0,60,0,.12) 0 18%,transparent 19%) 0 0/38px 38px,linear-gradient(#3f9a3c,#226b2c)} /* nền màn chơi: thảm cỏ, lộ ra ở các ô ngoài vùng chơi */
 #toast{position:fixed;left:50%;width:max-content;top:calc(env(safe-area-inset-top) + 74px);transform:translateX(-50%);max-width:min(86vw,360px);display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--cream);color:var(--ink);padding:8px 18px;border-radius:16px;border:3px solid var(--wood);box-shadow:0 4px 0 var(--wood2),0 8px 18px rgba(0,0,0,.25);font:800 15px/1.25 "Trebuchet MS",system-ui,sans-serif;text-align:center;pointer-events:none;z-index:12;animation:tin .22s ease-out}
 #toast.q{flex-direction:column;border-color:#2e9b44;box-shadow:0 4px 0 #1f6b2d,0 8px 18px rgba(0,0,0,.25);padding-left:44px;text-align:left;align-items:flex-start}#toast.q::before{content:'✓';position:absolute;left:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:#2e9b44;color:#fff;font:900 16px/26px system-ui;text-align:center}#toast.t{padding-left:56px;text-align:left;align-items:flex-start}#toast.t img{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:38px;height:38px}#toast.t b{color:var(--wood)}
+#vthu{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
 #dim{position:fixed;inset:0;background:rgba(8,22,8,.62);opacity:0;pointer-events:none;transition:opacity .3s;z-index:5}#game.tooling #dim{opacity:1}#game.tooling #cv{position:relative;z-index:6}#boost{position:relative}#game.tooling #boost{z-index:6}#game.tooling .bst:not(.on){filter:brightness(.4)} /* chọn vật phẩm: vùng ngoài bàn tối dần, trừ bàn chơi và nút đang chọn */
 #toast b{white-space:nowrap;font-size:12px;color:#2e9b44;letter-spacing:.02em;text-transform:uppercase}
 @keyframes tin{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
@@ -943,7 +944,7 @@ function initGrid(seeds){
 const fogT=()=>st.L.fog?st.L.fog.c.map(([y,x])=>{const t=st.g[y][x];st.g[y][x]=null;return t}):null,fogPut=T=>T&&st.L.fog.c.forEach(([y,x],i)=>{st.g[y][x]=T[i]}); // v84
 const fogOn=(y,x)=>!!(st.fog&&!st.fog.up&&st.fog.s.has(y*C+x)),fogDone=()=>st.fog&&!st.fog.up&&st.fog.need.every(q=>q.have>=q.n);
 function fogLift(){const f=st.fog;f.up=true;f.c.forEach(([y,x],i)=>{st.wall[y][x]=false;const t=f.T&&f.T[i];if(t){t.x=x;t.y=y;st.g[y][x]=t}});f.T=null;tw(f,{a:0},.8);praise('Sương mù tan!');beep(660,.3,'sine',.07);f.c.forEach(([y,x],i)=>{if(i%3===0)burst(x,y,'#ffffff',4)})} // v84: thu đủ trái -> sương tan, trái bên trong trở lại bàn
-function startLevel(n){
+function startLevel(n){if(HU)HU.xoa();
  tweens=[];waiters=[];parts=[];pops=[];fx=[];
  Object.assign(st,{level:n,L:makeLevel(n),busy:false,paused:false,over:false,sel:null,drag:null,score:0,dying:[],hint:null,idle:0,coinsEarned:0,buys:0,seedHit:false,tk:st.tk+1,pend:{},wave:0,since:0,tool:null,tfx:null,ready:false,boom:null,lastSec:-1,rbm:0,cboom:[],moldHit:false});
  st.timed=!!st.L.time;st.time=st.L.time||0;
@@ -1032,9 +1033,9 @@ async function doClear(set,creates,combo,hc,src){ // src: 'match' = hàng ghép 
   if(byRb)rb.add(k(r,c));if(!all.has(k(r,c))){all.add(k(r,c));q.push(k(r,c))}};
  while(q.length){
   const v=q.pop(),r=v/C|0,c=v%C,t=g[r][c];cur=v;if(!t||t.hn||t.ic)continue;
-  if(t.s===1){const e=[c,c];for(const d of[-1,1])for(let i=c+d;i>=0&&i<C;i+=d){add(r,i);e[d>0?1:0]=i;if(isCact(r,i))break}add(r,c);fx.push({k:'h',a:r,lo:e[0],hi:e[1],life:.4});shake=.6;sfx('rocket')} // v66: tia pháo dừng lại ở chậu xương rồng
-  else if(t.s===2){const e=[r,r];for(const d of[-1,1])for(let i=r+d;i>=0&&i<R;i+=d){add(i,c);e[d>0?1:0]=i;if(isCact(i,c))break}add(r,c);fx.push({k:'v',a:c,lo:e[0],hi:e[1],life:.4});shake=.6;sfx('rocket')}
-  else if(t.s===3){fx.push({k:'r',r,c,life:.4});shake=.8;sfx('bomb');for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(Math.abs(a)+Math.abs(b)<=3)add(r+a,c+b)}
+  if(t.s===1){const e=[c,c];for(const d of[-1,1])for(let i=c+d;i>=0&&i<C;i+=d){add(r,i);e[d>0?1:0]=i;if(isCact(r,i))break}add(r,c);fx.push({k:'h',a:r,lo:e[0],hi:e[1],o:c,m:t.t,life:.4});shake=.6;sfx('rocket')} // v66: tia pháo dừng lại ở chậu xương rồng
+  else if(t.s===2){const e=[r,r];for(const d of[-1,1])for(let i=r+d;i>=0&&i<R;i+=d){add(i,c);e[d>0?1:0]=i;if(isCact(i,c))break}add(r,c);fx.push({k:'v',a:c,lo:e[0],hi:e[1],o:r,m:t.t,life:.4});shake=.6;sfx('rocket')}
+  else if(t.s===3){fx.push({k:'r',r,c,m:t.t,life:.4});shake=.8;sfx('bomb');for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(Math.abs(a)+Math.abs(b)<=3)add(r+a,c+b)}
   else if(t.s===4&&(src==='hammer'||src==='rake')){ // ngoại lệ: búa/bồ cào trúng cầu vồng thì cầu vồng nổ màu nhiều nhất
    // cầu vồng bị nổ dây chuyền: xóa loại quả nhiều nhất
    const cnt={};g.flat().forEach(x=>x&&x.s<4&&(cnt[x.t]=(cnt[x.t]||0)+1));
@@ -1049,7 +1050,7 @@ async function doClear(set,creates,combo,hc,src){ // src: 'match' = hàng ghép 
  const pts=[...all].filter(v=>{const t=g[v/C|0][v%C];return t&&t.s!==5&&t.s!==8&&t.s!==9&&t.s<10&&!t.hn&&!t.seed&&!t.ic}).length*CFG.PTS*combo;st.score+=pts;
  const qv=!st.over;if(qv)st.rbm+=Math.min(pts,400)/RBN; // tích điểm thanh cầu vồng (lượt thưởng cuối màn không tính)
  let nf=0,nsp=0,nob=0;const shr=[]; // đếm cho nhiệm vụ ngày: trái cây, quả đặc biệt, vật cản
- const tiles=[],cl=[];let cx=0,cy=0;
+ const tiles=[],cl=[];let cx=0,cy=0;huBan();
  all.forEach(v=>{
   const r=v/C|0,c=v%C,t=g[r][c];if(!t)return;if(t.ic){hitI.add(v);return}if(t.hn){hitH.add(v);return}
   if(t.seed){hitS.add(v);return}if(t.s===5)return;if(t.s===11)return;if(t.s===10){g[r][c]=null;tiles.push(t);shr.push([r,c]);burst(c,r,'#9cff3a',12);burst(c,r,'#b04fff',6);beep(200,.25,'sawtooth',.06);return} // v55: nấm độc vỡ -> 3 hạt độc
@@ -1064,7 +1065,7 @@ async function doClear(set,creates,combo,hc,src){ // src: 'match' = hàng ghép 
   if(t.t===BERRY&&t.s!==4){const gl=st.goals.find(x=>x.k==='berry');if(gl&&gl.have<gl.n){gl.have++;flyItem(r,c,'berry','berry')}} // thu thập việt quất: bay lên ô nhiệm vụ
   if(st.grass&&st.grass[r][c]>0){st.grass[r][c]--;nob++;burst(c,r,'#5aa83a',6)} // cắt 1 lớp cỏ
   if(st.jelly[r][c]){st.jelly[r][c]--;nob++;const gl=st.goals.find(x=>x.k==='jelly');if(gl&&!st.jelly[r][c])gl.have++;burst(c,r,'#ff9ec4',6)}
-  burst(c,r,t.s===4?'#fff':COL[t.t],7);
+  if(!huVo(c,r,t))burst(c,r,t.s===4?'#fff':COL[t.t],7);
  });
   cl.forEach(([r,c,ct,m,nh,rbc])=>[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const y=r+a,x=c+b;if(y>=0&&y<R&&x>=0&&x<C){if(st.hp[y][x]>0){const cc=st.cc?st.cc[y][x]:null;if((m||(st.soil&&st.soil[y][x]&&rb.has(r*C+c)))&&!isStat(y,x)&&(cc===null||cc===ct))hitC.add(y*C+x)}else if(isPot(y,x)||isCake(y,x)||isIceB(y,x)||isBug(y,x)){if(m)hitC.add(y*C+x)}else if(g[y][x]&&g[y][x].ic){if(m)hitI.add(y*C+x)}else if(m&&g[y][x]&&g[y][x].s===9){boxO.add(y*C+x)}else if(g[y][x]&&g[y][x].hn){if(m&&nh)hitH.add(y*C+x)}else if(m&&g[y][x]&&g[y][x].seed)hitS.add(y*C+x); // v33: vật cản cạnh bên (hộp gỗ, nấm mốc, mật ong, mầm) chỉ bị phá khi ghép hàng thật sát bên; pháo/bom/ong chỉ phá ô chúng nổ trúng. nh: búa chỉ làm vỡ mật ong khi đập thẳng vào ô mật ong
   
@@ -1098,10 +1099,10 @@ async function doClear(set,creates,combo,hc,src){ // src: 'match' = hàng ghép 
   if(t.jam<0){t.jam=cs2[0];t.jf=0;tw(t,{jf:1},.55);t.sc=1.15;tw(t,{sc:1},.3);burst(x,y,COL[t.jam],8);beep(540,.16,'sine',.06)} // hũ rỗng: rót đầy mứt màu của hàng vừa ghép
   else if(cs2.includes(t.jam))jarGet.add(v)}); // hũ đã có mứt: ghép đúng màu cạnh hũ thì gom hũ
  jarGet.forEach(v=>{const y=v/C|0,x=v%C,t=g[y][x];if(!t||t.s!==8)return;g[y][x]=null;nob++;const gl=st.goals.find(q=>q.k==='jar');if(gl)gl.have++;
-  burst(x,y,COL[t.jam],14);flyItem(y,x,'jar','jar'+t.jam);beep(760,.16,'triangle',.08)});
+  burst(x,y,COL[t.jam],14);if(HU&&t.jam>=0)HU.nuoc(x,y,huMau(COL[t.jam]),22);flyItem(y,x,'jar','jar'+t.jam);beep(760,.16,'triangle',.08)});
  st.items.forEach(q=>{if(q.got)return;for(let a=0;a<q.h;a++)for(let b=0;b<q.w;b++)if(st.grass[q.y+a][q.x+b]>0)return;
   q.got=1;const gl=st.goals.find(x=>x.k==='item');if(gl)gl.have++;const my=(q.h-1)/2,mx=(q.w-1)/2;burst(q.x+mx,q.y+my,'#ffd54f',14);flyItem(q.y+my,q.x+mx,'item','item');beep(760,.16,'triangle',.08)}); // hết cỏ trên giỏ -> giỏ bay lên ô nhiệm vụ
- hitK.forEach(i=>{const k=st.cake[i];if(!k||k.hp<=0)return;k.hp-=Math.min(Math.max(1,(kn.get(i)||{size:0}).size),k.hp);nob++;const cx2=k.x+.5,cy2=k.y+.5;burst(cx2,cy2,'#ff4d5e',10);burst(cx2,cy2,'#2f2f2f',3);beep(420+k.hp*30,.12,'triangle',.06); // dưa hấu khổng lồ mất 1 miếng
+ hitK.forEach(i=>{const k=st.cake[i];if(!k||k.hp<=0)return;k.hp-=Math.min(Math.max(1,(kn.get(i)||{size:0}).size),k.hp);nob++;const cx2=k.x+.5,cy2=k.y+.5;burst(cx2,cy2,'#ff4d5e',10);burst(cx2,cy2,'#2f2f2f',3);if(HU)HU.vo(cx2-.5,cy2-.5,5);beep(420+k.hp*30,.12,'triangle',.06); // dưa hấu khổng lồ mất 1 miếng
   if(k.hp<=0){for(let a=0;a<2;a++)for(let b=0;b<2;b++){st.ck[k.y+a][k.x+b]=-1;st.wall[k.y+a][k.x+b]=false}const gl=st.goals.find(q=>q.k==='cake');if(gl)gl.have++;flyItem(k.y+.5,k.x+.5,'cake','cake');st.cboom.push([k.y,k.x])}}); // hết miếng: nổ tung cả bàn (xử lý trong cascade)
  hitI.forEach(v=>{const y=v/C|0,x=v%C,t=g[y][x];if(!t||!t.ic)return;t.ic--;nob++;burst(x,y,'#d6f1ff',8);burst(x,y,'#7cc6f2',4); // v65: mỗi lần tác động (1 lần/đợt nổ) vỡ 1 lớp băng; hết lớp thì giải phóng vật bên trong
   if(t.ic>0){t.sc=1.15;tw(t,{sc:1},.2);beep(1250,.1,'triangle',.05);return}
@@ -1121,7 +1122,7 @@ async function doClear(set,creates,combo,hc,src){ // src: 'match' = hàng ghép 
  if(hitP.size)await growPots(hitP,tiles,nn);
  st.dying.push(...tiles);if(qv){quest('fruit',nf);quest('spec',nsp);quest('obs',nob)}
  if(tiles.length){pops.push({x:(cx/tiles.length+.5)*cs,y:(cy/tiles.length+.5)*cs,txt:(combo>1?'x'+combo+' ':'')+'+'+pts,life:.9});sfx('match',combo)}
- creates.forEach(o=>{const t=g[o.r][o.c];if(t){if(t.bf){t.bf=0;const gl=st.goals.find(q=>q.k==='bfly');if(gl&&gl.have<gl.n){gl.have++;flyItem(o.r,o.c,'bfly','bfly')}}if(slm(o.r,o.c))st.sl[o.r][o.c]=0;if(t.vn){t.vn=0;const gl=st.goals.find(q=>q.k==='vine');if(gl)gl.have++}t.s=o.s;t.cd=0;t.sc=1.4;tw(t,{sc:1},.25);beep(880,.15,'square',.05)}});
+ creates.forEach(o=>{const t=g[o.r][o.c];if(t){if(t.bf){t.bf=0;const gl=st.goals.find(q=>q.k==='bfly');if(gl&&gl.have<gl.n){gl.have++;flyItem(o.r,o.c,'bfly','bfly')}}if(slm(o.r,o.c))st.sl[o.r][o.c]=0;if(t.vn){t.vn=0;const gl=st.goals.find(q=>q.k==='vine');if(gl)gl.have++}t.s=o.s;t.cd=0;t.sc=1.4;if(HU)HU.sinh(o.c,o.r,huMau(COL[t.t]||'#ffffff'));tw(t,{sc:1},.25);beep(880,.15,'square',.05)}});
  hud();
  await Promise.all(tiles.map(t=>tw(t,{sc:0,al:0},.2)));
  st.dying=st.dying.filter(t=>!tiles.includes(t));
@@ -1429,8 +1430,8 @@ async function swap(a,b,free){ // free: găng tay -> đổi chỗ không cần t
  }else if(!cup&&!free&&isSp(A)&&isSp(B)){ // v77: găng tay chỉ đổi chỗ, không kích hoạt combo pháo/bom
   forced=new Set([a.r*C+a.c,b.r*C+b.c]);const S=[A.s,B.s],sw=S.filter(v=>v<=2).length,bm=S.filter(v=>v===3).length,put=(y,x)=>{if(y>=0&&y<R&&x>=0&&x<C)forced.add(y*C+x)};
   if(sw===2){for(let i=0;i<C;i++)forced.add(b.r*C+i);for(let i=0;i<R;i++)forced.add(i*C+b.c)}
-  else if(sw===1&&bm===1){for(let d=-1;d<=1;d++){for(let i=0;i<C;i++)put(b.r+d,i);for(let i=0;i<R;i++)put(i,b.c+d);fx.push({k:'h',a:b.r+d,life:.4},{k:'v',a:b.c+d,life:.4})}praise('Combo!')} // quét + bom: 3 hàng + 3 cột
-  else if(bm===2){for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++)put(b.r+y,b.c+x);fx.push({k:'r',r:b.r,c:b.c,life:.4});shake=1.2;praise('Combo!')} // bom + bom: nổ 7×7
+  else if(sw===1&&bm===1){for(let d=-1;d<=1;d++){for(let i=0;i<C;i++)put(b.r+d,i);for(let i=0;i<R;i++)put(i,b.c+d);fx.push({k:'h',a:b.r+d,o:b.c,life:.4},{k:'v',a:b.c+d,o:b.r,life:.4})}praise('Combo!')} // quét + bom: 3 hàng + 3 cột
+  else if(bm===2){for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++)put(b.r+y,b.c+x);fx.push({k:'r',r:b.r,c:b.c,z:1.5,life:.4});shake=1.2;praise('Combo!')} // bom + bom: nổ 7×7
   forced.forEach(v=>{const t=g[v/C|0][v%C];if(t&&t.s===4)forced.delete(v)}); // v57: combo pháo/bom không phá cầu vồng nằm trong vùng nổ
  }
  if(!forced&&!matches().length&&!free&&!slide){
@@ -1547,7 +1548,7 @@ async function useRake(r,c){ // bồ cào: cào sạch cả hàng và cột tạ
  if(st.busy||st.over||st.paused)return;
  if(st.L.wall[r][c]||fogOn(r,c)){toast(fogOn(r,c)?'Ô trong sương mù không bị ảnh hưởng':'Hãy chọn một ô trong bàn chơi');return}
  if(!useTool('rake'))return;
- st.busy=true;st.sel=null;await toolAnim('rake',r,c);toolEnd();fx.push({k:'h',a:r,life:.4},{k:'v',a:c,life:.4}); // v88: bồ cào tắt ngay sau khi cào xong
+ st.busy=true;st.sel=null;await toolAnim('rake',r,c);toolEnd();fx.push({k:'h',a:r,o:c,life:.4},{k:'v',a:c,o:r,life:.4}); // v88: bồ cào tắt ngay sau khi cào xong
  shake=1;beep(300,.25,'sawtooth',.06);
  const set=new Set(),hc=[],put=(y,x)=>{if(st.wall[y][x]){if(st.hp[y][x]>0||isPot(y,x)||isCake(y,x)||isIceB(y,x)||isBug(y,x))hc.push(y*C+x)}else if(st.g[y][x])set.add(y*C+x)};
  for(let i=0;i<C;i++)put(r,i);for(let i=0;i<R;i++)if(i!==r)put(i,c);
@@ -1572,6 +1573,20 @@ function burst(c,r,col,n){
  for(let i=0;i<n&&parts.length<250;i++){const a=Math.random()*6.28,s=60+Math.random()*140;
   parts.push({x:(c+.5)*cs,y:(r+.5)*cs,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:.5+Math.random()*.3,col,r:2+Math.random()*3})}
 }
+// Quả vỡ thành miếng (Rapier) và nước quả (WebGL): vuontraicay/vt-hieuung.js. Chỉ để nhìn; không tải được hoặc máy yếu thì dùng hạt tròn của burst
+let HU=null;const huMau=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+async function huNap(){
+ if(window.SIM||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ try{const m=await import('./vuontraicay/vt-hieuung.js?v=20261224a');const cu=$('vthu');if(cu)cu.remove();const c=document.createElement('canvas');c.id='vthu';c.setAttribute('aria-hidden','true');$('game').appendChild(c);
+  const h=m.taoHieuUng(c);if(!h){c.remove();return}c.addEventListener('webglcontextlost',huBo);HU=h;huCo();
+  h.napRapier(()=>import('./rutkhoi/vendor/rapier3d.js')).catch(()=>{})}catch(e){huBo()}
+}
+function huBo(){HU=null;const c=$('vthu');if(c)c.remove()}
+function huCo(){if(HU)HU.co(innerWidth,innerHeight,window.devicePixelRatio||1)}
+function huBan(){if(!HU||!st.playing)return;const b=cv.getBoundingClientRect(),v=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(st.wall[r][c]&&!st.L.wall[r][c])v.push([r,c]);HU.datAnh(cv,b.left,b.top,b.width,b.height);HU.datBan(b.left-OX*cs,b.top-OY*cs,cs,OX,OX+VC,OY+VR,v,(y,x)=>!!st.L.wall[y]&&!st.L.wall[y][x])}
+// pháo, bom, cầu vồng, siêu combo: ánh sáng và sóng xung kích thay cho nét vẽ cũ trong draw()
+function huTia(){if(!st.playing)return;let b=0;for(const f of fx){if(f.hu2||f.k==='b')continue;f.hu2=1;if(!b){huBan();b=1}if(f.lo==null){f.dau=f.k==='h'?OX:OY;f.cuoi=f.k==='h'?OX+VC-1:OY+VR-1}HU.tia(f,COL[f.m]&&huMau(COL[f.m]))}}
+function huVo(c,r,t){if(!HU||!st.playing)return false;if(t.s===4){for(let i=0;i<6;i++)HU.nuoc(c,r,huMau(COL[i]),4);return false}if(!(t.t>=0&&t.t<7))return false;HU.vo(c,r,t.t,t.s<=3||t.s===13);HU.chop(c,r,huMau(COL[t.t]));return true}
 function update(dt){
  shake=Math.max(0,shake-dt*3);
  for(let i=tweens.length-1;i>=0;i--){
@@ -2220,16 +2235,16 @@ function draw(){
  if(st.fog&&st.fog.a>0)drawFog(st.fog);
  ctx.restore();
  ctx.save();ctx.globalCompositeOperation='lighter';
- for(const f of fx){const k=f.life/.4;ctx.globalAlpha=k*.9;ctx.fillStyle=ctx.strokeStyle='#fff3b0';
+ for(const f of HU?[]:fx){const k=f.life/.4;ctx.globalAlpha=k*.9;ctx.fillStyle=ctx.strokeStyle='#fff3b0';
   if(f.k==='h')ctx.fillRect(f.lo!=null?f.lo*cs:0,(f.a+.5)*cs-cs*.22*k,f.lo!=null?(f.hi-f.lo+1)*cs:BW,cs*.44*k);else if(f.k==='v')ctx.fillRect((f.a+.5)*cs-cs*.22*k,f.lo!=null?f.lo*cs:0,cs*.44*k,f.lo!=null?(f.hi-f.lo+1)*cs:BH);
   
   else if(f.k==='r'){ctx.lineWidth=cs*.2*k;ctx.beginPath();ctx.arc((f.c+.5)*cs,(f.r+.5)*cs,cs*(.3+2.4*(1-k)),0,7);ctx.stroke()}}
  ctx.restore();
  for(const f of fx){const el=f.L-f.life;
-  if(f.k==='rb'&&el>=f.d){const k=Math.min(1,(el-f.d)/.12),x0=(f.c+.5)*cs,y0=(f.r+.5)*cs,x1=(f.tc+.5)*cs,y1=(f.tr+.5)*cs,col=`hsl(${(f.hu+time*240)%360},95%,62%)`;
+  if(!HU&&f.k==='rb'&&el>=f.d){const k=Math.min(1,(el-f.d)/.12),x0=(f.c+.5)*cs,y0=(f.r+.5)*cs,x1=(f.tc+.5)*cs,y1=(f.tr+.5)*cs,col=`hsl(${(f.hu+time*240)%360},95%,62%)`;
    ctx.save();ctx.globalAlpha=Math.min(1,f.life*3);ctx.strokeStyle=col;ctx.lineCap='round';ctx.lineWidth=Math.max(2,cs*.09);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+(x1-x0)*k,y0+(y1-y0)*k);ctx.stroke();
    ctx.lineWidth=Math.max(1,cs*.03);ctx.strokeStyle='#fff';ctx.stroke();if(k>=1){ctx.lineWidth=Math.max(2,cs*.07);ctx.strokeStyle=col;ctx.beginPath();ctx.arc(x1,y1,cs*.42,0,7);ctx.stroke()}ctx.restore()}
-  if(f.k==='w'){const k=el/f.L,rad=k*f.D*cs*1.05;ctx.save();ctx.globalAlpha=Math.max(0,1-k*.8);for(let i=0;i<6;i++){ctx.strokeStyle=COL[i];ctx.lineWidth=Math.max(3,cs*.14);ctx.beginPath();ctx.arc((f.c+.5)*cs,(f.r+.5)*cs,Math.max(1,rad-i*cs*.12),0,7);ctx.stroke()}ctx.restore()}}
+  if(!HU&&f.k==='w'){const k=el/f.L,rad=k*f.D*cs*1.05;ctx.save();ctx.globalAlpha=Math.max(0,1-k*.8);for(let i=0;i<6;i++){ctx.strokeStyle=COL[i];ctx.lineWidth=Math.max(3,cs*.14);ctx.beginPath();ctx.arc((f.c+.5)*cs,(f.r+.5)*cs,Math.max(1,rad-i*cs*.12),0,7);ctx.stroke()}ctx.restore()}}
  for(const f of fx)if(f.k==='b'){const k0=Math.min(1,(1-f.life/f.L)/.9),k=k0*k0*(3-2*k0),x=f.c+(f.tc-f.c)*k,y=f.r+(f.tr-f.r)*k-Math.sin(k*Math.PI)*1.2; // ong bay chậm theo đường cong tới mục tiêu
   {const pu=1+Math.sin(time*14)*.12;ctx.save();ctx.strokeStyle='#ffd54f';ctx.lineWidth=Math.max(2,cs*.08);ctx.setLineDash([cs*.12,cs*.08]);ctx.beginPath();ctx.arc((f.tc+.5)*cs,(f.tr+.5)*cs,cs*.46*pu,0,7);ctx.stroke();ctx.setLineDash([]);ctx.restore()} // vòng đánh dấu ô ong sắp phá
   ctx.save();ctx.translate((x+.5)*cs,(y+.5)*cs);ctx.rotate(Math.atan2(f.tr-f.r,f.tc-f.c)*.3);drawBee(ctx,cs*.3,time);ctx.restore()}
@@ -2252,7 +2267,7 @@ function loop(ts){
  if(ts-ntT>5000){ntT=ts;nightSync()}
  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
  if(!st.paused){time+=dt;update(dt)}
- musTick();draw();
+ musTick();draw();if(HU&&!st.paused){huTia();HU.chay(dt);if(HU.hong)huBo()}
 }
 function fit(){
  const w=$('bw');if(!w.clientWidth)return;
@@ -2262,7 +2277,7 @@ function fit(){
  cs=Math.max(12,Math.floor(Math.min((w.clientWidth-26)/VC,(w.clientHeight-26)/(VR+(wm?.8:0)),64)));
  BW=C*cs;BH=R*cs;EX=wm?Math.round(cs*.8):0;const vw=VC*cs,vh=VR*cs+EX;size=Math.max(vw,vh);
  dpr=Math.min(window.devicePixelRatio||1,CFG.DPR);
- cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);cv.style.width=vw+'px';cv.style.height=vh+'px';
+ cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);cv.style.width=vw+'px';cv.style.height=vh+'px';huCo();
 }
 // ===== UI =====
 function show(id){['menu','game'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
@@ -2521,7 +2536,7 @@ window.addEventListener('resize',fit);window.addEventListener('orientationchange
 document.addEventListener('visibilitychange',()=>{if(document.hidden){doPause();if(ac&&ac.state==='running')ac.suspend().catch(()=>{})}else if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})}); // v75: nhạc mẫu không tự dừng khi ẩn tab nên tạm dừng cả AudioContext
 document.querySelectorAll('.fl').forEach(e=>e.src=icon(+e.dataset.f));
 $('mrow').innerHTML=[2,5].map(i=>`<img src="${icon(i)}" width="56" height="56" alt="">`).join('');
-nightInit();menuLabel();sndLabel();requestAnimationFrame(loop);
+nightInit();menuLabel();sndLabel();requestAnimationFrame(loop);window.addEventListener('load',()=>setTimeout(huNap,600));
 function updNotice(){ // v78: chỉ lưu khi bấm OK, nên thoát/tải lại trước khi OK thì hộp thoại hiện lại; modal không có nút đóng, không đóng khi bấm nền
  if(save.notice===NOTICE.id)return;
  if(save.level<=NOTICE.level){save.notice=NOTICE.id;persist();return} // đang ở màn thấp hơn: không mất gì, bỏ qua hộp thoại
@@ -2531,6 +2546,6 @@ function updNotice(){ // v78: chỉ lưu khi bấm OK, nên thoát/tải lại t
 }
 updNotice();
 </script><script src="../shared/js/activity.js?v=20261103ban" defer></script>
-<footer class="tbFooter">Version: D20261027174003 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<footer class="tbFooter">Version: D20261224170000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 <script src="../shared/js/home-btn.js?v=20261223a" defer></script>
 </body></html>
