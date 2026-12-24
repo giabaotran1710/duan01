@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <script src="../shared/js/maintenance.js?v=20261214m" data-game="meodem"></script>
-<script src="../shared/js/scene.js" data-game="meodem"></script>
+<script src="../shared/js/canh/meodem.js?v=20261225a"></script>
+<script src="../shared/js/scene.js?v=20261225a" data-game="meodem"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f1328">
 <title>Mèo đêm đột nhập</title>
@@ -1099,6 +1100,9 @@ function loadMap(map){
   $('tapHint').hidden=false;
   updateHud();
 }
+// Vào hầm có chuyển cảnh mắt mèo; hầm chưa dựng xong hoặc chơi lại sau khi ngã thì vào thẳng
+function canhVao(n){ if(window.sceneTransition && levelData(n)) sceneTransition(function(){ startLevel(n); }); else startLevel(n); }
+window.sceneMuted=function(){ return !!save.mute; };
 function startLevel(n){
   var lv=levelData(n);
   if(!lv){ waiting=n; request(n); mode='menu'; showHud(false); $('ldTitle').textContent='Đang dựng hầm '+n+'...'; showOv('loading'); return; }
@@ -1217,14 +1221,14 @@ function onWin(){
   showOv('result');
 }
 $('bAgain').onclick=function(){ deaths=0; restart(); showOv(null); };
-$('bNext').onclick=function(){ startLevel(lvN+1); };
+$('bNext').onclick=function(){ canhVao(lvN+1); };
 
 /* ---------- Menu ---------- */
 function openMenu(){ demo=null; $('demoBar').hidden=true; mode='menu'; paused=false; waiting=0; showHud(false); $('tapHint').hidden=true;
   var next=save.maxN+1;
   $('mTotal').textContent= save.maxN ? 'Hầm xa nhất đã qua: '+save.maxN : 'Hầm nối hầm, không có hầm cuối.';
   $('bPlay').textContent = save.maxN ? 'Chơi tiếp: Hầm '+next : 'Bắt đầu';
-  $('bPlay').onclick=function(){ startLevel(next) };
+  $('bPlay').onclick=function(){ canhVao(next) };
   showOv('menu');
   request(next);
   var lv=levelData(next)||LEVELS[Math.min(next,HAND)-1];
@@ -1241,7 +1245,7 @@ function openLevels(p){
     h+='<button class="lv" data-n="'+n+'" data-no-scene><b>'+n+'</b><span class="nm">'+escapeHtml(lv?lv.name:(n===top?'Hầm mới':'Hầm '+n))+'</span><span class="stars"><i class="'+(st&1?'on':'')+'">★</i><i class="'+(st&2?'on':'')+'">★</i><i class="'+(st&4?'on':'')+'">★</i></span></button>';
   }
   $('lvGrid').innerHTML=h;
-  [].forEach.call($('lvGrid').querySelectorAll('.lv'),function(b){ b.onclick=function(){ startLevel(+b.dataset.n); }; });
+  [].forEach.call($('lvGrid').querySelectorAll('.lv'),function(b){ b.onclick=function(){ canhVao(+b.dataset.n); }; });
   $('pgText').textContent='Trang '+(page+1)+'/'+pages;
   $('pgPrev').disabled=page===0; $('pgNext').disabled=page>=pages-1;
   showOv('levels');
