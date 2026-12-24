@@ -371,6 +371,7 @@ export function createView(opts) {
 
   const UP = new THREE.Vector3(0, 1, 0), ax = new THREE.Vector3();
   function placePin(m, p, lift) {
+    if (p.q && p.st !== 3) { m.quaternion.set(p.q.x, p.q.y, p.q.z, p.q.w); m.position.set(p.x, p.y + (lift || 0), -p.z); return; }   // ki do Rapier tính
     let tilt = p.st === 0 ? 0 : p.tilt, dx = p.dx, dz = p.dz;
     if (p.st === 0 && p.wob > 0) { tilt = p.wob * 0.35 * Math.sin(p.wobT * 26); dx = 1; dz = 0; }
     const sT = Math.sin(tilt), cT = Math.cos(tilt);
@@ -406,7 +407,8 @@ export function createView(opts) {
     const b = S.ball;
     if (b) {
       ballM.visible = true;
-      ballM.position.set(b.x, (b.gutter ? BALL_R - 0.07 : BALL_R), -b.z);
+      ballM.position.set(b.x, b.y || (b.gutter ? BALL_R - 0.07 : BALL_R), -b.z);
+      if (b.q) ballM.quaternion.set(b.q.x, b.q.y, b.q.z, b.q.w); else
       ballM.rotation.set(-b.roll, -0.35 + b.spin * 0.35, b.spin * 0.25);
     } else ballM.visible = false;
     // vật cản

@@ -164,6 +164,7 @@ Dùng ở `game/rutkhoi/` (`rk-luat.js` luật và vật lý, chạy được c�
 - **Gỗ và sơn:** không dùng ảnh; vân gỗ khối đặc, đầu nhúng sơn, viền đồng đều tính trong `onBeforeCompile`. Mọi khối vẽ chung một `InstancedMesh`.
 - **Căn phòng:** một ảnh toàn cảnh 360 độ 45 KB (`tool/blender/rk_phong.py` dựng, `rk_goi.py` làm mờ và tính 9 hệ số ánh sáng), dùng cho cả nền lẫn phản chiếu.
 - **Lưu ý:** tệp Rapier nặng 4,3 MB (khoảng 1,7 MB khi tải), chỉ nạp ở game cần. Game vật lý khác nên dùng chung tệp này.
+- **Bowling cũng dùng:** `game/bowling/bowling-rapier.js` chỉ lo sàn ki, đường bóng vẫn theo `bowling-core.js` (cũng là bản dự phòng khi không nạp được Rapier). Vật nhỏ cỡ gang tay phải nhân đơn vị lên (K = 10), để nguyên mét thì vật lún qua sàn; vật đứng được trên đáy tròn nhỏ thì đặt thêm một trụ mỏng ở chân, đáy khối lồi sẽ rung rồi tự đổ.
 
 ## 14. Điều khiển bằng camera (MediaPipe) + dải hình Blender
 

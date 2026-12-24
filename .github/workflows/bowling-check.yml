@@ -1,0 +1,38 @@
+# Kiểm tra Bowling: vật lý ki trên Node, rồi chơi thử trong trình duyệt ở điện thoại và máy tính (xem tool/bowling-check.js).
+name: Kiểm tra Bowling
+on:
+  pull_request:
+    paths:
+      - 'game/bowling.html'
+      - 'game/bowling/**'
+      - 'game/rutkhoi/vendor/**'
+      - 'tool/bowling-check.js'
+      - '.github/workflows/bowling-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  bowling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save playwright@1.48.2
+      - run: npx playwright install --with-deps chromium
+      - run: node tool/bowling-check.js
+        timeout-minutes: 15
+      # ảnh chụp được đẩy lên nhánh riêng bowling-ket-qua (xem không cần tải file zip); xoá nhánh khi xong việc
+      - name: Đẩy ảnh lên nhánh kết quả
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd tool-out/bowling
+          git init -q && git checkout -q -b kq && git add -A
+          git -c user.name=bowling-check -c user.email=bowling-check@users.noreply.github.com commit -qm "Kết quả kiểm tra Bowling"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" kq:bowling-ket-qua
