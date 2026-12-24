@@ -1,485 +1,208 @@
-/* Tìm điểm khác biệt — con vật và nhân vật vẽ lại chi tiết hơn (dáng cong bằng bezier, mắt bóng, má hồng, lông/vảy/vân).
-   Giữ đúng ý nghĩa tham số của bản cũ: o.v = kiểu dáng, o.p = số hoạ tiết (mỗi đơn vị phải thấy rõ), o.m = nét mặt,
-   vật "asym" phải trông khác khi lật ngang. Nạp sau timkhacbiet-art3.js; số đo ở timkhacbiet-meta.js (tool/timkhacbiet-meta). */
+/* Tìm điểm khác biệt — con vật. o.v = kiểu dáng, o.p = số hoạ tiết (mỗi đơn vị phải thấy rõ), o.m = nét mặt (0 cười, 1 bình thường, 2 buồn),
+   vật "asym" phải trông khác khi lật ngang. Nạp sau timkhacbiet-art3.js; sửa hình thì chạy lại tool/timkhacbiet-meta/run.js. */
 (function (root) {
   'use strict';
-  var A = root.TKBArt, L = A.lib, def = A.def;
-  var TAU = L.TAU, OL = L.OL;
-  var mouth = L.mouth, fs = L.fs, circ = L.circ, ell = L.ell, poly = L.poly, rrect = L.rrect, line = L.line, arc = L.arc, blob = L.blob,
-      clipStripes = L.clipStripes, sb = L.sb, eye2 = L.eye2, blush = L.blush;
-  var INK = '#1b1420';
+  var A = root.TKBArt, L = A.lib, def = A.def, hsl = A.hsl;
+  var TAU = L.TAU, n1 = L.n1, dk = L.dk, lt = L.lt, O = L.O, E = L.E, R = L.R, Y = L.Y, lump = L.lump, starP = L.starP, leafP = L.leafP, F = L.F, K = L.K, I = L.I, S = L.S, T = L.T,
+      at = L.at, shine = L.shine, halo = L.halo, bands = L.bands, eye = L.eye, blush = L.blush, mouth = L.mouth, spots = L.spots, flower5 = L.flower5, flagP = L.flagP, INK = L.INK,
+      GR = L.GR, GD = L.GD, WD = L.WD, WL = L.WL, ST = L.ST, SL = L.SL, GOLD = L.GOLD, RED = L.RED, GLASS = L.GLASS, CREAM = L.CREAM;
+  var WH = '#ffffff';
+  function L0(c) { return c(0, -10, -34); }
+  function dots(P, n, c, k) { for (var i = 0; i < n; i++) F(lump(P[i][0], P[i][1], (P[i][2] || 7) * (k || 1), (P[i][3] || 6) * (k || 1), 5, i, .6), c); }
+  function whisk(x, y, s, c) { for (var i = -1; i <= 1; i += 2) K('M' + n1(x + i * 6 * s) + ' ' + y + 'L' + n1(x + i * 18 * s) + ' ' + n1(y - 3 * s) + 'M' + n1(x + i * 6 * s) + ' ' + n1(y + 3 * s) + 'L' + n1(x + i * 18 * s) + ' ' + n1(y + 4 * s), c, 1.3); }
+  function paw(x, y, rx, ry, f, l) { S(E(x, y, rx, ry), f, 1.6, null, null, 1.8); K('M' + (x - rx * .3) + ' ' + (y - ry * .1) + 'v' + (ry * .7) + 'M' + (x + rx * .3) + ' ' + (y - ry * .1) + 'v' + (ry * .7), l, 1.3); }
 
-  /* tô một đường đã dựng (path) có đổ khối theo khung b */
-  function shape(g, path, fill, lw, b) { path(); sb(b); fs(g, fill, lw); }
-  /* cắt theo đường rồi vẽ bên trong (hoạ tiết nằm gọn trong thân) */
-  function inside(g, path, fn) { g.save(); path(); g.clip(); fn(); g.restore(); }
-  function stroke(g, path, w, col) { path(); g.lineWidth = w; g.strokeStyle = col; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); }
-  /* nét đôi: viền tối rồi màu (đuôi, chân mảnh) */
-  function cord(g, path, w, col) { stroke(g, path, w + 2.6, OL); stroke(g, path, w, col); }
-  function whiskers(g, x, y, s, col) {
-    for (var i = -1; i <= 1; i += 2) {
-      line(g, x + i * 6 * s, y, x + i * 20 * s, y - 3 * s, 1.1, col); line(g, x + i * 6 * s, y + 2.5 * s, x + i * 20 * s, y + 4 * s, 1.1, col);
-    }
-  }
-  function toes(g, x, y, r, col) { circ(g, x - r * .9, y, r * .55, col, 0); circ(g, x, y - r * .25, r * .55, col, 0); circ(g, x + r * .9, y, r * .55, col, 0); }
-
-  /* ===================== thú cưng (trong nhà) ===================== */
-  def('cat', { w: 74, h: 88, zone: 'floor', hue: [20, 40], sat: 70, lit: 58, vmax: 2, asym: true, pat: [1, 4], mood: true, draw: function (g, o, c) {
-    var i, tail = function () { g.beginPath(); if (o.v === 0) { g.moveTo(14, 32); g.bezierCurveTo(40, 30, 42, 8, 34, -6); } else { g.moveTo(12, 38); g.bezierCurveTo(40, 44, 44, 26, 32, 22); } };
-    cord(g, tail, 7, c(0, 0, -4));
-    stroke(g, function () { g.beginPath(); if (o.v === 0) { g.moveTo(39, 6); g.quadraticCurveTo(40, 0, 34, -6); } else { g.moveTo(40, 30); g.quadraticCurveTo(38, 24, 32, 22); } }, 7, c(0, -10, -22));
-    var body = function () { g.beginPath(); g.moveTo(-8, -6); g.bezierCurveTo(-26, 2, -26, 30, -18, 40); g.lineTo(18, 40); g.bezierCurveTo(26, 30, 26, 2, 8, -6); g.closePath(); };
-    shape(g, body, c(), 2, [-24, -6, 24, 40, 1]);
-    var P = [[-14, 18], [14, 10], [-8, 33], [15, 30]];
-    inside(g, body, function () { for (i = 0; i < o.p; i++) blob(g, [[P[i][0], P[i][1], 7, 6], [P[i][0] + 4, P[i][1] - 3, 4.5]], c(0, 6, -26)); });
-    shape(g, function () { g.beginPath(); g.moveTo(-7, -2); g.bezierCurveTo(-12, 12, -8, 26, 0, 30); g.bezierCurveTo(8, 26, 12, 12, 7, -2); g.closePath(); }, c(0, -30, 30), 0, [-10, -2, 10, 30, 0]);
-    ell(g, -9, 38, 7.5, 5, c(0, -20, 18), 1.6); ell(g, 9, 38, 7.5, 5, c(0, -20, 18), 1.6);
-    line(g, -10, 36, -10, 40, 1, OL); line(g, -7, 36, -7, 40, 1, OL); line(g, 8, 36, 8, 40, 1, OL); line(g, 11, 36, 11, 40, 1, OL);
-    poly(g, [-19, -26, -15, -47, -3, -36], c()); poly(g, [19, -26, 15, -47, 3, -36], c());
-    poly(g, [-15.5, -31, -14, -42, -7, -36], '#f6aab8', 0); poly(g, [15.5, -31, 14, -42, 7, -36], '#f6aab8', 0);
-    var head = function () { g.beginPath(); g.ellipse(0, -20, 22, 18.5, 0, 0, TAU); };
-    shape(g, head, c(), 2, [-22, -38.5, 22, -1.5, 1]);
-    inside(g, head, function () { for (i = -1; i <= 1; i++) line(g, i * 5, -38, i * 4, -31, 2.6, c(0, 6, -24)); });
-    ell(g, 0, -12, 11, 7, c(0, -30, 30), 0);
-    ell(g, -8.5, -22, 5, 5.6, '#cfe86a', 1.2); ell(g, 8.5, -22, 5, 5.6, '#cfe86a', 1.2);
-    ell(g, -8.5, -22, 1.8, 4.6, INK, 0); ell(g, 8.5, -22, 1.8, 4.6, INK, 0);
-    circ(g, -7, -24, 1.4, '#fff', 0); circ(g, 10, -24, 1.4, '#fff', 0);
-    blush(g, -14, -14, 4); blush(g, 14, -14, 4);
-    poly(g, [-3, -15.5, 3, -15.5, 0, -12.5], '#e87a8e', 1);
-    whiskers(g, 0, -12, 1, 'rgba(255,255,255,.9)');
-    mouth(g, o.m || 0, 0, -9, 15, '#3a2016');
+  /* ===== thú cưng (trong nhà) ===== */
+  def('cat', { w: 74, h: 88, zone: 'floor', hue: [20, 40], sat: 70, lit: 58, vmax: 2, asym: true, pat: [1, 4], mood: true, draw: function (o, c) {
+    var i, D = c(0, 6, -20), P = [[-14, 18], [15, 11], [-13, 33], [16, 30]];
+    if (o.v === 0) { T('M14 32C40 30 42 8 34 -6', c(0, 0, -3), 7); K('M39 5Q40 0 34 -6', D, 7); } else { T('M12 37C40 43 44 26 32 21', c(0, 0, -3), 7); K('M39 30Q38 24 32 21', D, 7); }
+    S('M-8 -6C-26 2 -26 30 -19 40H19C26 30 26 2 8 -6Z', c(), 4.4, function () { dots(P, o.p, D); F('M-7 -4C-13 12 -9 28 0 31C9 28 13 12 7 -4Z', c(4, 10, 32)); });
+    paw(-9, 38, 8, 5, c(4, 0, 30), L0(c)); paw(9, 38, 8, 5, c(4, 0, 30), L0(c));
+    S('M-20 -22L-17 -46Q-8 -44 -2 -34Z', c(), 2.4); S('M20 -22L17 -46Q8 -44 2 -34Z', c(0, 0, -3), 2.4); F('M-16 -30L-14.5 -41Q-9 -39 -6 -34Z', '#ff9fb0'); F('M16 -30L14.5 -41Q9 -39 6 -34Z', '#ff9fb0');
+    S('M0 -38C16 -39 24 -30 23 -19C22 -7 12 -1 0 -1S-22 -7 -23 -19C-24 -30 -16 -39 0 -38Z', c(), 4.4, function () { K('M-6 -40L-4.5 -31M0 -40V-30M6 -40L4.5 -31M-25 -17L-17 -16M25 -17L17 -16', D, 3); F(E(0, -9, 12, 8), c(4, 10, 34)); });
+    eye(-9, -20, 4.8, '#c8ec5a'); eye(9, -20, 4.8, '#c8ec5a'); blush(-15, -11, 4); blush(15, -11, 4);
+    F('M-3.2 -14.500H3.200L0 -11Z', '#d84a6a'); whisk(0, -10, 1, '#fff8ea'); mouth(o.m || 0, 0, -8, 15, '#4a1c14');
+  } });
+  def('dog', { w: 78, h: 88, zone: 'floor', hue: [24, 36], sat: 45, lit: 62, vmax: 2, asym: true, pat: [1, 4], mood: true, draw: function (o, c) {
+    var D = c(-4, 8, -26), P = [[-14, 14], [15, 20], [12, 6], [-15, 30]];
+    T('M14 30C30 30 37 18 38 3', c(0, 0, -4), 7);
+    S('M-9 -4C-26 4 -26 32 -19 40H19C26 32 26 4 9 -4Z', c(), 4.4, function () { F(E(0, 18, 10, 17), c(6, 10, 26)); dots(P, o.p, D, .96); K('M-5 26V42M5 26V42', c(0, 0, -20), 1.6); });
+    paw(-11, 38.5, 8, 4.8, c(6, 10, 26), L0(c)); paw(11, 38.5, 8, 4.8, c(6, 10, 26), L0(c));
+    S(R(-15, -4, 30, 7, 3.5), RED, 1.6, null, '#5a0f1c', 1.7); S(O(0, 6, 4), GOLD, 1.4, null, '#7a4206', 1.6);
+    if (o.v === 1) { S('M-20 -22L-16 -47Q-7 -44 -2 -34Z', D, 2.4); S('M20 -22L16 -47Q7 -44 2 -34Z', D, 2.4); F('M-15.5 -30L-14 -41Q-9 -39 -7 -34Z', '#ffb3a8'); F('M15.5 -30L14 -41Q9 -39 7 -34Z', '#ffb3a8'); }
+    S('M0 -39C15 -39 22 -30 21 -18C20 -6 10 -1 0 -1S-20 -6 -21 -18C-22 -30 -15 -39 0 -39Z', c(), 4.2, function () { F(E(-9, -23, 8.5, 10), c(-4, 8, -18)); F('M-3 -42H3L2 -20H-2Z', c(6, 10, 26)); F(E(0, -9, 13, 9.5), c(6, 10, 28)); });
+    if (o.v === 0) { S('M-13 -36C-30 -38 -33 -14 -25 -6C-17 -3 -14 -16 -13 -28Z', D, 2.8); S('M13 -36C30 -38 33 -14 25 -6C17 -3 14 -16 13 -28Z', D, 2.8); }
+    eye(-8, -21, 3.6); eye(8, -21, 3.6); if (!o.m) S('M-4 -4H4V0Q4 5 0 5T-4 0Z', '#ff7f96', 0, null, '#7a1a34', 1.4);
+    F('M-5.5 -15Q0 -18 5.5 -15Q5 -9 0 -9T-5.5 -15Z', INK); F(E(-1.6, -14.4, 1.8, 1), '#ffffff', .75); mouth(o.m || 0, 0, -6, 16);
+  } });
+  def('hamster', { w: 60, h: 50, zone: 'floor', hue: [28, 38], sat: 70, lit: 62, pat: [1, 3], mood: true, draw: function (o, c) {
+    var P = [[-19, -6, 8, 7], [19, -6, 8, 7], [0, -17, 8, 6]];
+    S(O(-17, -15, 7), c(), 2); S(O(17, -15, 7), c(), 2); F(O(-17, -15, 3.8), '#ff9fb0'); F(O(17, -15, 3.8), '#ff9fb0');
+    S('M0 -21C20 -21 28 -6 27 7C26 19 14 24 0 24S-26 19 -27 7C-28 -6 -20 -21 0 -21Z', c(), 4.4, function () { dots(P, o.p, c(-4, 6, -22)); F('M0 -7C12 -9 20 0 19 10C18 21 8 25 0 25S-18 21 -19 10C-20 0 -12 -9 0 -7Z', '#fff6e6'); });
+    eye(-9, -4, 3.4); eye(9, -4, 3.4); blush(-15, 5, 4.4); blush(15, 5, 4.4); F(E(0, 1.5, 2.6, 1.8), '#d84a6a'); mouth(o.m || 0, 0, 8, 17, '#5a2418');
+    S(E(-10, 17, 3.6, 3), '#ffc4b0', 0, null, null, 1.5); S(E(10, 17, 3.6, 3), '#ffc4b0', 0, null, null, 1.5); S(E(-10, 23.5, 6, 3), '#ffc4b0', 0, null, null, 1.6); S(E(10, 23.5, 6, 3), '#ffc4b0', 0, null, null, 1.6);
+  } });
+  def('mouse', { w: 66, h: 36, zone: 'floor', hue: [210, 230], sat: 8, lit: 66, low: true, vmax: 2, asym: true, draw: function (o, c) {
+    T('M-20 9C-34 15 -40 4 -32 -4Q-28 -8 -30 -12', '#ff9fb0', 2, '#7a2a44'); S(O(1, -9, 6), c(0, 0, -8), 0, null, null, 1.7);
+    S('M31 4C25 -11 6 -13 -9 -8C-24 -4 -27 12 -15 15H18C27 14 32 9 31 4Z', c(0, 6, 4), 3.6, function () { F(E(6, 14, 18, 6), c(0, 0, 22)); });
+    S(E(-8, 15, 5.5, 2.6), '#ff9fb0', 0, null, '#7a2a44', 1.5); S(E(14, 15, 5.5, 2.6), '#ff9fb0', 0, null, '#7a2a44', 1.5); S(O(10, -11, 8.6), c(0, 6, 4), 2.4); F(O(10, -11, 5), '#ff9fb0');
+    S(O(31, 4, 2.8), '#ff7f96', 0, null, '#7a2a44', 1.3); eye(21, -1, 3); K('M25 6L16 8M25 8L18 11', SL, 1.1);
+    if (o.v === 1) { S('M19 8L40 11V18H21Z', '#ffd23f', 1.8, null, '#7a4206', 1.7); F(O(27, 14, 1.8), '#d98f1a'); F(O(34, 14.5, 1.4), '#d98f1a'); }
+  } });
+  def('parrot', { w: 56, h: 104, zone: 'floor', hue: [100, 140], sat: 70, lit: 45, asym: true, pat: [2, 4], draw: function (o, c) {
+    var Q = ['#ff4f5e', '#ffc93c', '#3f8ff0', '#ff8f2e'], i;
+    S(R(-2.6, 20, 5.2, 28, 1), WD, 0, null, WL, 1.7); S('M-16 51C-16 43 16 43 16 51Z', WD, 1.8, null, WL, 1.8); S(R(-23, 18, 46, 6, 3), '#c98a4a', 1.6, null, WL, 1.8);
+    for (i = 0; i < o.p; i++) at(-4, 12, .25 + (i - 1.5) * .22, 1, 1, function () { S('M-4 0Q-6 22 0 35Q6 22 4 0Z', Q[i], 0, function () { F('M0 -2H7V38H0Z', dk(Q[i], 13)); }, null, 1.6); });
+    S('M4 -34C20 -26 17 6 7 19H-6C-17 6 -15 -22 4 -34Z', c(0, 0, 4), 4, function () { F('M10 -14C16 -4 14 8 6 22H22V-14Z', '#ffd85c'); });
+    S('M-8 -14C-20 -2 -13 14 -4 19C4 8 3 -6 -8 -14Z', c(0, 0, -8), 2.4, function () { K('M-14 0Q-8 4 0 0M-13 7Q-7 11 1 7', c(0, 0, -20), 1.7); }, null, 1.7); K('M-5 17V23M5 17V23', '#4a546e', 3.4);
+    S('M-8 -30C-8 -42 4 -46 10 -42C18 -38 18 -22 6 -19C-4 -18 -8 -22 -8 -30Z', c(0, 0, 4), 3); F(E(8, -30, 7, 6.2), '#fff8ea'); eye(8, -31, 3);
+    S('M13 -34C25 -36 28 -24 19 -18Q19 -24 12 -25Z', '#4a546e', 1.8, null, SL, 1.7);
+  } });
+  def('teddy', { w: 70, h: 84, zone: 'floor', hue: [22, 36], sat: 50, lit: 50, pat: [1, 3], mood: true, draw: function (o, c) {
+    var P = [[-5, 9], [6, 16], [-4, 23]], i, B = c(6, 6, 26), k;
+    for (k = -1; k <= 1; k += 2) { S(E(k * 24, 8, 7.6, 13, -k * .400), c(0, 0, -3), 2.6); S(E(k * 17, 30, 12, 10), c(0, 0, -3), 2.8); F(O(k * 17.5, 32, 5.2), B); F(O(k * 17.5 - 5, 25.5, 1.7), B); F(O(k * 17.5, 24, 1.7), B); F(O(k * 17.5 + 5, 25.5, 1.7), B); }
+    S('M0 -6C16 -6 23 9 22 18C21 31 10 35 0 35S-21 31 -22 18C-23 9 -16 -6 0 -6Z', c(), 4); F(E(0, 16, 13.5, 14.5), B); G0(E(0, 16, 11.5, 12.5), c(0, 0, -14));
+    for (i = 0; i < o.p; i++) at(P[i][0], P[i][1], 0, 1, 1, function () { S('M0 5C-9 -1 -4 -8 0 -3.500C4 -8 9 -1 0 5Z', RED, 0, null, '#6a1020', 1.2); });
+    for (k = -1; k <= 1; k += 2) { S(O(k * 16, -34, 8.6), c(), 2.4); F(O(k * 16, -34, 4.4), B); }
+    S('M0 -42C15 -42 21 -32 20 -22C19 -8 9 -3 0 -3S-19 -8 -20 -22C-21 -32 -15 -42 0 -42Z', c(), 4.2, function () { F(E(0, -13, 12, 9), B); });
+    eye(-8, -26, 3.2); eye(8, -26, 3.2); F(E(0, -19, 4.4, 3), INK); F(E(-1.4, -20, 1.5, .9), '#ffffff', .75); blush(-14, -17, 3.6); blush(14, -17, 3.6); mouth(o.m || 0, 0, -12, 14);
+  } });
+  function G0(d, c) { /* đường chỉ khâu */ var i, a; for (i = 0; i < 18; i++) { a = i * TAU / 18; K('M' + n1(Math.cos(a) * 11.5) + ' ' + n1(16 + Math.sin(a) * 12.5) + 'L' + n1(Math.cos(a + .17) * 11.5) + ' ' + n1(16 + Math.sin(a + .17) * 12.5), c, 1.3); } }
+  def('dino', { w: 100, h: 76, zone: 'floor', hue: [90, 160], sat: 55, lit: 48, asym: true, pat: [3, 6], mood: true, draw: function (o, c) {
+    var n = o.p, i, t, x, y;
+    for (i = 0; i < n; i++) { t = (i + .5) / 6; x = -38 + t * 42; y = -14 + Math.pow(Math.min(0, x + 6) / 34, 2) * 16; S('M' + n1(x - 6) + ' ' + n1(y + 6) + 'L' + n1(x - 1) + ' ' + n1(y - 10) + 'L' + n1(x + 6) + ' ' + n1(y + 6) + 'Z', '#ff9d2e', 0, null, '#7a2f08', 1.6); }
+    S(R(-20, 8, 11, 23, 5), c(0, 0, -12), 0, null, null, 1.8); S(R(5, 8, 11, 23, 5), c(0, 0, -12), 0, null, null, 1.8);
+    S('M-52 18C-40 14 -34 -14 -6 -14C10 -14 14 -18 17 -27C22 -37 46 -36 46 -21C46 -9 33 -7 23 -5C23 7 16 21 0 21C-16 23 -32 21 -52 18Z', c(0, 0, 3), 4.4, function () { F('M-30 20C-18 6 8 2 24 -6V24H-30Z', c(-20, 0, 26)); F(O(-22, 2, 3), c(0, 0, -10)); F(O(-10, -5, 3.6), c(0, 0, -10)); F(O(3, -6, 2.8), c(0, 0, -10)); });
+    [-9, 15].forEach(function (x) { S('M' + (x - 6) + ' 14H' + (x + 6) + 'V27Q' + (x + 8) + ' 34 ' + x + ' 34T' + (x - 6) + ' 28Z', c(0, 0, 3), 2, null, null, 1.8); [-3.5, 0, 3.5].forEach(function (d) { F(O(x + d + 1, 32.5, 1.5), '#fff8ea'); }); });
+    S('M20 -2Q29 0 27 6Q22 8 18 4Z', c(0, 0, -2), 0, null, null, 1.6); eye(31, -25, 3.8); F(O(42.5, -24, 1.2), L0(c)); blush(35, -15, 3.4); mouth(o.m || 0, 36, -13.5, 15);
   } });
 
-  def('dog', { w: 78, h: 88, zone: 'floor', hue: [24, 36], sat: 45, lit: 62, vmax: 2, asym: true, pat: [1, 4], mood: true, draw: function (g, o, c) {
-    var i;
-    cord(g, function () { g.beginPath(); g.moveTo(14, 30); g.bezierCurveTo(30, 30, 36, 18, 38, 2); }, 7, c(0, 0, -6));
-    var body = function () { g.beginPath(); g.moveTo(-9, -4); g.bezierCurveTo(-26, 4, -26, 32, -18, 40); g.lineTo(18, 40); g.bezierCurveTo(26, 32, 26, 4, 9, -4); g.closePath(); };
-    shape(g, body, c(), 2, [-24, -4, 24, 40, 1]);
-    var P = [[-13, 16], [13, 22], [10, 6], [-12, 32]];
-    inside(g, body, function () { for (i = 0; i < o.p; i++) blob(g, [[P[i][0], P[i][1], 6.5, 5.5], [P[i][0] - 3, P[i][1] + 3, 4]], c(0, 4, -28)); });
-    ell(g, 0, 16, 9, 14, c(0, -20, 24), 0);
-    rrect(g, -14, 22, 9, 18, 4.5, c()); rrect(g, 5, 22, 9, 18, 4.5, c());
-    ell(g, -9.5, 39, 6, 3.6, c(0, -10, 16), 1.4); ell(g, 9.5, 39, 6, 3.6, c(0, -10, 16), 1.4);
-    rrect(g, -14, -3, 28, 6, 3, '#e5392e', 1.4); circ(g, 0, 6, 3.6, '#ffd23f', 1.2); circ(g, -1, 5, 1.2, 'rgba(255,255,255,.8)', 0);
-    if (o.v === 1) { poly(g, [-19, -24, -15, -47, -3, -34], c(0, 0, -24)); poly(g, [19, -24, 15, -47, 3, -34], c(0, 0, -24)); poly(g, [-15, -28, -14, -40, -8, -33], '#e8a0a8', 0); poly(g, [15, -28, 14, -40, 8, -33], '#e8a0a8', 0); }
-    var head = function () { g.beginPath(); g.moveTo(0, -38); g.bezierCurveTo(16, -38, 21, -26, 19, -16); g.bezierCurveTo(17, -4, 8, -2, 0, -2); g.bezierCurveTo(-8, -2, -17, -4, -19, -16); g.bezierCurveTo(-21, -26, -16, -38, 0, -38); g.closePath(); };
-    shape(g, head, c(), 2, [-20, -38, 20, -2, 1]);
-    inside(g, head, function () { ell(g, -8, -24, 7, 8, c(0, 4, -18), 0); });
-    if (o.v === 0) {
-      shape(g, function () { g.beginPath(); g.moveTo(-14, -34); g.bezierCurveTo(-30, -34, -30, -10, -22, -6); g.bezierCurveTo(-16, -4, -14, -16, -12, -26); g.closePath(); }, c(0, 4, -26), 1.8, [-28, -34, -12, -5, 0]);
-      shape(g, function () { g.beginPath(); g.moveTo(14, -34); g.bezierCurveTo(30, -34, 30, -10, 22, -6); g.bezierCurveTo(16, -4, 14, -16, 12, -26); g.closePath(); }, c(0, 4, -26), 1.8, [12, -34, 28, -5, 0]);
-    }
-    ell(g, 0, -10, 11.5, 8.5, c(0, -24, 26), 0);
-    ell(g, 0, -14.5, 4.6, 3.4, INK, 0); ell(g, -1.2, -15.6, 1.6, 1, 'rgba(255,255,255,.7)', 0);
-    eye2(g, -8, -23, 3.2); eye2(g, 8, -23, 3.2);
-    arc(g, -8, -29, 4, Math.PI * 1.15, Math.PI * 1.85, 1.6, c(0, 0, -34)); arc(g, 8, -29, 4, Math.PI * 1.15, Math.PI * 1.85, 1.6, c(0, 0, -34));
-    if (!o.m) { g.save(); g.beginPath(); g.ellipse(0, -2.5, 3.4, 4.2, 0, 0, TAU); fs(g, '#ef6f86', 1); g.restore(); }
-    mouth(g, o.m || 0, 0, -7, 16, INK);
+  /* ===== trang trại, rừng ===== */
+  def('sheep', { w: 74, h: 58, zone: 'ground', hue: [0, 360], sat: 50, lit: 90, vmax: 3, asym: true, low: true, mood: true, pat: [0, 3], draw: function (o, c) {
+    var P = [[-17, -4, 7.5, 6], [4, -10, 7.5, 6], [-4, 7, 7.5, 6]], N = '#4a3f5c';
+    [-26, -14, 4, 16].forEach(function (x, i) { S(R(x - 3, 10, 6.4, 18, 2.6), i % 2 ? N : '#3a3049', 0, null, '#1a1426', 1.6); });
+    S(lump(-3, -2, 29, 18, 11, .2, .600), c(), 5, function () { K('M-22 -8q4 5 8 0M-6 -14q4 5 8 0M8 -4q4 5 8 0M-14 6q4 5 8 0M2 9q4 5 8 0', c(0, 0, -12), 1.8); dots(P, o.p, '#6a5c78'); });
+    S('M26 -11C35 -12 39 -3 38 5C36 13 26 13 23 6C19 -2 19 -10 26 -11Z', N, 2, null, '#1a1426', 1.8); S(E(20, -5, 7, 4, -.500), N, 1.4, null, '#1a1426', 1.6); S(lump(28, -12, 8, 5, 6, 0, .600), c(), 2, null, null, 1.7);
+    F(O(30.5, -2.5, 3.7), WH); F(O(31.5, -2.3, 2.1), INK); F(O(31, -3.3, .8), WH); mouth(o.m || 0, 31, 5, 11.5, '#ffe3f0');
+    if (o.v === 1) { K('M20 9Q26 15 34 11', RED, 3); S('M22 13H30L31 20H21Z', GOLD, 1.4, null, '#7a4206', 1.6); }
+    if (o.v === 2) { S('M28 -16L38 -22V-10Z', '#ff6fa5', 0, null, '#7a1a44', 1.6); S('M28 -16L18 -22V-10Z', '#ff6fa5', 0, null, '#7a1a44', 1.6); S(O(28, -16, 2.6), '#ff3d86', 0, null, '#7a1a44', 1.4); }
+  } });
+  def('cow', { w: 98, h: 66, zone: 'ground', hue: [20, 30], sat: 30, lit: 22, asym: true, pat: [1, 5], mood: true, line: '#2a1a24', draw: function (o, c) {
+    var W0 = '#fffaf2', k = c(0, 0, 4), P = [[-20, -7, 10, 7.5], [5, -9, 9, 7], [-6, 9, 8, 5.5], [20, 4, 7.5, 6.5], [-31, 5, 5.5, 6.5]], i;
+    T('M-35 -6C-43 0 -42 10 -40 18', W0, 2.2); S(E(-40, 20, 3.4, 5), k, 0, null, null, 1.5);
+    [-28, -18, 17, 27].forEach(function (x, j) { S(R(x - 4, 6, 8, 23, 2), j % 2 ? W0 : '#e2dce8', 0, function () { F(R(x - 5, 24, 10, 7, 0), k); }, null, 1.8); });
+    S(lump(-6, 15, 8, 4.5, 7, 0, .500), '#ff9fb0', 0, null, '#7a2a44', 1.5);
+    S('M-27 -17C-8 -21 14 -15 28 -17C39 -17 41 8 30 14C12 18 -12 18 -30 14C-41 8 -41 -15 -27 -17Z', W0, 4.4, function () { dots(P, o.p, k); });
+    S(E(30, -22, 7, 3.8, .400), k, 0, null, null, 1.6); S(E(51, -22, 5.5, 3.2, -.400), k, 0, null, null, 1.6); T('M35 -26Q31 -30 33 -35M45 -26Q49 -30 47 -35', '#f0d8a0', 2.2);
+    S('M36 -28C47 -30 51 -18 50 -8H32C29 -16 28 -27 36 -28Z', W0, 2.6, function () { F('M28 -30H40C40 -20 38 -14 28 -14Z', k); }); S(E(41, -4.5, 11, 7.5), '#ffb3c0', 2.4, null, '#7a2a44', 1.7);
+    F(E(37, -6.5, 1.5, 1.2), '#a8405c'); F(E(45, -6.5, 1.5, 1.2), '#a8405c'); F(O(36, -17, 3), WH); eye(36, -17, 2.6); eye(46, -17, 2.6); mouth(o.m || 0, 41, -2.5, 13, '#7a1f44');
+  } });
+  def('bunny', { w: 50, h: 70, zone: 'ground', hue: [0, 360], sat: 20, lit: 88, vmax: 3, low: true, mood: true, draw: function (o, c) {
+    var k, a = o.v === 2;
+    for (k = -1; k <= 1; k += 2) { if (a) { S(E(k * 17, -12, 5.8, 14, -k * .900), c(0, 0, -3), 2); F(E(k * 17, -12, 2.5, 9.5, -k * .900), '#ffb0c4'); } else { S(E(k * 8, -27, 6, 17, k * .140), c(), 2.2); F(E(k * 8, -26, 2.7, 11.5, k * .140), '#ffb0c4'); } }
+    S('M0 2C15 2 21 18 19 28C17 37 8 39 0 39S-17 37 -19 28C-21 18 -15 2 0 2Z', c(), 3.8); F(E(0, 25, 10, 11.5), '#ffffff'); S(E(-10, 37, 8, 4.2), c(0, 0, 3), 1.2, null, null, 1.8); S(E(10, 37, 8, 4.2), c(0, 0, 3), 1.2, null, null, 1.8);
+    S(E(-8, 19, 4, 6.5, .350), c(0, 0, 2), 0, null, null, 1.6); S(E(8, 19, 4, 6.5, -.350), c(0, 0, 2), 0, null, null, 1.6);
+    S('M0 -20C12 -20 18 -13 17 -5C16 6 8 10 0 10S-16 6 -17 -5C-18 -13 -12 -20 0 -20Z', c(), 3.8); eye(-7, -7, 3.2); eye(7, -7, 3.2); blush(-11, 0, 3.4); blush(11, 0, 3.4); F('M-2.6 -2.500H2.600L0 .4Z', '#e8507a'); mouth(o.m || 0, 0, 3, 12.5, '#7a2a50');
+    if (o.v === 1) { S('M14 14L9 5L13 7L15 3L17 7L21 5L19 13Z', GR, 0, null, GD, 1.5); S('M13 12C20 9 25 14 33 28C22 26 13 21 13 12Z', '#ff8f2e', 1.8, function () { K('M17 18l4 -3M22 22l4 -3', '#c9560e', 1.5); }, '#7a2f08', 1.7); }
+  } });
+  def('deer', { w: 86, h: 86, zone: 'ground', hue: [22, 34], sat: 50, lit: 46, vmax: 2, asym: true, pat: [2, 6], draw: function (o, c) {
+    var B = c(8, 10, 38), P = [[-16, -2], [-4, 4], [8, -3], [-25, 5], [17, 4], [-3, -7]], i;
+    [[-24, 0], [-15, 1], [16, 0], [25, 1]].forEach(function (q) { var x = q[0]; S('M' + (x - 4) + ' 4H' + (x + 4) + 'L' + (x + 2.6) + ' 38H' + (x - 2.6) + 'Z', c(0, 0, q[1] ? 2 : -8), 0, function () { F(R(x - 5, 33, 10, 8, 0), '#4a2618'); }, null, 1.8); });
+    S('M-29 -6L-40 -13Q-40 -3 -31 2Z', c(), 0, null, null, 1.7); F('M-31 -3L-38 -9Q-37 -2 -31 0Z', B);
+    S('M-28 -9C-12 -13 14 -13 24 -11C35 -9 35 12 22 14C4 18 -14 18 -26 14C-37 10 -37 -6 -28 -9Z', c(0, 0, 4), 4, function () { F(E(-2, 17, 27, 6), B); }); for (i = 0; i < o.p; i++) F(O(P[i][0], P[i][1], 3.9), B);
+    if (o.v === 0) T('M32 -38L28 -49L22 -54M28 -49L33 -56M37 -38L41 -49L36 -57M41 -49L47 -54', '#d9b07a', 2.2, WL);
+    S('M17 -8C22 -18 25 -26 28 -32L39 -26C35 -18 33 -6 30 4C24 6 18 0 17 -8Z', c(0, 0, 4), 3, function () { F('M31 -20C30 -10 28 0 24 8H40V-20Z', B); }); K('M19 -7C21 -2 26 1 29 2', c(0, 0, 4), 3);
+    S(E(25, -39, 3.6, 8, -.800), c(), 1.4, null, null, 1.7); F(E(25, -39, 1.5, 5, -.800), '#ffc4a8'); S('M30 -42C39 -44 47 -35 49 -29C50 -23 44 -21 39 -22C32 -23 27 -28 27 -34C27 -38 28 -41 30 -42Z', c(0, 0, 6), 2.8, function () { F(E(44, -21, 8, 4), B); });
+    F(E(48, -28, 2.7, 2.3), INK); eye(36.5, -33, 3); blush(36, -26, 2.6);
+  } });
+  def('camel', { w: 116, h: 94, zone: 'ground', hue: [30, 40], sat: 55, lit: 60, vmax: 2, asym: true, pat: [0, 3], draw: function (o, c) {
+    var i, x;
+    [[-30, 0], [-20, 1], [21, 0], [31, 1]].forEach(function (q) { x = q[0]; S('M' + (x - 5) + ' 12H' + (x + 5) + 'L' + (x + 3.5) + ' 30L' + (x + 4) + ' 48H' + (x - 4) + 'L' + (x - 3.5) + ' 30Z', c(0, 0, q[1] ? 0 : -10), 0, function () { F(R(x - 6, 43, 12, 8, 0), c(-6, 0, -26)); K('M' + (x - 5) + ' 30H' + (x + 5), c(0, 0, q[1] ? -10 : -18), 2); }, null, 1.9); });
+    T('M-38 -2Q-46 8 -44 18', c(0, 0, -4), 2.2); S(E(-44, 21, 3, 5), c(-6, 0, -26), 0, null, null, 1.5);
+    var hp = o.v === 1 ? 'L-16 -9C-13 -40 15 -40 18 -9' : 'L-28 -8C-26 -36 -9 -36 -6 -10Q-3 -7 0 -10C3 -36 20 -36 22 -8';
+    S('M-39 2C-38 -3 -34 -6 -32 -7' + hp + 'C40 -6 42 14 30 18C8 22 -20 22 -32 18C-42 14 -42 6 -39 2Z', c(), 4.6);
+    S('M24 -2C34 -8 38 -28 43 -42L54 -38C50 -26 50 -6 40 14C32 14 24 8 24 -2Z', c(0, 0, 2), 3.4); K('M27 0C28 6 34 10 39 10', c(0, 0, 0), 4);
+    S(E(46, -48, 2.8, 4.4, -.500), c(0, 0, -4), 0, null, null, 1.6); S('M43 -44C50 -52 65 -50 68 -43C68 -36 60 -34 54 -34C46 -34 41 -39 43 -44Z', c(0, 0, 6), 2.8, function () { F(E(66, -39, 7, 6), c(4, 0, 14)); }); eye(53, -44, 2.7); K('M64 -43l2 1M58 -37Q62 -36 65 -38', L0(c), 1.5);
+    S('M-15 -11H15L18 9H-18Z', '#d8445e', 2.8, function () { bands(o.p, -18, 18, -13, 12, 5, '#ffd85c', true, 0); }, '#5a1030', 1.8); K('M-18 9H18', '#ffd85c', 2.4); for (i = 0; i <= 5; i++) F(O(-17 + i * 6.8, 12, 1.9), '#ffd85c');
+  } });
+  def('owl', { w: 54, h: 68, zone: 'ground', hue: [20, 40], sat: 40, lit: 45, vmax: 2, pat: [2, 5], draw: function (o, c) {
+    var P = [[-5.5, 7], [5.5, 7], [0, 14], [-5.5, 21], [5.5, 21]], i, k, B = c(8, 10, 38);
+    S('M-20 -16L-17 -37L-3 -27Z', c(0, 0, -6), 0, null, null, 1.9); S('M20 -16L17 -37L3 -27Z', c(0, 0, -6), 0, null, null, 1.9);
+    S('M0 -29C18 -29 25 -14 24 4C23 25 12 33 0 33S-23 25 -24 4C-25 -14 -18 -29 0 -29Z', c(0, 0, 3), 4.4, function () { F(E(0, 17, 13, 17), B); }); for (i = 0; i < o.p; i++) K('M' + (P[i][0] - 4) + ' ' + (P[i][1] - 2) + 'Q' + P[i][0] + ' ' + (P[i][1] + 5) + ' ' + (P[i][0] + 4) + ' ' + (P[i][1] - 2), c(0, 4, -14), 2.8);
+    for (k = -1; k <= 1; k += 2) { S('M' + k * 21 + ' -4C' + k * 30 + ' 10 ' + k * 25 + ' 25 ' + k * 14 + ' 29C' + k * 11 + ' 16 ' + k * 12 + ' 4 ' + k * 21 + ' -4Z', c(0, 0, -8), 2, null, null, 1.8); F(O(k * 9.5, -9, 10.5), B); K('M' + (k * 8 - 3) + ' 33v2M' + k * 8 + ' 33v3M' + (k * 8 + 3) + ' 33v2', '#e8901e', 2.8); }
+    if (o.v === 1) K('M-15 -9Q-9.5 -3 -4 -9M4 -9Q9.5 -3 15 -9', INK, 2.8); else { eye(-9.5, -9, 7, '#ffc93c'); eye(9.5, -9, 7, '#ffc93c'); }
+    S('M-4 -4H4L0 5Z', '#ff9d2e', 0, null, '#7a2f08', 1.6);
+  } });
+  def('penguin', { w: 56, h: 80, zone: 'ground', hue: [0, 360], sat: 80, lit: 55, vmax: 2, asym: true, pat: [0, 3], draw: function (o, c) {
+    var D = '#3d4a78', N = '#141a38', i, k;
+    for (k = -1; k <= 1; k += 2) { S(E(k * 10, 36, 10, 4.6), '#ff9d2e', 1.4, null, '#7a2f08', 1.8); S(E(k * 23, 7, 5.6, 17, -k * .320), D, 2, null, N, 1.9); }
+    S('M0 -31C17 -31 24 -14 23 6C22 29 12 37 0 37S-22 29 -23 6C-24 -14 -17 -31 0 -31Z', D, 4.2, null, N); F('M0 -14C4 -24 18 -23 16 -10C20 4 17 32 0 34S-20 4 -16 -10C-18 -23 -4 -24 0 -14Z', '#ffffff'); F('M9 -20C18 -18 16 -12 16 -10C20 4 17 32 0 34C12 26 14 2 9 -20Z', '#d8e2f5');
+    eye(-7, -14, 3.2); eye(7, -14, 3.2); blush(-11, -7, 3); blush(11, -7, 3); S('M-5 -9Q5 -12 13 -7Q4 -2 -5 -4Z', '#ff9d2e', 0, null, '#7a2f08', 1.6);
+    S(R(7, 3, 10, 21, 2), c(), 1.8, function () { for (i = 0; i < o.p; i++) F(R(6, 7 + i * 5.2, 12, 2.8, 0), '#ffffff'); }, null, 1.7); S(R(-20, -1.5, 40, 8, 4), c(), 2, null, null, 1.8);
+    if (o.v === 1) { S('M-16 -25C-16 -43 16 -43 16 -25Z', c(), 2.8, null, null, 1.9); S(R(-18, -28, 36, 6.5, 3.2), '#fff8ea', 1.6, null, null, 1.8); S(O(0, -40, 4.2), '#fff8ea', 1.4, null, null, 1.6); }
+  } });
+  def('bird', { w: 56, h: 40, zone: 'sky', hue: [0, 360], sat: 70, lit: 55, vmax: 2, asym: true, pat: [0, 3], draw: function (o, c) {
+    var i, t;
+    S('M-13 -1L-31 -9Q-27 0 -31 8L-13 6Z', c(0, 0, -8), 0, function () { K('M-34 0L-14 2', c(0, 0, -20), 1.6); }, null, 1.8);
+    S('M-19 2C-14 -12 6 -14 12 -11C19 -20 30 -13 26 -2C20 14 -8 18 -19 2Z', c(0, 0, 3), 3.6, function () { F(E(6, 11, 16, 8), c(20, 0, 30)); }); S('M24 -11L34 -7L24 -3Z', '#ff9d2e', 0, null, '#7a2f08', 1.6); eye(18.5, -9, 2.8);
+    at(o.v === 1 ? -2 : -3, o.v === 1 ? -9 : 4, o.v === 1 ? -.900 : .350, 1, 1, function () { S('M11 -5C4 -10 -13 -7 -17 0C-10 8 7 7 11 -5Z', c(0, 0, -9), 0, function () { for (i = 0; i < o.p; i++) { t = (i + 1) / (o.p + 1) * 2 - 1; K('M' + n1(t * 10 - 1) + ' -7L' + n1(t * 10 - 3) + ' 7', c(10, 0, 24), 2.8); } }, null, 1.8); });
   } });
 
-  def('hamster', { w: 60, h: 50, zone: 'floor', hue: [28, 38], sat: 70, lit: 62, pat: [1, 3], mood: true, draw: function (g, o, c) {
-    circ(g, -16, -16, 6.8, c(), 1.6); circ(g, 16, -16, 6.8, c(), 1.6); circ(g, -16, -16, 3.8, '#f4a6b4', 0); circ(g, 16, -16, 3.8, '#f4a6b4', 0);
-    var body = function () { g.beginPath(); g.moveTo(0, -20); g.bezierCurveTo(20, -20, 28, -6, 27, 6); g.bezierCurveTo(26, 18, 14, 23, 0, 23); g.bezierCurveTo(-14, 23, -26, 18, -27, 6); g.bezierCurveTo(-28, -6, -20, -20, 0, -20); g.closePath(); };
-    shape(g, body, c(), 2, [-27, -20, 27, 23, 1]);
-    var P = [[-19, -5], [19, -5], [0, -16]], i;
-    inside(g, body, function () { for (i = 0; i < o.p; i++) ell(g, P[i][0], P[i][1], 7.5, 6.4, c(4, 4, -24), 0); });
-    shape(g, function () { g.beginPath(); g.moveTo(0, -6); g.bezierCurveTo(12, -6, 18, 2, 17, 10); g.bezierCurveTo(16, 19, 8, 22, 0, 22); g.bezierCurveTo(-8, 22, -16, 19, -17, 10); g.bezierCurveTo(-18, 2, -12, -6, 0, -6); g.closePath(); }, '#fff6e6', 0, [-17, -6, 17, 22, 1]);
-    eye2(g, -8.5, -4, 3); eye2(g, 8.5, -4, 3);
-    blush(g, -14, 5, 4.4); blush(g, 14, 5, 4.4);
-    ell(g, 0, 1, 2.2, 1.6, '#e07a8a', 0);
-    whiskers(g, 0, 3, .7, 'rgba(90,50,30,.45)');
-    mouth(g, o.m || 0, 0, 8, 18, '#5a3020');
-    ell(g, -10, 16, 3.4, 2.8, '#f4c2b0', 1.2); ell(g, 10, 16, 3.4, 2.8, '#f4c2b0', 1.2);
-    ell(g, -9, 22, 5, 3, '#f4c2b0', 1.2); ell(g, 9, 22, 5, 3, '#f4c2b0', 1.2);
+  /* ===== dưới nước ===== */
+  def('fish', { w: 74, h: 48, zone: 'water', hue: [0, 360], sat: 80, lit: 58, vmax: 2, asym: true, pat: [1, 4], mood: true, draw: function (o, c) {
+    var i, P = [[-13, 6], [5, -9], [-6, -7], [11, 9]], a = c(24, 0, 8);
+    S('M-20 0C-30 -6 -34 -17 -41 -17Q-35 0 -41 17C-34 17 -30 6 -20 0Z', a, 2, function () { K('M-24 0L-42 -10M-24 0H-42M-24 0L-42 10', dk(a, 12), 1.7); }); S('M-11 -12C-6 -27 9 -28 15 -13Z', a, 2, function () { K('M-3 -12L0 -27M5 -12L8 -26', dk(a, 12), 1.7); });
+    S('M31 2C26 -19 -10 -22 -25 -3Q-27 0 -25 3C-10 21 25 19 31 2Z', c(), 4.4, function () { F(E(2, 16, 28, 8), c(20, 0, 24)); if (o.v === 0) for (i = 0; i < o.p; i++) K('M' + (-14 + i * 8.6) + ' -22Q' + (-10 + i * 8.6) + ' 0 ' + (-14 + i * 8.6) + ' 22', c(0, 0, 28), 4.8); else for (i = 0; i < o.p; i++) F(O(P[i][0], P[i][1], 4.5), c(0, 0, 28)); });
+    S('M3 4Q-5 9 -6 15Q4 13 7 7Z', a, 0, null, null, 1.6); F(O(18, -5, 5.8), INK); F(O(18, -5, 5), WH); F(O(19.2, -4.6, 3), INK); F(O(18.2, -6, 1.2), WH); mouth(o.m || 0, 24, 6, 11, '#4a1024');
   } });
-
-  def('mouse', { w: 66, h: 36, zone: 'floor', hue: [210, 230], sat: 8, lit: 66, low: true, vmax: 2, asym: true, draw: function (g, o, c) {
-    stroke(g, function () { g.beginPath(); g.moveTo(-20, 8); g.bezierCurveTo(-34, 14, -40, 4, -32, -4); g.quadraticCurveTo(-28, -8, -30, -12); }, 2.6, '#e39aa6');
-    var body = function () { g.beginPath(); g.moveTo(30, 3); g.bezierCurveTo(24, -12, 4, -12, -10, -8); g.bezierCurveTo(-24, -4, -26, 12, -14, 15); g.lineTo(18, 14); g.bezierCurveTo(26, 12, 31, 8, 30, 3); g.closePath(); };
-    shape(g, body, c(), 2, [-24, -12, 30, 15, 1]);
-    ell(g, 2, 8, 12, 5, c(0, 0, 14), 0);
-    ell(g, -8, 15, 5, 2.6, '#f4b2bc', 1.2); ell(g, 14, 15, 5, 2.6, '#f4b2bc', 1.2);
-    circ(g, 9, -12, 9, c(), 1.8); circ(g, 9, -12, 5.6, '#f4a6b4', 0);
-    circ(g, 30, 3, 2.8, '#e0707e', 1); eye2(g, 19, -2, 2.6);
-    whiskers(g, 27, 4, .6, 'rgba(60,50,70,.5)');
-    if (o.v === 1) { poly(g, [20, 7, 40, 12, 22, 18], '#ffd23f', 1.4); circ(g, 27, 12, 1.6, '#e2a91e', 0); circ(g, 33, 12, 1.1, '#e2a91e', 0); }
+  def('turtle', { w: 86, h: 58, zone: 'water', hue: [95, 135], sat: 55, lit: 42, asym: true, pat: [3, 6], mood: true, draw: function (o, c) {
+    var K0 = c(-20, 0, 18), i, P = [[-14, -4], [0, -11], [14, -4], [-24, 3], [0, 1.5], [24, 3]], ORD = [1, 0, 2, 4, 3, 5];
+    S('M-31 4L-45 3L-34 11Z', K0, 0, null, null, 1.7); S(E(-25, 12, 11, 5.5, -.500), K0, 1.8, null, null, 1.9); S(E(19, 14, 11, 5.5, .600), K0, 1.8, null, null, 1.9);
+    S('M22 1C26 -7 30 -12 37 -12C48 -12 50 2 43 6C36 9 28 8 22 8Z', K0, 2.6); eye(39.5, -5, 3); blush(43, 1, 2.6);
+    S(R(-35, 3, 70, 8.5, 4.2), c(36, 10, 16), 2, null, null, 1.9); S('M-33 5C-33 -28 33 -28 33 5Z', c(30, 0, 0), 4.6);
+    for (i = 0; i < o.p; i++) { var q = P[ORD[i]], p = [], k; for (k = 0; k < 6; k++) p.push(q[0] + Math.cos(k * TAU / 6) * 6.4, q[1] + Math.sin(k * TAU / 6) * 4.9); S(Y(p), c(20, 10, 24), 0, null, c(30, 0, -16), 1); }
+    mouth(o.m || 0, 41.5, 2, 11.5, '#1a3020');
   } });
-
-  def('parrot', { w: 56, h: 104, zone: 'floor', hue: [100, 140], sat: 70, lit: 45, asym: true, pat: [2, 4], draw: function (g, o, c) {
-    rrect(g, -2, 20, 4, 28, 2, '#8a5a30'); ell(g, 0, 48, 15, 3.6, '#7a4c26', 1.4); rrect(g, -22, 18, 44, 5, 2.5, '#9a6a3a', 1.4);
-    var F = ['#e5392e', '#ffd23f', '#3b82f6', '#f59e2a'], i;
-    for (i = 0; i < o.p; i++) {
-      g.save(); g.translate(-4, 12); g.rotate(.25 + (i - 1.5) * .2);
-      shape(g, function () { g.beginPath(); g.moveTo(-4, 0); g.quadraticCurveTo(-5, 22, 0, 36); g.quadraticCurveTo(5, 22, 4, 0); g.closePath(); }, F[i], 1.2, [-5, 0, 5, 36, 0]);
-      line(g, 0, 4, 0, 32, .9, 'rgba(0,0,0,.25)');
-      g.restore();
-    }
-    var body = function () { g.beginPath(); g.moveTo(4, -30); g.bezierCurveTo(18, -24, 16, 6, 6, 18); g.lineTo(-6, 18); g.bezierCurveTo(-16, 6, -14, -20, 4, -30); g.closePath(); };
-    shape(g, body, c(), 2, [-15, -30, 16, 18, 1]);
-    shape(g, function () { g.beginPath(); g.moveTo(-8, -14); g.bezierCurveTo(-18, -2, -12, 14, -4, 18); g.bezierCurveTo(2, 8, 2, -6, -8, -14); g.closePath(); }, c(0, 0, -12), 1.4, [-16, -14, 2, 18, 0]);
-    for (i = 0; i < 3; i++) arc(g, -6, -2 + i * 6, 5, .3, 2.2, 1.2, c(0, 0, -24));
-    line(g, -4, 17, -6, 21, 2.6, '#555'); line(g, 4, 17, 6, 21, 2.6, '#555');
-    circ(g, 4, -29, 11.5, c(), 2);
-    shape(g, function () { g.beginPath(); g.ellipse(7, -29, 7, 6, 0, 0, TAU); }, '#fff8ea', 0, [0, -35, 14, -23, 1]);
-    eye2(g, 8, -30, 2.4);
-    shape(g, function () { g.beginPath(); g.moveTo(13, -33); g.bezierCurveTo(24, -34, 26, -22, 18, -19); g.quadraticCurveTo(19, -24, 13, -24); g.closePath(); }, '#ffb32e', 1.4, [13, -34, 25, -19, 0]);
-    line(g, 13, -26, 20, -25, 1, 'rgba(0,0,0,.35)');
+  def('frog', { w: 48, h: 40, zone: 'water', hue: [90, 130], sat: 60, lit: 45, pat: [1, 4], mood: true, draw: function (o, c) {
+    var P = [[-13, 7], [13, 7], [0, -4], [3, 13]], i, k;
+    for (k = -1; k <= 1; k += 2) { S(E(k * 16, 12, 9.5, 6.5, k * .250), c(0, 0, -4), 1.8, null, null, 1.8); S(E(k * 20, 18, 6, 2.6), c(0, 0, 4), 0, null, null, 1.5); }
+    S('M0 -9C14 -9 21 0 20 8C19 17 10 19 0 19S-19 17 -20 8C-21 0 -14 -9 0 -9Z', c(0, 0, 4), 3.6, function () { F(E(0, 16, 12, 6.5), c(-26, 0, 34)); for (i = 0; i < o.p; i++) F(O(P[i][0], P[i][1], 4), c(4, 0, -14)); });
+    for (k = -1; k <= 1; k += 2) { S(O(k * 9.5, -9, 7), c(0, 0, 4), 1.8, null, null, 1.9); F(O(k * 9.5, -9.5, 4.4), WH); F(O(k * 9.5, -9.2, 2.9), INK); F(O(k * 9.5 - 1, -10.5, 1.1), WH); S(E(k * 7, 18.5, 4.5, 2.2), c(0, 0, 8), 0, null, null, 1.4); }
+    blush(-14, 1.5, 2.8); blush(14, 1.5, 2.8); mouth(o.m || 0, 0, 3, 15, '#17381c');
   } });
-
-  def('teddy', { w: 70, h: 84, zone: 'floor', hue: [22, 36], sat: 50, lit: 50, pat: [1, 3], mood: true, draw: function (g, o, c) {
-    var i;
-    ell(g, -16, 30, 11.5, 9.5, c(0, 0, -6)); ell(g, 16, 30, 11.5, 9.5, c(0, 0, -6));
-    circ(g, -16, 32, 5.2, c(0, -10, 20), 0); circ(g, 16, 32, 5.2, c(0, -10, 20), 0);
-    toes(g, -16, 26.5, 2.6, c(0, -10, 20)); toes(g, 16, 26.5, 2.6, c(0, -10, 20));
-    ell(g, -24, 8, 7.5, 12.5, c(0, 0, -6), 2, .4); ell(g, 24, 8, 7.5, 12.5, c(0, 0, -6), 2, -.4);
-    var body = function () { g.beginPath(); g.moveTo(0, -6); g.bezierCurveTo(16, -6, 22, 10, 21, 18); g.bezierCurveTo(20, 30, 10, 34, 0, 34); g.bezierCurveTo(-10, 34, -20, 30, -21, 18); g.bezierCurveTo(-22, 10, -16, -6, 0, -6); g.closePath(); };
-    shape(g, body, c(), 2, [-21, -6, 21, 34, 1]);
-    ell(g, 0, 16, 13, 14, c(0, -10, 16), 0);
-    g.save(); g.setLineDash([2.4, 2.4]); g.beginPath(); g.ellipse(0, 16, 11, 12, 0, 0, TAU); g.lineWidth = 1.1; g.strokeStyle = c(0, 0, -20); g.stroke(); g.restore();
-    var P = [[-5, 10], [6, 16], [-3, 23]];
-    for (i = 0; i < o.p; i++) { g.save(); g.translate(P[i][0], P[i][1]); g.beginPath(); g.moveTo(0, 4.5); g.bezierCurveTo(-8, -1, -4, -7, 0, -3); g.bezierCurveTo(4, -7, 8, -1, 0, 4.5); sb([-6, -6, 6, 4.5, 1]); fs(g, '#e5392e', 1); g.restore(); }
-    circ(g, -15, -36, 8.5, c(), 2); circ(g, 15, -36, 8.5, c(), 2); circ(g, -15, -36, 4.4, c(0, -10, 16), 0); circ(g, 15, -36, 4.4, c(0, -10, 16), 0);
-    circ(g, 0, -22, 19.5, c());
-    ell(g, 0, -14.5, 11, 8.4, c(0, -10, 20), 0);
-    eye2(g, -7.5, -27, 2.8); eye2(g, 7.5, -27, 2.8);
-    ell(g, 0, -19, 3.8, 2.7, INK, 0); circ(g, -1, -20, .9, 'rgba(255,255,255,.7)', 0);
-    blush(g, -12, -17, 3.6); blush(g, 12, -17, 3.6);
-    mouth(g, o.m || 0, 0, -13, 14, INK);
+  def('duck', { w: 56, h: 46, zone: 'water', hue: [0, 360], sat: 20, lit: 88, asym: true, low: true, pat: [1, 3], draw: function (o, c) {
+    S('M-29 -7Q-24 3 -16 -1C-5 -5 2 -4 5 -8C2 -22 20 -26 25 -15C28 -7 22 -2 20 2C24 12 16 20 4 20H-14C-27 19 -31 6 -29 -7Z', c(), 4.2); S('M23 -14C32 -14 37 -11 36 -7C32 -3 27 -4 22 -5Z', '#ff9d2e', 1.4, function () { K('M22 -8.500H36', '#b0500e', 1.3); }, '#7a2f08', 1.7);
+    eye(17, -13, 2.8); blush(19, -6, 2.6); S('M5 2C-2 -5 -21 -3 -24 6C-14 16 1 13 5 2Z', c(0, 4, -11), 0, function () { bands(o.p, -24, 5, -6, 16, 3.6, c(0, 10, -34), true, 3); }, null, 1.7);
   } });
-
-  def('dino', { w: 100, h: 76, zone: 'floor', hue: [90, 160], sat: 55, lit: 48, asym: true, pat: [3, 6], mood: true, draw: function (g, o, c) {
-    var n = o.p, i, t, x, yb;
-    /* gai lưng nằm dọc theo cung lưng */
-    for (i = 0; i < n; i++) {
-      t = (i + .5) / 6; x = -38 + t * 42;
-      yb = -14 + Math.pow(Math.min(0, x + 6) / 34, 2) * 16;
-      poly(g, [x - 5.5, yb + 5, x - 1, yb - 9, x + 5.5, yb + 5], '#f59e2a', 1.4);
-    }
-    rrect(g, -20, 8, 11, 22, 5, c(0, 0, -10)); rrect(g, 6, 8, 11, 22, 5, c(0, 0, -10));
-    var body = function () {
-      g.beginPath(); g.moveTo(-52, 18); g.bezierCurveTo(-40, 14, -34, -14, -6, -14); g.bezierCurveTo(10, -14, 14, -18, 18, -26);
-      g.bezierCurveTo(22, -34, 44, -34, 44, -20); g.bezierCurveTo(44, -10, 32, -8, 22, -6); g.bezierCurveTo(22, 6, 16, 20, 0, 20); g.bezierCurveTo(-16, 22, -32, 20, -52, 18); g.closePath();
-    };
-    shape(g, body, c(), 2, [-52, -32, 44, 21, 1]);
-    shape(g, function () { g.beginPath(); g.moveTo(-26, 16); g.bezierCurveTo(-18, 6, 10, 4, 18, 8); g.bezierCurveTo(14, 18, 0, 20, -26, 16); g.closePath(); }, c(-20, -10, 22), 0, [-26, 4, 18, 20, 0]);
-    for (i = 0; i < 3; i++) arc(g, -6 + i * 8, 30, 20, -1.85, -1.6, 1, c(0, 0, -18));
-    rrect(g, -14, 14, 11, 18, 5, c()); rrect(g, 10, 14, 11, 18, 5, c());
-    toes(g, -8.5, 32, 2.6, '#fff8e8'); toes(g, 15.5, 32, 2.6, '#fff8e8');
-    ell(g, 21, 0, 4, 6, c(0, 0, -6), 1.4, .5);
-    eye2(g, 31, -24, 3.2);
-    circ(g, 41, -22, 1.2, c(0, 0, -30), 0);
-    blush(g, 34, -15, 3.6);
-    mouth(g, o.m || 0, 34, -13, 16, INK);
+  def('crab', { w: 66, h: 46, zone: 'ground', hue: [0, 12], sat: 80, lit: 52, vmax: 2, pat: [0, 3], line: '#5a0f1c', draw: function (o, c) {
+    var i, k, up = o.v === 0, P = [[-10, 7], [10, 7], [0, 13]];
+    for (k = -1; k <= 1; k += 2) { for (i = 0; i < 3; i++) T('M' + k * 15 + ' ' + (6 + i * 4.5) + 'L' + k * 26 + ' ' + (4 + i * 6) + 'L' + k * 30 + ' ' + (12 + i * 5), c(0, 0, -6), 2.2); T('M' + k * 13 + ' -1L' + k * 22 + ' ' + (up ? -5 : 1) + 'L' + k * 26 + ' ' + (up ? -11 : 4), c(0, 0, -3), 3.2); at(k * 28, up ? -16 : 6, 0, k, 1, function () { G1(up ? -.300 : .400, c); }); }
+    T('M-7 -3V-11M7 -3V-11', c(), 2.2); S('M-23 6C-23 -9 23 -9 23 6C23 21 -23 21 -23 6Z', c(0, 0, 3), 3.8); for (i = 0; i < o.p; i++) F(O(P[i][0], P[i][1], 4.4), c(14, 0, 28));
+    for (k = -1; k <= 1; k += 2) { F(O(k * 7, -13, 5), INK); F(O(k * 7, -13, 4), WH); F(O(k * 7, -12.5, 2.4), INK); F(O(k * 7 - .9, -13.5, .9), WH); } K('M-5 2Q0 7 5 2', '#5a0f1c', 2.2);
   } });
+  function G1(r, c) { at(0, 0, r, 1, 1, function () { S('M-6 7C-14 -2 -7 -14 3 -12L-1 -4L8 -7C10 2 2 10 -6 7Z', c(0, 0, 3), 2.4, null, null, 1.9); }); }
 
-  /* ===================== trang trại, rừng ===================== */
-  def('sheep', { w: 74, h: 58, zone: 'ground', hue: [0, 360], sat: 50, lit: 90, vmax: 3, asym: true, low: true, mood: true, pat: [0, 3], draw: function (g, o, c) {
-    var i;
-    [-26, -14, 4, 16].forEach(function (x) { rrect(g, x - 3, 10, 6, 17, 3, '#3c3340', 1.4); rrect(g, x - 3.4, 23, 6.8, 4, 1.6, '#1e1822', 0); });
-    var W = [[-24, -4, 11], [-14, -12, 12], [0, -15, 12], [14, -12, 12], [22, -2, 10], [16, 9, 11], [2, 12, 12], [-12, 11, 12], [-24, 6, 10], [-2, -2, 18, 14]];
-    blob(g, W, c());
-    for (i = 0; i < 7; i++) arc(g, -18 + (i % 4) * 11 + (i > 3 ? 5 : 0), -6 + (i > 3 ? 10 : 0), 3.6, .5, 2.6, 1.1, c(0, 0, -7));
-    var P = [[-17, -4], [4, -10], [-4, 7]];
-    for (i = 0; i < o.p; i++) blob(g, [[P[i][0], P[i][1], 6, 5], [P[i][0] + 4, P[i][1] + 2, 4.5], [P[i][0] - 4, P[i][1] + 2, 4]], '#5e5262');
-    ell(g, 21, -6, 4.5, 7, '#3c3340', 1.4, .9);
-    var head = function () { g.beginPath(); g.moveTo(26, -10); g.bezierCurveTo(34, -10, 38, -2, 36, 6); g.bezierCurveTo(34, 12, 26, 12, 23, 6); g.bezierCurveTo(20, 0, 20, -10, 26, -10); g.closePath(); };
-    shape(g, head, '#3c3340', 1.8, [21, -10, 37, 11, 1]);
-    blob(g, [[25, -11, 4.5], [30, -12, 4.5], [34, -9, 3.6]], c());
-    ell(g, 36, -3, 4.4, 7, '#3c3340', 1.4, -.6);
-    circ(g, 29, -3, 3, '#fff', 0); circ(g, 30, -3, 1.6, INK, 0); circ(g, 30.6, -3.7, .6, '#fff', 0);
-    mouth(g, o.m || 0, 30, 5, 12.5, '#f7e4ee');
-    if (o.v === 1) { arc(g, 26, 6, 7, .5, 2.4, 2, '#c0392b'); circ(g, 24, 14, 4.2, '#ffd23f', 1.5); line(g, 22, 15.5, 26, 15.5, 1, '#9a7410'); }
-    if (o.v === 2) { poly(g, [26, -15, 34, -10, 34, -20], '#ff6fa5', 1.2); poly(g, [26, -15, 18, -20, 18, -10], '#ff6fa5', 1.2); circ(g, 26, -15, 2.4, '#ff3d86', 1); }
+  /* ===== trên trời, côn trùng ===== */
+  def('eagle', { w: 78, h: 44, zone: 'sky', hue: [20, 32], sat: 45, lit: 32, asym: true, pat: [3, 5], draw: function (o, c) {
+    var k, i, d, t;
+    S('M-6 12H6L9 23L0 20L-9 23Z', '#fff8ea', 0, null, null, 1.7);
+    for (k = -1; k <= 1; k += 2) { d = 'M' + k * 3 + ' -4C' + k * 14 + ' -20 ' + k * 26 + ' -19 ' + k * 34 + ' -13'; for (i = 0; i < o.p; i++) { t = i / (o.p - 1); d += 'L' + n1(k * (39 - t * 4)) + ' ' + n1(-9 + t * 13) + 'L' + n1(k * (30 - t * 5)) + ' ' + n1(-4 + t * 11); } S(d + 'Q' + k * 15 + ' 12 ' + k * 5 + ' 10Z', c(0, 0, 6), 0, function () { F('M' + k * 2 + ' -8Q' + k * 18 + ' -16 ' + k * 36 + ' -12V-24H0Z', c(4, 0, 18)); K('M' + k * 8 + ' 2Q' + k * 18 + ' -4 ' + k * 28 + ' -3', c(0, 0, -6), 1.8); }, null, 1.9); }
+    S(E(0, 4, 7.5, 12), c(0, 0, 2), 2.6); S(O(0, -10, 7), '#fff8ea', 2.2); S('M3 -13C11 -14 13 -7 9 -4Q8 -8 3 -8Z', '#ffb52e', 0, null, '#7a4206', 1.5); F(O(2.5, -11.5, 1.6), INK);
   } });
-
-  def('cow', { w: 98, h: 66, zone: 'ground', hue: [20, 30], sat: 30, lit: 22, asym: true, pat: [1, 5], mood: true, draw: function (g, o, c) {
-    var i, WH = '#f6f3ec';
-    cord(g, function () { g.beginPath(); g.moveTo(-34, -6); g.bezierCurveTo(-42, 0, -42, 10, -40, 18); }, 2.6, WH);
-    ell(g, -40, 20, 3, 4.4, c(), 1.2);
-    [-28, -19, 18, 27].forEach(function (x) { rrect(g, x - 3.6, 6, 7.2, 22, 3, WH, 1.6); rrect(g, x - 3.8, 25, 7.6, 5, 1.8, '#3a2d26', 0); });
-    var body = function () { g.beginPath(); g.moveTo(-26, -16); g.bezierCurveTo(-8, -20, 14, -14, 28, -16); g.bezierCurveTo(38, -16, 40, 8, 30, 14); g.bezierCurveTo(12, 18, -12, 18, -30, 14); g.bezierCurveTo(-40, 8, -40, -14, -26, -16); g.closePath(); };
-    shape(g, body, WH, 2, [-38, -18, 38, 17, 0]);
-    var P = [[-20, -6, 9, 7], [4, -8, 8, 7], [-6, 8, 7, 5], [20, 4, 7, 6], [-30, 4, 5, 6]];
-    inside(g, body, function () {
-      for (i = 0; i < o.p; i++) blob(g, [[P[i][0], P[i][1], P[i][2], P[i][3]], [P[i][0] + P[i][2] * .6, P[i][1] - P[i][3] * .5, P[i][2] * .55], [P[i][0] - P[i][2] * .5, P[i][1] + P[i][3] * .5, P[i][2] * .5]], c());
-    });
-    ell(g, -6, 16, 7, 4, '#f4a6b4', 1.2); circ(g, -10, 19, 1.6, '#f4a6b4', 1); circ(g, -2, 19, 1.6, '#f4a6b4', 1);
-    ell(g, 30, -22, 6, 3.4, c(), 1.4, -.5);
-    var head = function () { g.beginPath(); g.moveTo(36, -26); g.bezierCurveTo(46, -26, 50, -16, 49, -8); g.lineTo(32, -8); g.bezierCurveTo(30, -16, 30, -26, 36, -26); g.closePath(); };
-    shape(g, head, WH, 2, [31, -26, 49, -8, 1]);
-    stroke(g, function () { g.beginPath(); g.moveTo(35, -25); g.quadraticCurveTo(31, -30, 33, -34); g.moveTo(44, -25); g.quadraticCurveTo(48, -30, 46, -34); }, 2.6, '#d9c9a8');
-    ell(g, 40, -21, 4, 3, c(), 0);
-    shape(g, function () { g.beginPath(); g.ellipse(41, -4, 10, 7, 0, 0, TAU); }, '#f4b8c0', 1.6, [31, -11, 51, 3, 1]);
-    ell(g, 37.5, -5, 1.6, 1.2, '#a0525e', 0); ell(g, 44.5, -5, 1.6, 1.2, '#a0525e', 0);
-    eye2(g, 36, -16, 2.2); eye2(g, 45, -16, 2.2);
-    mouth(g, o.m || 0, 41, -1, 14, '#6a1f40');
+  def('snail', { w: 54, h: 42, zone: 'ground', hue: [0, 360], sat: 60, lit: 62, asym: true, pat: [1, 3], draw: function (o, c) {
+    var N = '#6b4a2a', i, d, a, r0, rr;
+    T('M22 -2L20 -12M27 -2L30 -11', '#f0d49a', 2, N); S('M-26 20Q-12 11 13 12C18 4 15 -4 23 -5C33 -5 34 9 29 15Q25 20 12 20Z', '#ffe4ac', 2.6, null, N, 1.9); F(O(20, -13.5, 2.9), INK); F(O(30, -12.5, 2.9), INK); F(O(19.2, -14.4, 1), WH); F(O(29.2, -13.4, 1), WH); K('M24 7Q27 10 30 7', '#7a3a20', 1.8); blush(30, 3, 2.4);
+    S(O(-4, 0, 17.5), c(), 4.2, function () { for (i = 0; i < o.p; i++) { r0 = 13.4 - i * 4.3; d = ''; for (a = 0; a <= TAU * .9; a += .3) { rr = r0 - a / TAU * 3; d += (d ? 'L' : 'M') + n1(-4 + Math.cos(a - .6) * rr) + ' ' + n1(Math.sin(a - .6) * rr); } K(d, c(0, 0, -21), 2.7); } });
   } });
-
-  def('bunny', { w: 50, h: 70, zone: 'ground', hue: [0, 360], sat: 20, lit: 88, vmax: 3, low: true, mood: true, draw: function (g, o, c) {
-    var down = o.v === 2;
-    if (down) { ell(g, -14, -12, 5.5, 15, c(0, 0, -6), 2, 1.15); ell(g, 14, -12, 5.5, 15, c(0, 0, -6), 2, -1.15); ell(g, -14, -12, 2.4, 10, '#ffc4d4', 0, 1.15); ell(g, 14, -12, 2.4, 10, '#ffc4d4', 0, -1.15); }
-    else { ell(g, -8, -27, 5.8, 17, c(0, 0, -4), 2, -.12); ell(g, 8, -27, 5.8, 17, c(0, 0, -4), 2, .12); ell(g, -8, -26, 2.6, 11.5, '#ffc4d4', 0, -.12); ell(g, 8, -26, 2.6, 11.5, '#ffc4d4', 0, .12); }
-    var body = function () { g.beginPath(); g.moveTo(0, 2); g.bezierCurveTo(14, 2, 20, 18, 18, 28); g.bezierCurveTo(16, 37, 8, 38, 0, 38); g.bezierCurveTo(-8, 38, -16, 37, -18, 28); g.bezierCurveTo(-20, 18, -14, 2, 0, 2); g.closePath(); };
-    shape(g, body, c(), 2, [-18, 2, 18, 38, 1]);
-    ell(g, 0, 24, 9, 11, c(0, 0, 8), 0);
-    ell(g, -9, 37, 7.5, 4, c(0, 0, -2), 1.6); ell(g, 9, 37, 7.5, 4, c(0, 0, -2), 1.6);
-    ell(g, -8, 20, 4, 6, c(0, 0, -2), 1.4, .3); ell(g, 8, 20, 4, 6, c(0, 0, -2), 1.4, -.3);
-    var head = function () { g.beginPath(); g.ellipse(0, -5, 16, 14.5, 0, 0, TAU); };
-    shape(g, head, c(), 2, [-16, -19.5, 16, 9.5, 1]);
-    ell(g, -4, 0, 5, 4, c(0, 0, 8), 0); ell(g, 4, 0, 5, 4, c(0, 0, 8), 0);
-    eye2(g, -6, -8, 2.6); eye2(g, 6, -8, 2.6);
-    blush(g, -10, -1, 3.4); blush(g, 10, -1, 3.4);
-    poly(g, [-2.4, -3, 2.4, -3, 0, -.6], '#ff8fa8', .8);
-    mouth(g, o.m || 0, 0, 2.5, 13, '#7a3a50');
-    if (o.v === 1) {
-      shape(g, function () { g.beginPath(); g.moveTo(13, 12); g.quadraticCurveTo(26, 14, 32, 26); g.quadraticCurveTo(22, 24, 13, 20); g.closePath(); }, '#ff8a2e', 1.5, [13, 12, 32, 26, 0]);
-      line(g, 18, 15, 19, 19, 1, 'rgba(0,0,0,.25)'); line(g, 23, 18, 24, 22, 1, 'rgba(0,0,0,.25)');
-      poly(g, [13, 14, 8, 6, 12, 7, 14, 4, 16, 10], '#4fae48', 1.2);
-    }
+  def('ladybug', { w: 40, h: 34, zone: 'ground', hue: [0, 12], sat: 85, lit: 50, asym: true, pat: [2, 7], line: '#2a1420', draw: function (o, c) {
+    var P = [[-3, -7], [-3, 7], [-12, -4.2], [-12, 4.2], [6, -6.5], [6, 6.5], [-9.5, -9.8]], i;
+    for (i = -1; i <= 1; i++) K('M' + (-3 + i * 7) + ' 8L' + (-7 + i * 8) + ' 14.500L' + (-10 + i * 9) + ' 15.500M' + (-3 + i * 7) + ' -8L' + (-7 + i * 8) + ' -14.500L' + (-10 + i * 9) + ' -15.5', INK, 2.2);
+    K('M18 -3L23 -8M18 3L23 8', INK, 1.7); F(O(23, -8, 1.7), INK); F(O(23, 8, 1.7), INK); S(O(14, 0, 7), '#3a3049', 0, null, null, 1.6); F(O(17, -3, 2), WH); F(O(17, 3, 2), WH); F(O(17.6, -3, 1), INK); F(O(17.6, 3, 1), INK);
+    S(E(-2, 0, 15.5, 12.8), c(0, 0, 3), 3.4, function () { for (i = 0; i < o.p; i++) F(O(P[i][0], P[i][1], 3.3), INK); K('M14 0H-18', INK, 1.9); }, null, 1.9); F(E(5, -8.6, 3.4, 1.5, .300), '#ffffff', .65);
   } });
-
-  def('deer', { w: 86, h: 86, zone: 'ground', hue: [22, 34], sat: 50, lit: 46, vmax: 2, asym: true, pat: [2, 6], draw: function (g, o, c) {
-    var i;
-    [[-24, -1], [-15, 1], [16, -1], [25, 1]].forEach(function (L2) { var x = L2[0];
-      shape(g, function () { g.beginPath(); g.moveTo(x - 3.4, 4); g.lineTo(x + 3.4, 4); g.lineTo(x + 2.2, 36); g.lineTo(x - 2.2, 36); g.closePath(); }, c(0, 0, -10 + L2[1] * 4), 1.6, [x - 3.4, 4, x + 3.4, 36, 0]);
-      rrect(g, x - 2.6, 34, 5.2, 4, 1.4, '#2e2018', 0);
-    });
-    poly(g, [-30, -6, -38, -14, -34, -2], c(0, 0, -6), 1.2); ell(g, -34, -8, 3, 4.4, '#fff4e0', 0, .6);
-    var body = function () { g.beginPath(); g.moveTo(-28, -8); g.bezierCurveTo(-12, -12, 14, -12, 24, -10); g.bezierCurveTo(34, -8, 34, 12, 22, 14); g.bezierCurveTo(4, 18, -14, 18, -26, 14); g.bezierCurveTo(-36, 10, -36, -6, -28, -8); g.closePath(); };
-    shape(g, body, c(), 2, [-34, -12, 32, 16, 0]);
-    inside(g, body, function () { ell(g, -2, 16, 26, 7, c(0, -20, 26), 0); });
-    var P = [[-16, -2], [-4, 4], [8, -3], [-24, 5], [16, 5], [0, -6]];
-    for (i = 0; i < o.p; i++) circ(g, P[i][0], P[i][1], 3.9, '#fff4e0', 0);
-    shape(g, function () { g.beginPath(); g.moveTo(18, -8); g.bezierCurveTo(22, -18, 26, -26, 30, -30); g.lineTo(38, -26); g.bezierCurveTo(34, -18, 32, -6, 30, 4); g.closePath(); }, c(0, 0, 4), 2, [18, -30, 38, 4, 0]);
-    if (o.v === 0) stroke(g, function () { g.beginPath(); g.moveTo(32, -38); g.lineTo(28, -50); g.lineTo(22, -56); g.moveTo(28, -50); g.lineTo(34, -56); g.moveTo(37, -37); g.lineTo(41, -50); g.lineTo(37, -58); g.moveTo(41, -50); g.lineTo(47, -54); }, 3, '#6b4a2b');
-    ell(g, 27, -38, 3.4, 7, c(0, 0, -4), 1.4, -.7); ell(g, 27, -38, 1.4, 4.4, '#f0c8b0', 0, -.7);
-    var head = function () { g.beginPath(); g.moveTo(30, -40); g.bezierCurveTo(38, -42, 46, -34, 48, -28); g.bezierCurveTo(48, -24, 44, -22, 40, -23); g.bezierCurveTo(34, -24, 28, -28, 28, -34); g.closePath(); };
-    shape(g, head, c(0, 0, 6), 2, [28, -42, 48, -22, 1]);
-    circ(g, 47, -27, 2.2, INK, 0);
-    eye2(g, 36, -33, 2.2);
-    ell(g, 42, -24, 4, 1.6, '#fff4e0', 0);
-  } });
-
-  def('camel', { w: 116, h: 94, zone: 'ground', hue: [30, 40], sat: 55, lit: 60, vmax: 2, asym: true, pat: [0, 3], draw: function (g, o, c) {
-    var i;
-    [[-30, -8], [-21, 0], [22, -8], [31, 0]].forEach(function (L2) { var x = L2[0];
-      shape(g, function () { g.beginPath(); g.moveTo(x - 4, 12); g.lineTo(x + 4, 12); g.lineTo(x + 3, 30); g.lineTo(x + 3.6, 46); g.lineTo(x - 3.6, 46); g.lineTo(x - 3, 30); g.closePath(); }, c(0, 0, L2[1]), 1.6, [x - 4, 12, x + 4, 46, 0]);
-      circ(g, x, 30, 3.4, c(0, 0, L2[1] - 4), 0); ell(g, x, 47, 5, 2.4, c(0, -10, -20), 1);
-    });
-    cord(g, function () { g.beginPath(); g.moveTo(-38, -2); g.quadraticCurveTo(-46, 8, -44, 20); }, 2.4, c(0, 0, -6));
-    ell(g, -44, 22, 2.6, 4, c(0, -10, -26), 0);
-    var humps = o.v === 1 ? [[-14, 14, -38]] : [[-26, -6, -34], [2, 22, -34]];
-    var body = function () {
-      g.beginPath(); g.moveTo(-38, 0);
-      humps.forEach(function (h) { g.lineTo(h[0], -8); g.bezierCurveTo(h[0] + 2, h[2], h[1] - 2, h[2], h[1], -8); });
-      g.lineTo(30, -6); g.bezierCurveTo(42, -4, 42, 14, 30, 18); g.bezierCurveTo(8, 22, -20, 22, -32, 18); g.bezierCurveTo(-42, 14, -42, 2, -38, 0); g.closePath();
-    };
-    shape(g, body, c(), 2, [-42, -36, 40, 21, 0]);
-    inside(g, body, function () { ell(g, 0, 22, 36, 7, c(0, -10, 14), 0); });
-    shape(g, function () { g.beginPath(); g.moveTo(26, -4); g.bezierCurveTo(36, -10, 38, -30, 44, -40); g.lineTo(54, -38); g.bezierCurveTo(50, -28, 48, -8, 40, 12); g.closePath(); }, c(0, 0, 4), 2, [26, -40, 54, 12, 0]);
-    shape(g, function () { g.beginPath(); g.moveTo(44, -44); g.bezierCurveTo(52, -50, 64, -48, 66, -42); g.bezierCurveTo(66, -36, 60, -34, 54, -35); g.bezierCurveTo(48, -35, 42, -38, 44, -44); g.closePath(); }, c(0, 0, 6), 2, [43, -49, 66, -34, 1]);
-    ell(g, 46, -47, 2.4, 4, c(0, 0, -8), 1.2, -.5);
-    eye2(g, 52, -44, 2.2); line(g, 50, -47, 49, -49, 1, INK); line(g, 52, -47.6, 52, -50, 1, INK);
-    line(g, 63, -42, 65, -41, 1.4, c(0, 0, -40)); arc(g, 62, -37, 3, .2, 1.6, 1.2, c(0, 0, -40));
-    var bx = -14, bw = 28;
-    var blank = function () { g.beginPath(); g.moveTo(bx, -10); g.lineTo(bx + bw, -10); g.lineTo(bx + bw + 3, 8); g.lineTo(bx - 3, 8); g.closePath(); };
-    shape(g, blank, '#d1495b', 1.4, [bx - 3, -10, bx + bw + 3, 8, 0]);
-    inside(g, blank, function () { for (i = 0; i < o.p; i++) { var x = bx - 3 + (i + 1) * (bw + 6) / (o.p + 1); rrect(g, x - 2.4, -12, 4.8, 22, 0, '#ffd23f', 0); } });
-    for (i = 0; i <= 4; i++) circ(g, bx - 3 + i * (bw + 6) / 4, 10, 1.6, '#ffd23f', .8);
-  } });
-
-  def('owl', { w: 54, h: 68, zone: 'ground', hue: [20, 40], sat: 40, lit: 45, vmax: 2, pat: [2, 5], draw: function (g, o, c) {
-    var i;
-    poly(g, [-18, -20, -14, -36, -5, -25], c(0, 0, -8)); poly(g, [18, -20, 14, -36, 5, -25], c(0, 0, -8));
-    var body = function () { g.beginPath(); g.moveTo(0, -28); g.bezierCurveTo(18, -28, 24, -14, 23, 4); g.bezierCurveTo(22, 24, 12, 32, 0, 32); g.bezierCurveTo(-12, 32, -22, 24, -23, 4); g.bezierCurveTo(-24, -14, -18, -28, 0, -28); g.closePath(); };
-    shape(g, body, c(), 2, [-23, -28, 23, 32, 1]);
-    shape(g, function () { g.beginPath(); g.moveTo(-20, -2); g.bezierCurveTo(-28, 10, -24, 24, -14, 28); g.bezierCurveTo(-12, 16, -12, 4, -20, -2); g.closePath(); }, c(0, 0, -12), 1.6, [-26, -2, -12, 28, 0]);
-    shape(g, function () { g.beginPath(); g.moveTo(20, -2); g.bezierCurveTo(28, 10, 24, 24, 14, 28); g.bezierCurveTo(12, 16, 12, 4, 20, -2); g.closePath(); }, c(0, 0, -12), 1.6, [12, -2, 26, 28, 0]);
-    ell(g, 0, 14, 12.5, 15, c(0, -14, 24), 0);
-    var P = [[-5, 5], [5, 5], [0, 12], [-5, 19], [5, 19]];
-    for (i = 0; i < o.p; i++) { g.beginPath(); g.moveTo(P[i][0] - 4.5, P[i][1] - 2.5); g.quadraticCurveTo(P[i][0], P[i][1] + 4, P[i][0] + 4.5, P[i][1] - 2.5); g.lineWidth = 2.6; g.strokeStyle = c(0, 0, -24); g.lineCap = 'round'; g.stroke(); }
-    circ(g, -9, -9, 10, c(0, -14, 20), 0); circ(g, 9, -9, 10, c(0, -14, 20), 0);
-    toes(g, -7, 32, 2.6, '#e69a2c'); toes(g, 7, 32, 2.6, '#e69a2c');
-    if (o.v === 1) { arc(g, -9, -10, 6, .2, Math.PI - .2, 2.6, '#2a1d14'); arc(g, 9, -10, 6, .2, Math.PI - .2, 2.6, '#2a1d14'); }
-    else { circ(g, -9, -9, 7.6, '#ffc93a', 1.4); circ(g, 9, -9, 7.6, '#ffc93a', 1.4); eye2(g, -9, -9, 4.4); eye2(g, 9, -9, 4.4); }
-    poly(g, [-4, -3, 4, -3, 0, 5], '#e69a2c', 1.4);
-  } });
-
-  def('penguin', { w: 56, h: 80, zone: 'ground', hue: [0, 360], sat: 80, lit: 55, vmax: 2, asym: true, pat: [0, 3], draw: function (g, o, c) {
-    var DK = c(0, -28, -22), i;
-    ell(g, -10, 36, 9, 4.5, '#ff9d2e', 1.4); ell(g, 10, 36, 9, 4.5, '#ff9d2e', 1.4);
-    ell(g, -22, 6, 6, 18, DK, 1.6, .3); ell(g, 22, 6, 6, 18, DK, 1.6, -.3);
-    var body = function () { g.beginPath(); g.moveTo(0, -30); g.bezierCurveTo(16, -30, 22, -14, 22, 6); g.bezierCurveTo(22, 28, 12, 37, 0, 37); g.bezierCurveTo(-12, 37, -22, 28, -22, 6); g.bezierCurveTo(-22, -14, -16, -30, 0, -30); g.closePath(); };
-    shape(g, body, DK, 2, [-22, -30, 22, 37, 1]);
-    shape(g, function () { g.beginPath(); g.moveTo(0, -12); g.bezierCurveTo(4, -22, 16, -22, 14, -10); g.bezierCurveTo(18, 4, 16, 32, 0, 34); g.bezierCurveTo(-16, 32, -18, 4, -14, -10); g.bezierCurveTo(-16, -22, -4, -22, 0, -12); g.closePath(); }, '#f7fbff', 0, [-17, -22, 17, 34, 1]);
-    eye2(g, -6.5, -14, 2.6); eye2(g, 6.5, -14, 2.6);
-    blush(g, -10, -7, 3); blush(g, 10, -7, 3);
-    shape(g, function () { g.beginPath(); g.moveTo(-4, -9); g.quadraticCurveTo(6, -10, 12, -7); g.quadraticCurveTo(6, -3, -4, -4); g.closePath(); }, '#ff9d2e', 1.2, [-4, -10, 12, -3, 0]);
-    rrect(g, -18, -1, 36, 7, 3.5, c(), 1.4); rrect(g, 8, 3, 8.4, 18, 2, c(), 1.4);
-    for (i = 0; i < o.p; i++) rrect(g, 7.8, 4 + i * 5.2, 9, 4, 0, '#fff', 0);
-    for (i = 0; i < 4; i++) line(g, 9 + i * 2.2, 21, 9 + i * 2.2, 24, 1.2, c());
-    if (o.v === 1) {
-      g.beginPath(); g.arc(0, -24, 13.5, Math.PI, 0); g.closePath(); sb([-13.5, -37.5, 13.5, -24, 1]); fs(g, c());
-      rrect(g, -14.5, -27, 29, 5, 2.5, c(0, 0, 18), 1.2); circ(g, 0, -39, 3.8, '#fff', 1);
-    }
-  } });
-
-  def('bird', { w: 56, h: 40, zone: 'sky', hue: [0, 360], sat: 70, lit: 55, vmax: 2, asym: true, pat: [0, 3], draw: function (g, o, c) {
-    shape(g, function () { g.beginPath(); g.moveTo(-14, 0); g.lineTo(-31, -9); g.quadraticCurveTo(-28, 0, -31, 7); g.closePath(); }, c(0, 0, -10), 1.6, [-31, -9, -14, 7, 0]);
-    var body = function () { g.beginPath(); g.moveTo(-18, 2); g.bezierCurveTo(-14, -12, 8, -14, 14, -10); g.bezierCurveTo(20, -18, 28, -12, 24, -2); g.bezierCurveTo(20, 12, -6, 18, -18, 2); g.closePath(); };
-    shape(g, body, c(), 2, [-18, -16, 26, 14, 1]);
-    inside(g, body, function () { ell(g, 2, 10, 16, 7, c(10, -20, 24), 0); });
-    poly(g, [23, -10, 33, -7, 23, -3], '#ff9d2e', 1.4);
-    eye2(g, 18, -9, 2.2);
-    var up = o.v === 1, i, wx = up ? -2 : -3, wy = up ? -9 : 5, rot = up ? -.9 : .4;
-    g.save(); g.translate(wx, wy); g.rotate(rot);
-    shape(g, function () { g.beginPath(); g.moveTo(10, -5); g.bezierCurveTo(4, -9, -12, -6, -15, 0); g.bezierCurveTo(-10, 6, 6, 6, 10, -5); g.closePath(); }, c(0, 0, -14), 1.8, [-15, -8, 10, 6, 0]);
-    for (i = 0; i < o.p; i++) { var t = (i + 1) / (o.p + 1) * 2 - 1; line(g, t * 9, -4, t * 9 - 2, 3.6, 2, c(0, -10, 24)); }
-    g.restore();
-  } });
-
-  /* ===================== dưới nước, bờ biển ===================== */
-  def('fish', { w: 74, h: 48, zone: 'water', hue: [0, 360], sat: 80, lit: 58, vmax: 2, asym: true, pat: [1, 4], mood: true, draw: function (g, o, c) {
-    var i;
-    shape(g, function () { g.beginPath(); g.moveTo(-22, 0); g.bezierCurveTo(-30, -6, -36, -16, -40, -17); g.quadraticCurveTo(-34, 0, -40, 17); g.bezierCurveTo(-36, 16, -30, 6, -22, 0); g.closePath(); }, c(0, 0, -10), 1.8, [-40, -17, -22, 17, 0]);
-    for (i = -1; i <= 1; i++) line(g, -26, 0, -36, i * 10, 1, c(0, 0, -24));
-    shape(g, function () { g.beginPath(); g.moveTo(-10, -14); g.bezierCurveTo(-6, -26, 8, -27, 14, -14); g.closePath(); }, c(0, 0, -10), 1.8, [-10, -26, 14, -14, 0]);
-    var body = function () { g.beginPath(); g.moveTo(30, 2); g.bezierCurveTo(26, -18, -10, -22, -24, -3); g.quadraticCurveTo(-26, 0, -24, 3); g.bezierCurveTo(-10, 20, 24, 18, 30, 2); g.closePath(); };
-    shape(g, body, c(), 2, [-26, -18, 30, 17, 1]);
-    inside(g, body, function () {
-      ell(g, 2, 14, 26, 7, c(0, -10, 22), 0);
-      if (o.v === 0) { g.fillStyle = c(0, 0, 22); for (i = 0; i < o.p; i++) { g.save(); g.translate(-14 + i * 9, 0); g.rotate(.12); g.fillRect(-2.5, -22, 5, 44); g.restore(); } }
-      else { var P = [[-7, 5], [4, -8], [7, 7], [-15, -3]]; for (i = 0; i < o.p; i++) circ(g, P[i][0], P[i][1], 4.6, c(0, 0, 26), 0); }
-    });
-    arc(g, 11, 1, 9, -1, 1, 1.6, OL);
-    shape(g, function () { g.beginPath(); g.moveTo(4, 4); g.quadraticCurveTo(-4, 10, -6, 14); g.quadraticCurveTo(2, 12, 6, 7); g.closePath(); }, c(0, 0, -6), 1.2, [-6, 4, 6, 14, 0]);
-    circ(g, 18, -5, 5, '#fff', 1.2); circ(g, 19, -5, 2.6, INK, 0); circ(g, 20, -6.2, .9, '#fff', 0);
-    mouth(g, o.m || 0, 24, 6, 12, '#2a1020');
-  } });
-
-  def('turtle', { w: 86, h: 58, zone: 'water', hue: [95, 135], sat: 55, lit: 42, asym: true, pat: [3, 6], mood: true, draw: function (g, o, c) {
-    var SK = c(-20, -15, 14), i;
-    ell(g, -26, 10, 10, 5, SK, 1.6, .5); ell(g, 18, 12, 10, 5, SK, 1.6, -.4);
-    poly(g, [-33, 4, -44, 2, -35, 10], SK, 1.2);
-    shape(g, function () { g.beginPath(); g.moveTo(22, 0); g.bezierCurveTo(26, -6, 30, -10, 36, -10); g.bezierCurveTo(46, -10, 48, 2, 42, 5); g.bezierCurveTo(36, 8, 28, 6, 22, 6); g.closePath(); }, SK, 2, [22, -10, 47, 7, 1]);
-    eye2(g, 39, -4, 2.4); blush(g, 42, 1, 2.6);
-    mouth(g, o.m || 0, 42, 1.5, 12, '#111');
-    ell(g, 0, 7, 33, 6, c(30, -10, -6), 1.8);
-    var shell = function () { g.beginPath(); g.moveTo(-32, 6); g.bezierCurveTo(-32, -24, 32, -24, 32, 6); g.closePath(); };
-    shape(g, shell, c(30, 0, 4), 2, [-32, -20, 32, 6, 1]);
-    var P = [[-15, -5], [0, -11], [15, -5], [-7, 0], [7, 0], [-24, 1]];
-    inside(g, shell, function () {
-      for (i = 0; i < o.p; i++) {
-        var pts = [], k, a; for (k = 0; k < 6; k++) { a = k * TAU / 6 + Math.PI / 6; pts.push(P[i][0] + Math.cos(a) * 5.6, P[i][1] + Math.sin(a) * 5); }
-        poly(g, pts, c(30, 6, 22), 1.2);
-      }
-    });
-  } });
-
-  def('frog', { w: 48, h: 40, zone: 'water', hue: [90, 130], sat: 60, lit: 45, pat: [1, 4], mood: true, draw: function (g, o, c) {
-    var i;
-    ell(g, -16, 12, 10, 6, c(0, 0, -6), 1.6, .2); ell(g, 16, 12, 10, 6, c(0, 0, -6), 1.6, -.2);
-    toes(g, -24, 16, 2.4, c(0, 0, -6)); toes(g, 24, 16, 2.4, c(0, 0, -6));
-    var body = function () { g.beginPath(); g.moveTo(0, -8); g.bezierCurveTo(14, -8, 20, 0, 19, 8); g.bezierCurveTo(18, 16, 10, 18, 0, 18); g.bezierCurveTo(-10, 18, -18, 16, -19, 8); g.bezierCurveTo(-20, 0, -14, -8, 0, -8); g.closePath(); };
-    shape(g, body, c(), 2, [-19, -8, 19, 18, 1]);
-    ell(g, 0, 12, 11, 5.6, c(-20, -20, 26), 0);
-    var P = [[-10, 5], [9, 6], [-3, -1], [4, 11]];
-    for (i = 0; i < o.p; i++) circ(g, P[i][0], P[i][1], 4.2, c(0, 0, -20), 0);
-    ell(g, -6, 17, 4.4, 2.4, c(0, 0, -4), 1.2); ell(g, 6, 17, 4.4, 2.4, c(0, 0, -4), 1.2);
-    circ(g, -9, -8, 6.5, c(), 1.8); circ(g, 9, -8, 6.5, c(), 1.8);
-    circ(g, -9, -9, 4, '#fff', 0); circ(g, 9, -9, 4, '#fff', 0);
-    ell(g, -9, -9, 2.6, 1.8, INK, 0); ell(g, 9, -9, 2.6, 1.8, INK, 0); circ(g, -8, -10, .8, '#fff', 0); circ(g, 10, -10, .8, '#fff', 0);
-    blush(g, -12, 2, 2.8); blush(g, 12, 2, 2.8);
-    mouth(g, o.m || 0, 0, 2, 16, c(0, 0, -34));
-  } });
-
-  def('duck', { w: 56, h: 46, zone: 'water', hue: [0, 360], sat: 20, lit: 88, asym: true, low: true, pat: [1, 3], draw: function (g, o, c) {
-    var body = function () { g.beginPath(); g.moveTo(-28, -6); g.quadraticCurveTo(-24, 4, -16, 0); g.bezierCurveTo(-4, -4, 6, -2, 12, 0); g.bezierCurveTo(22, 4, 18, 18, 4, 19); g.lineTo(-14, 19); g.bezierCurveTo(-26, 18, -30, 6, -28, -6); g.closePath(); };
-    shape(g, body, c(), 2, [-29, -6, 20, 19, 1]);
-    var head = function () { g.beginPath(); g.ellipse(14, -10, 10, 10, 0, 0, TAU); };
-    shape(g, head, c(0, 0, -2), 2, [4, -20, 24, 0, 1]);
-    shape(g, function () { g.beginPath(); g.moveTo(22, -12); g.quadraticCurveTo(32, -12, 34, -7); g.quadraticCurveTo(30, -3, 22, -5); g.closePath(); }, '#ff9d2e', 1.3, [22, -12, 34, -3, 0]);
-    line(g, 23, -7.5, 32, -7.5, .9, 'rgba(0,0,0,.3)');
-    eye2(g, 16, -12, 2); blush(g, 18, -5, 2.6);
-    var wing = function () { g.beginPath(); g.moveTo(4, 2); g.bezierCurveTo(-2, -4, -20, -2, -22, 6); g.bezierCurveTo(-14, 14, 0, 12, 4, 2); g.closePath(); };
-    shape(g, wing, c(0, 0, -10), 1.6, [-22, -3, 4, 12, 0]);
-    clipStripes(g, wing, o.p, -22, 4, -4, 12, 3.4, c(0, 0, -28), true);
-    wing(); g.lineWidth = 1.6; g.strokeStyle = OL; g.stroke();
-  } });
-
-  def('crab', { w: 66, h: 46, zone: 'ground', hue: [0, 12], sat: 80, lit: 52, vmax: 2, pat: [0, 3], draw: function (g, o, c) {
-    var i, up = o.v === 0, sd;
-    for (sd = -1; sd <= 1; sd += 2) for (i = 0; i < 3; i++) cord(g, function () { g.beginPath(); g.moveTo(sd * 15, 6 + i * 4.5); g.lineTo(sd * 26, 4 + i * 6); g.lineTo(sd * 31, 14 + i * 5); }, 2.4, c(0, 0, -10));
-    for (sd = -1; sd <= 1; sd += 2) {
-      cord(g, function () { g.beginPath(); g.moveTo(sd * 13, -1); g.lineTo(sd * 22, up ? -6 : 2); g.lineTo(sd * 26, up ? -12 : 4); }, 3.4, c(0, 0, -6));
-      g.save(); g.translate(sd * 28, up ? -17 : 7); g.scale(sd, 1); g.rotate(up ? -.3 : .4);
-      shape(g, function () { g.beginPath(); g.moveTo(-6, 6); g.bezierCurveTo(-12, -2, -6, -12, 2, -11); g.lineTo(-1, -4); g.lineTo(7, -6); g.bezierCurveTo(8, 2, 2, 8, -6, 6); g.closePath(); }, c(), 1.8, [-10, -12, 8, 7, 1]);
-      g.restore();
-    }
-    var body = function () { g.beginPath(); g.moveTo(-22, 6); g.bezierCurveTo(-22, -8, 22, -8, 22, 6); g.bezierCurveTo(22, 20, -22, 20, -22, 6); g.closePath(); };
-    shape(g, body, c(), 2, [-22, -4, 22, 17, 1]);
-    var P = [[-10, 7], [10, 7], [0, 12]];
-    for (i = 0; i < o.p; i++) circ(g, P[i][0], P[i][1], 4.8, c(0, 0, 24), 0);
-    line(g, -6, -2, -7, -11, 2.2, c(0, 0, -12)); line(g, 6, -2, 7, -11, 2.2, c(0, 0, -12));
-    circ(g, -7, -13, 3.8, '#fff', 1.2); circ(g, 7, -13, 3.8, '#fff', 1.2); circ(g, -6.6, -13, 1.8, INK, 0); circ(g, 7.4, -13, 1.8, INK, 0);
-    arc(g, 0, 2, 4, .4, Math.PI - .4, 1.6, c(0, 0, -34));
-  } });
-
-  def('eagle', { w: 78, h: 44, zone: 'sky', hue: [20, 32], sat: 45, lit: 32, asym: true, pat: [3, 5], draw: function (g, o, c) {
-    var sd, i;
-    for (sd = -1; sd <= 1; sd += 2) {
-      g.beginPath(); g.moveTo(sd * 4, -2); g.bezierCurveTo(sd * 14, -18, sd * 26, -16, sd * 34, -10);
-      for (i = 0; i < o.p; i++) { var t = i / (o.p - 1); g.lineTo(sd * (38 - t * 3), -8 + t * 12); g.lineTo(sd * (30 - t * 4), -3 + t * 11); }
-      g.quadraticCurveTo(sd * 16, 10, sd * 6, 8); g.closePath(); sb([sd > 0 ? 4 : -38, -18, sd > 0 ? 38 : -4, 10, 0]); fs(g, c(), 1.8);
-      arc(g, sd * 16, -4, 10, sd > 0 ? -2.6 : -.55, sd > 0 ? -2.0 : .05, 1.2, c(0, 0, 14));
-    }
-    shape(g, function () { g.beginPath(); g.moveTo(-6, 12); g.lineTo(6, 12); g.lineTo(8, 22); g.lineTo(0, 20); g.lineTo(-8, 22); g.closePath(); }, '#f7f3ea', 1.4, [-8, 12, 8, 22, 0]);
-    ell(g, 0, 4, 7.5, 12, c(0, 0, -6));
-    circ(g, 0, -9, 6.5, '#f7f3ea', 1.6);
-    shape(g, function () { g.beginPath(); g.moveTo(2, -11); g.quadraticCurveTo(10, -11, 9, -5); g.quadraticCurveTo(6, -7, 2, -6); g.closePath(); }, '#ffb703', 1.1, [2, -11, 10, -5, 0]);
-    circ(g, 2.4, -10.5, 1.3, INK, 0);
-  } });
-
-  def('snail', { w: 54, h: 42, zone: 'ground', hue: [0, 360], sat: 60, lit: 62, asym: true, pat: [1, 3], draw: function (g, o, c) {
-    var SK = '#dccba6', i;
-    shape(g, function () { g.beginPath(); g.moveTo(-24, 18); g.quadraticCurveTo(-10, 12, 14, 12); g.bezierCurveTo(18, 4, 16, -2, 22, -4); g.bezierCurveTo(30, -4, 32, 8, 28, 14); g.quadraticCurveTo(24, 20, 10, 20); g.lineTo(-20, 20); g.closePath(); }, SK, 1.8, [-24, -4, 31, 20, 0]);
-    line(g, 22, -2, 20, -13, 2, '#a99877'); line(g, 27, -2, 30, -12, 2, '#a99877');
-    circ(g, 20, -13.5, 2.4, INK, 0); circ(g, 30, -12.5, 2.4, INK, 0);
-    arc(g, 26, 7, 3, .3, 2.6, 1.3, '#7a6a50'); blush(g, 30, 6, 2.4);
-    var shell = function () { g.beginPath(); g.arc(-4, 0, 17, 0, TAU); };
-    shape(g, shell, c(), 2, [-21, -17, 13, 17, 1]);
-    /* vòng xoắn: mỗi hoạ tiết là một vòng */
-    for (i = 0; i < o.p; i++) {
-      g.beginPath(); var r0 = 13 - i * 4.2, a;
-      for (a = 0; a <= TAU * .9; a += .2) { var rr = r0 - a / TAU * 3; g[a ? 'lineTo' : 'moveTo'](-4 + Math.cos(a - .6) * rr, Math.sin(a - .6) * rr); }
-      g.lineWidth = 2.6; g.strokeStyle = c(0, 0, -22); g.lineCap = 'round'; g.stroke();
-    }
-  } });
-
-  def('ladybug', { w: 40, h: 34, zone: 'ground', hue: [0, 12], sat: 85, lit: 50, asym: true, pat: [2, 7], draw: function (g, o, c) {
-    var i;
-    for (i = -1; i <= 1; i++) { cord(g, function () { g.beginPath(); g.moveTo(-4 + i * 7, 8); g.lineTo(-8 + i * 8, 14); g.lineTo(-11 + i * 9, 15); }, 1.4, '#222'); cord(g, function () { g.beginPath(); g.moveTo(-4 + i * 7, -8); g.lineTo(-8 + i * 8, -14); g.lineTo(-11 + i * 9, -15); }, 1.4, '#222'); }
-    line(g, 18, -3, 23, -8, 1.3, '#222'); line(g, 18, 3, 23, 8, 1.3, '#222'); circ(g, 23, -8, 1.4, '#222', 0); circ(g, 23, 8, 1.4, '#222', 0);
-    circ(g, 14, 0, 7.4, '#222', 1.4); circ(g, 17, -3.4, 1.6, '#fff', 0); circ(g, 17, 3.4, 1.6, '#fff', 0);
-    var shell = function () { g.beginPath(); g.ellipse(-2, 0, 15.5, 13, 0, 0, TAU); };
-    shape(g, shell, c(), 2, [-17.5, -13, 13.5, 13, 1]);
-    var P = [[-4, -6.5], [-4, 6.5], [-12, -3.5], [-12, 4], [5, -7], [5, 7], [-9, -9]];
-    inside(g, shell, function () { for (i = 0; i < o.p; i++) circ(g, P[i][0], P[i][1], 3.6, '#1d1d1d', 0); });
-    line(g, 11, 0, -17, 0, 1.6, '#222');
-    ell(g, -4, -7, 5, 2.4, 'rgba(255,255,255,.45)', 0, -.2);
-  } });
-
-  def('bee', { w: 46, h: 36, zone: 'sky', hue: [42, 50], sat: 95, lit: 56, asym: true, pat: [2, 4], draw: function (g, o, c) {
-    ell(g, -3, -12, 9.5, 6, 'rgba(225,242,255,.85)', 1.3, -.5); ell(g, 6, -12, 8.5, 5.6, 'rgba(225,242,255,.85)', 1.3, .35);
-    line(g, -6, -10, -1, -15, .8, 'rgba(90,120,160,.5)'); line(g, 4, -11, 9, -15, .8, 'rgba(90,120,160,.5)');
-    poly(g, [-16, 1, -23, 3, -16, 5], '#222', 0);
-    var body = function () { g.beginPath(); g.ellipse(0, 2, 16.5, 11, 0, 0, TAU); };
-    shape(g, body, c(), 0, [-16.5, -9, 16.5, 13, 1]);
-    clipStripes(g, body, o.p, -16, 16, -9, 13, 4.2, '#2a2124', true);
-    body(); g.lineWidth = 1.8; g.strokeStyle = OL; g.stroke();
-    circ(g, 16, 0, 7, '#2a2124', 1.2);
-    line(g, 18, -6, 19, -12, 1.2, '#2a2124'); line(g, 21, -5, 24, -10, 1.2, '#2a2124'); circ(g, 19, -12.5, 1.5, '#2a2124', 0); circ(g, 24, -10.5, 1.5, '#2a2124', 0);
-    circ(g, 18.5, -1.5, 2, '#fff', 0); circ(g, 19, -1.5, 1.1, INK, 0);
-    arc(g, 18, 2.2, 2.4, .3, 2.2, 1, '#fff');
+  def('bee', { w: 46, h: 36, zone: 'sky', hue: [42, 50], sat: 95, lit: 56, asym: true, pat: [2, 4], line: '#3a2008', draw: function (o, c) {
+    S(E(-4, -12, 9.5, 6, .600), '#dff2ff', 0, function () { F(E(-1, -8, 7, 3.5, .600), '#a9d4f0'); }, '#3f5f8f', 1.6); S(E(7, -12, 8.5, 5.6, -.500), '#f2faff', 0, function () { F(E(6, -8, 6, 3, -.500), '#b9dff5'); }, '#3f5f8f', 1.6);
+    F('M-15 0L-24 3L-15 6Z', '#3a2008'); T('M17 -5Q18 -11 21 -12M21 -4Q24 -8 26 -8', '#3a2008', .5); F(O(21, -12.5, 1.9), '#3a2008'); F(O(26, -8.5, 1.9), '#3a2008');
+    S('M-17 3C-16 -8 -4 -10 6 -9C20 -9 24 -3 24 3C23 11 14 13 4 13C-8 13 -17 11 -17 3Z', c(), 3.4, function () { bands(o.p, -17, 12, -12, 16, 4.2, '#3a2430', true, 5); }); eye(17.5, 0, 2.8); blush(15, 6, 2.4); K('M18 6Q20 8 22 6', '#5a2a08', 1.7);
   } });
 })(typeof window !== 'undefined' ? window : globalThis);

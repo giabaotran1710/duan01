@@ -74,7 +74,7 @@ Có thể trộn: nền canvas + nhân vật sprite + HUD DOM/SVG là mẫu ph�
 - **Dùng ở:** khoảng 47 game (hành động, vật lý, Tìm điểm khác biệt, Kẻ lạc đoàn, Phi tiêu, Thả diều, Xoay gạch: gạch bông vẽ sẵn từng kiểu vào canvas phụ...).
 - **Ưu:** linh hoạt, không tải ảnh, đổi màu/kích thước tự do, hợp hạt và hiệu ứng (`shared/js/fx.js`).
 - **Nhược:** đây là hướng hay bị chê "thô" nhất.
-- **Chuẩn "không thô" (bắt buộc):** mọi vật có khối (gradient hoặc 2 tông), bóng đổ dưới chân, điểm sáng; dùng `Path2D`/đường cong Bezier thay vì chỉ hình tròn/chữ nhật; nền nhiều lớp (thị sai, hạt, tối góc). Mẫu bộ đồ nghề tả thực: `game/timkhacbiet-bg.js`, hình tô khối: `game/timkhacbiet-art.js`.
+- **Chuẩn "không thô" (bắt buộc):** mọi vật có khối (gradient hoặc 2 tông), bóng đổ dưới chân, điểm sáng; dùng `Path2D`/đường cong Bezier thay vì chỉ hình tròn/chữ nhật; nền nhiều lớp (thị sai, hạt, tối góc). Mẫu mảng phẳng viền đậm (người dùng thích): `game/timkhacbiet/timkhacbiet-art.js`, bộ bút `S` (nền + mảng tối + mép sáng + viền), `F`, `K`, `T`, `bands`, `eye` dùng lại được qua `TKBArt.lib`; phông nền dịu không viền: `timkhacbiet-bg.js`.
 - **Hiệu năng:** vật vẽ phức tạp thì bake vào canvas phụ rồi `drawImage` (ví dụ `starSprite` của Kẻ lạc đoàn hết giật nhờ cách này).
 - Hoạt ảnh nhân vật canvas: skill `anim-canvas-sprite`, `anim-procedural`.
 
@@ -116,7 +116,7 @@ Có thể trộn: nền canvas + nhân vật sprite + HUD DOM/SVG là mẫu ph�
 
 1. Thêm tệp mới vào `game/` thì chạy `node tool/tao-offline.js` (cập nhật `offline-manifest.json`).
 2. Sửa tệp hình/JS đã có thì tăng `?v=` ở thẻ `<script>`/`<img>` trong game.
-3. Game Tìm điểm khác biệt: sửa hình vật nào thì chạy lại `tool/timkhacbiet-meta/run.js`.
+3. Game Tìm điểm khác biệt: sửa hình vật nào thì chạy lại `tool/timkhacbiet-meta/run.js`, rồi mở `tool/timkhacbiet-meta/soi.html` để so từng điểm ảnh hai bên (mục `lech` và `mo` phải trống).
 4. Chụp kiểm ở màn dọc và ngang, deviceScaleFactor 1 cho ảnh tự xem; đo khung hình nếu thêm hoạt ảnh nặng (skill `anim-qa`). Giữ gọn để tiết kiệm lượt dùng.
 
 ## Khi làm xong một hướng mới

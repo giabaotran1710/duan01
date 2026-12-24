@@ -1,0 +1,26 @@
+<!doctype html><meta charset=utf-8><title>Soi từng điểm ảnh - Tìm điểm khác biệt</title>
+<!-- Dựng nhiều tranh mỗi chủ đề rồi so ảnh A với ảnh B từng điểm ảnh: ngoài vùng chạm phải giống nhau, trong mỗi vùng chạm phải có chỗ khác nhìn ra được.
+     Mở soi.html?n=6&tu=0 (n = số tranh mỗi chủ đề, tu = số thứ tự bắt đầu), xong thì xem window.KQ. -->
+<script src="../../game/timkhacbiet/timkhacbiet-art.js"></script><script src="../../game/timkhacbiet/timkhacbiet-art2.js"></script><script src="../../game/timkhacbiet/timkhacbiet-art3.js"></script><script src="../../game/timkhacbiet/timkhacbiet-art4.js"></script>
+<script src="../../game/timkhacbiet/timkhacbiet-bg.js"></script><script src="../../game/timkhacbiet/timkhacbiet-meta.js"></script><script src="../../game/timkhacbiet/timkhacbiet-levels.js"></script>
+<pre id="o">Đang soi…</pre>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), n = +(q.get('n') || 4), tu = +(q.get('tu') || 0), W = 800, H = 600;
+  var K = { tranh: 0, lech: [], mo: [], nho: 1e9, msTB: 0 }, ds = [], t0 = 0;
+  TKB.THEMES.forEach(function (t, ti) { for (var s = tu; s < tu + n; s++) ds.push([t.id, (s * 2654435761 + ti * 97) >>> 0]); });
+  function px(lv, side) { var c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d', { willReadFrequently: true }); var t = performance.now(); TKB.renderTo(c, lv, side); var d = c.getContext('2d').getImageData(0, 0, W, H).data; t0 += performance.now() - t; return d; }
+  function mot(id, seed) {
+    var lv = TKB.buildPicture(id, seed), a = px(lv, 'A'), b = px(lv, 'B'), dem = lv.diffs.map(function () { return 0; }), ngoai = 0, to = 0, cho = '', i, j, d, x, y, h, trong;
+    for (i = 0; i < a.length; i += 4) {
+      d = Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); if (d <= 60) continue; // dưới 60/765 là sai số khử răng cưa của trình duyệt ở vài điểm mép vật, mắt không thấy
+      x = (i / 4) % W + .5; y = (i / 4 / W | 0) + .5; trong = false;
+      for (j = 0; j < dem.length; j++) { h = lv.diffs[j].hit; if (x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1) { trong = true; dem[j]++; } }
+      if (!trong) { ngoai++; if (d > to) { to = d; cho = Math.floor(x) + ',' + Math.floor(y); } }
+    }
+    K.tranh++; if (ngoai) K.lech.push(id + ':' + seed + ' ' + ngoai + ' điểm, lệch nhất ' + to + '/765 ở ' + cho);
+    dem.forEach(function (v, k) { K.nho = Math.min(K.nho, v); if (v < 20) K.mo.push(id + ':' + seed + ' ' + lv.diffs[k].kind + ' ' + v); });
+  }
+  (function chay() { var e = performance.now() + 200; while (ds.length && performance.now() < e) mot.apply(null, ds.shift()); K.msTB = Math.round(t0 / (K.tranh * 2)); if (ds.length) return setTimeout(chay, 0); window.KQ = K; document.getElementById('o').textContent = JSON.stringify(K, null, 1); })();
+})();
+</script>
