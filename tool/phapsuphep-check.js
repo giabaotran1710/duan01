@@ -42,7 +42,7 @@ async function moTrang(browser, goc, [ten, w, h, cham], quyen) {
   page.on('pageerror', e => js.push(e.message.slice(0, 300))); page.on('console', m => { const t = m.text(); if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource|vibrate|^(INFO|W0|I0|WARNING)|XNNPACK|gl_context|landmark_projection|inference_feedback/.test(t)) js.push(t.slice(0, 400)); });
   page.on('console', m => { if (/^Pháp sư phép/.test(m.text())) console.log('     trang báo: ' + m.text().slice(0, 300)); });
   page.on('response', r => { if (r.status() === 404 && r.url().startsWith(goc)) js.push('thiếu ' + r.url()); }); ctx.on('request', r => { if (/odml\.pa\.googleapis/.test(r.url())) ngoai.push(r.url()); });
-  if (!quyen) await (await ctx.newCDPSession(page)).send('Browser.setPermission', { permission: { name: 'camera' }, setting: 'denied', origin: goc.slice(0, -1) });
+  if (!quyen) await ctx.grantPermissions([]);   // danh sách rỗng là từ chối hết
   await page.goto(goc + 'game/phapsuphep.html', { waitUntil: 'load', timeout: 60000 }); await page.waitForFunction(() => window.__phapsuphep, null, { timeout: 90000 }); await page.waitForTimeout(2500);
   return { ctx, page, js, ngoai, ten, anh: n => page.screenshot({ path: path.join(OUT, `${ten}-${n}.png`), timeout: 60000 }) };
 }

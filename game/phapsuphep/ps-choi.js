@@ -89,9 +89,9 @@ function tuDanh(dt) { V.mang = 3; V.t = Math.min(V.t, 60); const da = V.quai.fin
 /* ---------- vòng lặp ---------- */
 function khung(now) {
   const dt = Math.min(0.05, (now - lucKhung) / 1000 || 0); if (lucKhung) doMuot(now - lucKhung); lucKhung = now; T.chay(now);
-  const thay = now - T.lucTay < 500, choi = pha === 'choi';
+  const thay = now - T.lucTay < Math.max(500, T.ms * 2.5), choi = pha === 'choi';
   if (pha === 'mo') { tuDanh(dt); V.buoc(dt); xuLy(); }
-  if (choi) { V.buoc(dt); xuLy(); nhac(now); if (doiHet && now > doiHet) ketThuc(); if (!thay && !V.het) bao('Đưa bàn tay vào khung', 300, true); nutPhep[5].classList.toggle('hoi', V.hoi > 0 && V.khien <= 0); }
+  if (choi) { V.buoc(dt); xuLy(); nhac(now); if (doiHet && now > doiHet) ketThuc(); if (!thay && !V.het) bao('Đưa bàn tay ra trước camera', 300, true); nutPhep[5].classList.toggle('hoi', V.hoi > 0 && V.khien <= 0); }
   if (choi || pha === 'gio') { $('cam').classList.toggle('lac', !thay); const s = thay && tay ? tay.so : -1; if (s !== soHien) { soHien = s; $('so').textContent = s < 0 ? '' : s; $('camChu').textContent = s < 0 ? 'Camera bật, chưa thấy tay' : 'Camera đang bật'; xt.clearRect(0, 0, 420, 420); banTay(xt, Math.max(0, s), 210, 214, 178, '#f0b98c', '#1a1036'); } }
   if (pha === 'gio' && thu.size < 5) $('gioNho').textContent = !thay ? 'Dựng điện thoại lên, để tay cách camera chừng hai gang' : tay.co > 0.42 ? 'Đưa tay ra xa một chút' : tay.co < 0.05 ? 'Đưa tay lại gần một chút' : 'Muốn ra lại phép cũ thì nắm tay rồi giơ lại';
   if (hetBao && now > hetBao) { hetBao = 0; $('bao').classList.remove('hien'); }
