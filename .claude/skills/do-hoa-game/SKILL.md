@@ -80,7 +80,7 @@ Có thể trộn: nền canvas + nhân vật sprite + HUD DOM/SVG là mẫu ph�
 
 ## 6. SVG và kho icon GI
 
-- **Dùng ở:** khoảng 37 game qua `icons/icons.js` (238 icon khối đặc gradient, xem trước ở `icons/index.html`); SVG nội tuyến ở nhiều game. Cờ thú có bộ 13 đầu thú vẽ màu dùng lại được (`game/cothu/cothu-thu.js`, `THU_MAU.svg('lion')`); bàn cờ rừng vẽ bằng `tool/cothu/ban-rung.js` rồi xuất webp.
+- **Dùng ở:** khoảng 37 game qua `icons/icons.js` (238 icon khối đặc gradient, xem trước ở `icons/index.html`); SVG nội tuyến ở nhiều game. Cờ thú có bộ 13 đầu thú vẽ màu dùng lại được (`game/cothu/cothu-thu.js`, `THU_MAU.svg('lion')`); bàn cờ rừng vẽ bằng `tool/cothu/ban-rung.js` rồi xuất webp. Hái nấm: nền rừng và 5 khu vẽ bằng `tool/hainam` (bộ bút `but.js` dùng lại được: cây, thông, đá, dương xỉ, lá khô) rồi xuất webp; nấm và giỏ là SVG ở `game/hainam/hainam-art.js`.
 - **Cách:** `<i data-gi="tên" data-grad="vang">`, `GI.svg(...)`, `GI.draw(ctx, ...)` cho canvas. Thiếu icon thì thêm vào đúng nhóm trong `icons.js`.
 - **Ưu:** nét ở mọi cỡ, đồng bộ cả kho. **Nhược:** không hợp làm nhân vật chính có nhiều chi tiết.
 

@@ -1,0 +1,6 @@
+/* Xuất hình Hái nấm: node tool/hainam/ve.js <thư mục ra> [tên...]. Cần npm i @resvg/resvg-js (đặt RESVG=đường dẫn nếu để nơi khác).
+   Ra PNG; đổi sang webp bằng tool/hainam/webp.py. Khu: chừa 14 đơn vị mỗi bên, nét gấp 3. */
+const { Resvg } = require(process.env.RESVG || '@resvg/resvg-js'), fs = require('fs'), K = require('./khu');
+const ra = process.argv[2], ds = process.argv.slice(3), LE = 56, xuat = (t, s) => { fs.writeFileSync(`${ra}/${t}.png`, new Resvg(s).render().asPng()); console.log(t, s.length); };
+for (const k of ['reu', 'la', 'suoi', 'goc', 'go']) for (const [r, W] of [['', 664], ['-rong', 1360]]) { const t = k + r; if (ds.length && !ds.includes(t) && !ds.includes(k)) continue; const w = W + 2 * LE, h = K.CAO + 2 * LE; xuat(t, `<svg xmlns="http://www.w3.org/2000/svg" width="${w * .75}" height="${h * .75}" viewBox="${-LE} ${-LE} ${w} ${h}">${K[k](W)}</svg>`); }
+const N = require('./nen'); for (const [t, W, H, ve, r] of [['nen-doc', 1080, 1920, N.nen, 1], ['nen-ngang', 1920, 1080, N.nen, 1], ['bang', 960, 300, N.bang, 1]]) if (!ds.length || ds.includes(t)) xuat(t, `<svg xmlns="http://www.w3.org/2000/svg" width="${W * r}" height="${H * r}" viewBox="0 0 ${W} ${H}">${ve(W, H)}</svg>`);
