@@ -2,6 +2,7 @@
 // chiếu ảnh bàn tay thật (0, 1, 2, 4, 5 ngón) để MediaPipe nhận thật; ở điện thoại dọc, điện thoại nhỏ, điện thoại ngang và máy tính.
 //
 // Chạy:  node tool/phapsuphep-check.js <video tay .y4m>   (ảnh lưu ở tool-out/phapsuphep/; cách làm video xem .github/workflows/phapsuphep-check.yml)
+// Trình duyệt mở có cửa sổ (bản headless rút gọn không có camera), nên trên máy chủ chạy qua xvfb-run.
 //        node tool/phapsuphep-check.js luat                 (chỉ phần luật, không cần Playwright)
 // Thoát mã 1 nếu có lỗi JavaScript hoặc một bước không ra đúng kết quả.
 'use strict';
@@ -34,13 +35,14 @@ const doKhung = (page, chon) => page.evaluate(chon => {
 }, chon);
 
 async function moTrang(browser, goc, [ten, w, h, cham], quyen) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: !!cham, isMobile: !!cham, permissions: quyen ? ['camera'] : [] }), page = await ctx.newPage(), js = [], ngoai = [];
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: !!cham, isMobile: !!cham, ...(quyen ? { permissions: ['camera'] } : {}) }), page = await ctx.newPage(), js = [], ngoai = [];
   // tên giả để hộp đặt tên không che game; không gửi gì lên bảng xếp hạng thật
   await ctx.addInitScript(() => { try { localStorage.setItem('player_name', 'kiemtra01'); localStorage.setItem('lb_name_asked', '1'); localStorage.setItem('lb_name_claimed', 'kiemtra01'); } catch (e) {} });
   await page.route(/firebaseio|firebasedatabase/, r => r.abort());
   page.on('pageerror', e => js.push(e.message.slice(0, 300))); page.on('console', m => { const t = m.text(); if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource|vibrate|^(INFO|W0|I0|WARNING)|XNNPACK|gl_context|landmark_projection|inference_feedback/.test(t)) js.push(t.slice(0, 400)); });
   page.on('console', m => { if (/^Pháp sư phép/.test(m.text())) console.log('     trang báo: ' + m.text().slice(0, 300)); });
   page.on('response', r => { if (r.status() === 404 && r.url().startsWith(goc)) js.push('thiếu ' + r.url()); }); ctx.on('request', r => { if (/odml\.pa\.googleapis/.test(r.url())) ngoai.push(r.url()); });
+  if (!quyen) await (await ctx.newCDPSession(page)).send('Browser.setPermission', { permission: { name: 'camera' }, setting: 'denied', origin: goc.slice(0, -1) });
   await page.goto(goc + 'game/phapsuphep.html', { waitUntil: 'load', timeout: 60000 }); await page.waitForFunction(() => window.__phapsuphep, null, { timeout: 90000 }); await page.waitForTimeout(2500);
   return { ctx, page, js, ngoai, ten, anh: n => page.screenshot({ path: path.join(OUT, `${ten}-${n}.png`), timeout: 60000 }) };
 }
@@ -51,6 +53,7 @@ async function choi(browser, goc, kho) {
     let s = await doKhung(page, ['h1', '#sach', '#choi', '.duoi small', '#mo .ve', 'footer']); dung(!s.length, `${ten}: màn mở gọn trong màn ${s.join(', ')}`); await anh('1-mo');
     const chu = await page.locator('#mo').innerText(); dung(/Cần tải xuống tài nguyên khoảng 23\sMB\./.test(chu) && !/nút bấm/i.test(await page.content()), `${ten}: đúng dòng chữ tải xuống, không còn nút chơi bằng nút bấm`);
     const t0 = Date.now(); await page.click('#choi'); await cho(page, () => ['gio', 'loi'].includes(document.body.dataset.pha), 180000); dung(await ps(() => document.body.dataset.pha) === 'gio', `${ten}: mở camera và tải MediaPipe xong sau ${((Date.now() - t0) / 1000).toFixed(0)} giây, chạy bằng ${await ps(() => __phapsuphep.T.bang)}`);
+    if (await ps(() => document.body.dataset.pha) !== 'gio') throw new Error('không vào được màn tập');
     // camera giả chiếu ảnh tay thật: phải tự nhận 1, 2, 4, 5 ngón (không có ảnh 3 ngón nên gọi thẳng)
     await yen(page); s = await doKhung(page, ['.tap', '#hinhTay', '#cam p', '#phep', 'footer']); dung(!s.length, `${ten}: màn tập không đè nhau ${s.join(', ')}`);
     await cho(page, () => [1, 2, 4, 5].every(k => document.querySelectorAll('#phep span')[k - 1].classList.contains('xong')) || document.body.dataset.pha !== 'gio', 150000).catch(() => {});
@@ -73,7 +76,7 @@ async function choi(browser, goc, kho) {
   await luat();
   if (process.argv[2] !== 'luat') {
     fs.mkdirSync(OUT, { recursive: true }); const { chromium } = require('playwright'), s = await may(), goc = `http://127.0.0.1:${s.address().port}/`;
-    const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--use-fake-device-for-media-stream', '--use-file-for-fake-video-capture=' + path.resolve(process.argv[2])] });
+    const b = await chromium.launch({ headless: false, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--use-fake-device-for-media-stream', '--use-file-for-fake-video-capture=' + path.resolve(process.argv[2])] });
     { const p = await b.newPage({ permissions: ['camera'] }); await p.goto(goc + 'maintenance.json'); console.log('     camera giả: ' + await p.evaluate(async () => { const d = (await navigator.mediaDevices.enumerateDevices()).map(x => x.kind).join(); try { const s = await navigator.mediaDevices.getUserMedia({ video: true }), t = s.getVideoTracks()[0].getSettings(); s.getTracks().forEach(x => x.stop()); return d + ' ' + JSON.stringify(t); } catch (e) { return d + ' ' + e.name + ': ' + e.message; } })); await p.close(); }
     for (const k of KHO) await choi(b, goc, k);
     // không cho dùng camera: phải ra bảng báo, có nút chép link
