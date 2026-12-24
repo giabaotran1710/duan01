@@ -59,6 +59,8 @@ const doKhung = (page, chon) => page.evaluate(chon => {
 
 async function choi(browser, goc, [ten, w, h, cham]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: !!cham, isMobile: !!cham }), page = await ctx.newPage(), js = [];
+  // tên giả để hộp đặt tên không che game; không gửi gì lên bảng xếp hạng thật
+  await ctx.addInitScript(() => { try { localStorage.setItem('player_name', 'kiemtra01'); localStorage.setItem('lb_name_asked', '1'); localStorage.setItem('lb_name_claimed', 'kiemtra01'); } catch (e) {} });
   await page.route(/firebaseio|firebasedatabase/, r => r.abort());
   page.on('pageerror', e => js.push(e.message.slice(0, 300))); page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource|vibrate/.test(m.text())) js.push(m.text().slice(0, 600)); });
   page.on('response', r => { if (r.status() === 404 && r.url().startsWith(goc)) js.push('thiếu ' + r.url()); });
@@ -103,7 +105,7 @@ async function choi(browser, goc, [ten, w, h, cham]) {
     for (let i = 0; i < KHO.length; i += 2) await Promise.all(KHO.slice(i, i + 2).map(k => choi(b, goc, k)));   // hai khổ một lượt cho nhanh
     const p = await b.newPage({ viewport: { width: 390, height: 844 } }); await p.goto(goc + 'index.html', { waitUntil: 'load' }).catch(() => {}); await p.waitForTimeout(3000);
     await p.evaluate(() => { document.querySelectorAll('#intro-overlay').forEach(e => e.remove()); const e = document.getElementById('rutkhoi'); if (e) e.scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(1200); await p.screenshot({ path: path.join(OUT, 'trangchu.png') });
-    dung(await p.locator('#rutkhoi img').evaluate(e => e.complete && e.naturalWidth > 0).catch(() => false), 'trang chủ: biểu tượng Rút khối tải được');
+    dung(await p.locator('#rutkhoi img').first().evaluate(e => e.complete && e.naturalWidth > 0).catch(() => false), 'trang chủ: biểu tượng Rút khối tải được');
     await b.close(); s.close(); fs.writeFileSync(path.join(OUT, 'ket-qua.txt'), [...loi.map(x => 'HỎNG ' + x), ...bao.map(x => 'đạt  ' + x)].join('\n') + '\n');
   }
   console.log(`\n${bao.length} đạt, ${loi.length} hỏng`); process.exitCode = loi.length ? 1 : 0;
