@@ -1042,7 +1042,7 @@ async function onPickDem(ci){
   S.played++;
   var ballPos = cupScreenPos(S.ballCup);
   if (ci === S.ballCup){
-    S.hits++; S.score += S.pot;
+    S.hits++; S.score += S.pot; S.bestPot = Math.max(S.bestPot || 0, S.pot);
     sfx.click(); aimBeam(ballPos.p);
     lift(ci, true); ball.classList.add('shine');
     await sleep(160); if (run !== S.run) return;
@@ -1096,7 +1096,8 @@ async function gameOver(run){
   $('overRound').textContent = reached;
   $('overScore').textContent = fmt(S.score);
   $('overHits').textContent = S.hits + '/' + S.played;
-  $('overStreak').textContent = S.bestStreak;
+  $('overStreak').textContent = S.mode === 'dem' ? fmt(S.bestPot || 0) : S.bestStreak;
+  $('overStreak').previousElementSibling.textContent = S.mode === 'dem' ? 'Chậu lớn nhất' : 'Chuỗi dài nhất';
   var cfg = DIFF_CONFIG[S.diff], lv = $('overLevel');
   lv.className = 'chip ' + cfg.cls; lv.textContent = S.mode === 'dem' ? 'ĐÊM DIỄN' : cfg.name;
   $('overRibbon').classList.toggle('on', isRecord);
@@ -1115,7 +1116,7 @@ async function startGame(mode){
   $('startPanel').classList.remove('show');
   $('overPanel').classList.remove('show');
   $('stopbar').classList.toggle('on', S.mode === 'dem'); $('stopBtn').disabled = true; S.lastNhip = '';
-  S.phase = 'intro'; S.round = 1; S.lives = S.maxLives; S.score = 0; S.streak = 0; S.bestStreak = 0;
+  S.phase = 'intro'; S.round = 1; S.lives = S.maxLives; S.score = 0; S.bestPot = 0; S.streak = 0; S.bestStreak = 0;
   S.hits = 0; S.played = 0; S.diff = 1;
   stopTimer(true);
   renderHearts(); renderHUD(); setLevelUI(DIFF_CONFIG[1]);
