@@ -1,10 +1,10 @@
 // Vườn an nhiên - vòng chơi: đi dạo, ngắm cận, chạm, tưới, hái, gieo hạt, chụp ảnh, sổ thực vật, bản đồ, lưu vườn.
 // Điều khiển làm cho ngón cái: cần gạt bên trái để đi, nút tròn bên phải làm việc với cây trước mặt, dụng cụ nằm dưới đáy.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { taoCanh, MAP, aoD, loiD, bonD, cao, nen } from './van-canh.js?v=20261226c';
-import { LOAI, LOAI_ID, doMo, nhipChu } from './van-loai.js?v=20261226c';
-import { taoAm } from './van-am.js?v=20261226c';
-import { rng, nuocM, cayMoc, khuO, DUONG, CT } from './van-dat.js?v=20261226c';
+import { taoCanh, MAP, aoD, loiD, bonD, cao, nen } from './van-canh.js?v=20261226d';
+import { LOAI, LOAI_ID, doMo, nhipChu } from './van-loai.js?v=20261226d';
+import { taoAm } from './van-am.js?v=20261226d';
+import { rng, nuocM, cayMoc, khuO, DUONG, CT } from './van-dat.js?v=20261226d';
 
 const $ = (id) => document.getElementById(id);
 const TAU = Math.PI * 2;

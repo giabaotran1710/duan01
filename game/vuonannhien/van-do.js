@@ -1,9 +1,9 @@
 // Vườn an nhiên - đồ vật trong vườn: đá, đá lát, ghế, cầu gỗ, bến, chòi, đèn lối đi.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { MAP, TAU, lerp, sm, n2, rng, aoD, cao, loiD, vanCau, DUONG, SUOI, khuK, ctD } from './van-dat.js?v=20261226c';
-import { taoCt } from './van-ct.js?v=20261226c';
-import { taoKho } from './van-kho.js?v=20261226c';
-import { GLSL_NHIEU } from './van-nen.js?v=20261226c';
+import { MAP, TAU, lerp, sm, n2, rng, aoD, cao, loiD, vanCau, DUONG, SUOI, khuK, ctD } from './van-dat.js?v=20261226d';
+import { taoCt } from './van-ct.js?v=20261226d';
+import { taoKho } from './van-kho.js?v=20261226d';
+import { GLSL_NHIEU } from './van-nen.js?v=20261226d';
 
 // Bộ ghép hộp: nhiều thanh gỗ/đá gộp thành một lưới.
 class Hop {

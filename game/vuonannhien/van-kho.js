@@ -1,7 +1,7 @@
 // Vườn an nhiên - củi mục, thân cây đổ, gốc cụt, cành khô rụng và lá khô thành đống. Lá khô lác đác do vòng lá trong van-nen.js lo.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { MAP, TAU, lerp, sm, n2, rng, aoD, cao, loiD, vanCau, khuK, ctD, CUI, trongCui, rungCanh } from './van-dat.js?v=20261226c';
-import { GLSL_NHIEU } from './van-nen.js?v=20261226c';
+import { MAP, TAU, lerp, sm, n2, rng, aoD, cao, loiD, vanCau, khuK, ctD, CUI, trongCui, rungCanh } from './van-dat.js?v=20261226d';
+import { GLSL_NHIEU } from './van-nen.js?v=20261226d';
 
 export function taoKho({ scene, U, Q }) {
   const vat = [], r = rng(4711), nho = Q.gn < 180, cum = [];

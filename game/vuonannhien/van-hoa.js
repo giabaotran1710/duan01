@@ -1,6 +1,6 @@
 // Vườn an nhiên - dáng của 28 loài cây hoa và 6 loài nấm ở các khu mới (dùng chung bộ khối trong van-hinh.js).
 // Mỗi hàm nhận (g, id, rnd, biến thể) và trả { h, r, heads }, toạ độ cục bộ, gốc ở mặt đất.
-import { C, HM, tube, blade, themDang, mucGon } from './van-hinh.js?v=20261226c';
+import { C, HM, tube, blade, themDang, mucGon } from './van-hinh.js?v=20261226d';
 const { TAU, mix, mul, add, sub, sc, madd, dot, cross, norm, perp, jit, bez, bez3, leafAt, sphere, disk, head, stem, pinnate, LEAF, G, KIND_HEAD } = HM;
 const UP = [0, 1, 0], pick = (a, i) => a[i % a.length].map(C);
 const dir = (yaw, el = 0) => [Math.cos(yaw) * Math.cos(el), Math.sin(el), Math.sin(yaw) * Math.cos(el)];

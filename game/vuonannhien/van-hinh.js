@@ -9,7 +9,7 @@
 // Mã loại = kind + 10 * cờ; kind 1 cánh hoa mở/khép, 2 lá chét xấu hổ cụp, 3 hạt bồ công anh,
 // 4 hoa cẩm tú cầu đổi màu; cờ bit0 = thuộc đầu hoa (ẩn khi hái), bit1 = đầu hoa xoay theo mặt trời.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { rng } from './van-dat.js?v=20261226c';
+import { rng } from './van-dat.js?v=20261226d';
 export { rng };
 
 const TAU = Math.PI * 2, D = Math.PI / 180;

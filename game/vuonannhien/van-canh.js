@@ -3,13 +3,13 @@
 // Để vườn rộng mà điện thoại vẫn chạy được, mỗi cây có ba mức: đủ nét khi đứng gần, rút gọn ở tầm vừa,
 // và một thẻ ảnh chụp sẵn khi ở xa. Cây sau lưng thì không vẽ.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { buildSpecies, atlasTexture, HM } from './van-hinh.js?v=20261226c';
-import './van-hoa.js?v=20261226c';
-import { dungCay, anhLa } from './van-cay.js?v=20261226c';
-import { taoDat, taoCo, taoNuoc, matNa, GLSL_NHIEU } from './van-nen.js?v=20261226c';
-import { taoDo } from './van-do.js?v=20261226c';
-import { taoThu } from './van-thu.js?v=20261226c';
-import { MAP, TAU, clamp, lerp, sm, rng, aoD, loiD, bonD, cao, nen, vanCau, rungCanh, ctD, CT } from './van-dat.js?v=20261226c';
+import { buildSpecies, atlasTexture, HM } from './van-hinh.js?v=20261226d';
+import './van-hoa.js?v=20261226d';
+import { dungCay, anhLa } from './van-cay.js?v=20261226d';
+import { taoDat, taoCo, taoNuoc, matNa, GLSL_NHIEU } from './van-nen.js?v=20261226d';
+import { taoDo } from './van-do.js?v=20261226d';
+import { taoThu } from './van-thu.js?v=20261226d';
+import { MAP, TAU, clamp, lerp, sm, rng, aoD, loiD, bonD, cao, nen, vanCau, rungCanh, ctD, CT } from './van-dat.js?v=20261226d';
 export { MAP, aoD, loiD, bonD, cao, nen };
 
 // ---------- chèn shader cho cây cỏ ----------
@@ -62,6 +62,11 @@ if (pt == 1.) {
 } else if (pt == 4.) {
   float ba = vUv3.y * 6.2832; vec2 bq = vec2(cos(ba), sin(ba)) * 2.6; float n1 = vn2(vec2(ba * 5.1, vOP.y * 1.7 + bq.x)), n3 = vn2(vec2(ba * 13., vOP.y * 5.)); float fw = fwidth(vUv3.y * 6.2832); vo = smoothstep(.2, .8, n1 * .65 + mix(n3, .5, smoothstep(.02, .1, fw)) * .35); vo = mix(.55, vo, 1. - smoothstep(.1, .42, fw));
   diffuseColor.rgb *= .6 + .75 * vo; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.1, .14, .04), smoothstep(.62, .85, vn2(vOP.xz * 6. + vOP.y * 1.5)) * smoothstep(2.2, 0., vOP.y) * .55);
+} else if (pt == 8.) {
+  float ba = vUv3.y * 6.2832, dc = vOP.y + length(vOP.xz) * .8; float fw = max(fwidth(ba) * 6., fwidth(dc) * 4.); float w1 = vn2(vec2(ba * 2., dc * 2.2)) * 2.2, r1 = abs(vn2(vec2(ba * 5.5 + w1, dc * 2.6)) - .5) * 2., r2 = abs(vn2(vec2(ba * 13. - w1, dc * 9. + 9.)) - .5) * 2.;
+  vo = mix(smoothstep(.02, .4, r1) * .68 + smoothstep(0., .55, r2) * .32, .66, smoothstep(.3, 1.1, fw));
+  diffuseColor.rgb *= .42 + .82 * vo; float la = vn2(vec2(ba * 1.1 + 4., dc * .9)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.12, 1.2, 1.02) + vec3(.02, .028, .018), smoothstep(.55, .8, la) * vo);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.07, .1, .03), smoothstep(.6, .85, vn2(vOP.xz * 6. + vOP.y * 1.5)) * smoothstep(1.6, 0., vOP.y) * .55);
 } else if (pt == 6.) {
   if (uChup < .5) totalEmissiveRadiance += diffuseColor.rgb * vec3(.55, 1.5, .9) * uNight * (.7 + .3 * sin(uTime * 1.3 + vOP.x * 30.)) * (.35 + .75 * vn2(vec2(vUv3.y * 14., uu * 3.)));
 } else if (pt == 7.) {
@@ -80,7 +85,7 @@ if (pt > .5 && pt < 2.5 && uChup < .5) { float bl = pow(max(dot(normalize(-vView
 // Ảnh chụp thẻ xa: lưu căn bậc hai của màu để vùng tối không bị vỡ dải.
 const CHUP = '#include <dithering_fragment>\nif (uChup > .5) gl_FragColor.rgb = sqrt(clamp(gl_FragColor.rgb, 0., 1.));';
 // Mép lá mịn: đổi alpha thành bề rộng một điểm ảnh, bù phần lá bị mỏng đi khi nhìn xa.
-const SACMEP = (co) => `{ vec2 tx = vMapUv * ${co}.; vec2 dx = dFdx(tx), dy = dFdy(tx); float lod = max(0., .5 * log2(max(dot(dx, dx), dot(dy, dy)))); float a0 = diffuseColor.a * (1. + lod * .22); a0 = clamp((a0 - .45) / max(fwidth(a0), .08) + .5, 0., 1.); if (a0 < .04) discard; diffuseColor.a = uMin > .5 ? a0 : step(.5, a0); if (diffuseColor.a < .04) discard; }`;
+const SACMEP = (co, bu = .22) => `{ vec2 tx = vMapUv * ${co}.; vec2 dx = dFdx(tx), dy = dFdy(tx); float lod = max(0., .5 * log2(max(dot(dx, dx), dot(dy, dy)))); float a0 = diffuseColor.a * (1. + lod * (${bu.toFixed(3)} + uChup * .12)); a0 = clamp((a0 - .45) / max(fwidth(a0), .08) + .5, 0., 1.); if (a0 < .04) discard; diffuseColor.a = uMin > .5 ? a0 : step(.5, a0); if (diffuseColor.a < .04) discard; }`;
 
 // Tông màu như phim: vùng sáng mềm của AgX, thêm tương phản và độ tươi cho hoa lá.
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
@@ -122,8 +127,8 @@ export async function taoCanh(canvas, Q, tienDo) {
         .replace('#include <begin_vertex>', 'vec3 transformed = P0;');
       s.fragmentShader = FR_HEAD + s.fragmentShader
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + FR_COL)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = pt > 5.5 ? mix(.55, .2, uWet) : pt > 3.5 ? .92 : mix(roughnessFactor, .24, uWet);')
-        .replace('#include <normal_fragment_maps>', 'if (pt > 3.5 && pt < 5.5) normal = goGhe(normal, -vViewPosition, vo, .03 * smoothstep(16., 2., length(vViewPosition)));')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = pt > 7.5 ? .94 : pt > 5.5 ? mix(.55, .2, uWet) : pt > 3.5 ? .92 : mix(roughnessFactor, .24, uWet);')
+        .replace('#include <normal_fragment_maps>', 'if ((pt > 3.5 && pt < 5.5) || pt > 7.5) normal = goGhe(normal, -vViewPosition, vo, (pt > 7.5 ? .045 : .03) * smoothstep(16., 2., length(vViewPosition)));')
         .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + FR_TRANS)
         .replace('#include <dithering_fragment>', CHUP);
     };
@@ -236,7 +241,7 @@ export async function taoCanh(canvas, Q, tienDo) {
 
   // ---------- cây gỗ: danh sách trước, để biết chỗ nào rợp bóng ----------
   const goDs = MAP.cay.map((c, i) => [c[0], c[1], c[2], c[3], c[4] ?? (i * 2.4) % TAU, 1]).concat(rungCanh(Q.rung).map((c) => [...c, Math.hypot(c[1], c[2]) < MAP.bienR ? 1 : 0]));
-  const RT = { soi: 3.6, bachduong: 2, bachqua: 2.4, phong: 2.3, dao: 1.8, mai: 1.6, anhdao: 3.3, phuongtim: 3.4, thong: 2.3, lieu: 3.2, tre: 1.9, co: 1.6, tudang: 2.8 };
+  const RT = { soi: 4.1, bachduong: 2.1, bachqua: 2.4, phong: 2.5, dao: 1.8, mai: 1.6, anhdao: 3.5, phuongtim: 3.7, thong: 2.5, lieu: 3.4, tre: 1.9, co: 1.6, tudang: 2.8 };
   const bong = goDs.filter((t) => t[5]).map((t) => [t[1], t[2], RT[t[0]] * t[3] * 1.25, 0.72]);
   MAP.le.concat().forEach((l) => bong.push([l[1], l[2], 0.7, 0.35]));
   taoDat({ scene, U, Q }, bong);
@@ -280,15 +285,15 @@ export async function taoCanh(canvas, Q, tienDo) {
         .replace('#include <uv_vertex>', `#include <uv_vertex>\nfloat oc = aB.x; vMapUv = (vec2(mod(oc, ${cot}.), floor(oc / ${cot}.)) + mix(vec2(.02), vec2(.98), vec2(aB.w > 0. ? uv.x : 1. - uv.x, uv.y))) / vec2(${cot}., ${hang}.); vTon = abs(aB.w);`)
         .replace('#include <beginnormal_vertex>', `vec2 huong = normalize(cameraPosition.xz - aA.xz + vec2(1e-4)); vec3 phai = vec3(huong.y, 0., -huong.x); vec3 objectNormal = normalize(phai * position.x * ${hinhTron ? '2.1' : '1.'} + vec3(0., ${hinhTron ? '(position.y - .42) * 1.7' : '1.1'}, 0.) + vec3(huong.x, .22, huong.y) * ${hinhTron ? '.75' : '.35'});`)
         .replace('#include <begin_vertex>', 'vec3 transformed = aA.xyz + phai * position.x * aB.y + vec3(0., position.y * aB.z, 0.); transformed.xz += uWind.xy * uWind.z * (.5 + .5 * sin(uTime * 1.2 + aA.x * .3 + aA.z * .2)) * position.y * position.y * aB.z * .018;');
-      s.fragmentShader = 'uniform vec3 uSunV, uSunCol; uniform float uTrans, uMin; varying float vTon;\n' + s.fragmentShader
-        .replace('#include <map_fragment>', `vec4 tA = texture2D(map, vMapUv); if (tA.a < .03) discard; vec3 cT = min(tA.rgb / tA.a, vec3(1.)); diffuseColor = vec4(cT * cT * vTon, tA.a);\n` + SACMEP(rt.width))
+      s.fragmentShader = 'uniform vec3 uSunV, uSunCol; uniform float uTrans, uMin, uChup; varying float vTon;\n' + s.fragmentShader
+        .replace('#include <map_fragment>', `vec4 tA = texture2D(map, vMapUv); if (tA.a < .03) discard; vec3 cT = min(tA.rgb / tA.a, vec3(1.)); diffuseColor = vec4(cT * cT * vTon, tA.a);\n` + SACMEP(rt.width, hinhTron && Q.aa ? .1 : .24))
         .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse += diffuseColor.rgb * uSunCol * pow(max(dot(normalize(-vViewPosition), uSunV), 0.), 3.) * uTrans * .8;');
     };
     const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.receiveShadow = false; o.layers.set(goc); scene.add(o);
     let n = 0;
     return { dau() { n = 0; }, them(x, y, z, oc, w, h, ton) { if (n >= toiDa) return; const i = n * 4; a.array[i] = x; a.array[i + 1] = y; a.array[i + 2] = z; b.array[i] = oc; b.array[i + 1] = w; b.array[i + 2] = h; b.array[i + 3] = ton; n++; }, xong() { g.instanceCount = n; a.needsUpdate = b.needsUpdate = true; } };
   }
-  const AT = khungAnh(2048, 1024), AG = khungAnh(2048, 1024);
+  const AT = khungAnh(2048, 1024), OGO = 384, AG = khungAnh(OGO * 8, OGO * 4);
   for (const t of [AT, AG]) { t.texture.generateMipmaps = true; t.texture.minFilter = THREE.LinearMipmapLinearFilter; t.texture.anisotropy = 4; }
   const theHoa = taoThe(AT, 16, 8, 2800, 1, false), theGo = taoThe(AG, 8, 4, goDs.length, 0, true);
 
@@ -344,7 +349,7 @@ export async function taoCanh(canvas, Q, tienDo) {
       Object.assign(s.uniforms, U, { uRu: uk });
       s.vertexShader = dau + s.vertexShader.replace('#include <begin_vertex>', than);
       s.fragmentShader = 'uniform vec3 uSunV, uSunCol; uniform float uTrans, uChup, uMin; varying vec3 vT;\n' + s.fragmentShader
-        .replace('#include <map_fragment>', '#include <map_fragment>\n{ float gm = length(vViewPosition); if (uChup < .5 && gm < 1.9 && fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) > smoothstep(.7, 1.9, gm)) discard; }\n' + SACMEP(512) + '\ndiffuseColor.rgb *= vT.x * mix(vec3(.84, .92, .8), vec3(1.14, 1.06, .92), vT.y);')
+        .replace('#include <map_fragment>', '#include <map_fragment>\n{ float gm = length(vViewPosition); if (uChup < .5 && gm < 1.9 && fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) > smoothstep(.7, 1.9, gm)) discard; }\n' + '\n{ vec3 mt = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); diffuseColor.a *= smoothstep(.18, .58, abs(dot(mt, normalize(vViewPosition)))); }\n' + SACMEP(512, kind === 'tudang' ? 0.22 : kind === 'thong' ? (Q.aa ? 0.15 : 0.26) : Q.aa ? 0.05 : 0.09) + '\ndiffuseColor.rgb *= vT.x * mix(vec3(.84, .92, .8), vec3(1.14, 1.06, .92), vT.y);')
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);')
         .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nif (uChup < .5) reflectedLight.directDiffuse += diffuseColor.rgb * uSunCol * pow(max(dot(normalize(-vViewPosition), uSunV), 0.), 3.) * uTrans * vT.x * 1.2; reflectedLight.indirectDiffuse *= .7 + .55 * vT.x;')
         .replace('#include <dithering_fragment>', CHUP);
@@ -358,7 +363,7 @@ export async function taoCanh(canvas, Q, tienDo) {
     const soMau = ['soi', 'bachduong', 'thong', 'anhdao', 'phong'].includes(kind) ? 3 : ['tudang', 'tre', 'mai', 'dao'].includes(kind) ? 1 : 2, ds = [];
     for (let vi = 0; vi < soMau; vi++) {
       const b = dungCay(kind, vi), cm = b.la && cardMaterial(b.anh), [R, H] = hopBao([b.than, b.la]), oc = oGo++;
-      chup(AG, (oc % 8) * 256, Math.floor(oc / 8) * 256, 256, 256, [[b.than, PMtree.m]].concat(b.la ? [[b.la, cm.m]] : []), R, -0.05, H, 0.05, vi * 1.3);
+      chup(AG, (oc % 8) * OGO, Math.floor(oc / 8) * OGO, OGO, OGO, [[b.than, PMtree.m]].concat(b.la ? [[b.la, cm.m]] : []), R, -0.05, H, 0.05, vi * 1.3);
       const q = { ...b, oc, w: R * 2, hh: H + 0.05, than: mucCay(b.than, PMtree.m, PMtree.d, true, 0), la: b.la && mucCay(b.la, cm.m, cm.d, true, 0) }; q.than.lon(2); if (q.la) q.la.lon(2);
       ds.push(q);
     }
@@ -529,7 +534,7 @@ export async function taoCanh(canvas, Q, tienDo) {
     tR.crossVectors(yAx, tD).normalize(); tU.crossVectors(tD, tR); const o1 = 2 * BONG / Q.sh, tx = camPos.x + huong.x * BONG * 0.45, tz = camPos.z + huong.z * BONG * 0.45, ty = cao(camPos.x, camPos.z), pr = tx * tR.x + ty * tR.y + tz * tR.z, pu = tx * tU.x + ty * tU.y + tz * tU.z;
     sun.target.position.set(tx, ty, tz).addScaledVector(tR, Math.round(pr / o1) * o1 - pr).addScaledVector(tU, Math.round(pu / o1) * o1 - pu);
     sun.position.copy(sun.target.position).addScaledVector(tD, 80);
-    quang.position.copy(camPos).addScaledVector(sunDir, 420); quang.material.color.copy(sunC); quang.material.opacity = 0.62 * sm(-0.06, 0.08, sy) * (1 - may * 0.75) * (1 - mua); quang.visible = quang.material.opacity > 0.01;
+    sky.position.copy(camPos); quang.position.copy(camPos).addScaledVector(sunDir, 420); quang.material.color.copy(sunC); quang.material.opacity = 0.62 * sm(-0.06, 0.08, sy) * (1 - may * 0.75) * (1 - mua); quang.visible = quang.material.opacity > 0.01;
     doVat.dem(dem, mua);
     hemi.color.copy(zen).lerp(hor, 0.5); hemi.groundColor.set('#6e7446').multiplyScalar(0.25 + day * 0.75);
     hemi.intensity = 0.95 + 0.4 * dem;
