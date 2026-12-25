@@ -11,11 +11,11 @@ const BE = [ // một bè cho mỗi lượt gương, 17 nhịp
 const NEN = 'D3A3 D3A3 F3C4 G3D4 D3A3 C3G3 G3D4 D3A3 F3C4 A2E3 D3A3 A2E3 A2E3 G2D3 F2C3 C3G3 D3A3'.split(' ').map(s => [f(s.slice(0, 2)), f(s.slice(2))]);
 let A = null, ra, vang, nen = null, tat = false;
 const Am = NGC.Am = {
-  get tat() { return tat; }, set tat(v) { tat = !!v; if (A) { ra.gain.setTargetAtTime(tat ? 0 : .85, A.currentTime, .05); } },
+  get tat() { return tat; }, set tat(v) { tat = !!v; if (A) { ra.gain.setTargetAtTime(tat ? 0 : 1.7, A.currentTime, .05); } },
   mo() { // gọi trong một cú chạm
     if (A) { if (A.state === 'suspended') A.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     try { A = new C(); } catch (e) { A = null; return; }
-    ra = A.createGain(); ra.gain.value = tat ? 0 : .85; const ep = A.createDynamicsCompressor(); ep.threshold.value = -14; ep.ratio.value = 5; ra.connect(ep).connect(A.destination);
+    ra = A.createGain(); ra.gain.value = tat ? 0 : 1.7; const ep = A.createDynamicsCompressor(); ep.threshold.value = -14; ep.ratio.value = 5; ra.connect(ep).connect(A.destination);
     const n = Math.floor(A.sampleRate * 2.4), b = A.createBuffer(2, n, A.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let l = 0; for (let i = 0; i < n; i++) { const u = i / n; l += ((Math.random() * 2 - 1) - l) * (.62 - u * .5); d[i] = l * Math.pow(1 - u, 2.6) * (i < 600 ? i / 600 : 1); } }
     vang = A.createConvolver(); vang.buffer = b; const g = A.createGain(); g.gain.value = .55; vang.connect(g).connect(ra);
   },
@@ -42,16 +42,16 @@ Am.nen = t => {
   nen = { t, g, o: [h[0], h[0] * 1.004, h[1], h[1] * .997].map(z => { const o = A.createOscillator(); o.type = 'triangle'; o.frequency.value = z; o.connect(l); o.start(x); return o; }) };
 };
 Am.tatNen = () => { if (nen && A) { const x = A.currentTime; nen.g.gain.cancelScheduledValues(x); nen.g.gain.setTargetAtTime(0, x, .3); nen.o.forEach(o => o.stop(x + 1.6)); nen = null; } };
-Am.buoc = () => xao(.045, 900, 500, 1.2, .05);
-Am.ran = () => { for (let i = 0; i < 6; i++) { xao(.03 + Math.random() * .04, 5200 + Math.random() * 3000, 3000, 3, .10, i * .028 + Math.random() * .02); tieng(2300 + Math.random() * 2600, .16, .028, THUY, false, i * .03); } tieng(92, .3, .16, [[1, 1], [2, .3]]); };
-Am.tra = (t) => { const h = BE[1][Math.max(0, Math.min(16, t || 0))]; [1, 1.5, 2, 3].forEach((k, i) => tieng(h * k, .9, .07, CHUONG, false, i * .06)); xao(.16, 1500, 3200, 1.4, .05); };
+Am.buoc = () => xao(.06, 1500, 700, 1, .5);
+Am.ran = () => { for (let i = 0; i < 6; i++) { xao(.03 + Math.random() * .04, 5200 + Math.random() * 3000, 3000, 3, .34, i * .028 + Math.random() * .02); tieng(2300 + Math.random() * 2600, .16, .075, THUY, false, i * .03); } tieng(294, .2, .10, [[1, 1], [1.5, .4]], false, 0, 'triangle'); tieng(92, .3, .16, [[1, 1], [2, .3]]); };
+Am.tra = (t) => { const h = BE[1][Math.max(0, Math.min(16, t || 0))]; [1, 1.5, 2, 3].forEach((k, i) => tieng(h * k, .9, .07, CHUONG, false, i * .06)); xao(.16, 1500, 3200, 1.4, .16); };
 Am.guong = d => { xao(.62, d < 0 ? 380 : 2600, d < 0 ? 3000 : 420, .9, .22, 0, true); tieng(d < 0 ? 220 : 330, .7, .1, THUY, true); tieng(d < 0 ? 659 : 440, .9, .06, CHUONG, false, .58); };
-Am.can = () => { tieng(118, .12, .16, [[1, 1], [1.7, .4]], false, 0, 'triangle'); xao(.05, 340, 180, 1, .12); };
-Am.canh = () => { tieng(196, .2, .12, [[1, 1], [1.06, .8]]); };
-Am.lui = () => tieng(660, .11, .04, THUY, true);
-Am.cham = () => { tieng(1480, .09, .035, THUY); };
-Am.no = () => { xao(.09, 1200, 2400, 1.6, .05); tieng(988, .14, .03, THUY); };
+Am.can = () => { tieng(208, .14, .26, [[1, 1], [1.7, .4]], false, 0, 'triangle'); xao(.06, 700, 300, 1, .5); };
+Am.canh = () => { tieng(294, .26, .2, [[1, 1], [1.06, .8], [2, .3]]); };
+Am.lui = () => tieng(660, .13, .13, THUY, true);
+Am.cham = () => { tieng(1480, .1, .15, THUY); };
+Am.no = () => { xao(.09, 1200, 2400, 1.6, .2); tieng(988, .14, .1, THUY); };
 Am.ra = () => [0, 1, 2, 3, 4].forEach(i => tieng(f('D4 A4 D5 F5 A5'.split(' ')[i]), 1.5, .09, CHUONG, false, i * .085));
-Am.vang = () => { for (let i = 0; i < 9; i++) tieng(f('D5 A5 F5 D6 A5 F6 D6 A6 D7'.split(' ')[i].replace('7', '7')), 1.3, .035, THUY, false, .1 + i * .075); };
+Am.vang = () => { for (let i = 0; i < 9; i++) tieng(f('D5 A5 F5 D6 A5 F6 D6 A6 D7'.split(' ')[i].replace('7', '7')), 1.3, .06, THUY, false, .1 + i * .075); };
 Am.sang = () => { tieng(f('D5'), 1.4, .07, CHUONG); tieng(f('A5'), 1.6, .05, CHUONG, false, .09); };
 })();
