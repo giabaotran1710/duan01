@@ -47,6 +47,56 @@ Agent `phat-trien-noi-dung` ghi vào đây. Trạng thái: **Mới**, **Đã ch�
 - **Cần quyết:** nếu cộng điểm cho việc bay sát thì điểm cũ trên bảng xếp hạng không còn so được. Cách an toàn là chỉ cho năng lượng, không cho điểm.
 - **Công sức:** nhỏ.
 
+### Nối từ: từ chốt để dành · Mới · 25/12/2026
+- **Chán ở đâu (đã chơi thử):** ba ván mức Dễ thắng trong 7, 11 và 9 giây, được 1, 3 và 2 điểm. Điểm chỉ đếm số từ (`noitu.js:126`), thắng thì hết ván và không được thưởng (`noitu.js:299`), nên thắng càng nhanh điểm càng thấp.
+- **Thay đổi chính:** 5 lượt đầu chưa được tung "từ chốt" (từ làm bên kia hết đường). Gõ trúng thì từ đó được ghim bên lề vở; từ lượt thứ 6 mới được dùng. Thắng cộng 10 điểm nhân hệ số mức.
+- **Mâu thuẫn:** đáp từ dễ cho kịp giờ, hay lái chuỗi về tiếng mình đang có từ chốt.
+- **Số đo (mô phỏng):** 48% từ mở ván có ngay một từ làm máy bí. Luật mới đưa ván từ 1 đến 2 từ lên 4 đến 6 từ mỗi bên. Mức Thường và Khó: hạ được máy thì điểm cao hơn kéo dài; mức Dễ thì xấp xỉ, và phải bớt vốn từ của máy vì người chơi khó thắng hơn trước.
+- **Cần quyết:** điểm mỗi từ giữ nguyên, thưởng thắng nhiều nhất 30 điểm. Giữ bảng xếp hạng cũ hay mở bảng mới.
+- **Đã thử và loại:** leo đài qua nhiều đối thủ. Mô phỏng cho thấy cứ hạ ngay là tốt nhất, giữ từ hiếm không có ích.
+- **Công sức:** nhỏ.
+
+### Cờ Gánh: bốn mức máy và bài học đầu tiên · Mới · 25/12/2026
+- **Chán ở đâu (đã đo):** chỉ có một mức máy, mạnh nhất. Người chơi giả nhìn trước 1 đến 5 nước thua cả 30 ván; nhìn trước 6 nước cũng chỉ hoà được 1 trong 6.
+- **Thay đổi chính:** bốn mức Tập chơi, Quen tay, Giỏi, Cao thủ (máy hiện tại). Thắng mức nào thì có dấu ở mức đó.
+- **Kèm theo:** "Học chơi" bốn thế nhỏ (gánh, chẹt, vây, mở), mỗi thế đi một nước. Bảng kết quả cuối ván.
+- **Số đo:** máy Tập chơi gặp người mới thì người thắng 42%; máy Quen tay gặp người biết chơi thì người thắng 52%; máy Giỏi gặp người chơi cứng thì người thắng 13%.
+- **Điểm cũ:** không ảnh hưởng, game chưa có bảng xếp hạng.
+- **Công sức:** nhỏ.
+
+### Tìm bóng: hô dừng · Mới · 25/12/2026
+- **Một câu:** ảo thuật gia cứ tráo nhanh dần; bạn hô "Dừng!" lúc nào tuỳ bạn, càng gan càng nhiều điểm, mất dấu thì trắng tay.
+- **Chán ở đâu (đã đo):** khó lên chỉ bằng cách nhanh lên. Từ vòng 16 mỗi lần tráo 0,1 giây, 18 lần, rồi đứng yên mãi (`timbong.html:477`). Lúc tráo người chơi chỉ ngồi nhìn.
+- **Mâu thuẫn:** còn theo kịp thì tráo thêm một lần đáng giá hơn mọi lần trước, nhưng cũng dễ mất dấu nhất.
+- **Luật thử:** đêm diễn 10 màn, 3 mạng. Lần tráo thứ k thêm k điểm vào chậu cược, tối đa 15 lần. Đoán trật thì mất một mạng và nửa chậu cược.
+- **Số đo (mô phỏng):** dừng ngay lần đầu được 10 điểm cả đêm. Không bao giờ dừng luôn kém người biết lượng sức. Bản nháp đầu hỏng vì đoán mò tới cùng vẫn ăn; phạt nửa chậu mới sửa được. Còn yếu: luôn dừng ở một lần cố định hợp sức đã được khoảng chín phần mười điểm tốt nhất, nên mỗi màn phải đổi nhịp tráo (chưa thử).
+- **Đã loại:** bắt quả tang ảo thuật gia ăn gian. Mắt vốn đang nhìn đúng chiếc cốc đó nên không có gì để chọn.
+- **Điểm cũ:** chỉ có kỷ lục trên máy, giữ riêng; game chưa có bảng xếp hạng.
+- **Công sức:** vừa. **Rủi ro:** nhịp nhanh dần phải thử bằng mắt người thật.
+
+### Nhịp điệu âm nhạc: có nhịp thật · Mới · 25/12/2026
+- **Chán ở đâu (đã đo):** nhạc nền là 6 nốt lặp mỗi 0,7 giây, không dính gì tới thanh chạy. Bấm chừng 4,5 đến 5 nốt mỗi giây thì kẹt ở khoảng cấp 31 đến 40, thời gian còn lại toàn hụt. Hết ván không lưu kỷ lục.
+- **Thay đổi chính:** quãng thanh chạy tới vạch vàng đúng bằng 4 phách nhạc. Bấm mũi tên trúng phách thì nốt đó vào bài; bấm Điểm nhấn trúng vạch thì bài thêm một lớp nhạc, trật thì rớt một lớp.
+- **Mâu thuẫn:** bấm nhanh cho chắc, hay bấm đúng phách để bài nhạc dày lên.
+- **Kèm theo:** hụt hai lần liền thì nhạc chậm lại hai cấp. Lưu kỷ lục, mở bảng xếp hạng.
+- **Điểm cũ:** không có gì để giữ. Điểm nay lên hàng chục triệu, vượt trần 10 triệu của bảng chung, nên phải tính lại thang điểm.
+- **Công sức:** vừa. **Rủi ro:** tiếng trễ trên một số máy Android và tai nghe không dây.
+
+### Điều khiển giao lộ: giữ lại, cho đi · Mới · 25/12/2026
+- **Một câu:** bạn là người đứng giữa ngã tư: chạm để giữ một xe lại, chạm lần nữa để cho đi, đừng để tài xế nào chờ hết kiên nhẫn.
+- **Chán ở đâu (đã đọc mã, đã đo):** tên là điều khiển nhưng việc duy nhất là chạm cho xe biến mất. Người chơi giả luôn nhìn đúng xe sắp đâm thì sống trọn 10 phút (dừng đo ở đó), đường và xe vẫn như cũ.
+- **Mâu thuẫn:** giữ xe này thì cứu được ngã tư nhưng hàng sau dồn lại; giữ quá 5 giây tài xế tự lao đi và không nghe nữa.
+- **Số đo (mô phỏng trên mã game):** không làm gì, giữ hết hay chạm bừa đều thua sau 34 đến 47 giây. Người mới khoảng 1 phút, người quen khoảng 2 phút, người giỏi 2,5 đến 4,5 phút.
+- **Đã thử và loại:** chạm để phanh 2 giây. Xe vừa đi tiếp lại đâm nhau, nhìn đúng vẫn thua sau 46 đến 101 giây.
+- **Điểm cũ:** thang điểm khác hẳn. Lối chơi cũ giữ bảng cũ, lối mới có bảng riêng.
+- **Công sức:** vừa đến lớn, gồm cả vẽ lại xe và đường. **Rủi ro:** xe nhỏ, ngón tay dễ chạm nhầm trên màn 360 px.
+
+### Nối thú: vẽ lại đàn thú · Mới · 25/12/2026
+- **Chán ở đâu (đã chơi thử):** hình thú là bộ biểu tượng tải từ trang ngoài, có cả lông vũ và dấu chân. Trang đó không tải được thì cả bàn trắng trơn, không chơi nổi.
+- **Thay đổi chính:** 22 hình thú vẽ riêng, để ngay trong kho, cùng tay vẽ với Cờ thú.
+- **Điểm cũ:** không đổi.
+- **Công sức:** vừa (vẽ hình). Mới xem lướt, chưa soi kỹ luật.
+
 ### Chuyển cảnh riêng: Lật ly, "Úp ly" · **Đã làm** · 24/12/2026
 - **Cảnh:** một chiếc ly khổng lồ úp xuống che kín màn hình, rồi nhấc nghiêng lên, lộ bàn ly bên dưới.
 - **Thay cho:** ô vuông xanh, hiện mỗi lần Bắt đầu và Chơi lại (khoảng 1,4 giây).
