@@ -489,7 +489,7 @@ footer{position:fixed;bottom:5px;left:10px;z-index:2;font-size:10px;color:#aaa;o
       <li><b>Nhập thành</b>: Vua đi 2 ô về phía Xe, Xe nhảy qua đứng cạnh Vua. Chỉ được khi Vua và Xe đó chưa đi, giữa chúng trống, Vua không đang bị chiếu và không đi qua ô bị tấn công.</li>
       <li>Không được đi nước làm Vua mình bị chiếu. Bị chiếu mà không thoát được là <b>chiếu hết</b> (thua).</li>
       <li><b>Hòa</b> khi: hết nước đi mà Vua không bị chiếu (pat), thế cờ lặp lại 3 lần, 50 nước liền không ăn quân và không đi Tốt, hoặc không bên nào đủ quân để chiếu hết.</li>
-      <li><b>Phân tích</b>: Stockfish 19 chấm từng nước của cả hai bên — <b>!!</b> thiên tài (hy sinh quân mà vẫn là nước tốt nhất), <b>!</b> tuyệt vời (gần như nước duy nhất giữ được thế cờ), ★ tốt nhất, rất tốt, tốt, khai cuộc (theo sách), <b>?!</b> thiếu chính xác, <b>?</b> sai lầm, <b>X</b> bỏ lỡ (không tận dụng sai lầm của đối thủ), <b>??</b> ngớ ngẩn — kèm độ chính xác của mỗi bên. Mỗi nước có lời bình như thầy giảng: quân nào đi hay ăn quân nào, đối thủ đáp ra sao, vì sao nước đó hay hoặc dở và nên đi gì; kèm chuỗi nước "Nếu đi như vậy" và "Chuỗi tốt hơn".</li>
+      <li><b>Phân tích</b>: Stockfish 19 chấm từng nước của cả hai bên — <b>!!</b> thiên tài (hy sinh quân mà vẫn là nước tốt nhất), <b>!</b> tuyệt vời (nước duy nhất giữ được thế cờ, không dễ thấy), ★ tốt nhất, rất tốt, tốt, khai cuộc (theo sách), <b>?!</b> thiếu chính xác, <b>?</b> sai lầm, <b>X</b> bỏ lỡ (không tận dụng sai lầm của đối thủ), <b>??</b> ngớ ngẩn — kèm độ chính xác của mỗi bên (nước theo sách và nước bắt buộc không tính). Xong ván, máy xem kỹ lại các thế đáng ngờ rồi mới chốt. Mỗi nước có lời bình như thầy giảng: quân nào đi hay ăn quân nào, đối thủ đáp ra sao, vì sao nước đó hay hoặc dở và nên đi gì; kèm chuỗi nước "Nếu đi như vậy" và "Chuỗi tốt hơn".</li>
       <li><b>Khai cuộc</b>: tên khai cuộc và mã ECO của ván hiện ngay dưới tiêu đề Biên bản (cả bạn lẫn Stockfish đi). Nhận theo thế cờ nên cả khi đi đảo nước vẫn đúng; bấm vào một nước cũ để xem khai cuộc lúc đó. Có 3.864 tên.</li>
       <li><b>Mức 2400 tới Tối đa</b> cần tải gói Stockfish đầy đủ một lần. Ở mức Tối đa, khi còn từ 7 quân trở xuống và có mạng, máy đi theo <b>bảng tàn cuộc</b> nên không bao giờ bỏ lỡ thế thắng.</li>
       <li>Biên bản ghi theo ký hiệu quốc tế rút gọn: <b>x</b> là ăn quân, <b>+</b> chiếu, <b>#</b> chiếu hết, <b>O-O</b> nhập thành gần, <b>O-O-O</b> nhập thành xa. Nút <b>VN/EN</b> đổi chữ cái quân giữa Việt (V H X T M) và quốc tế (K Q R B N).</li>
@@ -830,6 +830,26 @@ function ReviewCore(){
   const winPct = cp => 50 + 50*(2/(1+Math.exp(-0.00368208*cp)) - 1);
   const cpOfLine = l => (l && l.mate!==null && l.mate!==undefined) ? (l.mate>0 ? 10000-10*l.mate : -10000-10*l.mate) : ((l && l.cp) || 0);
 
+  // ---------- thước đo mức thiệt hại của một nước ----------
+  // Tỉ lệ thắng gần như không đổi khi thế cờ đã nghiêng hẳn, nên biếu không một quân lúc đang hơn (hay kém) nhiều vẫn ra "tốt".
+  // Thước này dùng đường cong log: vẫn nhẹ tay dần khi chênh lệch lớn, nhưng mất quân thì lúc nào cũng thấy.
+  const thuoc = cp => (cp<0 ? -1 : 1) * 300*Math.log(1+Math.min(Math.abs(cp), 3000)/300);
+  const coMate = m => m!==null && m!==undefined;
+  // Điểm quy đổi của "chiếu hết sau n nước", luôn cao hơn điểm thường `kia` đem ra so
+  const cpMate = (n, kia) => Math.sign(n) * Math.max(1400+1000/Math.abs(n), Math.abs(kia||0)+600/Math.abs(n));
+  const MUC = { excellent:12, good:40, inaccuracy:80, mistake:140 };     // quá mức cuối là ngớ ngẩn (ở thế cân bằng: 0,1 / 0,4 / 0,9 / 1,8 Tốt)
+  // Thiệt hại khi thế đang được `a` (bên đi) mà đi xong chỉ còn `b` (điểm nhìn từ bên kia)
+  function thietHai(a, b){
+    if(b.term==='mate') return 0;
+    const am = coMate(a.mate) ? a.mate : 0, bm = b.term ? 0 : coMate(b.mate) ? -b.mate : 0, bcp = b.term ? 0 : -b.cp;
+    if(am>0 && bm>0) return Math.min(MUC.good, Math.max(0, bm-(am-1))*8);          // vẫn chiếu hết, chỉ lâu hơn
+    if(am<0 && bm<0) return Math.min(MUC.inaccuracy, Math.max(0, bm-am)*12);       // đằng nào cũng bị chiếu hết, chỉ nhanh hơn
+    const va = am ? cpMate(am, bcp) : a.cp, vb = bm ? cpMate(bm, a.cp) : bcp;
+    let d = Math.max(0, thuoc(va)-thuoc(vb));
+    if(bm<0) d = Math.max(d, bm>=-5 ? MUC.inaccuracy+10 : MUC.good+5);               // tự đi vào thế bị chiếu hết
+    return d;
+  }
+
   // Dựng lại các thế cờ của ván: FEN, số nước hợp lệ, thế kết thúc
   function prepare(moves){
     const A = ChessCore(), meta = [];
@@ -846,23 +866,41 @@ function ReviewCore(){
     second: res.lines && res.lines[1] ? cpOfLine(res.lines[1]) : null,
     secondBest: res.lines && res.lines[1] && res.lines[1].pv && res.lines[1].pv[0] || null, pv:res.pv||[], nLegal });
 
-  // Hy sinh: quân vừa đi (Mã trở lên) đứng ở ô bị ăn mà thiệt quân, và nước đó không phải đổi quân ngang giá
+  // Bên đang đi lời bao nhiêu nếu ăn ở ô `sq` rồi hai bên ăn qua ăn lại (luôn dùng quân nhẹ nhất trước, được quyền dừng)
+  function doiQuan(A, sq){
+    const caps = A.moves().filter(x => x.to===sq && x.cap);
+    if(!caps.length) return 0;
+    caps.sort((x,y) => VAL[x.piece&7]-VAL[y.piece&7]);
+    const an = VAL[caps[0].cap&7];
+    A.play(caps[0]); const lai = doiQuan(A, sq); A.undo();
+    return Math.max(0, an-lai);
+  }
+  // Hy sinh thật: quân vừa đi (Mã trở lên) để cho ăn mà tính hết loạt đổi quân vẫn thiệt từ 2 điểm quân,
+  // và trước đó quân ấy chưa bị bắt chết (quân đằng nào cũng mất thì không gọi là hy sinh)
   function isSacrifice(meta, moves, i){
     const A = board();
     A.load(meta[i].fen);
     const mv = A.findUci(moves[i]); if(!mv) return false;
-    const v = VAL[(mv.promo||mv.piece)&7], c = mv.cap ? VAL[mv.cap&7] : 0;
+    const v = VAL[(mv.promo||mv.piece)&7], c = mv.cap ? VAL[mv.cap&7] : 0, chieu = A.inCheck();
     if(v<3 || v>=100 || v-c<2) return false;
     A.load(meta[i+1].fen);
-    const caps = A.moves().filter(x => x.to===mv.to);
-    if(!caps.length) return false;
-    caps.sort((a,b) => VAL[a.piece&7]-VAL[b.piece&7]);
-    if(VAL[caps[0].piece&7] < v) return true;          // bị quân nhẹ hơn ăn
-    A.play(caps[0]);
-    return !A.moves().some(x => x.to===mv.to);          // không ăn lại được
+    const mat = doiQuan(A, mv.to)-c;
+    if(mat<2) return false;
+    if(!chieu && !mv.promo){ A.load(flipTurn(meta[i].fen)); if(doiQuan(A, mv.from)>=mat) return false; }
+    return true;
+  }
+  // Nước ăn quân ai cũng thấy: ăn lại ngay quân vừa ăn mình, hoặc ăn không một quân từ Mã trở lên
+  function anHienNhien(meta, moves, i){
+    const A = board(); A.load(meta[i].fen);
+    const mv = A.findUci(moves[i]); if(!mv || !mv.cap) return false;
+    if(i>0 && moves[i-1].slice(2,4)===moves[i].slice(2,4)){
+      A.load(meta[i-1].fen); const t = A.findUci(moves[i-1]); if(t && t.cap) return true;
+    }
+    A.load(meta[i+1].fen);
+    return VAL[mv.cap&7]-doiQuan(A, mv.to)>=3;
   }
 
-  // Các nước hy sinh có thể đi ở thế sau `moves` (cùng tiêu chí với isSacrifice)
+  // Các nước hy sinh có thể đi ở thế sau `moves` (tiêu chí rộng hơn isSacrifice: đây là để máy dò thử)
   function sacrificeMoves(moves){
     const A = board(); A.reset();
     for(const u of moves) if(!A.play(u)) return [];
@@ -1062,47 +1100,58 @@ function ReviewCore(){
   function classify(moves, meta, P, i){
     const a = P[i], b = P[i+1];
     if(!a || !b) return null;
-    const played = moves[i], isBest = a.best===played;
-    const wBest = winPct(a.cp);
-    let wPlayed = b.term==='mate' ? 100 : winPct(-b.cp);
-    if(isBest) wPlayed = Math.max(wPlayed, wBest);        // cùng nước tốt nhất: chênh lệch chỉ do độ sâu tìm
-    const loss = Math.max(0, wBest-wPlayed)/100;
-    const r = { kind:null, loss, wBest, wPlayed, best:a.best };
+    const isBest = a.best===moves[i], lech = thietHai(a, b);
+    const loss = isBest ? 0 : lech;                       // cùng nước tốt nhất: chênh lệch chỉ do độ sâu tìm
+    const wBest = winPct(a.cp), wPlayed = b.term==='mate' ? 100 : isBest ? Math.max(wBest, winPct(-b.cp)) : winPct(-b.cp);
+    const r = { kind:null, loss, lech, isBest, wBest, wPlayed, best:a.best };
     if(meta[i].nLegal===1){ r.kind = 'forced'; return r; }
-    if(i<24 && BOOK.has(moves.slice(0,i+1).join(' ')) && loss<=0.05){ r.kind = 'book'; return r; }
-    // Thiên tài: hy sinh quân mà vẫn là nước tốt nhất; không tính khi đã thắng chắc, trừ khi hy sinh dẫn tới chiếu hết
-    const mating = a.mate!==null && a.mate!==undefined && a.mate>0;
-    if((isBest || loss<=0.02) && wPlayed>=50 && (wBest<97 || mating) && isSacrifice(meta, moves, i)){ r.kind = 'brilliant'; return r; }
-    if(b.term==='mate'){ r.kind = 'best'; return r; }                 // nước chiếu hết
-    if(isBest || loss<0.005){
-      r.kind = (isBest && a.second!==null && wBest-winPct(a.second)>=20 && wPlayed>=40) ? 'great' : 'best';
+    if(b.term==='mate'){ r.kind = 'best'; if((a.second===null || a.second<300) && isSacrifice(meta, moves, i)) r.kind = 'brilliant'; return r; }
+    if(i<24 && BOOK.has(moves.slice(0,i+1).join(' ')) && loss<=30){ r.kind = 'book'; return r; }
+    // Thiên tài: hy sinh thật mà vẫn là nước mạnh nhất, đi xong không kém, và chưa thắng sẵn bằng cách chơi thường
+    if((isBest || loss<=4) && wPlayed>=50 && a.second!==null && a.second<300 && isSacrifice(meta, moves, i)){ r.kind = 'brilliant'; return r; }
+    if(isBest){
+      // Tuyệt vời: nước duy nhất giữ được thế cờ và không phải nước ăn quân ai cũng thấy
+      const duyNhat = a.second!==null && thuoc(a.cp)-thuoc(a.second)>=120 && wBest-winPct(a.second)>=20;
+      r.kind = duyNhat && wPlayed>=40 && meta[i].nLegal>3 && !anHienNhien(meta, moves, i) ? 'great' : 'best';
       return r;
     }
-    // Bỏ lỡ: đối thủ vừa đi hỏng tạo ra cơ hội thắng lớn (hoặc có nước chiếu hết) mà không tận dụng
-    const prev = i>0 ? P[i-1] : null;
-    const wBeforeOpp = prev && !prev.term ? 100-winPct(prev.cp) : 50;
-    const stillMating = b.term==='mate' || (b.mate!==null && b.mate!==undefined && b.mate<0);
-    const missedMate = a.mate!==null && a.mate!==undefined && a.mate>0 && !stillMating;
-    if(wPlayed>=35 && ((loss>=0.10 && wBest>=75 && wBest-wBeforeOpp>=20) || (missedMate && loss>=0.05))){ r.kind = 'miss'; return r; }
-    r.kind = loss<0.02 ? 'excellent' : loss<0.05 ? 'good' : loss<0.10 ? 'inaccuracy' : loss<0.20 ? 'mistake' : 'blunder';
+    // Bỏ lỡ: có chiếu hết ngắn mà không đi, hoặc đối thủ vừa đi hỏng mà không tận dụng (đi xong vẫn chưa kém)
+    const p0 = i>0 ? P[i-1] : null, doiThuHong = p0 && !p0.term && p0.best!==moves[i-1] ? thietHai(p0, a) : 0;
+    const vanChieuHet = coMate(b.mate) && b.mate<0, boChieuHet = coMate(a.mate) && a.mate>0 && a.mate<=4 && !vanChieuHet;
+    if(wPlayed>=45 && (boChieuHet || (loss>MUC.inaccuracy && doiThuHong>MUC.inaccuracy && a.cp>=150))){ r.kind = 'miss'; return r; }
+    r.kind = loss<=MUC.excellent ? 'excellent' : loss<=MUC.good ? 'good' : loss<=MUC.inaccuracy ? 'inaccuracy' : loss<=MUC.mistake ? 'mistake' : 'blunder';
     return r;
   }
-  // Độ chính xác của một nước và của cả ván (trung bình cộng và trung bình điều hòa, theo kiểu Lichess)
+  // Những thế cần Stockfish nghĩ lại lâu hơn: nước đang được khen đặc biệt, điểm trước và sau không khớp, hoặc nằm sát ranh giới
+  function canXemLai(cls, P, max){
+    const diem = [];
+    cls.forEach((r,i) => {
+      if(!r || r.kind==='forced' || r.kind==='book' || P[i+1].term==='mate') return;
+      let d = 0;
+      if(r.isBest) d = r.lech>=MUC.good ? 5 : 0;
+      else d = Math.min(...Object.values(MUC).map(m => Math.abs(r.loss-m)))<=10 ? 2 : r.loss<5 ? 1 : r.loss>MUC.good ? 1.5 : 0;
+      if(r.kind==='brilliant' || r.kind==='great' || r.kind==='miss') d = Math.max(d, 4);
+      if(d) diem.push([d, i]);
+    });
+    diem.sort((x,y) => y[0]-x[0] || x[1]-y[1]);
+    const S = new Set();
+    for(const [,i] of diem){ if(S.size>=max) break; for(const j of [i, i+1]) if(!P[j].term && !P[j].sau) S.add(j); }
+    return [...S].sort((x,y) => x-y);
+  }
+  // Độ chính xác của một nước và của cả ván. Nước theo sách và nước bắt buộc không tính, để không kéo điểm lên.
   function moveAccuracy(r){
-    if(!r) return null;
-    if(r.kind==='forced' || r.kind==='book') return 100;
-    const d = Math.max(0, r.wBest-r.wPlayed);
-    return Math.max(0, Math.min(100, 103.1668*Math.exp(-0.04354*d) - 3.1669));
+    if(!r || r.kind==='forced' || r.kind==='book') return null;
+    return r.kind==='miss' ? Math.min(45, 100*Math.exp(-r.loss/110)) : 100*Math.exp(-r.loss/110);
   }
   function gameAccuracy(cls, side){
     const xs = [];
-    cls.forEach((r,i) => { if(r && i%2===side) xs.push(moveAccuracy(r)); });
+    cls.forEach((r,i) => { const v = i%2===side ? moveAccuracy(r) : null; if(v!==null) xs.push(v); });
     if(!xs.length) return null;
     const mean = xs.reduce((s,x)=>s+x,0)/xs.length;
-    const harm = xs.length / xs.reduce((s,x)=>s+1/Math.max(1,x),0);
+    const harm = xs.length / xs.reduce((s,x)=>s+1/Math.max(5,x),0);
     return (mean+harm)/2;
   }
-  return { BOOK_LINES, winPct, cpOfLine, prepare, terminalResult, engineResult, isSacrifice, sacrificeMoves, pickSacrifice, lineInfo, moveFacts, threat, explain, classify, moveAccuracy, gameAccuracy };
+  return { BOOK_LINES, winPct, cpOfLine, prepare, terminalResult, engineResult, isSacrifice, sacrificeMoves, pickSacrifice, lineInfo, moveFacts, threat, explain, classify, canXemLai, thietHai, moveAccuracy, gameAccuracy };
 }
 // Lời bình bằng tiếng Việt cho từng nước, giọng như thầy giảng (dựa trên dữ kiện của ReviewCore.explain).
 // Gọi quân theo màu (Tượng trắng, Hậu đen...), nói nước đi làm gì, đối thủ đáp ra sao và vì sao đó là ý hay/dở.
@@ -1219,6 +1268,7 @@ function ExplainVi(){
 
     // Vấn đề của một nước kém: đối thủ đáp gì, mất gì, vì sao không hay
     function problem(){
+      const conHon = f.after.mate>0 || f.after.cp>=150;          // đi hỏng nhưng vẫn đang hơn
       const mated = !f.after.mated && f.after.mate!==null && f.after.mate!==undefined && f.after.mate<0;
       if(f.prev && f.prev.cap) P.push(`${up(opp)} vừa ${act(f.prev, them)}.`);
 
@@ -1268,14 +1318,19 @@ function ExplainVi(){
       }
 
       P.push(doing());
-      if(r.check) P.push(`${up(opp)} ${replies} ${B(r.san)}: ${pieceAct(r, them)}, thế cờ trở nên khó khăn.`);
+      if(r.check) P.push(`${up(opp)} ${replies} ${B(r.san)}: ${pieceAct(r, them)}${conHon ? '' : ', thế cờ trở nên khó khăn'}.`);
       else {
         const hits = (f.replyHits || []).map(h => `${N(h.piece, me)} ở ${h.sq}`);
         if(hits.length) P.push(`Nước này chưa mất quân ngay, nhưng tạo cơ hội cho ${opp}: ${B(r.san)} — ${pieceAct(r, them)}, tấn công ${hits.join(' và ')}.`);
         else if(f.kind==='inaccuracy') P.push('Nước này không mất quân, nhưng chưa phải cách chơi tốt nhất.');
+        else if(conHon) P.push(`Nước này chưa mất quân ngay, nhưng sau ${B(r.san)} (${pieceAct(r, them)}) ${mine ? 'bạn' : 'Stockfish'} đánh rơi một phần lợi thế.`);
         else P.push(`Nước này chưa mất quân ngay, nhưng sau ${B(r.san)} (${pieceAct(r, them)}) thế cờ của ${mine ? 'bạn' : 'Stockfish'} trở nên khó khăn.`);
       }
     }
+
+    // Điểm trước và sau nước đi, nhìn từ bên vừa đi (đơn vị: Tốt)
+    const diemSo = o => o.draw ? '0,0' : o.mate ? (o.mate>0 ? 'chiếu hết sau '+o.mate : 'bị chiếu hết sau '+(-o.mate)) : (o.cp>0 ? '+' : o.cp<0 ? '−' : '') + (Math.abs(o.cp)/100).toFixed(1).replace('.',',');
+    const mat = () => { if(!f.after.mated) L.push({ label:'Đánh giá', text:`${diemSo(f.before)} → ${diemSo(f.after)}` }); };
 
     switch(f.kind){
       case 'brilliant': {
@@ -1313,16 +1368,18 @@ function ExplainVi(){
           problem();
           advice('Nước tốt hơn là');
         }
+        mat();
         L.push({ label:'Nếu đi như vậy', text:numLine(k, f.line) });
         if(f.bestLine) L.push({ label:'Chuỗi tốt hơn', text:numLine(k, f.bestLine) });
         break;
       }
       case 'miss': {
-        P.push(`${up(opp)} vừa đi hỏng${f.prev ? ` (${B(f.prev.san)})` : ''}.`);
+        P.push(f.before.mate>0 ? `${who} đang có đòn chiếu hết sau ${f.before.mate} nước.` : `${up(opp)} vừa đi hỏng${f.prev ? ` (${B(f.prev.san)})` : ''}.`);
         if(!missedCapture()){
           P.push(`${who} ${act(m, me)}, nhưng chưa tận dụng được cơ hội đó.`);
           advice('Lẽ ra nên đi');
         }
+        mat();
         if(f.bestLine) L.push({ label:'Chuỗi tốt hơn', text:numLine(k, f.bestLine) });
         break;
       }
@@ -1654,10 +1711,17 @@ function ExplainVi(){
     return html;
   }
   // Phần trăm thanh đánh giá theo góc nhìn Trắng (100 = Trắng thắng).
-  function fmtEval(){
-    if(game.evalMate !== null) return { pct: game.evalMate > 0 ? 100 : 0 };
-    if(game.evalCp === null) return null;
-    return { pct: 50+50*Math.tanh(game.evalCp/400) };
+  // Điểm theo phía Trắng: đang xem lại nước cũ đã phân tích thì lấy điểm của đúng thế đó
+  function diemXem(){
+    const v = game.view, p = v >= 0 && (v ? anaResult(v-1) : ana.open && ana.moves.length) ? ana.P[v] : null;
+    if(!p) return { cp:game.evalCp, mate:game.evalMate, cu:false };
+    const g = v%2 ? -1 : 1, m = p.mate!==null && p.mate!==undefined && !p.term;
+    return { cp: m ? null : g*p.cp, mate: m ? g*p.mate : null, cu:true };
+  }
+  function fmtEval(D){
+    if(D.mate !== null) return { pct: D.mate > 0 ? 100 : 0 };
+    if(D.cp === null) return null;
+    return { pct: 50+50*Math.tanh(D.cp/400) };
   }
   function renderInfo(){
     const lv = LV(game.level), ai = game.human^1;
@@ -1676,23 +1740,23 @@ function ExplainVi(){
     $('oppBar').classList.toggle('turn', game.started && !game.over && C.turn!==game.human);
     $('thinking').classList.toggle('on', game.thinking);
 
-    const e = fmtEval();
+    const D = diemXem(), e = fmtEval(D);
     let pct = 50, num = '0,0', txt = 'Thế cờ cân bằng';
     if(e){
       // đổi sang góc nhìn người chơi
       const mine = game.human===0;
       pct = mine ? e.pct : 100-e.pct;
-      if(game.evalMate !== null){
-        const winner = game.evalMate > 0 ? 0 : 1;
-        txt = winner===game.human ? `Bạn có đòn chiếu hết sau ${Math.abs(game.evalMate)} nước!` : `Stockfish thấy chiếu hết sau ${Math.abs(game.evalMate)} nước`;
-        num = (winner===game.human ? '+' : '−') + 'M' + Math.abs(game.evalMate);
+      if(D.mate !== null){
+        const winner = D.mate > 0 ? 0 : 1;
+        txt = winner===game.human ? `Bạn có đòn chiếu hết sau ${Math.abs(D.mate)} nước!` : `Stockfish thấy chiếu hết sau ${Math.abs(D.mate)} nước`;
+        num = (winner===game.human ? '+' : '−') + 'M' + Math.abs(D.mate);
       } else {
-        const cpMine = mine ? game.evalCp : -game.evalCp;
+        const cpMine = mine ? D.cp : -D.cp;
         num = (cpMine>0?'+':cpMine<0?'−':'') + (Math.abs(cpMine)/100).toFixed(1).replace('.',',');
         txt = Math.abs(cpMine) < 40 ? 'Thế cờ cân bằng' : cpMine > 0 ? (cpMine > 300 ? 'Bạn đang thắng thế rõ' : 'Bạn đang ưu thế') : (cpMine < -300 ? 'Stockfish đang thắng thế rõ' : 'Stockfish đang ưu thế');
       }
     }
-    if(game.over && game.result){ pct = game.result.winner<0 ? 50 : game.result.winner===game.human ? 100 : 0; }
+    if(game.over && game.result && !D.cu){ pct = game.result.winner<0 ? 50 : game.result.winner===game.human ? 100 : 0; }
     $('evalFill').style.width = pct + '%';
     $('evalNum').textContent = num;
     $('evalBar').title = analyst.failed ? 'Không có thanh đánh giá (máy phân tích không chạy).' : txt;
@@ -2099,8 +2163,8 @@ function ExplainVi(){
     book:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M2 5.3C2 4.6 2.6 4 3.3 4H9c1.2 0 2.3.6 3 1.5V20c-.7-.8-1.7-1.2-2.8-1.2H3.3c-.7 0-1.3-.6-1.3-1.3zm20 0c0-.7-.6-1.3-1.3-1.3H15c-1.2 0-2.3.6-3 1.5V20c.7-.8 1.7-1.2 2.8-1.2h5.9c.7 0 1.3-.6 1.3-1.3z"/></svg>'
   };
   const CLS = {
-    brilliant: { sym:'!!', name:'Thiên tài', tip:'Hy sinh quân mà vẫn là nước mạnh nhất.' },
-    great:     { sym:'!',  name:'Tuyệt vời', tip:'Gần như là nước duy nhất giữ được thế cờ.' },
+    brilliant: { sym:'!!', name:'Thiên tài', tip:'Hy sinh quân thật sự mà vẫn là nước mạnh nhất.' },
+    great:     { sym:'!',  name:'Tuyệt vời', tip:'Nước duy nhất giữ được thế cờ, và không dễ thấy.' },
     best:      { sym:ICON.star, name:'Tốt nhất', tip:'Đúng nước Stockfish chọn.' },
     excellent: { sym:ICON.thumb, name:'Rất tốt', tip:'Gần như ngang nước tốt nhất.' },
     good:      { sym:ICON.check, name:'Tốt', tip:'Nước đi ổn, chỉ kém nước tốt nhất một chút.' },
@@ -2113,8 +2177,9 @@ function ExplainVi(){
   };
   const CLS_ORDER = ['brilliant','great','best','excellent','good','book','inaccuracy','mistake','miss','blunder'];
   const WORSE = new Set(['inaccuracy','mistake','miss','blunder']);
-  const ANA_GO = 'depth 16 movetime 400';                 // mỗi thế cờ: tới độ sâu 16 hoặc 0,4 giây
-  const ana = { open:false, running:false, token:0, moves:[], meta:[], P:[], cls:[], done:0, total:0, acc:[null,null], pool:[] };
+  const ANA_GO = 'depth 16 movetime 500';                 // lượt đầu, mỗi thế cờ: tới độ sâu 16 hoặc 0,5 giây
+  const ANA_SAU = 'depth 22 movetime 1500', SAU_TOI_DA = 24;   // xong ván: nghĩ lại lâu hơn ở các thế đáng ngờ
+  const ana = { open:false, running:false, token:0, moves:[], meta:[], P:[], cls:[], done:0, total:0, acc:[null,null], pool:[], ky:false };
   const posCache = new Map();                              // kết quả từng thế, khoá = chuỗi nước đi từ đầu ván
   const prefixKey = (moves, i) => moves.slice(0, i).join(' ');
   // Kết quả chấm của nước thứ j trong ván hiện tại (chỉ khi phần ván đó khớp với ván đã phân tích)
@@ -2135,7 +2200,7 @@ function ExplainVi(){
       return;
     }
     const same = ana.moves.length===N && ana.moves.every((u,i)=>u===game.moves[i]);
-    if(same && (ana.running || ana.P.every(Boolean))) return;
+    if(same && (ana.running || (ana.P.every(Boolean) && (ana.ky || !game.over)))) return;
     anaTimer = setTimeout(runAnalysis, delay===undefined ? 120 : delay);
   }
   function resetAnalysis(){
@@ -2164,7 +2229,7 @@ function ExplainVi(){
     const token = ++ana.token, moves = game.moves.slice(), N = moves.length;
     let meta;
     try { meta = RV.prepare(moves); } catch(e){ toast('Không phân tích được ván này.'); return; }
-    Object.assign(ana, { moves, meta, P:new Array(N+1).fill(null), cls:new Array(N).fill(null), done:0, total:N+1, running:true });
+    Object.assign(ana, { moves, meta, P:new Array(N+1).fill(null), cls:new Array(N).fill(null), done:0, total:N+1, running:true, ky:false });
     const todo = [];
     for(let i=0;i<=N;i++){
       if(meta[i].term){ ana.P[i] = RV.terminalResult(meta[i]); continue; }
@@ -2173,35 +2238,47 @@ function ExplainVi(){
     }
     ana.done = N+1-todo.length;
     refreshAnalysis();
-    if(todo.length){
+    const xemKy = () => { ana.cls = moves.map((_,i) => RV.classify(moves, meta, ana.P, i)); return RV.canXemLai(ana.cls, ana.P, SAU_TOI_DA); };
+    if(todo.length || (game.over && ana.P.every(Boolean) && xemKy().length)){
       // 1-2 Worker Stockfish riêng cho việc phân tích, chạy song song rồi tắt khi xong
-      const n = Math.max(1, Math.min(game.over ? 2 : 1, (navigator.hardwareConcurrency||2)-1, todo.length));   // đang chơi: 1 Worker để không làm chậm Stockfish đối đầu
+      const n = Math.max(1, Math.min(game.over ? 2 : 1, (navigator.hardwareConcurrency||2)-1));   // đang chơi: 1 Worker để không làm chậm Stockfish đối đầu
       const pool = [];
       for(let k=0;k<n;k++){ const E = makeEngine('review'+k); E.start(); pool.push(E); }
       ana.pool = pool;
-      let next = 0;
+      let next = 0, go = ANA_GO;
       const work = async E => {
         try { await E.ready; } catch(e){ return; }
         while(token===ana.token && next < todo.length){
           const i = todo[next++];
           let res;
-          try { res = await E.search(moves.slice(0, i), [['MultiPV',2],['UCI_LimitStrength','false'],['Skill Level',20]], ANA_GO); }
+          try { res = await E.search(moves.slice(0, i), [['MultiPV',2],['UCI_LimitStrength','false'],['Skill Level',20]], go); }
           catch(e){ if(token===ana.token) todo.push(i); return; }
-          const r = RV.engineResult(res, meta[i].nLegal);
+          const r = RV.engineResult(res, meta[i].nLegal); r.sau = go===ANA_SAU;
           posCache.set(prefixKey(moves, i), r);
           if(token !== ana.token) return;
           ana.P[i] = r; ana.done++;
+          for(let j=i-1;j<=i+1;j++) if(j>=0 && j<N) ana.cls[j] = null;      // chấm lại các nước dính tới thế này
           refreshAnalysis();
         }
       };
       await Promise.all(pool.map(work));
       // mọi Worker phụ đều hỏng: dùng máy phân tích chính
       if(token===ana.token && ana.P.some(p=>!p) && analyst.ok){ next = 0; todo.splice(0, todo.length, ...ana.P.map((p,i)=>p?-1:i).filter(i=>i>=0)); await work(analyst); }
+      // Xong ván: nghĩ lại lâu hơn ở những thế đáng ngờ rồi mới chốt điểm
+      if(token===ana.token && game.over && ana.P.every(Boolean)){
+        const lai = xemKy(), chay = pool.filter(E => E.ok);
+        if(lai.length){
+          next = 0; go = ANA_SAU; todo.splice(0, todo.length, ...lai);
+          ana.done = 0; ana.total = lai.length; ana.ky = true;
+          refreshAnalysis();
+          await Promise.all((chay.length ? chay : [analyst]).map(work));
+        }
+      }
       for(const E of pool) E.kill();
       if(ana.pool===pool) ana.pool = [];
     }
     if(token !== ana.token) return;
-    ana.running = false;
+    ana.running = false; ana.ky = !!game.over;
     if(ana.P.some(p=>!p)) toast('Stockfish chưa phân tích xong toàn bộ ván cờ.');
     refreshAnalysis();
   }
@@ -2258,11 +2335,11 @@ function ExplainVi(){
       return;
     }
     $('anaBar').style.width = (ana.total ? ana.done/ana.total*100 : 0) + '%';
-    $('anaProgText').textContent = `Stockfish 19 đang phân tích… ${ana.done}/${ana.total} thế cờ`;
+    $('anaProgText').textContent = `${ana.ky ? 'Stockfish 19 đang xem kỹ lại' : 'Stockfish 19 đang phân tích'}… ${ana.done}/${ana.total} thế cờ`;
     // độ chính xác
     const accHTML = side => {
       const v = ana.acc[side], who = side===game.human ? 'Bạn' : 'Stockfish';
-      return `<div class="${side?'b':'w'}"><span>${who} · ${SIDE_NAME[side]}</span><b>${v===null ? '…' : v.toFixed(1).replace('.',',')}</b><small>độ chính xác</small></div>`;
+      return `<div class="${side?'b':'w'}"><span>${who} · ${SIDE_NAME[side]}</span><b>${v===null ? (ana.running ? '…' : '–') : v.toFixed(1).replace('.',',')}</b><small>độ chính xác</small></div>`;
     };
     $('anaAcc').innerHTML = accHTML(0) + accHTML(1);
     // biểu đồ
