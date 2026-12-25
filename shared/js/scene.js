@@ -13,6 +13,7 @@
  *  - sceneTransition.cho(promise): màn đang che thì chờ promise xong mới mở (tối đa 4 giây).
  *  - sceneTransition.sau(fn): chạy fn khi người chơi bấm được trở lại (không che thì chạy ngay).
  *  - Thêm data-scene vào một nút để luôn có chuyển cảnh; data-no-scene để không bao giờ có.
+ *  - data-vao="khong" trên thẻ script: bỏ màn phủ lúc vào game (game đã có cảnh mở màn riêng).
  * Hiệu ứng chạy bằng CSS transition (theo thời gian thực), không đụng vào vòng lặp hay tốc độ khung hình của game. */
 (function () {
   'use strict';
@@ -20,6 +21,7 @@
 
   var me = document.currentScript;
   var gameId = me ? me.getAttribute('data-game') : null;
+  var boVao = !!(me && me.getAttribute('data-vao') === 'khong');   // game có cảnh mở màn riêng: không phủ màn chung lúc vào
   var nSetTimeout = window.setTimeout.bind(window);
   var nClearTimeout = window.clearTimeout.bind(window);
 
@@ -380,6 +382,7 @@
 
   // ---- vào game: mở màn khi trang đã tải (ít nhất ENTRY_MIN_MS để kịp thấy, tối đa ENTRY_MAX_MS) ----
   var t0 = Date.now(), entered = false;
+  if (boVao) { entered = true; phase('open', true); hostState(false); xong(); }
   function enter() {
     if (entered) return;
     entered = true;
