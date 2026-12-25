@@ -40,8 +40,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <section id="bien" aria-live="polite"><h1 id="ten"></h1><p id="loi"></p><p id="nho" class="nho"></p><div id="vach" hidden><i></i></div><div id="nut"></div></section>
 <div id="do" hidden><b id="hz">0 Hz</b><span id="vi"></span><span id="dem"></span></div>
 <div id="day" hidden><button id="loc" type="button" aria-pressed="true">Lọc giọng: bật</button><button id="lai" type="button">Đo lại giọng</button><button type="button" data-home="ngay">Trang chủ</button></div>
-<footer class="tbFooter">Version: D20261225160000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
-<script src="../shared/js/nghe-giong.js?v=20261225a"></script>
+<footer class="tbFooter">Version: D20261225194500 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<script src="../shared/js/nghe-giong.js?v=20261225b"></script>
 <script src="hoami/hoami-canh.js?v=20261225a"></script>
 <script src="../shared/js/home-btn.js?v=20261223a" defer></script>
 <script>
@@ -49,7 +49,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   'use strict';
   const $ = id => document.getElementById(id), G = NgheGiong, tai = G.tao(), canh = HoaMiCanh($('cv')), KHO = 'hoami_giong';
   const TEN = { nam: 'Nam', nu: 'Nữ' };
-  let buoc = 'chao', gom = [], tuBuoc = 0, hs = null, k = null, truoc = performance.now(), t = 0, di = 0, y = 0.5, canhT = 0, lao = 0, soHo = 0, soDom = 0, dom = [], domX = 0, chuHien = 0;
+  let buoc = 'chao', gom = [], tuBuoc = 0, hs = null, k = null, truoc = performance.now(), t = 0, di = 0, y = 0.5, canhT = 0, lao = 0, soHo = 0, soDom = 0, dom = [], domX = 0, chuHien = 0, ngheCuoi = 0;
   try { hs = JSON.parse(localStorage.getItem(KHO)); if (!(hs && hs.tram && hs.dinh && hs.gioi)) hs = null; } catch (e) {}
 
   function bien(ten, loi, nut, nho) {
@@ -99,7 +99,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
       toHon(); hs.dinh = n; try { localStorage.setItem(KHO, JSON.stringify(hs)); } catch (e) {} sang('bay');
     },
     bay(now, dt) {
-      if (k.co) y += (k.cao - y) * (1 - Math.exp(-dt / 0.07)); else y = Math.max(0, y - dt * 0.16);
+      if (k.co) y += (k.cao - y) * (1 - Math.exp(-dt / 0.07)); else if (now - ngheCuoi > (k.vi === 'im' ? 250 : 900)) y = Math.max(0, y - dt * 0.16);   // hụt giọng một thoáng thì giữ nguyên độ cao
+      if (k.co) ngheCuoi = now;
       if (k.ho) { lao = 0.45; soHo++; }
       const v = 26 + (lao > 0 ? 120 : 0); lao = Math.max(0, lao - dt); di += v * dt;
       while (domX < di + canh.rong * 1.5) { domX += 13; dom.push([domX, 0.5 + 0.42 * Math.sin(domX / 47) * Math.cos(domX / 131)]); }
