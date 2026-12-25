@@ -25,7 +25,7 @@ NGC.dau = function (c, x, y, r) {
     if (c === 'A') { p.moveTo(x, y - r); p.lineTo(x + r * .82, y); p.lineTo(x, y + r); p.lineTo(x - r * .82, y); p.closePath(); }
     else if (c === 'B') { p.moveTo(x, y - r * .95); p.lineTo(x + r * .95, y + r * .72); p.lineTo(x - r * .95, y + r * .72); p.closePath(); }
     else if (c === 'C') { for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * TAU / 5; p.moveTo(x + Math.cos(a) * r * .5 + r * .46, y + Math.sin(a) * r * .5); p.arc(x + Math.cos(a) * r * .5, y + Math.sin(a) * r * .5, r * .46, 0, TAU); } }
-    else { const k = r * .34; p.moveTo(x - r * .8, y - r); p.lineTo(x + r * .8, y - r); p.lineTo(x + k * .4, y); p.lineTo(x + r * .8, y + r); p.lineTo(x - r * .8, y + r); p.lineTo(x - k * .4, y); p.closePath(); }
+    else { for (const d of [-.62, .14]) { const t = y + r * d; p.moveTo(x - r * .9, t - r * .12); p.lineTo(x, t + r * .42); p.lineTo(x + r * .9, t - r * .12); p.lineTo(x + r * .9, t + r * .34); p.lineTo(x, t + r * .88); p.lineTo(x - r * .9, t + r * .34); p.closePath(); } }
   });
 };
 const sao = (x, y, r, g) => P(p => { for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + (g || 0), q = i % 2 ? r * .26 : r; p[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q); } p.closePath(); });
@@ -122,6 +122,7 @@ NGC.veCua = function (T, c, k, nut) {
     T.kinh(hop(x0, .0, w, .13), pha(q[0], '#000000', .4), 0); T.kinh(hop(x0, .87, w, .13), pha(q[0], '#000000', .4), 0); T.chi(P(p => { p.moveTo(x0, .13); p.lineTo(x0 + w, .13); p.moveTo(x0, .87); p.lineTo(x0 + w, .87); }), .036);
     if (sap) T.chi(P(p => { for (const y of [.32, .5, .68]) { p.moveTo(x0, y); p.lineTo(x0 + w, y); } }), .03); else T.chi(P(p => { const a = e ? x0 : x0 + w, b = e ? x0 + w : x0; p.moveTo(a, .13); p.lineTo(b, .5); p.lineTo(a, .87); }), .028); T.tra(); T.chi(hop(x0 + .012, .012, w - .024, .976), .05); }
   if (k < .55) { const a = 1 - k / .55, r = .23 * (.5 + a * .5); T.kinh(tron(.5, .5, r), pha(q[0], '#000000', .55), 0); T.kinh(NGC.dau(c, .5, .5, r * .66), q[1], 0); T.chi(tron(.5, .5, r), .046); T.net(NGC.dau(c, .5, .5, r * .7), .022, .8); }
+  if (sap && k >= .55) { const q_ = NGC.dau(c, .5, .5, .21); T.kinh(q_, q[1], 0); T.chi(q_, .03); T.chi(hop(.2, .2, .6, .6), .022); }
   void nut;
 };
 // vết rạn khi cửa bị mượn lối: chì đỏ toả từ giữa ra

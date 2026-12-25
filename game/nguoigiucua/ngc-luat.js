@@ -56,6 +56,8 @@ class Van {
       const x = o % B.w + DX[k], y = (o / B.w | 0) + DY[k]; if (x < 0 || y < 0 || x >= B.w || y >= B.h) return { loai: 'khong', vi: 'tuong' };
       q = y * B.w + x; const c = B.o[q];
       if (c === '#') return { loai: 'khong', vi: 'tuong', q };
+      // kính một màu: quay đầu ngay trên đó thì bản thân mới đứng sai chiều
+      if (c === 'M' && (B.o[o] === '+' || B.o[o] === '-')) return { loai: 'khong', vi: 'kinhmau', q };
       if (c === 'M') return this.cuoi.p.length < 2 && this.luot > 1 ? { loai: 'khong', vi: 'vuavao', q } : { loai: 'guong', q };
       if (c === '>' || c === '<') { if ((c === '>' ? 1 : -1) !== d) return { loai: 'khong', vi: 'saichieu', q }; const n = this.no(); return n.length ? { loai: 'khong', vi: 'conno', no: n, q } : { loai: 'ra', q }; }
     }
@@ -92,7 +94,7 @@ NGC.Van = Van;
    mỗi trạng thái là chỗ đứng của mọi bản thân CHƯA đi xong; những bản thân cũ đã cố định trong ván.
    v: ván đang chơi. m: số đoạn đường còn lại kể cả đoạn đang đi. Trả về {buoc, duong} hoặc null; 'nang' nếu quá tầm. */
 const CHUA = 62, HET = 63;
-function giaiM(v, m, tran) {
+function giaiM(v, m, tran, han) {
   const B = v.B, T = B.T, N = B.w * B.h; if (N > 62 * 2) return 'nang';
   const id = new Int16Array(N).fill(-1), oo = []; for (let i = 0; i < N; i++) if (!dac(B.o[i])) { id[i] = oo.length; oo.push(i); }
   const n = oo.length; if (n > 61) return 'nang';
@@ -129,11 +131,14 @@ function giaiM(v, m, tran) {
     if (i === m - 1) { for (const c of rs) { if (i === 0 && t === t0 && c !== x0) continue; P[i] = c; sinh(t, P, trung, i + 1, f); } P[i] = CHUA; }
     else if (P[i + 1] === CHUA) { for (const c of gs) { if (i === 0 && t === t0 && (c !== x0 || !moi)) continue; P[i] = P[i + 1] = c; trung[i] = 1; sinh(t, P, trung, i + 2, f); } P[i] = P[i + 1] = CHUA; trung[i] = 0; }
   }
+  let nhip = 0; const QUA_GIO = {};
   const vao = (t, P, c, cha) => sinh(t, P, new Uint8Array(m + 1), 0, (Q, tr) => {
+    if (han && !(++nhip & 1023) && Date.now() > han) throw QUA_GIO;
     if (d0 < 0 && t === t0 && Q[0] !== x0) return;
     const tr2 = tr.slice(); for (let i = 0; i + 1 < m; i++) if (chieu(i) > 0 && Q[i] < 60 && Q[i] === Q[i + 1] && guong[Q[i]]) tr2[i] = 1;
     if (hopLe(t, Q, tr2)) them(t, goi(Q), c, cha);
   });
+  try {
   vao(0, new Array(m).fill(CHUA), 0, -1);
   for (let t = 0; t <= T; t++) {
     if (dem > tran) return 'nang';
@@ -160,6 +165,7 @@ function giaiM(v, m, tran) {
       }
     }
   }
+  } catch (e) { if (e === QUA_GIO) return 'nang'; throw e; }
   if (!tot) return null;
   const vet = []; let s = tot.s; for (let t = tot.t; t >= 0; t--) { vet[t] = mo(s); s = lop[t].get(s)[1]; }
   const duong = []; for (let i = 0; i < m; i++) { const P = []; for (let t = 0; t <= tot.t; t++) { const p = vet[t][i]; if (p < 60) P.push([t, oo[p]]); } if (chieu(i) < 0) P.reverse(); duong.push(P); }
@@ -171,13 +177,15 @@ function thanhChuoi(v, duong) {
   duong.forEach((P, i) => { for (let j = 0; j < P.length; j++) { if (j === 0) { o = P[0][1]; continue; } s += NGC.CHU[huong(o, P[j][1])]; o = P[j][1]; } s += NGC.CHU[canh(o, i < duong.length - 1 ? 'M' : 'ra')]; });
   return s;
 }
+NGC.thanhChuoi = thanhChuoi; NGC.giaiM = giaiM;
 NGC.giai = function (v, o) {
   o = o || {}; let nang = false; const le = v.d === v.B.mau ? 1 : 2;
-  for (let m = le; m <= (o.m || 5); m += 2) { const r = giaiM(v, m, o.tran || 250000); if (r === 'nang') { nang = true; break; } if (r) { r.chuoi = thanhChuoi(v, r.duong); return r; } }
+  for (let m = le; m <= (o.m || 5); m += 2) { const r = giaiM(v, m, o.tran || 250000, o.han); if (r === 'nang') { nang = true; break; } if (r) { r.chuoi = thanhChuoi(v, r.duong); return r; } }
   return nang ? 'nang' : null;
 };
 /* Hỏi máy từ một thế đang chơi: còn đường ra thì trả {con:true, buoc, chuoi}; hết đường thì tìm xem phải lùi mấy bước {con:false, lui} */
 NGC.soi = function (lv, nhatKy, o) {
+  if (o && o.gio) o = Object.assign({}, o, { han: Date.now() + o.gio }); // hạn chung cho cả lượt hỏi
   const thu = n => { const v = Van.tua(lv, nhatKy.slice(0, n)); return v ? NGC.giai(v, o) : null; }, r = thu(nhatKy.length); if (r === 'nang') return { nang: true }; if (r) return { con: true, buoc: r.buoc, chuoi: r.chuoi };
   let a = 0, b = nhatKy.length; while (b - a > 1) { const g = (a + b) >> 1, k = thu(g); if (k === 'nang') return { nang: true }; if (k) a = g; else b = g; } return { con: false, lui: nhatKy.length - a };
 };

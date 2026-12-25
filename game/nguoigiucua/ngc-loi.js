@@ -26,5 +26,6 @@ NGC.LUAT = () => `<h2>Luật của đêm</h2>
 <p>Cửa khoá ${kinh('A')} vẫn đi qua được, nhưng là mượn lối: đúng nhịp ấy phải có một bạn đứng trên nút cùng dấu.</p>
 <p>Vào gương thì bạn đi ngược thời gian. Các bạn cũ vẫn đi lại đúng đường cũ, và không ai được chạm vào ai.</p>
 <p>Trả hết nợ mới ra được: cửa mặt trời cho người đi xuôi, cửa trăng cho người đi ngược.</p>
+<p>Chấm sáng là chỗ một bạn khác sẽ đứng ở nhịp tới. Kính hổ phách chỉ cho người đi xuôi, kính lam cho người đi ngược, và đứng trên kính ấy thì chưa vào gương được. Cửa sập đóng khi có người đứng trên nút của nó.</p>
 <p>Kéo trên dải nhịp để xem lại từng nhịp của đêm.</p>`;
 })();

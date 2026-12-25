@@ -8,7 +8,7 @@
 3. Bước vào gương thì thời gian đảo chiều. Các bản thân cũ vẫn đi lại đúng đường cũ.
 4. Không được chạm vào chính mình.
 
-Thêm dần: kính hai màu (chỉ người xuôi hoặc chỉ người ngược bước qua), cửa cần hai người giữ, cửa sập (nhấn nút thì đóng).
+Thêm dần: kính hai màu (chỉ người xuôi hoặc chỉ người ngược bước qua), cửa cần hai người giữ, cửa sập (nhấn nút thì đóng). Đang đứng trên kính một màu thì không vào gương được, vì bản thân mới sẽ đứng sai chiều ngay ô đó.
 
 ## Tình huống kiểm chứng
 | Khi | Mong đợi |

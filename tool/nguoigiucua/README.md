@@ -11,4 +11,6 @@ Chạy trong thư mục này, theo thứ tự:
 5. `python3 chon.py` chọn 40 phòng cho 48 tầng, ghi `chon.json` (đã kèm sẵn). Các phòng còn lại được vẽ tay ngay trong `dungman.js`.
 6. `node dungman.js` giải lại từng phòng rồi ghi `game/nguoigiucua/ngc-man.js`. Thêm chữ `xem` để chỉ in ra màn hình.
 
+7. `g++ -O3 -std=c++17 toithieu.cpp -o toithieu && node toithieu.js` hạ số bước ghi nếu dùng thêm lượt gương thì ngắn hơn (bộ giải lúc dựng dừng ở số lượt gương đầu tiên có lời giải; thêm `-DTOIDA=7` để xét cả 7 bản thân). Mất vài chục phút.
+
 `giai.hpp` là bộ giải viết bằng C++ (nhanh hơn bộ giải trong game), `tay.hpp` là tay chơi giả lập.

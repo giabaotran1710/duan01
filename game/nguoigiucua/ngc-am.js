@@ -9,11 +9,13 @@ const BE = [ // một bè cho mỗi lượt gương, 17 nhịp
   'D4 F4 A4 G4 F4 E4 D4 F4 A4 C5 D5 C5 A4 G4 F4 E4 D4', 'A4 A4 C5 B4 D5 C5 B4 A4 C5 E5 F5 E5 E5 D5 C5 C5 D5',
   'D3 D3 F3 G3 D3 C3 G3 D3 F3 A3 D3 A3 A3 G3 F3 C3 D3', 'F5 D5 F5 D5 A5 G5 G5 F5 A5 A5 A5 A5 C6 B5 A5 G5 F5', 'D5 F5 A5 G5 F5 E5 D5 F5 A5 C6 D6 C6 A5 G5 F5 E5 D5'].map(s => s.split(' ').map(f));
 const NEN = 'D3A3 D3A3 F3C4 G3D4 D3A3 C3G3 G3D4 D3A3 F3C4 A2E3 D3A3 A2E3 A2E3 G2D3 F2C3 C3G3 D3A3'.split(' ').map(s => [f(s.slice(0, 2)), f(s.slice(2))]);
-let A = null, ra, vang, nen = null, tat = false;
+let A = null, ra, vang, nen = null, tat = false, lucMo = 0;
+const cam = () => !A || tat || A.state !== 'running' && performance.now() - lucMo > 400; // vừa gọi mở thì cứ xếp, còn lại bỏ
 const Am = NGC.Am = {
   get tat() { return tat; }, set tat(v) { tat = !!v; if (A) { ra.gain.setTargetAtTime(tat ? 0 : 1.7, A.currentTime, .05); } },
   mo() { // gọi trong một cú chạm
-    if (A) { if (A.state === 'suspended') A.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    lucMo = performance.now();
+    if (A) { if (A.state !== 'running' && A.state !== 'closed') A.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     try { A = new C(); } catch (e) { A = null; return; }
     ra = A.createGain(); ra.gain.value = tat ? 0 : 1.7; const ep = A.createDynamicsCompressor(); ep.threshold.value = -14; ep.ratio.value = 5; ra.connect(ep).connect(A.destination);
     const n = Math.floor(A.sampleRate * 2.4), b = A.createBuffer(2, n, A.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let l = 0; for (let i = 0; i < n; i++) { const u = i / n; l += ((Math.random() * 2 - 1) - l) * (.62 - u * .5); d[i] = l * Math.pow(1 - u, 2.6) * (i < 600 ? i / 600 : 1); } }
@@ -23,12 +25,12 @@ const Am = NGC.Am = {
 };
 // một tiếng: các hoạ âm hp [[bội, độ to]], bao âm lên/xuống; nguoc: bao âm lộn ngược như băng tua lại
 function tieng(hz, dai, to, hp, nguoc, tre, kieu) {
-  if (!A || tat) return; const t = A.currentTime + (tre || 0), g = A.createGain(), d = A.createGain(), v = A.createGain(); d.gain.value = .75; v.gain.value = .6; g.connect(d).connect(ra); g.connect(v).connect(vang);
+  if (cam()) return; const t = A.currentTime + (tre || 0), g = A.createGain(), d = A.createGain(), v = A.createGain(); d.gain.value = .75; v.gain.value = .6; g.connect(d).connect(ra); g.connect(v).connect(vang);
   g.gain.setValueAtTime(.0001, t); if (nguoc) { g.gain.exponentialRampToValueAtTime(to, t + dai * .82); g.gain.linearRampToValueAtTime(.0001, t + dai); } else { g.gain.exponentialRampToValueAtTime(to, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dai); }
   for (const [k, a] of hp) { const o = A.createOscillator(), q = A.createGain(); o.type = kieu || 'sine'; o.frequency.value = hz * k; q.gain.value = a; o.connect(q).connect(g); o.start(t); o.stop(t + dai + .03); }
 }
 function xao(dai, f1, f2, q, to, tre, nguoc) {
-  if (!A || tat) return; const t = A.currentTime + (tre || 0), n = Math.ceil(A.sampleRate * dai), b = A.createBuffer(1, n, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  if (cam()) return; const t = A.currentTime + (tre || 0), n = Math.ceil(A.sampleRate * dai), b = A.createBuffer(1, n, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   const s = A.createBufferSource(), l = A.createBiquadFilter(), g = A.createGain(), v = A.createGain(); s.buffer = b; l.type = 'bandpass'; l.Q.value = q; l.frequency.setValueAtTime(f1, t); l.frequency.exponentialRampToValueAtTime(f2, t + dai); g.gain.setValueAtTime(.0001, t);
   if (nguoc) { g.gain.exponentialRampToValueAtTime(to, t + dai * .85); g.gain.linearRampToValueAtTime(.0001, t + dai); } else { g.gain.exponentialRampToValueAtTime(to, t + Math.min(.03, dai * .2)); g.gain.exponentialRampToValueAtTime(.0001, t + dai); } v.gain.value = .5; s.connect(l).connect(g); g.connect(ra); g.connect(v).connect(vang); s.start(t);
 }
@@ -37,7 +39,7 @@ const CHUONG = [[1, 1], [2, .42], [3, .16], [4.2, .1]], PHONG = [[1, 1], [2, .5]
 Am.not = (i, t, d, to, tre) => { const h = BE[Math.min(i, 4)][Math.max(0, Math.min(16, t))]; if (d > 0) tieng(h, 1.15, (to || 1) * .15, i === 2 ? PHONG : CHUONG, false, tre); else tieng(h, .52, (to || 1) * .15, PHONG, true, tre); };
 // hợp âm nền giữ mãi cho tới khi thời gian trôi tiếp
 Am.nen = t => {
-  if (!A || tat) return; const x = A.currentTime, h = NEN[Math.max(0, Math.min(16, t))]; if (nen) { if (nen.t === t) return; nen.g.gain.cancelScheduledValues(x); nen.g.gain.setTargetAtTime(0, x, .28); nen.o.forEach(o => o.stop(x + 1.6)); }
+  if (cam()) return; const x = A.currentTime, h = NEN[Math.max(0, Math.min(16, t))]; if (nen) { if (nen.t === t) return; nen.g.gain.cancelScheduledValues(x); nen.g.gain.setTargetAtTime(0, x, .28); nen.o.forEach(o => o.stop(x + 1.6)); }
   const g = A.createGain(), l = A.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = 620; g.gain.setValueAtTime(0, x); g.gain.setTargetAtTime(.034, x, .35); l.connect(g); g.connect(ra); g.connect(vang);
   nen = { t, g, o: [h[0], h[0] * 1.004, h[1], h[1] * .997].map(z => { const o = A.createOscillator(); o.type = 'triangle'; o.frequency.value = z; o.connect(l); o.start(x); return o; }) };
 };
