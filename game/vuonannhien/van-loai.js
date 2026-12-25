@@ -1,4 +1,4 @@
-// Vườn an nhiên - sổ 60 loài cây hoa (23 loài của vườn cũ, 37 loài ở các khu mới): tên, tên khoa học, họ, quê gốc, mô tả, điều thú vị và nhịp nở.
+// Vườn an nhiên - sổ 66 loài (23 loài của vườn cũ, 37 loài cây hoa và 6 loài nấm ở các khu mới): tên, tên khoa học, họ, quê gốc, mô tả, điều thú vị và nhịp nở.
 // nhip: 'luon' nở suốt | 'ngay' nở ban ngày, khép tối | 'trua' nở khi nắng lên (9-16 giờ) |
 //       'dem' chỉ nở đêm | 'sang' nở sáng sớm, khép buổi chiều.
 // mua: true nếu hoa khép khi mưa. gieo: số giây (ngoài đời chơi) từ hạt tới khi lớn hẳn; 0 = không gieo được.
@@ -214,6 +214,26 @@ cayGo('doi', 'tudang', 'Tử đằng', 'Wisteria sinensis', 'Đậu (Fabaceae)',
 cayGo('da', 'co', 'Cọ quạt', 'Trachycarpus fortunei', 'Cau (Arecaceae)', 'Đông Á',
   'Thân bọc xơ nâu, lá xoè tròn như chiếc quạt xẻ nhiều nan.',
   'Đây là một trong những loài cọ chịu lạnh giỏi nhất, lá vẫn xanh khi phủ tuyết.', 'Vườn đá phía đông nam');
+// ----- nấm: cùng khu Rừng nấm, vài loài còn gặp ở rừng thông già, rừng bạch dương và vườn lá vàng -----
+const nam = (id, ten, khoa, ho, goc, gieo, mo, meo, goi) => moi('nam', id, ten, khoa, ho, goc, 'luon', gieo, mo, meo, goi, { nam: true });
+nam('namtan', 'Nấm tán đỏ', 'Amanita muscaria', 'Nấm tán (Amanitaceae)', 'Bắc bán cầu', 200,
+  'Mũ đỏ tươi rắc những mảnh trắng, cuống trắng có vòng váy rủ và gốc phình.',
+  'Đốm trắng là mảnh của lớp màng bọc cây nấm lúc non, mưa lớn có thể rửa trôi hết. Loài này có độc, chỉ nên ngắm.', 'Dưới gốc thông và bạch dương');
+nam('namthong', 'Nấm thông', 'Boletus edulis', 'Nấm thông (Boletaceae)', 'Bắc bán cầu', 230,
+  'Mũ nâu bóng như vỏ bánh mì, cuống mập phình ở gốc.',
+  'Lật mũ lên sẽ thấy lớp ống nhỏ như bọt biển thay cho phiến nấm. Nấm này sống nhờ rễ cây rừng nên rất khó trồng.', 'Cạnh thân cây đổ trong rừng thông');
+nam('nammonga', 'Nấm mồng gà', 'Cantharellus cibarius', 'Nấm mồng gà (Cantharellaceae)', 'Châu Âu', 210,
+  'Hình chiếc phễu vàng cam, mép lượn sóng như mồng gà, thoảng mùi mơ.',
+  'Mặt dưới không có phiến thật, chỉ là những nếp gấp chạy dài xuống tận cuống.', 'Đám rêu cạnh củi mục và vườn lá vàng');
+nam('nammuc', 'Nấm mực lông', 'Coprinus comatus', 'Nấm mỡ (Agaricaceae)', 'Bắc bán cầu', 160,
+  'Mũ trắng cao như quả trứng, phủ vảy xù, mép dưới ngả đen.',
+  'Khi già, mũ nấm tự chảy thành thứ nước đen như mực trong khoảng một ngày. Trước đây có người dùng nó để viết.', 'Ven lối trong Rừng nấm');
+nam('namtim', 'Nấm chân tím', 'Lepista nuda', 'Nấm chân tím (Tricholomataceae)', 'Châu Âu, Bắc Mỹ', 190,
+  'Cả mũ, phiến và cuống đều ửng tím khi còn non, già thì ngả nâu.',
+  'Nấm này sống bằng lá mục. Nấm không phải thực vật: chúng không quang hợp và có họ gần với động vật hơn với cây.', 'Lớp lá khô trong Rừng nấm và vườn lá vàng');
+nam('namda', 'Nấm dạ quang', 'Mycena chlorophos', 'Nấm mũ chuông (Mycenaceae)', 'Đông Á, Đông Nam Á, Úc', 240,
+  'Cụm nấm nhỏ mũ nhầy trong mờ mọc trên gỗ mục, đêm xuống toả ánh xanh lục.',
+  'Ánh sáng sinh ra từ phản ứng hoá học trong thân nấm và gần như không toả nhiệt.', 'Củi mục trong Rừng nấm, dễ thấy nhất về đêm');
 export const LOAI_ID = Object.fromEntries(LOAI.map((l, i) => [l.id, Object.assign(l, { i })]));
 
 // Độ mở mong muốn theo giờ (0..24) và mưa (0..1).
@@ -232,6 +252,7 @@ export function doMo(l, gio, mua) {
 export function nhipChu(l, gio, mua) {
   const o = doMo(l, gio, mua);
   if (l.cay) return ['bachduong', 'thong', 'soi', 'lieu', 'co', 'tre'].includes(l.id) ? 'Đang xanh tốt' : ['phong', 'bachqua'].includes(l.id) ? 'Đang mùa lá đổi màu' : 'Đang vào mùa hoa';
+  if (l.nam) return l.id !== 'namda' ? 'Đang bung tán' : gio > 19 || gio < 5 ? 'Đang phát sáng' : 'Chờ đêm xuống để phát sáng';
   if (o > 0.85) return 'Đang nở';
   if (o < 0.1) {
     if (l.mua && mua > 0.5) return 'Khép cánh tránh mưa';

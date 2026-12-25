@@ -1,6 +1,6 @@
-// Vườn an nhiên - dáng của 28 loài cây hoa ở các khu mới (dùng chung bộ khối trong van-hinh.js).
+// Vườn an nhiên - dáng của 28 loài cây hoa và 6 loài nấm ở các khu mới (dùng chung bộ khối trong van-hinh.js).
 // Mỗi hàm nhận (g, id, rnd, biến thể) và trả { h, r, heads }, toạ độ cục bộ, gốc ở mặt đất.
-import { C, HM, tube, blade, themDang, mucGon } from './van-hinh.js?v=20261226b';
+import { C, HM, tube, blade, themDang, mucGon } from './van-hinh.js?v=20261226c';
 const { TAU, mix, mul, add, sub, sc, madd, dot, cross, norm, perp, jit, bez, bez3, leafAt, sphere, disk, head, stem, pinnate, LEAF, G, KIND_HEAD } = HM;
 const UP = [0, 1, 0], pick = (a, i) => a[i % a.length].map(C);
 const dir = (yaw, el = 0) => [Math.cos(yaw) * Math.cos(el), Math.sin(el), Math.sin(yaw) * Math.cos(el)];
@@ -402,5 +402,69 @@ L.thua = (g, id, rnd, vi) => {
     if (!mucGon()) for (let q = 1; q < 10; q++) for (const s of [1, -1]) { const t = q / 10.5, w = 0.06 * Math.pow(t, 0.32) * Math.pow(1 - t, 0.62) / 0.53; g.bump(add(madd(madd(b0, L0, ln * t), N, ln * cu * t * t * 0.5 + 0.012), sc(W, s * w)), sc(W, s), 0.0025, 0.006, C('#5a3020')); }
   }
   return { h: 0.72, r: 0.66, heads: [] };
+};
+
+// ---------- nấm ----------
+// Mũ nấm: đường sinh quay quanh trục, gồm mặt trên rồi mặt dưới. pts: [bán kính, cao] từ đỉnh ra mép rồi vào cuống.
+function muNam(g, p, F, pts, mau, o, seg = 18, song = 0) {
+  const Q = quanh(F), n = mucGon() ? Math.min(6, pts.length - 1) : pts.length - 1;
+  g.grid(n, mucGon() ? 8 : seg, (u, v, out) => { const t = u * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(t)), f = t - i, a = v * TAU, r = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f, w = song ? 1 + song * u * Math.sin(a * 5 + p[0] * 90) : 1; out.p = add(madd(p, F, y + (song ? song * 0.5 * r * u * Math.sin(a * 5 + 1 + p[0] * 90) : 0)), sc(Q(a), r * w)); out.c = mau(u, a); }, Object.assign({ pt: 7 }, o));
+}
+function chanNam(g, b, p, r0, r1, c0, c1, o, phinh = 0) { tube(g, bez(b, [b[0] * 0.6 + p[0] * 0.4, (b[1] + p[1]) * 0.5, b[2] * 0.6 + p[2] * 0.4], p), 7, (t) => (r0 + (r1 - r0) * t) * (1 + phinh * Math.pow(1 - t, 3)), (t) => mix(c0, c1, t), Object.assign({ seg: 10, pt: 7 }, o)); }
+const cumNam = (rnd, n, R, fn) => { const heads = []; for (let i = 0; i < n; i++) { const a = i * 2.4 + rnd(), l = i ? R * (0.45 + rnd() * 0.55) : 0, k = i ? 0.45 + rnd() * 0.5 : 1, b = [Math.cos(a) * l, 0, Math.sin(a) * l], ng = 0.06 + rnd() * 0.12, F = norm([Math.cos(a) * ng, 1, Math.sin(a) * ng]); heads.push(fn(b, F, k, a, { ax: [0, 0, 0, KIND_HEAD(0, 0)], hd: [b[0], 0, b[2], 0] })); } return heads; };
+const vomNam = (R, cao, goc, n) => { const D = []; for (let i = 0; i <= n; i++) { const t = i / n * goc; D.push([Math.sin(t) * R, Math.cos(t) * cao]); } return D; };
+L.namtan = (g, id, rnd) => {
+  const do_ = C('#d8220f'), cam = C('#f0541c'), tr = C('#f6efe0'), trg = C('#fffaf0');
+  const heads = cumNam(rnd, 3 + Math.floor(rnd() * 2), 0.19, (b, F, k, a, o) => {
+    const h = 0.2 * k, R = 0.105 * k * (k > 0.7 ? 1 : 0.8), p = madd(b, F, h), cv = R * (k > 0.7 ? 0.42 : 0.85), Q = quanh(F), D = vomNam(R, cv, Math.PI / 2, 7);
+    chanNam(g, b, p, 0.017 * k, 0.013 * k, tr, trg, o, 1.0); D.push([R * 0.97, -0.05 * R], [R * 0.6, 0.12 * R], [0.012 * k, 0.05 * R]);
+    muNam(g, p, F, D, (u) => (u < 0.62 ? mix(do_, cam, Math.pow(u / 0.7, 4) * 0.8) : u < 0.74 ? C('#f2b48a') : tr), o, 22);
+    for (let i = 0; i < 26; i++) { const t = Math.acos(1 - (i + 0.4) / 26 * 0.93), w = i * 2.39996; sphere(g, add(madd(p, F, Math.cos(t) * cv + 0.001), sc(Q(w), Math.sin(t) * R)), (0.0045 + rnd() * 0.005) * k, trg, Object.assign({}, o, { pt: 7 }), 3, 5, 0.75); }
+    muNam(g, madd(b, F, h * 0.72), F, [[0.013 * k, 0.012 * k], [0.026 * k, 0.004 * k], [0.034 * k, -0.018 * k], [0.03 * k, -0.02 * k]], () => tr, o, 14, 0.06); return madd(p, F, cv * 0.6);
+  });
+  return { h: 0.27, r: 0.24, heads };
+};
+L.namthong = (g, id, rnd) => {
+  const n0 = C('#6e3d1c'), n1 = C('#a8683a'), kem = C('#e8d8b4');
+  const heads = cumNam(rnd, 3 + Math.floor(rnd() * 2), 0.17, (b, F, k, a, o) => {
+    const h = 0.13 * k, R = 0.095 * k, p = madd(b, F, h), D = vomNam(R, R * 0.62, Math.PI * 0.58, 8); chanNam(g, b, p, 0.03 * k, 0.021 * k, C('#d8c6a0'), C('#f0e4c8'), o, 0.55); D.push([R * 0.8, -0.2 * R], [R * 0.4, -0.12 * R], [0.02 * k, -0.02 * R]);
+    muNam(g, p, F, D, (u) => (u < 0.66 ? mix(n0, n1, Math.pow(u / 0.66, 2.5)) : u < 0.74 ? kem : C('#d2c07c')), o, 22); return madd(p, F, R * 0.4);
+  });
+  return { h: 0.21, r: 0.22, heads };
+};
+L.nammonga = (g, id, rnd) => {
+  const v0 = C('#f7b21e'), v1 = C('#ffcf4a'), v2 = C('#e88f14');
+  const heads = cumNam(rnd, 6 + Math.floor(rnd() * 3), 0.16, (b, F, k, a, o) => {
+    const h = 0.095 * k, R = 0.062 * k, D = [[0.002, h * 0.72], [R * 0.35, h * 0.86], [R * 0.75, h * 1.02], [R * 1.05, h], [R * 0.98, h * 0.93], [R * 0.6, h * 0.68], [R * 0.3, h * 0.35], [R * 0.2, 0]];
+    muNam(g, b, F, D, (u, w) => (u < 0.42 ? mix(v2, v1, u / 0.42) : mix(mix(v0, v2, 0.35 + 0.35 * Math.sin(w * 26)), C('#f6d890'), Math.max(0, u - 0.7) * 2)), o, 26, 0.13); return madd(b, F, h);
+  });
+  return { h: 0.11, r: 0.2, heads };
+};
+L.nammuc = (g, id, rnd) => {
+  const tr = C('#f7f2e6'), nau = C('#a88a62'), den = C('#2a2224');
+  const heads = cumNam(rnd, 4 + Math.floor(rnd() * 2), 0.15, (b, F, k, a, o) => {
+    const h = 0.24 * k, R = 0.034 * k, L0 = 0.13 * k, p = madd(b, F, h), Q = quanh(F), D = vomNam(R, R * 1.1, Math.PI / 2, 5); chanNam(g, b, p, 0.012 * k, 0.009 * k, tr, tr, o, 0.4);
+    D.push([R * 1.12, -L0 * 0.45], [R * 1.08, -L0 * 0.85], [R * 1.22, -L0], [R * 0.8, -L0 * 0.93], [0.01 * k, -L0 * 0.5]);
+    muNam(g, p, F, D, (u) => (u < 0.18 ? mix(nau, tr, u * 5) : u < 0.66 ? tr : mix(C('#c8a8a4'), den, Math.min(1, (u - 0.66) * 7))), o, 16);
+    if (!mucGon()) for (let i = 0; i < 46; i++) { const u = 0.08 + i / 46 * 0.75, w = i * 2.39996, q = add(madd(p, F, -L0 * u + R * 0.4), sc(Q(w), R * 1.08)); blade(g, q, norm(add(sc(Q(w), 0.7), sc(F, -0.7))), cross(F, Q(w)), norm(add(Q(w), F)), { len: 0.02 * k, wid: 0.013 * k, a: 0.4, b: 0.6, curl: 0.9, cols: [tr, tr, nau], pt: 7, nu: 3, nv: 2 }, o); }
+    return madd(p, F, -L0 * 0.3);
+  });
+  return { h: 0.29, r: 0.2, heads };
+};
+L.namtim = (g, id, rnd) => {
+  const t0 = C('#8a62b0'), t1 = C('#b28ad0'), t2 = C('#a07a8c');
+  const heads = cumNam(rnd, 5 + Math.floor(rnd() * 3), 0.18, (b, F, k, a, o) => {
+    const h = 0.1 * k, R = 0.075 * k, p = madd(b, F, h); chanNam(g, b, p, 0.017 * k, 0.012 * k, C('#a884c8'), t1, o, 0.7);
+    muNam(g, p, F, [[0.001, R * 0.3], [R * 0.3, R * 0.34], [R * 0.65, R * 0.28], [R * 0.92, R * 0.1], [R, -R * 0.06], [R * 0.93, -R * 0.08], [R * 0.5, 0], [0.012 * k, -R * 0.1]], (u, w) => (u < 0.62 ? mix(t2, t0, u / 0.62) : mix(t1, t0, 0.5 + 0.5 * Math.sin(w * 30))), o, 30, 0.04); return madd(p, F, R * 0.2);
+  });
+  return { h: 0.15, r: 0.22, heads };
+};
+L.namda = (g, id, rnd) => {
+  const x0 = C('#a8c8b0'), x1 = C('#d8eedc');
+  const heads = cumNam(rnd, 11 + Math.floor(rnd() * 5), 0.17, (b, F, k, a, o) => {
+    const h = 0.085 * k * (0.7 + rnd() * 0.6), R = 0.03 * k, p = madd(b, F, h), q = Object.assign({}, o, { pt: 6 }), D = vomNam(R, R * 0.8, Math.PI / 2, 5); tube(g, bez(b, madd(b, UP, h * 0.6), p), 5, () => 0.0026, () => x1, Object.assign({ seg: 6 }, q));
+    D.push([R * 0.92, -R * 0.08], [R * 0.4, R * 0.25], [0.003, R * 0.3]); muNam(g, p, F, D, (u, w) => mix(x0, x1, u * 0.7 + 0.3 * Math.max(0, Math.sin(w * 16))), q, 18); return madd(p, F, R * 0.4);
+  });
+  return { h: 0.13, r: 0.2, heads };
 };
 themDang(L);

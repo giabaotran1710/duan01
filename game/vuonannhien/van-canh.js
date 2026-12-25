@@ -3,13 +3,13 @@
 // Để vườn rộng mà điện thoại vẫn chạy được, mỗi cây có ba mức: đủ nét khi đứng gần, rút gọn ở tầm vừa,
 // và một thẻ ảnh chụp sẵn khi ở xa. Cây sau lưng thì không vẽ.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { buildSpecies, atlasTexture, HM } from './van-hinh.js?v=20261226b';
-import './van-hoa.js?v=20261226b';
-import { dungCay, anhLa } from './van-cay.js?v=20261226b';
-import { taoDat, taoCo, taoNuoc, matNa, GLSL_NHIEU } from './van-nen.js?v=20261226b';
-import { taoDo } from './van-do.js?v=20261226b';
-import { taoThu } from './van-thu.js?v=20261226b';
-import { MAP, TAU, clamp, lerp, sm, rng, aoD, loiD, bonD, cao, nen, vanCau, rungCanh } from './van-dat.js?v=20261226b';
+import { buildSpecies, atlasTexture, HM } from './van-hinh.js?v=20261226c';
+import './van-hoa.js?v=20261226c';
+import { dungCay, anhLa } from './van-cay.js?v=20261226c';
+import { taoDat, taoCo, taoNuoc, matNa, GLSL_NHIEU } from './van-nen.js?v=20261226c';
+import { taoDo } from './van-do.js?v=20261226c';
+import { taoThu } from './van-thu.js?v=20261226c';
+import { MAP, TAU, clamp, lerp, sm, rng, aoD, loiD, bonD, cao, nen, vanCau, rungCanh, ctD, CT } from './van-dat.js?v=20261226c';
 export { MAP, aoD, loiD, bonD, cao, nen };
 
 // ---------- chèn shader cho cây cỏ ----------
@@ -46,7 +46,7 @@ float s2 = max(dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz), 1e-4);
 P0 += (vec3(wofs.x, 0., wofs.y) * mat3(instanceMatrix)) / s2;
 `;
 const FR_HEAD = GLSL_NHIEU + `
-varying vec3 vUv3; varying vec3 vOP; varying float vGoc; uniform float uChup; uniform float uWet; uniform vec3 uSunV; uniform vec3 uSunCol; uniform float uTrans;
+varying vec3 vUv3; varying vec3 vOP; varying float vGoc; uniform float uChup; uniform float uWet; uniform vec3 uSunV; uniform vec3 uSunCol; uniform float uTrans, uNight, uTime;
 `;
 const FR_COL = `
 float pt = floor(vUv3.z + .5); float uu = vUv3.x; float vv = vUv3.y * 2. - 1.; float av = abs(vv); float vo = 0.;
@@ -62,6 +62,10 @@ if (pt == 1.) {
 } else if (pt == 4.) {
   float ba = vUv3.y * 6.2832; vec2 bq = vec2(cos(ba), sin(ba)) * 2.6; float n1 = vn2(vec2(ba * 5.1, vOP.y * 1.7 + bq.x)), n3 = vn2(vec2(ba * 13., vOP.y * 5.)); float fw = fwidth(vUv3.y * 6.2832); vo = smoothstep(.2, .8, n1 * .65 + mix(n3, .5, smoothstep(.02, .1, fw)) * .35); vo = mix(.55, vo, 1. - smoothstep(.1, .42, fw));
   diffuseColor.rgb *= .6 + .75 * vo; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.1, .14, .04), smoothstep(.62, .85, vn2(vOP.xz * 6. + vOP.y * 1.5)) * smoothstep(2.2, 0., vOP.y) * .55);
+} else if (pt == 6.) {
+  if (uChup < .5) totalEmissiveRadiance += diffuseColor.rgb * vec3(.55, 1.5, .9) * uNight * (.7 + .3 * sin(uTime * 1.3 + vOP.x * 30.)) * (.35 + .75 * vn2(vec2(vUv3.y * 14., uu * 3.)));
+} else if (pt == 7.) {
+  diffuseColor.rgb *= .88 + .2 * vn2(vec2(vUv3.y * 26., uu * 5.));
 } else if (pt == 5.) {
   float ba = vUv3.y * 6.2832; float vs = smoothstep(.7, .8, vn2(vec2(ba * 1.6 + 3., vOP.y * 11.))); float gs = smoothstep(.62, .8, vn2(vec2(ba * 2.5, vOP.y * 1.3 + 7.))) * smoothstep(1.8, .1, vOP.y); vo = 1. - max(vs, gs);
   diffuseColor.rgb = mix(diffuseColor.rgb * (.82 + .25 * vn2(vec2(ba * 3., vOP.y * 4.))), vec3(.05, .042, .038), max(vs, gs) * .9);
@@ -95,7 +99,7 @@ export async function taoCanh(canvas, Q, tienDo) {
   const nhuong = () => new Promise((r) => setTimeout(r, 0));
 
   // ----- đồng phục dùng chung -----
-  const ST_W = 2048;                       // số cây tối đa có trạng thái riêng; ô 0 để dành cho cây tạo cảnh
+  const ST_W = 4096;                       // số cây tối đa có trạng thái riêng; ô 0 để dành cho cây tạo cảnh
   const stData = new Float32Array(ST_W * 2 * 4);
   stData.set([1, 0.35, 1, 1], 0);
   const stTex = new THREE.DataTexture(stData, ST_W, 2, THREE.RGBAFormat, THREE.FloatType);
@@ -118,8 +122,8 @@ export async function taoCanh(canvas, Q, tienDo) {
         .replace('#include <begin_vertex>', 'vec3 transformed = P0;');
       s.fragmentShader = FR_HEAD + s.fragmentShader
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + FR_COL)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = pt > 3.5 ? .92 : mix(roughnessFactor, .24, uWet);')
-        .replace('#include <normal_fragment_maps>', 'if (pt > 3.5) normal = goGhe(normal, -vViewPosition, vo, .03 * smoothstep(16., 2., length(vViewPosition)));')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = pt > 5.5 ? mix(.55, .2, uWet) : pt > 3.5 ? .92 : mix(roughnessFactor, .24, uWet);')
+        .replace('#include <normal_fragment_maps>', 'if (pt > 3.5 && pt < 5.5) normal = goGhe(normal, -vViewPosition, vo, .03 * smoothstep(16., 2., length(vViewPosition)));')
         .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + FR_TRANS)
         .replace('#include <dithering_fragment>', CHUP);
     };
@@ -237,12 +241,12 @@ export async function taoCanh(canvas, Q, tienDo) {
   MAP.le.concat().forEach((l) => bong.push([l[1], l[2], 0.7, 0.35]));
   taoDat({ scene, U, Q }, bong);
   tienDo(0.14); await nhuong();
-  const tamCo = { value: new THREE.Vector4(0, 0, 0, -1) }, mk = matNa(Q.gn > 180 ? 400 : 300);
+  const tamCo = { value: new THREE.Vector4(0, 0, 0, -1) }, mk = matNa(Q.gn > 180 ? 560 : 420);
   tienDo(0.2); await nhuong();
   const co = taoCo({ scene, U, Q }, mk, tamCo);
   const { u: waterU, o: nuoc } = taoNuoc({ scene, U, skyU });
   tienDo(0.27); await nhuong();
-  const doVat = taoDo({ scene, U, Q }), vatCan = doVat.vat.slice();
+  const doVat = taoDo({ scene, U, Q }), vatCan = doVat.vat.slice(), chan = doVat.chan;
   tienDo(0.33); await nhuong();
 
   // ---------- chụp cây thành thẻ ảnh cho tầm xa ----------
@@ -286,7 +290,7 @@ export async function taoCanh(canvas, Q, tienDo) {
   }
   const AT = khungAnh(2048, 1024), AG = khungAnh(2048, 1024);
   for (const t of [AT, AG]) { t.texture.generateMipmaps = true; t.texture.minFilter = THREE.LinearMipmapLinearFilter; t.texture.anisotropy = 4; }
-  const theHoa = taoThe(AT, 16, 8, 1700, 1, false), theGo = taoThe(AG, 8, 4, goDs.length, 0, true);
+  const theHoa = taoThe(AT, 16, 8, 2800, 1, false), theGo = taoThe(AG, 8, 4, goDs.length, 0, true);
 
   // ---------- hệ cây hoa ----------
   const VAR = new Map(), plants = [], freePid = [];
@@ -526,16 +530,16 @@ export async function taoCanh(canvas, Q, tienDo) {
     sun.target.position.set(tx, ty, tz).addScaledVector(tR, Math.round(pr / o1) * o1 - pr).addScaledVector(tU, Math.round(pu / o1) * o1 - pu);
     sun.position.copy(sun.target.position).addScaledVector(tD, 80);
     quang.position.copy(camPos).addScaledVector(sunDir, 420); quang.material.color.copy(sunC); quang.material.opacity = 0.62 * sm(-0.06, 0.08, sy) * (1 - may * 0.75) * (1 - mua); quang.visible = quang.material.opacity > 0.01;
-    doVat.dem(dem);
+    doVat.dem(dem, mua);
     hemi.color.copy(zen).lerp(hor, 0.5); hemi.groundColor.set('#6e7446').multiplyScalar(0.25 + day * 0.75);
-    hemi.intensity = 0.95 - 0.35 * dem;
+    hemi.intensity = 0.95 + 0.4 * dem;
     U.uSunCol.value.copy(sun.color).multiplyScalar(sun.intensity * 0.35);
     U.uTrans.value = 0.55;
     // sương
     scene.fog.color.copy(hor).lerp(tmpC2.set('#9aa4ac').multiplyScalar(0.2 + day * 0.8), mua * 0.6);
-    scene.fog.near = lerp(lerp(26, 18, dusk), 6, mua); scene.fog.far = lerp(lerp(330, 260, may), 85, mua);
+    scene.fog.near = lerp(lerp(26, 18, dusk), 6, mua); scene.fog.far = lerp(lerp(363, 286, may), 85, mua);
     waterU.uFogC.value.copy(scene.fog.color); waterU.uFogN.value = scene.fog.near; waterU.uFogF.value = scene.fog.far;
-    renderer.toneMappingExposure = lerp(1.25, 2.25, dem) * (1 + may * 0.12);
+    renderer.toneMappingExposure = lerp(1.25, 2.7, dem) * (1 + may * 0.12);
     U.uRain.value = mua;
     U.uWind.value.z = gioManh;
     scene.environmentIntensity = 1;
@@ -543,7 +547,8 @@ export async function taoCanh(canvas, Q, tienDo) {
   }
   // ---------- vòng mô phỏng các vật nhỏ ----------
   const dummy = new THREE.Object3D();
-  function capNhatVat(dt, t, camPos) {
+  function capNhatVat(dt, t, camPos, ngoiDu) {
+    doVat.capNhat(dt, t, camPos, ngoiDu);
     const wx = U.uWind.value.x * U.uWind.value.z, wz = U.uWind.value.y * U.uWind.value.z;
     // cánh rơi
     for (let i = roi.length - 1; i >= 0; i--) {
@@ -613,7 +618,7 @@ export async function taoCanh(canvas, Q, tienDo) {
   waterU.uGuong.value = guong && guong.texture; waterU.uCoG.value = guong ? 1 : 0;
   function soiBong() {
     if (!coGuong) { waterU.uCoG.value = 0; return; }
-    const c = camera.position, h = MAP.ho, dx = h.x - c.x, dz = h.z - c.z, d = Math.min(Math.hypot(dx, dz) - 18, Math.hypot(2 - c.x, -3 - c.z) - 5, c.x < -14 ? 6 : 99);
+    const c = camera.position, h = MAP.ho, dx = h.x - c.x, dz = h.z - c.z, d = Math.min(Math.hypot(dx, dz) - 18, Math.hypot(2 - c.x, -3 - c.z) - 5, c.x < -14 && c.x > -66 ? 6 : 99);
     if (d > 46 || (khung % (d < 14 ? 2 : 4))) return;
     // máy quay lật qua mặt nước
     camera.getWorldDirection(lG); vG.set(c.x, 2 * MAP.nuoc - c.y, c.z); lG.y = -lG.y; lG.add(vG);
@@ -666,6 +671,7 @@ export async function taoCanh(canvas, Q, tienDo) {
   function diDuoc(x, z) {
     if (Math.hypot(x, z) > MAP.bienR) return false;
     for (const v of vatCan) if (Math.abs(x - v[0]) < v[2] && Math.hypot(x - v[0], z - v[1]) < v[2]) return false;
+    for (const c of chan) { const dx = x - c[0], dz = z - c[1]; if (Math.abs(dx) > 5 || Math.abs(dz) > 5) continue; if (Math.abs(dx * c[2] - dz * c[3]) < c[4] + 0.24 && Math.abs(dx * c[3] + dz * c[2]) < c[5] + 0.24) return false; }
     const c = vanCau(x, z); if (c != null) return true;
     return aoD(x, z) >= 1.06;
   }
@@ -674,7 +680,8 @@ export async function taoCanh(canvas, Q, tienDo) {
     if (noi === 'ao') return aoD(x, z) < 0.9;
     if (aoD(x, z) < 1.12 || loiD(x, z) < 0.55 || Math.hypot(x, z) > MAP.bienR - 0.5) return false;
     for (const v of vatCan) if (Math.hypot(x - v[0], z - v[1]) < v[2] + 0.3) return false;
-    return true;
+    if (ctD(x, z) < 0 && Math.hypot(x - CT.nhakinh.x, z - CT.nhakinh.z) > CT.nhakinh.r) return false;
+    return !chan.some((c) => { const dx = x - c[0], dz = z - c[1]; return Math.abs(dx * c[2] - dz * c[3]) < c[4] + 0.2 && Math.abs(dx * c[3] + dz * c[2]) < c[5] + 0.2; });
   }
 
   // ---------- vòng đất mới gieo ----------
@@ -703,7 +710,7 @@ export async function taoCanh(canvas, Q, tienDo) {
     themCay, boCay, capNhatMa, dayTrangThai, moiTruong, capNhatVat, chonCay, chonDat, diDuoc, trongDuoc, datMoi, locCay, dungDan, ve, anhSo, diemLa,
     thaRoi, thaHat, phunNuoc,
     ngamCay(p) { chamCay = p && !p.tree ? p : null; canLoc = true; },
-    thu, goiCa: thu.goiCa,
+    thu, ct: doVat.ct, goiCa: thu.goiCa,
     giotNuoc(x, z, w) { waterU.uDrop.value.set(x, z, U.uTime.value, w); },
     datPx(px) { dropMat.uniforms.uPx.value = px; skyU.uPxA.value = 1.05 / px; doVat.px.value = px; },
     camMua(pos) { rainU.uCam.value.copy(pos); },

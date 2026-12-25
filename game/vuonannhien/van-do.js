@@ -1,7 +1,9 @@
 // Vườn an nhiên - đồ vật trong vườn: đá, đá lát, ghế, cầu gỗ, bến, chòi, đèn lối đi.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { MAP, TAU, lerp, sm, n2, rng, aoD, cao, loiD, vanCau, DUONG, SUOI, khuK } from './van-dat.js?v=20261226b';
-import { GLSL_NHIEU } from './van-nen.js?v=20261226b';
+import { MAP, TAU, lerp, sm, n2, rng, aoD, cao, loiD, vanCau, DUONG, SUOI, khuK, ctD } from './van-dat.js?v=20261226c';
+import { taoCt } from './van-ct.js?v=20261226c';
+import { taoKho } from './van-kho.js?v=20261226c';
+import { GLSL_NHIEU } from './van-nen.js?v=20261226c';
 
 // Bộ ghép hộp: nhiều thanh gỗ/đá gộp thành một lưới.
 class Hop {
@@ -48,13 +50,13 @@ export function taoDo({ scene, U, Q }) {
   // quanh ao: đá to nhỏ xen kẽ, có quãng trống
   for (let i = 0; i < 58; i++) { const a = i / 58 * TAU + r() * 0.12, k = 1.03 + r() * 0.12; if (Math.sin(a * 2 + 1) > 0.86) continue; const x = MAP.ao.x + Math.cos(a) * MAP.ao.rx * k, z = MAP.ao.z + Math.sin(a) * MAP.ao.rz * k, s = 0.14 + Math.pow(r(), 2) * 0.62; [D1, D2][i % 2].push([x, cao(x, z) + s * 0.1, z, s * (1 + r() * 0.5), s * (0.6 + r() * 0.2), s * (1 + r() * 0.4), r() * 6, (r() - 0.5) * 0.4, (r() - 0.5) * 0.4]); }
   // hồ và suối: đá rải thưa hai bờ
-  const venBo = (x, z, s) => { const w = aoD(x, z); if (w < 0.9 || w > 1.35 || vanCau(x, z) != null || loiD(x, z) < 1.2) return; [D1, D2][Math.floor(r() * 2)].push([x, cao(x, z) + s * 0.05, z, s * (1 + r() * 0.5), s * (0.55 + r() * 0.25), s * (1 + r() * 0.4), r() * 6, (r() - 0.5) * 0.5, (r() - 0.5) * 0.5]); };
+  const venBo = (x, z, s) => { const w = aoD(x, z); if (w < 0.9 || w > 1.35 || vanCau(x, z) != null || loiD(x, z) < 1.2 || ctD(x, z) < 0.3) return; [D1, D2][Math.floor(r() * 2)].push([x, cao(x, z) + s * 0.05, z, s * (1 + r() * 0.5), s * (0.55 + r() * 0.25), s * (1 + r() * 0.4), r() * 6, (r() - 0.5) * 0.5, (r() - 0.5) * 0.5]); };
   for (let i = 0; i < 120; i++) { const a = r() * TAU, k = 0.94 + r() * 0.26; venBo(MAP.ho.x + Math.cos(a) * MAP.ho.rx * k, MAP.ho.z + Math.sin(a) * MAP.ho.rz * k, 0.12 + Math.pow(r(), 2.4) * 0.7); }
-  for (let i = 0; i < SUOI.length - 1; i++) { const a = SUOI[i], b = SUOI[i + 1], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 1.5), nx = -(b[1] - a[1]), nz = b[0] - a[0], l = Math.hypot(nx, nz); if (a[1] > 88) break; for (let k = 0; k < n; k++) { const t = r(), s = (r() < 0.5 ? 1 : -1) * MAP.rongSuoi * (0.92 + r() * 0.4); venBo(lerp(a[0], b[0], t) + nx / l * s, lerp(a[1], b[1], t) + nz / l * s, 0.1 + Math.pow(r(), 2.2) * 0.42); } }
+  for (let i = 0; i < SUOI.length - 1; i++) { const a = SUOI[i], b = SUOI[i + 1], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 1.5), nx = -(b[1] - a[1]), nz = b[0] - a[0], l = Math.hypot(nx, nz); if (a[1] > 125) break; for (let k = 0; k < n; k++) { const t = r(), s = (r() < 0.5 ? 1 : -1) * MAP.rongSuoi * (0.92 + r() * 0.4); venBo(lerp(a[0], b[0], t) + nx / l * s, lerp(a[1], b[1], t) + nz / l * s, 0.1 + Math.pow(r(), 2.2) * 0.42); } }
   // vườn đá: tảng lớn và cụm đá nhỏ
   for (let i = 0; i < 26; i++) { const a = r() * TAU, q = Math.sqrt(r()) * 15, x = 48 + Math.cos(a) * q, z = 47 + Math.sin(a) * q; if (loiD(x, z) < 1.9) continue; const s = i < 7 ? 0.8 + r() * 0.75 : 0.18 + r() * 0.35; if (MAP.cay.some((c) => Math.hypot(c[1] - x, c[2] - z) < s + 0.6)) continue; D3.push([x, cao(x, z) + s * 0.18, z, s * (1 + r() * 0.6), s * (0.7 + r() * 0.35), s * (1 + r() * 0.3), r() * 6, (r() - 0.5) * 0.3, (r() - 0.5) * 0.3]); if (s > 0.5) vat.push([x, z, s * 1.35]); }
   // vài tảng rêu trong rừng và trên đồi
-  for (let i = 0; i < 40; i++) { const a = r() * TAU, q = 30 + r() * 50, x = Math.cos(a) * q, z = Math.sin(a) * q, k = Math.max(khuK('rung', x, z), khuK('doi', x, z) * 0.6, khuK('thu', x, z) * 0.5); if (r() > k || loiD(x, z) < 1.8 || aoD(x, z) < 1.3 || MAP.cay.some((c) => Math.hypot(c[1] - x, c[2] - z) < 1.4)) continue; const s = 0.25 + r() * 0.55; D1.push([x, cao(x, z) + s * 0.1, z, s * 1.3, s * 0.75, s * 1.15, r() * 6]); if (s > 0.5) vat.push([x, z, s * 1.2]); }
+  for (let i = 0; i < 90; i++) { const a = r() * TAU, q = 30 + r() * 88, x = Math.cos(a) * q, z = Math.sin(a) * q, k = Math.max(khuK('rung', x, z), khuK('doi', x, z) * 0.6, khuK('thu', x, z) * 0.5, khuK('nam', x, z), khuK('thonggia', x, z), khuK('phetich', x, z)); if (r() > k || ctD(x, z) < 0.6 || loiD(x, z) < 1.8 || aoD(x, z) < 1.3 || MAP.cay.some((c) => Math.hypot(c[1] - x, c[2] - z) < 1.4)) continue; const s = 0.25 + r() * 0.55; D1.push([x, cao(x, z) + s * 0.1, z, s * 1.3, s * 0.75, s * 1.15, r() * 6]); if (s > 0.5) vat.push([x, z, s * 1.2]); }
   rai(hinhDa(3, det), D1); rai(hinhDa(17, det), D2); rai(hinhDa(29, det, 0.05), D3);
   // đá lát lối vườn cũ
   const gd = new THREE.CylinderGeometry(0.94, 1.02, 1, 22, 3), gp = gd.attributes.position, mc = new Float32Array(gp.count * 3);
@@ -67,7 +69,7 @@ export function taoDo({ scene, U, Q }) {
   const H = new Hop(), g1 = '#9a7350', g2 = '#7d5a3e', g3 = '#6a4a32', xam = '#8f8a80';
   const ghe = (x, z, yaw, y = cao(x, z)) => { H.dat(x, y, z, yaw); for (let k = 0; k < 4; k++) H.them(0, 0.46, -0.16 + k * 0.105, 1.7, 0.035, 0.09, g1); for (let k = 0; k < 3; k++) H.them(0, 0.66 + k * 0.12, -0.25 - k * 0.018, 1.7, 0.085, 0.028, g1, -0.15); for (const s of [-0.72, 0.72]) { H.them(s, 0.22, 0, 0.1, 0.44, 0.4, xam); H.them(s, 0.7, -0.265, 0.06, 0.56, 0.05, g2, -0.15); H.them(s, 0.62, 0.02, 0.07, 0.035, 0.44, g2); } };
   ghe(MAP.ghe.x, MAP.ghe.z, MAP.ghe.yaw); vat.push([MAP.ghe.x, MAP.ghe.z, 0.9]);
-  MAP.ngoi.slice(3).forEach((g) => { ghe(g.x, g.z, Math.PI - g.yaw); vat.push([g.x, g.z, 0.8]); });
+  MAP.ngoi.slice(3).filter((g) => !g.rieng).forEach((g) => { ghe(g.x, g.z, Math.PI - g.yaw); vat.push([g.x, g.z, 0.8]); });
   // cầu và bến: mặt ván ngang, dầm, lan can
   MAP.cau.forEach((c) => {
     const ry = -c.a, n = Math.round(c.l * 2 / 0.2), Y = (u) => lerp(c.y0, c.y1, u * 0.5 + 0.5) + c.v * (1 - u * u); H.dat(c.x, 0, c.z, ry);
@@ -91,16 +93,18 @@ export function taoDo({ scene, U, Q }) {
   }
   // đèn lối đi
   const den = [];
-  DUONG.forEach((d, di) => { let du = 5; for (let i = 0; i < d[1].length - 1; i++) { const a = d[1][i], b = d[1][i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); let t = du; while (t < L) { const x = lerp(a[0], b[0], t / L), z = lerp(a[1], b[1], t / L), s = (den.length + di) % 2 ? 1 : -1, px = x - (b[1] - a[1]) / L * 1.12 * s, pz = z + (b[0] - a[0]) / L * 1.12 * s; if (Math.hypot(px, pz) > 25 && loiD(px, pz) > 0.85 && aoD(px, pz) > 1.3 && vanCau(px, pz) == null && den.every((e) => Math.hypot(e[0] - px, e[2] - pz) > 8)) den.push([px, cao(px, pz), pz]); t += 13; } du = t - L; } });
+  DUONG.forEach((d, di) => { let du = 5; for (let i = 0; i < d[1].length - 1; i++) { const a = d[1][i], b = d[1][i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); let t = du; while (t < L) { const x = lerp(a[0], b[0], t / L), z = lerp(a[1], b[1], t / L), s = (den.length + di) % 2 ? 1 : -1, px = x - (b[1] - a[1]) / L * 1.12 * s, pz = z + (b[0] - a[0]) / L * 1.12 * s; if (Math.hypot(px, pz) > 25 && loiD(px, pz) > 0.85 && ctD(px, pz) > 0.4 && aoD(px, pz) > 1.3 && vanCau(px, pz) == null && den.every((e) => Math.hypot(e[0] - px, e[2] - pz) > 8)) den.push([px, cao(px, pz), pz]); t += 13; } du = t - L; } });
   den.forEach(([x, y, z], i) => { H.dat(x, y, z, i); H.them(0, 0.36, 0, 0.085, 0.8, 0.085, g3); H.them(0, 0.99, 0, 0.24, 0.035, 0.24, g3); H.them(0, 1.03, 0, 0.14, 0.05, 0.14, g3); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) H.them(a * 0.085, 0.87, b * 0.085, 0.018, 0.22, 0.018, g3); });
   scene.add(H.luoi(go));
+  const px = { value: 300 }, ct = taoCt({ scene, U, Q, Hop, go, da, px }), kho = taoKho({ scene, U, Q, go });
+  const sang = den.map((d) => [d[0], d[1] + 0.87, d[2], 4.6]).concat(ct.sang.map((q) => [q[0], q[2], q[1], q[3]]));
   const kinhM = new THREE.MeshStandardMaterial({ color: '#f4e6c4', emissive: '#ffb45a', emissiveIntensity: 0, roughness: 0.4 }), kinh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.13, 0.19, 0.13), kinhM, den.length);
   den.forEach((d, i) => kinh.setMatrixAt(i, m4.makeTranslation(d[0], d[1] + 0.865, d[2]))); scene.add(kinh);
-  const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(den.flatMap((d) => [d[0], d[1] + 0.87, d[2]]), 3));
-  const px = { value: 300 }, quang = new THREE.Points(hg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: U.uNight, uPx: px, uTime: U.uTime }, vertexShader: 'uniform float uPx; varying float vD; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); mv.z += .15; vD = length(mv.xyz); gl_Position = projectionMatrix * mv; gl_PointSize = uPx * 2.1 / -mv.z; }', fragmentShader: 'uniform float uNight, uTime; varying float vD; void main(){ float d = length(gl_PointCoord - .5) * 2.; float g = pow(max(1. - d, 0.), 2.6) * .55 + exp(-d * d * 60.) * .5; gl_FragColor = vec4(vec3(1., .62, .26) * g * uNight * smoothstep(90., 30., vD) * (.94 + .06 * sin(uTime * 7. + vD)), 1.); }' }));
+  const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(sang.flatMap((d) => [d[0], d[1], d[2]]), 3));
+  const quang = new THREE.Points(hg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: U.uNight, uPx: px, uTime: U.uTime }, vertexShader: 'uniform float uPx; varying float vD; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); mv.z += .15; vD = length(mv.xyz); gl_Position = projectionMatrix * mv; gl_PointSize = uPx * 2.1 / -mv.z; }', fragmentShader: 'uniform float uNight, uTime; varying float vD; void main(){ float d = length(gl_PointCoord - .5) * 2.; float g = pow(max(1. - d, 0.), 2.6) * .55 + exp(-d * d * 60.) * .5; gl_FragColor = vec4(vec3(1., .62, .26) * g * uNight * smoothstep(90., 30., vD) * (.94 + .06 * sin(uTime * 7. + vD)), 1.); }' }));
   quang.frustumCulled = false; quang.layers.set(1); scene.add(quang);
   // quầng sáng hắt xuống đất quanh đèn
   const vg = new THREE.PlaneGeometry(1, 1); vg.rotateX(-Math.PI / 2); const vm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3, uniforms: { uNight: U.uNight }, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.); }', fragmentShader: 'uniform float uNight; varying vec2 vU; void main(){ float d = length(vU - .5) * 2.; float g = pow(max(1. - d, 0.), 2.); gl_FragColor = vec4(vec3(.5, .27, .09) * g * uNight * .55, 1.); }' });
-  const vs = new THREE.InstancedMesh(vg, vm, den.length); den.forEach((d, i) => { const e = 1.2, nx = cao(d[0] - e, d[2]) - cao(d[0] + e, d[2]), nz = cao(d[0], d[2] - e) - cao(d[0], d[2] + e); q4.setFromUnitVectors(V(0, 1, 0), V(nx / (2 * e), 1, nz / (2 * e)).normalize()); vs.setMatrixAt(i, m4.compose(V(d[0], d[1] + 0.1, d[2]), q4, V(4.6, 1, 4.6))); }); vs.frustumCulled = false; vs.layers.set(1); scene.add(vs);
-  return { vat, den, px, dem(k) { kinhM.emissiveIntensity = k * 3.2; } };
+  const vs = new THREE.InstancedMesh(vg, vm, sang.length); sang.forEach((d, i) => { const e = 1.2, nx = cao(d[0] - e, d[2]) - cao(d[0] + e, d[2]), nz = cao(d[0], d[2] - e) - cao(d[0], d[2] + e); q4.setFromUnitVectors(V(0, 1, 0), V(nx / (2 * e), 1, nz / (2 * e)).normalize()); vs.setMatrixAt(i, m4.compose(V(d[0], cao(d[0], d[2]) + 0.1, d[2]), q4, V(d[3], 1, d[3]))); }); vs.frustumCulled = false; vs.layers.set(1); scene.add(vs);
+  return { vat: vat.concat(ct.vat, kho.vat), chan: ct.chan, den, px, ct, capNhat(dt, t, cam, ngoiDu) { ct.capNhat(dt, t, cam, ngoiDu); kho.capNhat(cam); }, dem(k, mua) { kinhM.emissiveIntensity = k * 3.2; ct.dem(k, mua); } };
 }

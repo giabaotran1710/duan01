@@ -1,7 +1,7 @@
 // Vườn an nhiên - muông thú: bướm (ban đêm là ngài quanh đèn), chim sẻ vườn, đàn chim bay, vịt trên hồ, cá chép trong ao hồ suối.
 // Mỗi loài một lưới InstancedMesh; vỗ cánh, uốn mình, gập cánh đều làm trong phần tô đỉnh nên gần như không tốn máy.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { MAP, TAU, clamp, lerp, sm, aoD, loiD, bonD, cao, nen, vanCau, SUOI } from './van-dat.js?v=20261226b';
+import { MAP, TAU, clamp, lerp, sm, aoD, loiD, bonD, cao, nen, vanCau, SUOI } from './van-dat.js?v=20261226c';
 const R = Math.random, chon = (a) => a[Math.floor(R() * a.length)], gocNgan = (a) => ((a + Math.PI * 3) % TAU + TAU) % TAU - Math.PI;
 
 // ---------- khối trơn: các vòng elip nối dọc trục z ----------
@@ -132,7 +132,7 @@ function anhBuom() {
 export function taoThu({ scene, U, Q, den, giotNuoc }) {
   const d = new THREE.Object3D(); d.rotation.order = 'YXZ';
   // phần lớn thú xuất hiện phía trước mặt người chơi
-  let hx = 0, hz = -1; const gocNhin = () => (R() < 0.7 ? Math.atan2(hz, hx) + (R() - 0.5) * 0.95 : R() * TAU);
+  let hx = 0, hz = -1; const gocNhin = () => (R() < 0.45 ? Math.atan2(hz, hx) + (R() - 0.5) * 1.5 : R() * TAU);
   // ---------- bướm ----------
   const nB = Q.buom, bg = new THREE.BufferGeometry(), bp = [0, 0, -0.5, 1, 0, -0.5, 1, 0, 0.5, 0, 0, 0.5, 0, 0, -0.5, -1, 0, -0.5, -1, 0, 0.5, 0, 0, 0.5], bu = [0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1], bi = [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6];
   for (const [a, b] of [[-0.045, 0], [0.0225, 0.04], [0.0225, -0.04]].map((q, i, o) => [q, o[(i + 1) % 3]])) { const n = bp.length / 3; bp.push(b[1], a[0] * 0 + b[0], -0.22, a[1], a[0], -0.22, a[1], a[0], 0.26, b[1], b[0], 0.26); for (let k = 0; k < 4; k++) bu.push(0.03, 0.03); bi.push(n, n + 1, n + 2, n, n + 2, n + 3); }
@@ -179,15 +179,15 @@ export function taoThu({ scene, U, Q, den, giotNuoc }) {
   }
 
   // ---------- chim sẻ vườn và đàn chim trên cao ----------
-  const nS = Q.chim, nD = Q.dan * 9, [cIM, cA] = damChim(scene, hinhChim(false), MAU_CHIM, nS + nD);
+  const nS = Q.chim, nD = Q.dan * 5, [cIM, cA] = damChim(scene, hinhChim(false), MAU_CHIM, nS + nD);
   const CHO = [];   // chỗ đậu: đỉnh đèn, lưng ghế, bãi cỏ cạnh lối
-  den.forEach((q) => CHO.push([q[0], q[1] + 1.06, q[2], 1])); [MAP.ghe, ...MAP.ngoi.slice(3)].forEach((q) => CHO.push([q.x, cao(q.x, q.z) + 0.52, q.z, 1]));
+  den.forEach((q) => CHO.push([q[0], q[1] + 1.06, q[2], 1])); [MAP.ghe, ...MAP.ngoi.slice(3).filter((q) => !q.rieng)].forEach((q) => CHO.push([q.x, cao(q.x, q.z) + 0.52, q.z, 1]));
   // lan can cầu
   MAP.cau.forEach((c) => { if (!c.ben) for (const e of [-1, 1]) for (const u of [-0.5, 0.1, 0.6]) { const x = c.x + Math.cos(c.a) * u * c.l - Math.sin(c.a) * e * c.w, z = c.z + Math.sin(c.a) * u * c.l + Math.cos(c.a) * e * c.w; CHO.push([x, lerp(c.y0, c.y1, u * 0.5 + 0.5) + c.v * (1 - u * u) + 0.9, z, 1]); } });
-  for (let i = 0; i < 16000 && CHO.length < 620; i++) { const a = R() * TAU, l = Math.sqrt(R()) * 80, x = Math.cos(a) * l, z = Math.sin(a) * l, q = loiD(x, z); if (q > 0.8 || aoD(x, z) < 1.25 || vanCau(x, z) != null || (l < 27 && bonD(x, z)[0] < 1.15)) continue; CHO.push([x, cao(x, z), z, 0]); }
+  for (let i = 0; i < 16000 && CHO.length < 620; i++) { const a = R() * TAU, l = Math.sqrt(R()) * 118, x = Math.cos(a) * l, z = Math.sin(a) * l, q = loiD(x, z); if (q > 0.8 || aoD(x, z) < 1.25 || vanCau(x, z) != null || (l < 27 && bonD(x, z)[0] < 1.15)) continue; CHO.push([x, cao(x, z), z, 0]); }
   const se = Array.from({ length: nS }, (_, i) => ({ i, lo: i % 4, s: 0.23 + (i % 3) * 0.022, x: 0, y: -9, z: 0, yaw: R() * 6, bay: 0, tu: null, toi: null, T: 1, mo: 0, ph: 0, cui: 0, t: R() * 3, an: 1 }));
   let hoang = 0;
-  function timCho(cam, gan, xa) { for (let k = 0; k < 130; k++) { const q = chon(CHO), l = Math.hypot(q[0] - cam.x, q[2] - cam.z); if ((q[0] - cam.x) * hx + (q[2] - cam.z) * hz < l * (k < 60 ? 0.93 : k < 100 ? 0.6 : -1)) continue; if (l > gan && l < xa && se.every((b) => !b.toi || Math.hypot(b.toi[0] - q[0], b.toi[2] - q[2]) > 0.9)) return q[3] ? q : [q[0] + (R() - 0.5) * 0.3, 0, q[2] + (R() - 0.5) * 0.3, 0]; } return null; }
+  function timCho(cam, gan, xa) { for (let k = 0; k < 130; k++) { const q = chon(CHO), l = Math.hypot(q[0] - cam.x, q[2] - cam.z); if ((q[0] - cam.x) * hx + (q[2] - cam.z) * hz < l * (k < 25 ? 0.8 : -1)) continue; if (l > gan && l < xa && se.every((b) => !b.toi || Math.hypot(b.toi[0] - q[0], b.toi[2] - q[2]) > 0.9)) return q[3] ? q : [q[0] + (R() - 0.5) * 0.3, 0, q[2] + (R() - 0.5) * 0.3, 0]; } return null; }
   const datCho = (q) => { if (!q[3]) q[1] = cao(q[0], q[2]); return q; };
   function batDauBay(b, q) { b.tu = [b.x, b.y, b.z]; b.toi = datCho(q.slice()); const l = Math.hypot(q[0] - b.x, q[2] - b.z); b.T = 0.5 + l / 6.5; b.bay = 1e-4; b.vong = 0.8 + l * 0.12 + R(); }
   function capSe(dt, cam, ngay) {
@@ -218,12 +218,12 @@ export function taoThu({ scene, U, Q, den, giotNuoc }) {
       cA.array[k] = b.mo; cA.array[k + 1] = b.ph; cA.array[k + 2] = b.cui * 0.5 + (b.bay > 0 ? -0.1 : 0.16); cA.array[k + 3] = b.lo;
     });
   }
-  const dan = Array.from({ length: Q.dan }, (_, i) => ({ r: 34 + i * 17, h: 19 + i * 5, w: (i % 2 ? -1 : 1) * (0.075 - i * 0.012), a: R() * TAU, cx: i * 9 - 8, cz: 8 - i * 12, lo: i % 2 ? 4 : 5, con: Array.from({ length: 9 }, (_, k) => ({ ph: R() * 6, dx: (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (1.9 + R() * 0.3), dz: -Math.ceil(k / 2) * (1.7 + R() * 0.4), hh: (R() - 0.5) * 0.8, s: 0.95 + R() * 0.15 })) }));
+  const dan = Array.from({ length: Q.dan }, (_, i) => ({ r: 34 + i * 17, h: 19 + i * 5, w: (i % 2 ? -1 : 1) * (0.075 - i * 0.012), a: R() * TAU, cx: i * 9 - 8, cz: 8 - i * 12, lo: i % 2 ? 4 : 5, con: Array.from({ length: 5 }, (_, k) => ({ ph: R() * 6, dx: (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (1.9 + R() * 0.3), dz: -Math.ceil(k / 2) * (1.7 + R() * 0.4), hh: (R() - 0.5) * 0.8, s: 0.95 + R() * 0.15 })) }));
   function capDan(dt, t, ngay, tanh) {
     dan.forEach((g, gi) => {
-      g.a += g.w * dt * (0.9 + 0.2 * Math.sin(t * 0.1 + gi)); const co = tanh && (ngay || gi === 0), rr = g.r + Math.sin(t * 0.05 + gi * 2) * 9, x = g.cx + Math.cos(g.a) * rr, z = g.cz + Math.sin(g.a) * rr, yaw = Math.atan2(-Math.sin(g.a) * Math.sign(g.w), Math.cos(g.a) * Math.sign(g.w)), c = Math.cos(yaw), s = Math.sin(yaw);
+      g.a += g.w * dt * (0.9 + 0.2 * Math.sin(t * 0.1 + gi)); const co = tanh && (ngay || gi === 0) && Math.sin(t * 0.021 + gi * 2) > 0.1, rr = g.r + Math.sin(t * 0.05 + gi * 2) * 9, x = g.cx + Math.cos(g.a) * rr, z = g.cz + Math.sin(g.a) * rr, yaw = Math.atan2(-Math.sin(g.a) * Math.sign(g.w), Math.cos(g.a) * Math.sign(g.w)), c = Math.cos(yaw), s = Math.sin(yaw);
       g.con.forEach((b, j) => {
-        const i = nS + gi * 9 + j, k = i * 4, lx = b.dx + Math.sin(t * 0.6 + b.ph) * 0.25, lz = b.dz + Math.cos(t * 0.45 + b.ph) * 0.3, luon = Math.sin(t * 0.22 + gi * 2 - j * 0.12) > 0.35; b.nh = lerp(b.nh ?? 1, luon ? 0.06 : 1, Math.min(1, dt * 2)); b.p = (b.p || b.ph) + dt * 7.5 * b.nh;
+        const i = nS + gi * 5 + j, k = i * 4, lx = b.dx + Math.sin(t * 0.6 + b.ph) * 0.25, lz = b.dz + Math.cos(t * 0.45 + b.ph) * 0.3, luon = Math.sin(t * 0.22 + gi * 2 - j * 0.12) > 0.35; b.nh = lerp(b.nh ?? 1, luon ? 0.06 : 1, Math.min(1, dt * 2)); b.p = (b.p || b.ph) + dt * 7.5 * b.nh;
         d.position.set(x + lx * c + lz * s, g.h + b.hh + Math.sin(t * 0.3 + b.ph) * 0.3, z - lx * s + lz * c); d.rotation.set(0, yaw, -0.22 * Math.sign(g.w)); d.scale.setScalar(co ? b.s : 0); d.updateMatrix(); cIM.setMatrixAt(i, d.matrix); cA.array[k] = 1; cA.array[k + 1] = b.p; cA.array[k + 2] = 0; cA.array[k + 3] = g.lo;
       });
     });
