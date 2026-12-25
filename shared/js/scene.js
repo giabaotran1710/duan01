@@ -74,6 +74,7 @@
     matchuoc: ['tiles', '#0f3b3a', '#1f6f5f', '#f7b7c8'],
     xoaygach: ['tiles', '#0e2a2f', '#f1e6cc', '#bb3a2c'],
     tanglop: ['iris', '#232347', '#cb5650', '#f5c266'],
+    hoami: ['iris', '#0b1436', '#2f4c7c', '#fff3cf'],
     vuonannhien: ['iris', '#1f2a1c', '#4f6b3a', '#f3ecda'],
     phapsuphep: ['iris', '#1a1036', '#6a2fe0', '#f3bd4c'],
     rutkhoi: ['tiles', '#2a1812', '#c4442c', '#efae34'],
