@@ -74,7 +74,7 @@ Agent `phat-trien-noi-dung` ghi vào đây. Trạng thái: **Mới**, **Đã ch�
 - **Điểm cũ:** chỉ có kỷ lục trên máy, giữ riêng; game chưa có bảng xếp hạng.
 - **Công sức:** vừa. **Rủi ro:** nhịp nhanh dần phải thử bằng mắt người thật.
 
-### Nhịp điệu âm nhạc: có nhịp thật · Mới · 25/12/2026
+### Nhịp điệu âm nhạc: có nhịp thật · Đã làm · 25/12/2026
 - **Chán ở đâu (đã đo):** nhạc nền là 6 nốt lặp mỗi 0,7 giây, không dính gì tới thanh chạy. Bấm chừng 4,5 đến 5 nốt mỗi giây thì kẹt ở khoảng cấp 31 đến 40, thời gian còn lại toàn hụt. Hết ván không lưu kỷ lục.
 - **Thay đổi chính:** quãng thanh chạy tới vạch vàng đúng bằng 4 phách nhạc. Bấm mũi tên trúng phách thì nốt đó vào bài; bấm Điểm nhấn trúng vạch thì bài thêm một lớp nhạc, trật thì rớt một lớp.
 - **Mâu thuẫn:** bấm nhanh cho chắc, hay bấm đúng phách để bài nhạc dày lên.
@@ -82,7 +82,7 @@ Agent `phat-trien-noi-dung` ghi vào đây. Trạng thái: **Mới**, **Đã ch�
 - **Điểm cũ:** không có gì để giữ. Điểm nay lên hàng chục triệu, vượt trần 10 triệu của bảng chung, nên phải tính lại thang điểm.
 - **Công sức:** vừa. **Rủi ro:** tiếng trễ trên một số máy Android và tai nghe không dây.
 
-### Điều khiển giao lộ: giữ lại, cho đi · Mới · 25/12/2026
+### Điều khiển giao lộ: giữ lại, cho đi · Đã làm · 25/12/2026
 - **Một câu:** bạn là người đứng giữa ngã tư: chạm để giữ một xe lại, chạm lần nữa để cho đi, đừng để tài xế nào chờ hết kiên nhẫn.
 - **Chán ở đâu (đã đọc mã, đã đo):** tên là điều khiển nhưng việc duy nhất là chạm cho xe biến mất. Người chơi giả luôn nhìn đúng xe sắp đâm thì sống trọn 10 phút (dừng đo ở đó), đường và xe vẫn như cũ.
 - **Mâu thuẫn:** giữ xe này thì cứu được ngã tư nhưng hàng sau dồn lại; giữ quá 5 giây tài xế tự lao đi và không nghe nữa.

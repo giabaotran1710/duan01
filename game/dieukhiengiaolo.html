@@ -112,11 +112,14 @@
     border-radius:999px;
     padding:7px 13px;
     color:#dfe8ff;
-    font-size:10px;
+    font-size:13px;
+    line-height:1.35;
+    width:max-content;
+    max-width:92vw;
+    text-align:center;
     opacity:0;
     pointer-events:none;
     transition:opacity .2s;
-    white-space:nowrap;
   }
   #message.show{opacity:1}
 
@@ -198,6 +201,7 @@
 
   #help{
     position:absolute;
+    z-index:6 !important;
     right:calc(env(safe-area-inset-right,0px) + 10px);
     bottom:calc(env(safe-area-inset-bottom,0px) + 12px);
     z-index:5;
@@ -212,17 +216,30 @@
     position:absolute;
     left:50%;top:50%;transform:translate(-50%,-50%);max-height:80vh;overflow:auto;
     z-index:5;
-    width:225px;
+    width:min(280px,88vw);
     display:none;
     padding:12px;
     border-radius:14px;
     background:var(--panel);
     border:1px solid var(--line);
-    font-size:12px;
+    font-size:14px;
     color:#ccd7f2;
     line-height:1.5;
   }
   #legend.show{display:block}
+  #start{position:absolute;inset:0;z-index:4;display:none;place-items:center;padding:16px;overflow:auto;background:rgba(5,8,17,.55)}
+  #start.show{display:grid}
+  #start .modal{width:min(100%,400px)}
+  #start h1{font-size:clamp(20px,6.4vw,28px)}
+  .chon{display:block;width:100%;text-align:left;margin:0 0 12px;padding:13px 16px;border-radius:16px;cursor:pointer;background:#18233f;border:1px solid rgba(120,180,255,.35);color:#eef4ff}
+  .chon.chinh{background:linear-gradient(180deg,#44ff99,#19d872);color:#04150c;border:0}
+  .chon b{display:block;font-size:20px}.chon span{display:block;font-size:14px;line-height:1.4}
+  .chon em{display:block;font-style:normal;font-size:13px;font-weight:800;margin-top:3px;min-height:1em}
+  .phu{width:100%;margin-top:14px;border-radius:15px;padding:11px;cursor:pointer;background:none;border:1px solid rgba(255,255,255,.25);font-weight:800}
+  .lgDong{display:block;margin-top:6px;color:#8ea3d4}
+  body.giu .reckless{display:none}
+  body.giu #lgDep,body:not(.giu) #lgGiu{display:none}
+  #lives i{margin-left:3px;color:#ff5577}#lives i.het{color:#3a4466}
   .dot{
     display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px
   }
@@ -339,12 +356,30 @@
 
   <button id="help" aria-label="Hướng dẫn"><i data-gi="help"></i></button><button type="button" class="hb-ic" data-home aria-label="Về trang chủ" title="Về trang chủ"></button>
   <div id="legend">
-    <b>Điều khiển:</b><br>
-    <i class="fa-solid fa-hand-pointer" aria-hidden="true"></i> Chạm vào xe để loại bỏ xe đó.<br>
-    <i class="fa-solid fa-user-shield" aria-hidden="true"></i> Chạm vào xe có vòng <b>vàng</b> để bắt xe vượt đèn đỏ.<br>
-    <i class="fa-solid fa-car" aria-hidden="true"></i> Cẩn thận với "quái xế" phóng rất nhanh!<br>
-    <i class="fa-solid fa-truck-medical" aria-hidden="true"></i><i class="fa-solid fa-car-side" aria-hidden="true"></i> <b>Xe ưu tiên</b> (đèn nháy): <b>đừng chạm</b>.<br>
-    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> <b>Thanh Cẩu thả</b> tăng mỗi lần bạn bỏ xe, giảm khi xe đi qua an toàn.
+    <div id="lgGiu">
+      <b>Giữ xe</b><br>
+      <i class="fa-solid fa-hand-pointer" aria-hidden="true"></i> Chạm vào xe đang tới để giữ lại, chạm lần nữa để cho đi.<br>
+      <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> Vòng quanh xe là sự kiên nhẫn, tổng cộng 5 giây. Hết vòng là tài xế lao đi, không nghe nữa.<br>
+      <i class="fa-solid fa-truck-medical" aria-hidden="true"></i> <b>Xe ưu tiên</b> (đèn nháy): <b>đừng chạm</b>.
+    </div>
+    <div id="lgDep">
+      <b>Dẹp xe</b><br>
+      <i class="fa-solid fa-hand-pointer" aria-hidden="true"></i> Chạm vào xe để đưa xe đó ra khỏi đường.<br>
+      <i class="fa-solid fa-truck-medical" aria-hidden="true"></i> <b>Xe ưu tiên</b> (đèn nháy): <b>đừng chạm</b>.<br>
+      <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> <b>Thanh Cẩu thả</b> tăng khi bạn dẹp xe vô hại, giảm khi xe đi qua an toàn.
+    </div>
+    <i class="fa-solid fa-car" aria-hidden="true"></i> Coi chừng xe đua phóng rất nhanh.<br>
+    <span class="lgDong">Ván đang tạm dừng. Bấm nút ? lần nữa để đóng.</span>
+  </div>
+
+  <div id="start">
+    <div class="modal">
+      <h1><i class="fa-solid fa-traffic-light" aria-hidden="true"></i> Điều khiển giao lộ</h1>
+      <p>Ngã tư không có đèn. Bạn là người đứng giữa.</p>
+      <button type="button" class="chon chinh" data-mode="giu"><b>Giữ xe</b><span>Chạm để giữ lại, chạm lần nữa để cho đi.</span><em id="bGiu"></em></button>
+      <button type="button" class="chon" data-mode="dep"><b>Dẹp xe</b><span>Lối cũ: chạm để đưa xe ra khỏi đường.</span><em id="bDep"></em></button>
+      <button type="button" class="hb-link" data-home="ngay">Trang chủ</button>
+    </div>
   </div>
 
   <div id="message"></div>
@@ -353,11 +388,12 @@
     <div class="modal">
       <h1><i class="fa-solid fa-traffic-light" aria-hidden="true"></i> GIAO LỘ TẮC NGHẼN</h1>
       <p id="gameOverText"></p>
-      <button class="primary" id="restart">CHƠI LẠI</button><button type="button" class="hb-link" data-home="ngay">Trang chủ</button>
+      <button class="primary" id="restart">CHƠI LẠI</button><button type="button" class="phu" id="doiLoi">Đổi lối chơi</button><button type="button" class="hb-link" data-home="ngay">Trang chủ</button>
     </div>
   </div>
 </div>
-  <footer class="tbFooter">Version: D20261027174003 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+  <footer class="tbFooter">Version: D20261226090000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<script src="dieukhiengiaolo/xe.js?v=20261226a"></script>
 <script>
 (() => {
   const canvas = document.getElementById('game');
@@ -425,9 +461,14 @@ const bgMusic = new WebAudioEl('../audio/dieukhiengiaolo.mp3');
   const RAGE_RACER_CHANCE = 0.22;
   const RAGE_PRIORITY_CHANCE = 0.22;
 
+  const KIEN_NHAN = 5;              // lối Giữ xe: tổng số giây một tài xế chịu chờ
+  const LOI = { giu:{bang:'giaolo2', luu:'crossroadBest2'}, dep:{bang:'dieukhiengiaolo', luu:'crossroadBest'} };
+  const docKyLuc = m => Number(localStorage.getItem(LOI[m].luu) || 0);
+  let mode = 'giu';
+  document.body.classList.add('giu');
   const state = {
-    running: true, score: 0, lives: 3,
-    best: Number(localStorage.getItem('crossroadBest') || 0),
+    running: false, paused: false, score: 0, lives: 3,
+    best: docKyLuc('giu'),
     wave: 1, elapsed: 0, spawnTimer: 0, nextWaveAt: WAVE_INTERVAL, carId: 0,
     // Pha đèn: hGreen -> hYellow -> allRed -> vGreen -> vYellow -> allRed...
 hitFlash: 0, shake: 0, messageTimer: 0,
@@ -676,7 +717,11 @@ hitFlash: 0, shake: 0, messageTimer: 0,
   function updateHud(){
     scoreEl.textContent = Math.floor(state.score);
     waveEl.textContent = state.wave;
-    livesEl.textContent = '❤️'.repeat(state.lives) + '🖤'.repeat(MAX_LIVES-state.lives);
+    if(livesEl.dataset.n !== String(state.lives)){
+      livesEl.dataset.n = state.lives;
+      livesEl.innerHTML = Array.from({length:MAX_LIVES},(_,i)=>`<i class="fa-solid fa-heart${i<state.lives?'':' het'}" aria-hidden="true"></i>`).join('');
+      livesEl.setAttribute('aria-label', `Còn ${state.lives} mạng`);
+    }
     bestEl.textContent = state.best;
 
     const rPct = clamp(state.reckless / RECKLESS_MAX * 100, 0, 100);
@@ -701,6 +746,7 @@ hitFlash: 0, shake: 0, messageTimer: 0,
   help.addEventListener('click', () => {
     startBackgroundMusic();
     legend.classList.toggle('show');
+    state.paused = legend.classList.contains('show');
   });
 
   function laneCenter(axis, dir){
@@ -788,10 +834,13 @@ hitFlash: 0, shake: 0, messageTimer: 0,
     // 50% đi thẳng, 25% rẽ trái, 25% rẽ phải. Xe ưu tiên và xe dài luôn đi thẳng.
     const r = Math.random();
     const turn = (kind!=='car' || weaver || dasher) ? 'straight' : (r < 0.50 ? 'straight' : (r < 0.75 ? 'left' : 'right'));
-    const baseW = Math.min(30, g.lane*0.42);
+    const giu = mode==='giu';   // lối Giữ xe: xe vẽ to hơn cho dễ chạm
+    const baseW = giu ? Math.min(40, g.lane*0.62) : Math.min(30, g.lane*0.42);
     const kindW = kind==='truck' ? baseW*1.75 : kind==='bus' ? baseW*2.1 :
                   priority ? baseW*1.15 : baseW;
-    const kindH = Math.min(g.lane*0.42, kind==='car' ? 16 : 19);
+    const kindH = giu ? Math.min(g.lane*0.4, kind==='car' ? 22 : 24) : Math.min(g.lane*0.42, kind==='car' ? 16 : 19);
+    const dang = kind==='truck' ? 'tai' : kind==='bus' ? 'buyt' : kind==='ambulance' ? 'cuuthuong' : kind==='police' ? 'canhsat' :
+                 speedClass==='racer' ? 'dua' : (weaver || dasher) ? 'coupe' : choose(['sedan','hatch','suv','ban']);
     const kindColor = kind==='ambulance' ? '#f2f5fa' :
                       kind==='police' ? '#1f3f9a' :
                       kind==='bus' ? choose(['#ffb02e','#3fc27a','#e8563a']) :
@@ -816,6 +865,8 @@ hitFlash: 0, shake: 0, messageTimer: 0,
 
       kind,
       priority,
+      dang,
+      held:false, heldFor:0, diec:false,
 
       // Lạng lách / vượt mặt: weave -> over (sang làn ngược) -> back (về làn)
       weaver,
@@ -874,7 +925,7 @@ hitFlash: 0, shake: 0, messageTimer: 0,
 
     // Xe quay lại (mức 2) xếp sau xe cuối cùng đang ở ngoài màn hình của làn đó để không đè lên nhau.
     let back = 70;
-    if(forced){
+    if(forced || mode==='giu'){   // hàng xe đang chờ có thể dài quá mép màn hình
       for(const o of cars){
         if(o.dead || o.turning || o.axis!==axis || o.dir!==dir) continue;
         const entry = axis==='h' ? (dir===1 ? -o.x : o.x-W) : (dir===1 ? -o.y : o.y-H);
@@ -1276,7 +1327,15 @@ hitFlash: 0, shake: 0, messageTimer: 0,
       }
 
       if(c.dasher) updateDasher(c,dt);
-      c.stopped = shouldStop(c);
+      if(c.held){
+        c.heldFor += dt;
+        if(c.heldFor >= KIEN_NHAN){
+          c.held = false; c.diec = true;
+          if(window.SFX) SFX.play('warn');
+          setMessage('Tài xế hết kiên nhẫn, lao đi!', 1000);
+        }
+      }
+      c.stopped = c.held || shouldStop(c);
 
       if(c.stopped){
         c.speed = Math.max(0, c.speed - dt * c.maxSpeed * (2.8 - 1.0*wx.rain));
@@ -1493,7 +1552,8 @@ hitFlash: 0, shake: 0, messageTimer: 0,
 
     const baseSpawn = Math.max(0.62, 1.30 - state.wave*0.040);
     const pressure = Math.min(1.3, cars.length/12);
-    const interval = baseSpawn + pressure*0.35;
+    const thua = mode==='giu' ? Math.max(0.85, 1.7 - state.elapsed/90*0.85) : 1;   // lối Giữ xe: mở đầu thưa, 90 giây thì dày
+    const interval = (baseSpawn + pressure*0.35) * thua;
 
     if(state.spawnTimer<=0){
       if(cars.length < MAX_CARS_ON_SCREEN){
@@ -1501,7 +1561,7 @@ hitFlash: 0, shake: 0, messageTimer: 0,
       }
 
       // Chỉ spawn thêm khi vẫn còn chỗ, tuyệt đối không vượt quá MAX_CARS_ON_SCREEN xe.
-      if(cars.length < MAX_CARS_ON_SCREEN &&
+      if(cars.length < MAX_CARS_ON_SCREEN && (mode!=='giu' || state.elapsed>25) &&
          Math.random()<0.12 + state.wave*.006){
         spawnCar();
       }
@@ -1515,7 +1575,7 @@ hitFlash: 0, shake: 0, messageTimer: 0,
 
     if(state.score>state.best){
       state.best=Math.floor(state.score);
-      localStorage.setItem('crossroadBest',state.best);
+      localStorage.setItem(LOI[mode].luu,state.best);
     }
 
     updateHud();
@@ -1753,96 +1813,6 @@ hitFlash: 0, shake: 0, messageTimer: 0,
     }
   }
 
-  function drawVehicleBody(c,w,h,now){
-    const kind = c.kind;
-    const grad = (col)=>{
-      const g = ctx.createLinearGradient(0,-h/2,0,h/2);
-      g.addColorStop(0,shade(col,.38)); g.addColorStop(.5,col); g.addColorStop(1,shade(col,-.38));
-      return g;
-    };
-
-    if(kind==='truck'){
-      // Thùng hàng
-      ctx.fillStyle=grad('#c9d1de');
-      roundRect(-w/2,-h/2,w*.64,h,3); ctx.fill();
-      ctx.strokeStyle='rgba(0,0,0,.3)'; ctx.lineWidth=.8; ctx.stroke();
-      ctx.strokeStyle='rgba(0,0,0,.18)';
-      ctx.beginPath();
-      for(let x=-w/2+w*.16;x<w*.14;x+=w*.16){ ctx.moveTo(x,-h/2+1); ctx.lineTo(x,h/2-1); }
-      ctx.stroke();
-      // Cabin
-      ctx.fillStyle=grad(c.color);
-      roundRect(w*.16,-h*.46,w*.34,h*.92,3.5); ctx.fill();
-      ctx.strokeStyle='rgba(0,0,0,.4)'; ctx.lineWidth=.8; ctx.stroke();
-      ctx.fillStyle='rgba(160,210,240,.8)';
-      roundRect(w*.38,-h*.36,w*.08,h*.72,1.5); ctx.fill();
-      ctx.fillStyle='rgba(0,0,0,.25)';
-      ctx.fillRect(w*.16,-h*.46,w*.03,h*.92);
-      return;
-    }
-
-    if(kind==='bus'){
-      ctx.fillStyle=grad(c.color);
-      roundRect(-w/2,-h/2,w,h,5); ctx.fill();
-      ctx.strokeStyle='rgba(0,0,0,.4)'; ctx.lineWidth=.8; ctx.stroke();
-      // Nóc xe + điều hoà
-      ctx.fillStyle='rgba(255,255,255,.22)';
-      roundRect(-w*.44,-h*.34,w*.7,h*.68,3); ctx.fill();
-      ctx.fillStyle='rgba(40,48,64,.55)';
-      ctx.fillRect(-w*.3,-h*.2,w*.14,h*.4);
-      ctx.fillRect(-w*.08,-h*.2,w*.14,h*.4);
-      // Kính trước / sau
-      ctx.fillStyle='rgba(160,210,240,.85)';
-      roundRect(w*.34,-h*.38,w*.1,h*.76,2); ctx.fill();
-      ctx.fillStyle='rgba(110,150,185,.65)';
-      roundRect(-w*.47,-h*.34,w*.05,h*.68,1.5); ctx.fill();
-      // Dải cửa sổ hai bên
-      ctx.fillStyle='rgba(20,30,50,.55)';
-      ctx.fillRect(-w*.4,-h/2+1,w*.72,1.8);
-      ctx.fillRect(-w*.4,h/2-2.8,w*.72,1.8);
-      return;
-    }
-
-    if(kind==='ambulance' || kind==='police'){
-      const amb = kind==='ambulance';
-      ctx.fillStyle=grad(c.color);
-      roundRect(-w/2,-h/2,w,h,5); ctx.fill();
-      ctx.strokeStyle='rgba(0,0,0,.4)'; ctx.lineWidth=.8; ctx.stroke();
-      if(amb){
-        ctx.fillStyle='#e33a4c';
-        ctx.fillRect(-w/2+2,-h*.08,w-4,h*.16);
-        // Chữ thập đỏ trên nóc
-        ctx.fillRect(-w*.3,-h*.09,w*.2,h*.18);
-        ctx.fillRect(-w*.25,-h*.24,w*.1,h*.48);
-      }else{
-        ctx.fillStyle='rgba(255,255,255,.9)';
-        ctx.fillRect(-w*.12,-h/2+1,w*.34,h-2);
-      }
-      ctx.fillStyle='rgba(20,35,60,.85)';
-      roundRect(w*.14,-h*.36,w*.16,h*.72,2); ctx.fill();
-      ctx.fillStyle='rgba(110,150,185,.7)';
-      roundRect(-w*.42,-h*.32,w*.07,h*.64,1.5); ctx.fill();
-
-      // Dàn đèn nháy đỏ/xanh
-      const phase = Math.floor(now*7 + c.id)%2===0;
-      const a = phase ? '#ff2d4a' : '#2a6bff';
-      const b = phase ? '#2a6bff' : '#ff2d4a';
-      ctx.save();
-      ctx.globalCompositeOperation='lighter';
-      for(const [sy,col] of [[-1,a],[1,b]]){
-        const rg = ctx.createRadialGradient(0,sy*h*.22,1,0,sy*h*.22,17);
-        rg.addColorStop(0,col); rg.addColorStop(1,'rgba(0,0,0,0)');
-        ctx.globalAlpha=.7;
-        ctx.fillStyle=rg;
-        ctx.beginPath(); ctx.arc(0,sy*h*.22,17,0,Math.PI*2); ctx.fill();
-      }
-      ctx.restore();
-      ctx.fillStyle=a; ctx.fillRect(-1.6,-h*.3,3.2,h*.22);
-      ctx.fillStyle=b; ctx.fillRect(-1.6,h*.08,3.2,h*.22);
-      return;
-    }
-  }
-
   function drawCars(){
     for(const c of cars){
       const w=c.w, h=c.h;
@@ -1859,8 +1829,6 @@ hitFlash: 0, shake: 0, messageTimer: 0,
       if(wx.rain>0.1 && c.stopped && c.speed>30){
         angle += Math.sin(wx.time*40+c.id)*0.06*wx.rain;
       }
-      const long_ = c.kind==='truck' || c.kind==='bus';
-      const special = c.kind!=='car';
 
       ctx.save();
       ctx.translate(c.x,c.y);
@@ -1889,76 +1857,28 @@ hitFlash: 0, shake: 0, messageTimer: 0,
       ctx.closePath(); ctx.fill();
       ctx.restore();
 
-      // Bánh xe
-      ctx.fillStyle='#0d0f16';
-      const wheelXs = c.kind==='bus' ? [-w*.34,w*.28]
-                    : long_ ? [-w*.4,-w*.24,w*.3] : [-w*.4,w*.2];
-      const wheelW = Math.min(w*.2,7);
-      for(const sy of [-1,1]){
-        for(const wxp of wheelXs){
-          ctx.fillRect(wxp,sy>0?h/2-.2:-h/2-2.2,wheelW,2.4);
+      XE.ve(ctx, c.dang, c.color || '#eef2f8', w, h);
+
+      // Xe ưu tiên: dàn đèn nháy đỏ/xanh
+      if(c.priority){
+        const pha = Math.floor(wx.time*7 + c.id)%2===0;
+        const m1 = pha ? '#ff2d4a' : '#2a6bff', m2 = pha ? '#2a6bff' : '#ff2d4a';
+        ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.6;
+        for(const [sy,col] of [[-1,m1],[1,m2]]){
+          const rg = ctx.createRadialGradient(0,sy*h*.22,1,0,sy*h*.22,18);
+          rg.addColorStop(0,col); rg.addColorStop(1,'rgba(0,0,0,0)');
+          ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(0,sy*h*.22,18,0,Math.PI*2); ctx.fill();
         }
+        ctx.restore();
+        ctx.fillStyle=m1; ctx.fillRect(-2,-h*.32,4,h*.3);
+        ctx.fillStyle=m2; ctx.fillRect(-2,h*.02,4,h*.3);
       }
 
-      if(special){
-        drawVehicleBody(c,w,h,wx.time);
-      }else{
-      // Thân xe
-      const body = ctx.createLinearGradient(0,-h/2,0,h/2);
-      body.addColorStop(0,shade(c.color,.38));
-      body.addColorStop(.5,c.color);
-      body.addColorStop(1,shade(c.color,-.38));
-      ctx.fillStyle=body;
-      roundRect(-w/2,-h/2,w,h,5); ctx.fill();
-      ctx.strokeStyle='rgba(0,0,0,.4)'; ctx.lineWidth=.8; ctx.stroke();
-
-      // Kính cabin
-      ctx.fillStyle='#16233a';
-      roundRect(-w*.3,-h*.4,w*.54,h*.8,3); ctx.fill();
-      // Kính chắn gió + kính sau
-      ctx.fillStyle='rgba(160,210,240,.78)';
-      roundRect(w*.08,-h*.35,w*.15,h*.7,2); ctx.fill();
-      ctx.fillStyle='rgba(110,150,185,.6)';
-      roundRect(-w*.3,-h*.32,w*.09,h*.64,2); ctx.fill();
-      // Nóc xe
-      const roof = ctx.createLinearGradient(0,-h*.3,0,h*.3);
-      roof.addColorStop(0,shade(c.color,.2));
-      roof.addColorStop(1,shade(c.color,-.2));
-      ctx.fillStyle=roof;
-      roundRect(-w*.2,-h*.3,w*.27,h*.6,2.5); ctx.fill();
-      }
-
-      // Sọc đua + cánh gió cho quái xế
-      if(c.speedClass==='racer'){
-        ctx.fillStyle='rgba(255,255,255,.9)';
-        ctx.fillRect(-w/2+2,-h*.17,w-4,h*.09);
-        ctx.fillRect(-w/2+2,h*.08,w-4,h*.09);
-        ctx.fillStyle='#14161d';
-        ctx.fillRect(-w/2-2,-h*.42,3,h*.84);
-      }
-
-      // Đèn trước
-      ctx.save();
-      ctx.globalCompositeOperation='lighter';
-      ctx.fillStyle='rgba(255,244,200,.4)';
-      for(const sy of [-1,1]){ ctx.beginPath(); ctx.arc(w*.45,sy*h*.3,3.6,0,Math.PI*2); ctx.fill(); }
-      ctx.restore();
-      ctx.fillStyle='#fffbe0';
-      for(const sy of [-1,1]){ ctx.beginPath(); ctx.arc(w*.45,sy*h*.3,1.5,0,Math.PI*2); ctx.fill(); }
-
-      // Đèn hậu / đèn phanh
-      for(const sy of [-1,1]){
-        if(c.stopped){
-          ctx.save();
-          ctx.globalCompositeOperation='lighter';
-          ctx.fillStyle='rgba(255,50,70,.5)';
-          ctx.beginPath(); ctx.arc(-w*.47,sy*h*.3,4.5,0,Math.PI*2); ctx.fill();
-          ctx.restore();
-          ctx.fillStyle='#ff3a50';
-        }else{
-          ctx.fillStyle='#9c2236';
-        }
-        ctx.beginPath(); ctx.arc(-w*.47,sy*h*.3,1.6,0,Math.PI*2); ctx.fill();
+      // Đèn phanh sáng khi đang dừng
+      if(c.stopped){
+        ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.fillStyle='rgba(255,50,70,.55)';
+        for(const sy of [-1,1]){ ctx.beginPath(); ctx.arc(-w*.48,sy*h*.3,4.5,0,Math.PI*2); ctx.fill(); }
+        ctx.restore();
       }
 
       // Xi-nhan trước + sau
@@ -1976,6 +1896,30 @@ hitFlash: 0, shake: 0, messageTimer: 0,
       }
 
       ctx.restore();
+    }
+  }
+
+  // Vòng kiên nhẫn quanh xe đang giữ (vàng cạn dần sang đỏ); xe đã hết kiên nhẫn mang dấu chấm than
+  function drawKienNhan(){
+    if(mode!=='giu') return;
+    for(const c of cars){
+      if(c.dead) continue;
+      if(c.held){
+        const con = clamp(1 - c.heldFor/KIEN_NHAN, 0, 1), R = Math.max(c.w,c.h)/2 + 7;
+        const mau = con>.5 ? '#ffd34d' : con>.25 ? '#ff9a3c' : '#ff4d6a';
+        const rung = con<.25 ? Math.sin(wx.time*45)*1.2 : 0;
+        ctx.save(); ctx.translate(c.x+rung,c.y); ctx.lineCap='round';
+        ctx.strokeStyle='rgba(8,12,24,.65)'; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(0,0,R,0,Math.PI*2); ctx.stroke();
+        ctx.strokeStyle=mau; ctx.lineWidth=3.5; ctx.beginPath(); ctx.arc(0,0,R,-Math.PI/2,-Math.PI/2+Math.PI*2*con); ctx.stroke();
+        // huy hiệu tạm dừng
+        ctx.fillStyle=mau; ctx.beginPath(); ctx.arc(0,-R,7.5,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#161b2b'; ctx.fillRect(-3.2,-R-3.6,2.2,7.2); ctx.fillRect(1,-R-3.6,2.2,7.2);
+        ctx.restore();
+      }else if(c.diec){
+        const y = c.y - Math.max(c.h, c.axis==='v'?c.w:c.h)/2 - 10;
+        ctx.fillStyle='#ff4d6a'; ctx.beginPath(); ctx.arc(c.x,y,7.5,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#fff'; ctx.fillRect(c.x-1.2,y-4.5,2.4,5.5); ctx.fillRect(c.x-1.2,y+2.2,2.4,2.4);
+      }
     }
   }
 
@@ -2024,6 +1968,7 @@ hitFlash: 0, shake: 0, messageTimer: 0,
     drawCars();
     drawParticles();
     drawWeatherOver();
+    drawKienNhan();
 
     ctx.fillStyle=vignetteGrad;
     ctx.fillRect(0,0,W,H);
@@ -2042,6 +1987,7 @@ hitFlash: 0, shake: 0, messageTimer: 0,
 
     for(const c of cars){
       if(c.dead) continue;
+      if(mode==='giu' && (c.turning || (c.entered && !c.held) || c.diec)) continue;   // chỉ chọn xe còn giữ được
 
       const rw = c.turning ? Math.max(c.w,c.h) : (c.axis==='h' ? c.w : c.h);
       const rh = c.turning ? Math.max(c.w,c.h) : (c.axis==='h' ? c.h : c.w);
@@ -2050,7 +1996,7 @@ hitFlash: 0, shake: 0, messageTimer: 0,
       const dy = Math.abs(y-c.y);
 
       // Hitbox lớn hơn hình vẽ một chút để dễ chạm trên mobile.
-      if(dx <= Math.max(18,rw*0.72) && dy <= Math.max(18,rh*0.72)){
+      if(dx <= Math.max(24,rw*0.72) && dy <= Math.max(24,rh*0.72)){
         const d = dx*dx + dy*dy;
         if(d < bestDist){
           bestDist = d;
@@ -2146,6 +2092,24 @@ hitFlash: 0, shake: 0, messageTimer: 0,
     return false;
   }
 
+  function giuHayCho(c){
+    if(!c || c.dead || !state.running) return;
+    if(c.priority){
+      state.lives--;
+      state.score = Math.max(0, state.score - PRIORITY_PENALTY);
+      state.lifeRecoverTimer = 0; state.hitFlash = 1; state.shake = 8;
+      c.diec = true;
+      explode(c.x,c.y,'#ffd34d');
+      if(window.SFX) SFX.play('bump');
+      setMessage('Bạn đã chặn xe ưu tiên! -1 mạng',1300);
+      if(state.lives<=0) endGame();
+      return;
+    }
+    c.held = !c.held;
+    if(c.held && c.weaver){ c.wvPhase='back'; c.wvTarget=null; }
+    if(window.SFX) SFX.play(c.held ? 'bump' : 'whoosh', { pitch: c.held ? 1.3 : 1.1 });
+  }
+
   function removeCarByPlayer(c){
     if(!c || c.dead || !state.running) return;
 
@@ -2217,14 +2181,14 @@ hitFlash: 0, shake: 0, messageTimer: 0,
   canvas.addEventListener('pointerdown', e=>{
     startBackgroundMusic();
 
-    if(!state.running) return;
+    if(!state.running || state.paused) return;
 
     const rect = canvas.getBoundingClientRect();
     const x = (e.clientX - rect.left) * (W / rect.width);
     const y = (e.clientY - rect.top) * (H / rect.height);
 
     const car = pickCarAt(x,y);
-    if(car) removeCarByPlayer(car);
+    if(car) (mode==='giu' ? giuHayCho : removeCarByPlayer)(car);
   });
 
   function endGame(){
@@ -2233,15 +2197,17 @@ hitFlash: 0, shake: 0, messageTimer: 0,
     if(window.SFX) setTimeout(()=>SFX.play('lose'), 300);
     if(state.score>state.best){
       state.best=Math.floor(state.score);
-      localStorage.setItem('crossroadBest',state.best);
+      localStorage.setItem(LOI[mode].luu,state.best);
     }
-    if(window.Scores)Scores.submit('dieukhiengiaolo',Math.floor(state.score));
+    if(window.Scores)Scores.submit(LOI[mode].bang,Math.floor(state.score));
     gameOverText.textContent=`Điểm: ${Math.floor(state.score)} — Kỷ lục: ${state.best}`;
     overlay.classList.add('show');
   }
 
   function reset(){
     state.running = true;
+    state.paused = false;
+    state.best = docKyLuc(mode);
     state.score = 0;
     state.lives = MAX_LIVES;
     state.wave = 1;
@@ -2269,8 +2235,28 @@ hitFlash: 0, shake: 0, messageTimer: 0,
     legend.classList.remove('show');
 
     updateHud();
-    setMessage('Chạm vào các chiếc xe mà bạn cảm thấy nguy hiểm. Hãy loại bỏ chúng!', 1500);
+    setMessage(mode==='giu' ? 'Chạm vào xe đang tới để giữ lại, chạm lần nữa để cho đi' : 'Chạm vào xe nguy hiểm để dẹp đi', 3000);
   }
+
+  const startEl = document.getElementById('start');
+  function menu(){
+    state.running = false; state.paused = false;
+    overlay.classList.remove('show'); legend.classList.remove('show');
+    cars.length = 0; particles.length = 0;
+    document.getElementById('bGiu').textContent = docKyLuc('giu') ? 'Kỷ lục: '+docKyLuc('giu') : '';
+    document.getElementById('bDep').textContent = docKyLuc('dep') ? 'Kỷ lục: '+docKyLuc('dep') : '';
+    state.score = 0; state.lives = MAX_LIVES; state.wave = 1; state.best = docKyLuc(mode); updateHud();
+    messageEl.classList.remove('show');
+    startEl.classList.add('show');
+  }
+  document.querySelectorAll('.chon').forEach(b => b.addEventListener('click', () => {
+    mode = b.dataset.mode;
+    document.body.classList.toggle('giu', mode==='giu');
+    startEl.classList.remove('show');
+    startBackgroundMusic();
+    reset();
+  }));
+  document.getElementById('doiLoi').addEventListener('click', menu);
 
   document.getElementById('restart').addEventListener('click', ()=>{
     startBackgroundMusic();
@@ -2281,18 +2267,17 @@ hitFlash: 0, shake: 0, messageTimer: 0,
   function loop(now){
     const dt=Math.min(.05,(now-last)/1000);
     last=now;
-    updateGame(dt);
-    updateWeather(dt);
+    if(!state.paused){ updateGame(dt); updateWeather(dt); }
     draw();
     requestAnimationFrame(loop);
   }
 
-  updateHud();
-  setMessage(' Hãy chạm vào những chiếc xe gây nguy hiểm và loại bỏ nó',1500);
+  menu();
+  window.__giaolo = {state, cars, updateGame, reset, willCauseAccident, distanceToCenter, giuHayCho, W:()=>W, H:()=>H, mode:()=>mode, chon:m=>{mode=m;document.body.classList.toggle('giu',m==='giu');startEl.classList.remove('show');reset();}};   // cho kiểm thử
   requestAnimationFrame(loop);
 })();
 </script>
-<script src="../shared/js/scores.js?v=20261116a"></script>
+<script src="../shared/js/scores.js?v=20261226a"></script>
 <script src="../shared/js/activity.js?v=20261103ban" defer></script>
 <script src="../shared/js/home-btn.js?v=20261223a" defer></script>
 </body>
