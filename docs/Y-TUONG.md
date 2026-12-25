@@ -87,9 +87,55 @@ Agent `phat-trien-noi-dung` ghi vào đây. Trạng thái: **Mới**, **Đã ch�
 - **Game:** Gà năng động (vòng tròn cam đè lên cảnh khắc bản gỗ lúc vào), Rời bãi đỗ xe và Khinh khí cầu (cảnh chung che trước đoạn xe vào bãi, khinh khí cầu cất cánh).
 - **Công sức:** nhỏ.
 
+## Thêm nội dung cho game đang có
+
+### Khách quen (Pha chế thức uống) · Mới · 25/12/2026
+- **Một câu:** khách không gọi món, chỉ kể chuyện của mình; ly nước bạn đưa ra là câu trả lời, vài hôm sau họ quay lại với chuyện tiếp theo.
+- **Cạn ở đâu (đã đọc mã):** 233 món nhưng ngoài lời tả món, 16 khách nói chung 19 câu (`phache-core.js:554-583`). Món đã biết thì liệt kê sẵn nguyên liệu, chỉ việc bấm theo (`phache.html:434`). Mọi nguyên liệu có sẵn từ đầu, không còn gì để mở.
+- **Mâu thuẫn:** đưa ly họ xin thì được ba sao ngay, đưa ly họ cần thì câu chuyện mới sang trang. Có khi hai ly là một.
+- **Chơi lại:** 8 khách, mỗi người 5 lần ghé, 2 đến 3 cái kết; mỗi người để lại một món đồ trên quầy.
+- **Gần giống:** Câu chuyện kỉ niệm (chọn bằng biển chữ, ở đây trả lời bằng ly nước).
+- **Công sức:** vừa. **Rủi ro:** lời thoại phải hay. Viết thử 3 khách trước (Bé Na, Anh Khoa, Cô Duyên).
+
+### Kể bà nghe (Câu chuyện kỉ niệm) · Mới · 25/12/2026
+- **Một câu:** nhiều năm sau bà hay quên; mỗi tối bạn kể lại một kỉ niệm, và chỉ kể được những gì chính bạn đã chơi ra.
+- **Cạn ở đâu (đã đọc mã):** đủ 148 kết thúc thì chỉ hiện thêm một câu chúc (`ngare.html:575`). Các kỉ niệm đã có không dùng vào việc gì.
+- **Mâu thuẫn:** bảy tối, mỗi tối một chuyện: chuyện vui cho bà ngủ ngon hay chuyện thật về ông. Bà nhớ nhầm thì sửa hay gật đầu.
+- **Chơi lại:** bà hỏi một chuyện bạn chưa từng sống qua thì có lý do mở lại truyện cũ.
+- **Số đo:** gắn nhãn thử 148 kỉ niệm theo 8 câu bà hỏi: có 4 kỉ niệm trả lời được khoảng 3 câu, có 15 được khoảng 7. Nên mở chương từ 4 kỉ niệm.
+- **Công sức:** vừa, dùng lại cảnh pixel sẵn có. **Rủi ro:** chuyện bà quên có thể buồn quá so với game Thư giãn. Hợp ra trước Tết.
+
+### Ông già cờ thế (Cờ Tướng) · Mới · 25/12/2026
+- **Một câu:** một thế cờ bày trên vỉa hè, nhìn bên nào cũng thắng; bạn chọn bên, ông già cầm bên còn lại.
+- **Cạn ở đâu (đã đọc mã):** kho có 9 game cờ, không game nào có thế cờ để giải. Cờ Tướng chỉ đánh cả ván với máy.
+- **Mâu thuẫn:** tin vào mắt hay nghi có bẫy.
+- **Số đo:** máy cờ sẵn có tự tìm được 12 thế bẫy trong 833 thế "nhìn 3 nước thấy Đỏ hơn", mất 200 giây.
+- **Công sức:** vừa. **Rủi ro:** chỉ hợp người biết cờ tướng; cần kiểm lại từng thế bằng máy cờ mạnh hơn.
+
+### Diều chọi (Thả diều) · Mới · 25/12/2026
+- **Một câu:** hai cánh diều vướng dây trên trời, cưa đứt dây người ta trước khi dây mình đứt.
+- **Cạn ở đâu (đã đọc mã):** một chế độ, một cánh diều, điểm là số giây. Hết 140 giây thì cảnh lặp lại.
+- **Mâu thuẫn:** dây càng căng cưa càng khoẻ, nhưng cũng càng dễ đứt.
+- **Số đo:** thử luật bằng máy. Bản đầu hỏng (đứng yên thắng 89%). Thêm luật "dây chùng bị cưa nặng hơn" thì đứng yên và giữ chặt đều 0%, người biết nhìn dây thắng trong khoảng 9 đến 16 giây.
+- **Công sức:** vừa. **Rủi ro:** người biết nhìn dây đang thắng gần 100%, cần đối thủ hiểm hơn; hai sợi dây phải dễ nhìn trên màn 360 px. Kỷ lục cũ giữ riêng.
+
+### Ý liều: Đóng vai Lý Thông (Đấu bài Thạch Sanh) · Mới · 25/12/2026
+- **Một câu:** bạn là kẻ phản diện, đứng sau lưng Thạch Sanh, dỗ ngọt cho anh đánh thay rồi cướp công.
+- **Cạn ở đâu (đã đọc mã):** 447 lá bài, 73 cổ vật, 59 quái, nhưng chỉ một nhân vật và một bộ bài khởi đầu (`dauba.ts:583`).
+- **Mâu thuẫn:** mỗi lời nói dối cho lợi lớn ngay và làm Thạch Sanh bớt tin; hết lòng tin thì anh bỏ đi, hoặc quay lại tính sổ.
+- **Công sức:** lớn. **Rủi ro:** cân bằng một đồng đội mới trong luật đánh bài cũ; bảng xếp hạng phải tách riêng.
+
 ## Cho cả trang
 
 ### Hành trình hôm nay · Mới · 24/12/2026
 - **Một câu:** mỗi ngày trang chủ bốc 3 game giống nhau cho mọi người, mỗi game một mục tiêu nhỏ; xong cả ba thì được đóng dấu vào lịch.
 - **Vì sao đáng làm:** kho gần 100 game nên nhiều game hay bị quên. Cách này đưa chúng ra ánh sáng mỗi ngày và cho lý do quay lại.
 - **Công sức:** vừa. **Rủi ro:** mỗi game cần một mục tiêu đo được, nên bắt đầu với khoảng 20 game.
+
+### Mười hai con giáp đi lạc · Mới · 25/12/2026
+- **Một câu:** mười hai ngày trước Tết, mỗi ngày một con giáp trốn vào một trò chơi trong kho; lần dấu chân trên trang chủ để dắt đủ về trước giao thừa.
+- **30 giây đầu:** Chuột để lại lời nhắn "Nhà này toàn ô vuông, con sợ nổ lắm". Gõ thử cửa Sudoku: dấu chân chỉ lên trên, vẫn cùng khu Giải đố. Gõ tiếp Dò mìn, Chuột thò đầu ra.
+- **Mâu thuẫn:** mỗi ngày sáu lần gõ cửa: đoán liều theo câu đố hay gõ dò cho chắc.
+- **Số đo:** thử trên 93 game đang mở: không đọc câu đố mà dò khéo thì 97% tìm ra trong sáu lần, dò bừa 65%.
+- **Khác Hành trình hôm nay:** không cần mục tiêu riêng trong từng game. Hết Tết có thể giữ lại khung lịch và cuốn sổ cho Hành trình hôm nay.
+- **Công sức:** vừa. **Rủi ro:** có hạn. Tết là 6/2/2027, giao thừa 5/2, nên phải chạy từ 25/1; cần 12 con vật vẽ đẹp (hợp nhất là pixel).
