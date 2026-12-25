@@ -14,7 +14,6 @@
   'use strict';
   if (!window.NT) return;
   const NT = window.NT, G = NT.G;
-  const thuPx = i => window.NOITHU_THU ? `<img src="${window.NOITHU_THU.hinh(i)}" alt="" draggable="false">` : '';
   const DB = (window.SCORE_FIREBASE_URL || 'https://giabao-f4854-default-rtdb.firebaseio.com').replace(/\/+$/, '');
   const ROOMS = '/noithu_rooms/', QUEUE = '/noithu_queue/';
   const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // bỏ O/0/I/1 cho khỏi nhầm khi đọc mã
@@ -59,8 +58,7 @@
   .onWait i:nth-child(2){animation-delay:.2s}.onWait i:nth-child(3){animation-delay:.4s}
   @keyframes onDot{0%,80%,100%{opacity:.2}40%{opacity:1}}
   .onPaws{display:flex;justify-content:center;gap:12px;font-size:28px;margin-bottom:6px}
-  .onPaws i,.onPaws img{animation:bob 1.6s ease-in-out infinite}.onPaws i:last-child,.onPaws img:last-child{animation-delay:.8s}
-  .onPaws img{width:32px;height:32px;image-rendering:pixelated}.oiIc img{width:44px;height:44px;image-rendering:pixelated}
+  .onPaws i{animation:bob 1.6s ease-in-out infinite}.onPaws i:last-child{animation-delay:.8s}
   .onLink{color:var(--mute);font-size:13px;font-weight:700;padding:6px 0}
   .onSmall{height:40px!important;font-size:14px!important;width:auto!important;padding:0 18px;margin:10px auto 0!important}
 
@@ -131,19 +129,19 @@
   panel.id = 'onPanel';
   panel.innerHTML = `
     <div id="onMenu" style="display:flex;flex-direction:column;gap:10px">
-      <button class="btn" id="onQuick"><i data-gi="bolt"></i>CHƠI NGAY</button>
-      <button class="btn alt" id="onCreate" style="margin-top:0"><i data-gi="plus"></i>TẠO PHÒNG</button>
+      <button class="btn" id="onQuick"><i class="fa-solid fa-bolt"></i>CHƠI NGAY</button>
+      <button class="btn alt" id="onCreate" style="margin-top:0"><i class="fa-solid fa-door-open"></i>TẠO PHÒNG</button>
       <div class="onRow"><input id="onCodeIn" maxlength="5" placeholder="NHẬP MÃ PHÒNG" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="onJoin">VÀO</button></div>
       <p class="onSub" style="margin:0">Hai người cùng một bàn. Ai nối hết trước thì thắng!</p>
     </div>
-    <div id="onQueueBox"><div class="onPaws">${thuPx(0)}${thuPx(1)}</div>
+    <div id="onQueueBox"><div class="onPaws"><i class="fa-solid fa-cat" style="color:#ff7a2f"></i><i class="fa-solid fa-dog" style="color:#e6b17a"></i></div>
       <div class="onWait">Đang tìm đối thủ<i></i><i></i><i></i></div>
       <button class="btn ghost onSmall" id="onQCancel">HỦY</button></div>
     <div id="onCodeBox"><div class="onSub">Mã phòng của bạn</div><div id="onCode">-----</div>
       <button class="btn ghost onSmall" id="onCopy" style="margin-top:4px!important">SAO CHÉP MÃ</button>
       <div class="onWait">Đang chờ người chơi thứ hai<i></i><i></i><i></i></div></div>
     <div id="onMsg"></div>
-    <button class="onLink" id="onBack"><i data-gi="back"></i> Quay lại</button>`;
+    <button class="onLink" id="onBack"><i class="fa-solid fa-arrow-left"></i> Quay lại</button>`;
   menuCard.appendChild(panel);
 
   // khung thông tin trong ván
@@ -153,7 +151,7 @@
   $('top').after(hud);
   const bar = document.createElement('div');
   bar.id = 'onBar';
-  bar.innerHTML = `<button class="tb" id="onLeaveBtn"><i data-gi="exit"></i>THOÁT PHÒNG</button>`;
+  bar.innerHTML = `<button class="tb" id="onLeaveBtn"><i class="fa-solid fa-right-from-bracket"></i>THOÁT PHÒNG</button>`;
   $('tools').after(bar);
 
   const count = document.createElement('div'); count.id = 'onCount'; document.body.appendChild(count);
@@ -397,9 +395,9 @@
   function showIntro(done) {
     const n = names();
     intro.innerHTML = `<div class="oiBox"><div class="oiTitle">GHÉP TRẬN THÀNH CÔNG</div><div class="oiRow">
-      <div class="oiP l"><div class="oiIc">${thuPx(0)}</div><div class="oiName">${esc(n.me)}</div><div class="oiTag">BẠN</div></div>
+      <div class="oiP l"><div class="oiIc"><i class="fa-solid fa-cat"></i></div><div class="oiName">${esc(n.me)}</div><div class="oiTag">BẠN</div></div>
       <div class="oiVs">VS</div>
-      <div class="oiP r"><div class="oiIc">${thuPx(1)}</div><div class="oiName">${esc(n.opp)}</div><div class="oiTag">ĐỐI THỦ</div></div></div></div>`;
+      <div class="oiP r"><div class="oiIc"><i class="fa-solid fa-dog"></i></div><div class="oiName">${esc(n.opp)}</div><div class="oiTag">ĐỐI THỦ</div></div></div></div>`;
     intro.classList.add('show');
     setTimeout(() => { intro.classList.remove('show'); intro.innerHTML = ''; done(); }, 2400);
   }
@@ -435,7 +433,7 @@
     const n = names(), w = wins();
     const icon = $('orIcon'), title = $('orTitle'), sub = $('orSub');
     icon.className = kind === 'lose' ? 'lose' : '';
-    icon.innerHTML = kind === 'lose' ? '<i data-gi="sad"></i>' : '<i data-gi="trophy"></i>';
+    icon.innerHTML = kind === 'lose' ? '<i class="fa-solid fa-face-sad-tear"></i>' : '<i class="fa-solid fa-trophy"></i>';
     if (kind === 'win') { title.textContent = 'BẠN THẮNG!'; sub.textContent = 'Bạn nối hết bàn trước đối thủ.'; }
     else if (kind === 'lose') { title.textContent = 'ĐỐI THỦ THẮNG'; sub.textContent = n.opp + ' nối hết bàn trước.'; }
     else { title.textContent = 'BẠN THẮNG!'; sub.textContent = 'Đối thủ đã rời phòng.'; }
@@ -491,12 +489,12 @@
     const winner = on.over && !on.forfeit ? (on.tree.win && on.tree.win[on.round] && on.tree.win[on.round].r) : (on.forfeit ? on.role : null);
     const dot = ok => `<i class="d${ok ? '' : ' off'}"></i>`;
     $('pcMe').className = 'pc me' + (winner === on.role ? ' win' : '');
-    $('pcMe').innerHTML = `<div class="pcTop"><span class="pcName">${esc(n.me)}</span><span class="pcWins"><i data-gi="trophy"></i> ${w.me}</span></div>
+    $('pcMe').innerHTML = `<div class="pcTop"><span class="pcName">${esc(n.me)}</span><span class="pcWins"><i class="fa-solid fa-trophy"></i> ${w.me}</span></div>
       <div class="pcTag">${dot(on.connOk)}BẠN</div><div class="bar"><i style="width:${(myN / total * 100).toFixed(1)}%"></i></div>
       <div class="pcNum"><b>${myN}</b>/${total} cặp</div>`;
     const left = on.forfeit, lost = on.oppLost && !left;
     $('pcOpp').className = 'pc opp' + (winner === oppRole() ? ' win' : '');
-    $('pcOpp').innerHTML = `<div class="pcTop"><span class="pcName">${esc(n.opp)}</span><span class="pcWins"><i data-gi="trophy"></i> ${w.opp}</span></div>
+    $('pcOpp').innerHTML = `<div class="pcTop"><span class="pcName">${esc(n.opp)}</span><span class="pcWins"><i class="fa-solid fa-trophy"></i> ${w.opp}</span></div>
       <div class="pcTag">${dot(!left && !lost)}${left ? 'ĐÃ THOÁT' : lost ? 'MẤT KẾT NỐI' : 'ĐỐI THỦ'}</div><div class="bar"><i style="width:${(opN / total * 100).toFixed(1)}%"></i></div>
       <div class="pcBody"><canvas id="oppMini"></canvas><div class="pcNum"><b>${opN}</b>/${total} cặp</div></div>`;
     miniBoard(op && op.m);

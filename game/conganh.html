@@ -73,7 +73,6 @@
 
   .status{grid-area:status;text-align:center;font-family:'Patrick Hand',cursive;font-size:24px;line-height:1.1;min-height:28px;color:var(--chalk);text-shadow:0 2px 0 rgba(0,0,0,.3)}
   .status.warn{color:#ffd54a}
-  .status.hoc{font-size:19px;line-height:1.2}
   .status.win{color:#b9ffc9}
   .status.draw{color:#ffe08a}
 
@@ -86,7 +85,7 @@
   .info{grid-area:info;display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--muted);padding:0 4px}
 
   .setup{grid-area:setup;display:grid;gap:8px;padding:10px;border-radius:14px;background:rgba(42,26,16,.5)}
-  .mode-bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .mode-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .mode-btn,.opt{border:2px solid rgba(243,237,220,.35);background:transparent;color:var(--muted);padding:9px 8px;border-radius:12px;font-size:13.5px;font-weight:700}
   .mode-btn.on{color:var(--ink);background:var(--chalk);border-color:var(--chalk)}
   .pick{display:none;gap:8px;align-items:center}
@@ -96,14 +95,6 @@
   .opt::before{content:'';width:12px;height:12px;border-radius:50%;flex:none}
   .opt.r::before{background:var(--red)}.opt.b::before{background:var(--blue)}
   .opt.on.r{color:#fff;border-color:var(--chalk);background:rgba(210,65,47,.6)}
-  .lvl{display:none;grid-template-columns:repeat(4,1fr);gap:6px}
-  .lvl.show{display:grid}
-  .lv{font:inherit;cursor:pointer;border:2px solid rgba(243,237,220,.35);background:transparent;color:var(--muted);padding:8px 2px;border-radius:12px;
-    font-size:12.5px;font-weight:700;position:relative;transition:transform .12s}
-  .lv:active{transform:translateY(2px)}
-  .lv.on{color:var(--ink);background:var(--chalk);border-color:var(--chalk)}
-  .lv.won::after{content:'✓';position:absolute;top:-7px;right:-5px;width:17px;height:17px;border-radius:50%;background:var(--green);color:#0d3a1d;
-    font-size:11px;line-height:17px;font-weight:900;box-shadow:0 1px 0 rgba(0,0,0,.35)}
   .opt.on.b{color:#fff;border-color:var(--chalk);background:rgba(43,95,184,.65)}
 
   .rules{grid-area:rules;display:none;background:#f6ecd6;color:#3a2614;border-radius:6px;padding:14px 16px;font-size:13px;line-height:1.55;
@@ -170,18 +161,11 @@
     <div class="mode-bar">
       <button class="mode-btn" id="btnPVP">Hai người</button>
       <button class="mode-btn on" id="btnPVE">Đấu với máy</button>
-      <button class="mode-btn" id="btnHoc" data-no-scene>Học chơi</button>
     </div>
     <div class="pick show" id="pick">
       <span>Bạn cầm:</span>
       <button class="opt r on" id="optRed">Đỏ (đi trước)</button>
       <button class="opt b" id="optBlue">Xanh (đi sau)</button>
-    </div>
-    <div class="lvl show" id="lvlBar" role="group" aria-label="Mức máy">
-      <button class="lv" data-lv="tap">Tập chơi</button>
-      <button class="lv" data-lv="quen">Quen tay</button>
-      <button class="lv" data-lv="gioi">Giỏi</button>
-      <button class="lv" data-lv="caothu">Cao thủ</button>
     </div>
   </div>
 
@@ -190,40 +174,26 @@
     <p><b>Gánh:</b> đi quân vào <b>giữa</b> hai quân đối phương nằm đối diện nhau trên một đường → cả hai đổi sang màu của bạn.</p>
     <p><b>Chẹt:</b> hai quân đối phương nằm <b>liền nhau</b> trên một đường, bạn có quân ở một đầu và đi quân tới đầu kia → cả hai đổi màu. (Ba quân liền nhau thì không bị chẹt.)</p>
     <p><b>Vây:</b> sau nước đi, nhóm quân đối phương liền nhau mà không còn điểm trống nào kề → cả nhóm đổi sang màu bạn.</p>
-    <p><b>Mức máy:</b> <b>Tập chơi</b> hay lỡ tay, <b>Quen tay</b> nhìn trước hai nước, <b>Giỏi</b> nhìn xa hơn, <b>Cao thủ</b> dốc sức tính. Thắng mức nào thì mức đó được đánh dấu ✓. Mới chơi thì bấm <b>Học chơi</b> để thử bốn thế nhỏ.</p>
     <p><b>Mở (bắt buộc ăn):</b> nếu đối phương vừa đi quân mà để lại chỗ trống cho bạn gánh hoặc chẹt khi đi vào đó, bạn <b>bắt buộc</b> phải đi vào chỗ trống đó để ăn (điểm vàng trên bàn).</p>
   </div>
 </div>
 <footer class="tbFooter">Version: D20261103200000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 
-<script src="conganh/conganh-ai.js?v=20261226b"></script>
+<script src="conganh/conganh-ai.js"></script>
 <script>
 'use strict';
 const CG = window.CoGanh;
 const NS = 'http://www.w3.org/2000/svg';
-const SZ = 5, STEP = 60, OFF = 30;
-const LV_NAME = { tap: 'Tập chơi', quen: 'Quen tay', gioi: 'Giỏi', caothu: 'Cao thủ' };
-const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-let level = LV_NAME[store.get('conganh.level', 'quen')] ? store.get('conganh.level', 'quen') : 'quen';
-let wonLv = {}; try { wonLv = JSON.parse(store.get('conganh.won', '{}')) || {}; } catch (e) { wonLv = {}; }
+const SZ = 5, STEP = 60, OFF = 30, AI_THINK_MS = 3000;
 const $ = id => document.getElementById(id);
 const px = c => OFF + c * STEP;
 const xy = i => [px(i % SZ), px((i / SZ) | 0)];
 
-// Học chơi: mỗi bài một thế nhỏ, đúng một nước ăn được quân (đã kiểm bằng máy luật)
-const BAI = [
-  { ten: 'Gánh', r: [7, 20], b: [11, 13, 4], loi: 'Đi vào GIỮA hai quân Xanh để gánh cả hai.' },
-  { ten: 'Chẹt', r: [10, 8], b: [11, 12, 24], loi: 'Hai quân Xanh liền nhau, đầu kia là quân bạn: chặn nốt đầu này để chẹt.' },
-  { ten: 'Vây', r: [1, 5, 12], b: [0, 23], loi: 'Bịt nốt chỗ trống cuối cùng quanh quân Xanh ở góc để vây.' },
-  { ten: 'Mở', r: [7, 20], b: [11, 13, 17], forced: 12, last: [12, 17], loi: 'Xanh vừa rời điểm vàng, để hở cho bạn gánh. Luật mở: bắt buộc ăn vào đó.' }
-];
-let bai = 0, baiXong = false;
 let state, history = [], mode = 'pve', playerColor = 1, over = false, aiLock = false, gen = 0;
 let selected = -1, lastMove = null, moveCount = 0, pieceEls = [];
 const boardEl = $('board');
 let aiWorker = null, aiReq = 0;
-try { aiWorker = new Worker('conganh/conganh-ai.js?v=20261226b'); } catch (e) { aiWorker = null; }
+try { aiWorker = new Worker('conganh/conganh-ai.js'); } catch (e) { aiWorker = null; }
 
 // ---------- vẽ bàn ----------
 function mk(tag, attrs, cls) {
@@ -288,38 +258,30 @@ function addPiece(cell, v) {
 }
 
 // ---------- giao diện ----------
-function aiName() { return 'AI.GiaBao · ' + LV_NAME[level]; }
 function sideName(side) {
   if (mode === 'pve') return side === playerColor ? 'bạn' : 'AI.GiaBao';
   return side === 1 ? 'Đỏ' : 'Xanh';
 }
 function updateLabels() {
-  if (mode === 'hoc') { $('whoR').textContent = 'Bạn'; $('whoB').textContent = 'Xanh'; return; }
   if (mode === 'pve') {
-    $('whoR').textContent = playerColor === 1 ? 'Người chơi' : aiName();
-    $('whoB').textContent = playerColor === 2 ? 'Người chơi' : aiName();
+    $('whoR').textContent = playerColor === 1 ? 'Người chơi' : 'AI.GiaBao';
+    $('whoB').textContent = playerColor === 2 ? 'Người chơi' : 'AI.GiaBao';
   } else { $('whoR').textContent = 'Đỏ'; $('whoB').textContent = 'Xanh'; }
 }
 function updateHUD() {
   const [r, b] = CG.counts(state.b);
   $('numR').textContent = r; $('numB').textContent = b;
-  const red = state.side === 1, fin = over || (mode === 'hoc' && (baiXong || !red));
-  $('cardR').className = 'card' + (!fin && red ? ' act-r' : '');
-  $('cardB').className = 'card' + (!fin && !red ? ' act-b' : '');
-  $('badgeR').style.display = !fin && red ? 'block' : 'none';
-  $('badgeB').style.display = !fin && !red ? 'block' : 'none';
+  const red = state.side === 1;
+  $('cardR').className = 'card' + (!over && red ? ' act-r' : '');
+  $('cardB').className = 'card' + (!over && !red ? ' act-b' : '');
+  $('badgeR').style.display = !over && red ? 'block' : 'none';
+  $('badgeB').style.display = !over && !red ? 'block' : 'none';
   $('capInfo').textContent = `Nước không ăn quân: ${state.noCap}/${CG.DRAW_PLIES}`;
   $('moveInfo').textContent = `Nước đi: ${moveCount}`;
 }
 function setStatus(text, cls) { const s = $('status'); s.textContent = text; s.className = 'status' + (cls ? ' ' + cls : ''); }
 
 function updateStatus() {
-  if (mode === 'hoc') {
-    const L = BAI[bai];
-    if (baiXong) setStatus(bai + 1 < BAI.length ? `Đúng rồi! Sang bài ${bai + 2}…` : 'Xong 4 bài! Thử sức với máy Tập chơi nhé.', 'win');
-    else setStatus(`Bài ${bai + 1}/${BAI.length} · ${L.ten}: ${L.loi}`, 'hoc' + (state.forced >= 0 ? ' warn' : ''));
-    return;
-  }
   const res = CG.result(state);
   if (res) {
     over = true;
@@ -345,7 +307,7 @@ function showHints() {
     const [x2, y2] = xy(lastMove[1]); layer.appendChild(mk('circle', { cx: x2, cy: y2, r: 25 }, 'last'));
   }
   if (over || aiLock) return;
-  const humanTurn = mode !== 'pve' || state.side === playerColor;
+  const humanTurn = mode === 'pvp' || state.side === playerColor;
   if (!humanTurn) return;
   const moves = CG.legalMoves(state);
   const forced = state.forced >= 0 && moves.length && moves.every(m => m[1] === state.forced);
@@ -387,7 +349,7 @@ function onPoint(i) {
 
 // ---------- hiệu ứng ----------
 const CGCOL = { 1: ['#ff5a4d', '#ffd1cc', '#ffffff'], 2: ['#4da3ff', '#cfe6ff', '#ffffff'] };
-function fxCG(el, mover, flips, to, kind) {
+function fxCG(el, mover, flips, to) {
   try {
     const svg = document.getElementById('board'), [bx, by] = xy(to), pt = svg.createSVGPoint(); pt.x = bx; pt.y = by;
     const sp = pt.matrixTransform(svg.getScreenCTM()), c = { x: sp.x, y: sp.y };   // đích của quân (không phải vị trí đang trượt)
@@ -404,11 +366,10 @@ function fxCG(el, mover, flips, to, kind) {
           FX.burst(f.x, f.y, { n: 12, colors: CGCOL[mover], shapes: ['star', 'circle'], speed: 240, gravity: 300, size: 8, life: .7 });
         }, 240 + k * 110);
       });
-      const ten = kind === 'vay' ? 'VÂY' : kind === 'chet' ? 'CHẸT' : 'GÁNH';
       if (flips.length >= 2) {
-        FX.text(c.x, c.y - 46, flips.length >= 3 ? ten + ' x' + flips.length + '!' : ten + '!', { color: '#ffd25a', font: '900 ' + (24 + flips.length * 3) + 'px system-ui,sans-serif', shadow: '0 3px 0 #5a2a00', dur: 1000 });
+        FX.text(c.x, c.y - 46, flips.length >= 3 ? 'GÁNH x' + flips.length + '!' : 'GÁNH!', { color: '#ffd25a', font: '900 ' + (24 + flips.length * 3) + 'px system-ui,sans-serif', shadow: '0 3px 0 #5a2a00', dur: 1000 });
         FX.shake(document.getElementById('board') || document.body, 3 + flips.length, 300);
-      } else FX.text(c.x, c.y - 40, ten + '!', { color: '#fff', font: '900 20px system-ui,sans-serif', shadow: '0 2px 0 #333', dur: 800 });
+      } else FX.text(c.x, c.y - 40, 'CHẸT!', { color: '#fff', font: '900 20px system-ui,sans-serif', shadow: '0 2px 0 #333', dur: 800 });
     }
   } catch (e) {}
 }
@@ -430,16 +391,14 @@ function doMove(from, to) {
       setTimeout(() => q.el.classList.remove('flip'), 500);
     }
   }
-  if (p) fxCG(p.el, mover, info.flips, to, info.kind);
+  if (p) fxCG(p.el, mover, info.flips, to);
   if (window.SFX) { SFX.play('move', { pitch: mover === 1 ? 1.08 : 0.94 }); if (info.flips.length) setTimeout(() => SFX.play('flip', { pitch: 1 + Math.min(info.flips.length, 6) * 0.05 }), 110); }
-  if (mode === 'hoc') { xetBai(info); return; }
   updateSelection();
-  updateStatus();   // đặt `over` trước khi vẽ thẻ người chơi, để hết ván không còn hiện chữ "Lượt"
   updateHUD();
+  updateStatus();
   if (over) {
     try {
       const res = CG.result(state), human = mode === 'pvp' || res === playerColor;
-      if (mode === 'pve' && res === playerColor && !wonLv[level]) { wonLv[level] = 1; store.set('conganh.won', JSON.stringify(wonLv)); updateLevelBar(); }
       if (window.SFX) setTimeout(() => SFX.play(res === 3 ? 'level' : human ? 'win' : 'lose'), 400);
       if (res !== 3 && human) { FX.rain({ n: 80, colors: CGCOL[res === 1 ? 1 : 2].concat(['#ffd25a']), shapes: ['circle', 'star'], size: 11 }); FX.burst(innerWidth / 2, innerHeight * .4, { n: 40, colors: CGCOL[res === 1 ? 1 : 2].concat(['#ffd25a']), shapes: ['star'], speed: 440, gravity: 320, size: 10, life: 1.1 }); }
       else if (res !== 3) { FX.burst(innerWidth / 2, innerHeight * .45, { n: 44, colors: ['#222', '#555', '#999'], shapes: ['circle', 'square'], speed: 260, gravity: 200, size: 9, life: 1.3 }); FX.shake(document.body, 8, 420); }
@@ -452,13 +411,12 @@ function doMove(from, to) {
 // ---------- AI ----------
 function requestAI() {
   return new Promise(resolve => {
-    const L = CG.LEVELS[level];
-    const payload = { board: Array.from(state.b), side: state.side, forced: state.forced, noCap: state.noCap, level };
-    if (!aiWorker) { resolve(CG.chooseMove(state, L.timeMs, L)); return; }
+    const payload = { board: Array.from(state.b), side: state.side, forced: state.forced, noCap: state.noCap, timeMs: AI_THINK_MS };
+    if (!aiWorker) { resolve(CG.chooseMove(state, AI_THINK_MS)); return; }
     const id = ++aiReq;
     const onMsg = e => { if (e.data && e.data.id === id) { aiWorker.removeEventListener('message', onMsg); resolve(e.data.move); } };
     aiWorker.addEventListener('message', onMsg);
-    aiWorker.onerror = () => { aiWorker = null; resolve(CG.chooseMove(state, L.timeMs, L)); };
+    aiWorker.onerror = () => { aiWorker = null; resolve(CG.chooseMove(state, AI_THINK_MS)); };
     aiWorker.postMessage(Object.assign({ id }, payload));
   });
 }
@@ -477,43 +435,16 @@ function scheduleAI() {
   });
 }
 
-// ---------- học chơi ----------
-function xetBai(info) {
-  const g = gen;
-  if (info.flips.length) {
-    baiXong = true; aiLock = true;
-    updateSelection(); updateHUD(); updateStatus(); showHints();
-    if (window.SFX) setTimeout(() => SFX.play('win'), 350);
-    setTimeout(() => {
-      if (g !== gen) return;
-      if (bai + 1 < BAI.length) { bai++; newGame(); }
-      else { bai = 0; level = 'tap'; store.set('conganh.level', level); updateLevelBar(); setMode('pve'); }
-    }, bai + 1 < BAI.length ? 1700 : 2600);
-    return;
-  }
-  // chưa ăn được quân: đặt lại thế cờ cho thử lần nữa
-  aiLock = true;
-  updateSelection(); updateHUD(); setStatus('Chưa ăn được quân nào, thử lại nhé.', 'warn'); showHints();
-  setTimeout(() => { if (g !== gen) return; aiLock = false; newGame(); }, 900);
-}
-
 // ---------- điều khiển ----------
-function loadBai() {
-  const L = BAI[bai], b = new Int8Array(25);
-  L.r.forEach(i => b[i] = 1); L.b.forEach(i => b[i] = 2);
-  state = { b, side: 1, forced: L.forced >= 0 ? L.forced : -1, noCap: 0 };
-  lastMove = L.last || null; baiXong = false;
-}
 function newGame() {
   gen++;
   state = CG.newGame(); history = []; over = false; aiLock = false; selected = -1; lastMove = null; moveCount = 0;
-  if (mode === 'hoc') loadBai();
   $('thinking').classList.remove('show');
   updateLabels(); buildPieces(); updateHUD(); updateStatus(); showHints();
   if (mode === 'pve' && playerColor === 2) scheduleAI();
 }
 function undo() {
-  if (aiLock || !history.length || mode === 'hoc') return;
+  if (aiLock || !history.length) return;
   gen++;
   let h = history.pop();
   if (mode === 'pve') {
@@ -529,9 +460,7 @@ function setMode(m) {
   mode = m;
   $('btnPVP').classList.toggle('on', m === 'pvp');
   $('btnPVE').classList.toggle('on', m === 'pve');
-  $('btnHoc').classList.toggle('on', m === 'hoc');
   $('pick').classList.toggle('show', m === 'pve');
-  $('lvlBar').classList.toggle('show', m === 'pve');
   newGame();
 }
 function setColor(c) {
@@ -543,24 +472,8 @@ function setColor(c) {
 }
 $('btnPVP').onclick = () => setMode('pvp');
 $('btnPVE').onclick = () => setMode('pve');
-$('btnHoc').onclick = () => { bai = 0; setMode('hoc'); };
 $('optRed').onclick = () => setColor(1);
 $('optBlue').onclick = () => setColor(2);
-function updateLevelBar() {
-  document.querySelectorAll('#lvlBar .lv').forEach(b => {
-    const lv = b.dataset.lv;
-    b.classList.toggle('on', lv === level);
-    b.classList.toggle('won', !!wonLv[lv]);
-    b.setAttribute('aria-pressed', lv === level ? 'true' : 'false');
-    b.title = wonLv[lv] ? 'Đã thắng mức ' + LV_NAME[lv] : 'Mức ' + LV_NAME[lv];
-  });
-}
-document.querySelectorAll('#lvlBar .lv').forEach(b => b.onclick = () => {
-  if (b.dataset.lv === level) return;
-  level = b.dataset.lv; store.set('conganh.level', level);
-  updateLevelBar(); newGame();
-});
-updateLevelBar();
 $('btnNew').onclick = newGame;
 $('btnUndo').onclick = undo;
 $('btnRules').onclick = () => $('rules').classList.toggle('open');

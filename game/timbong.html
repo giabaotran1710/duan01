@@ -241,20 +241,6 @@ button{font-family:inherit}
 .caption.bad{color:#ffc4d0;border-color:rgba(255,90,122,.5);background:rgba(255,90,122,.12)}
 .caption .pop{animation:bump .4s ease}
 .caption.idle{background:transparent;border-color:transparent}
-/* Đêm diễn: nút hô dừng và chậu cược */
-.stopbar{display:none;align-items:center;gap:10px}
-.stopbar.on{display:flex}
-.pot{flex:0 0 auto;min-width:92px;padding:8px 12px;border-radius:14px;text-align:center;background:rgba(255,211,106,.08);border:1px solid rgba(255,211,106,.35)}
-.pot small{display:block;font-size:10px;letter-spacing:2px;font-weight:800;color:var(--muted)}
-.pot b{font-family:'Baloo 2',sans-serif;font-size:24px;line-height:1;color:var(--gold-lt)}
-.stopbar .btn{flex:1;font-size:20px;letter-spacing:3px;padding:12px}
-.stopbar .btn.primary:disabled,.stopbar .btn.primary:disabled:hover{filter:grayscale(.7) brightness(.7);cursor:default;transform:none}
-.stopbar .btn.hot{animation:bump .5s ease infinite}
-.modes{display:grid;gap:10px}
-.btn.alt{width:100%;color:#fff;background:linear-gradient(180deg,#c49bff 0%,#8a52f0 45%,#5a2bb8 100%);
-  box-shadow:0 6px 0 #34186e,0 12px 26px rgba(140,80,255,.35),inset 0 1px 0 #efe4ff}
-.btn.alt:active{transform:translateY(4px);box-shadow:0 2px 0 #34186e}
-.mode-note{font-size:12.5px;color:var(--muted);font-weight:600;margin:-2px 0 2px}
 
 /* ---------- bảng mở đầu / kết thúc ---------- */
 .overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;overflow-y:auto;
@@ -337,6 +323,7 @@ button{font-family:inherit}
 footer{ position:fixed; bottom:5px; left:10px; font-size:10px; color:#aaa; opacity:0.7; font-family:monospace; }
 </style>
 <link rel="stylesheet" href="../shared/css/footer.css?v=20261027174003">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <script src="../icons/icons.js?v=20261201d"></script>
 </head>
 <body>
@@ -399,7 +386,7 @@ footer{ position:fixed; bottom:5px; left:10px; font-size:10px; color:#aaa; opaci
   <div class="play">
   <section class="hud">
     <div class="stat"><span class="lbl">Vòng</span><b id="roundVal">1</b></div>
-    <div class="stat"><span class="lbl">Điểm</span><b id="scoreVal">0</b><span class="streak" id="streak"><i data-gi="fire" aria-hidden="true"></i>×2</span></div>
+    <div class="stat"><span class="lbl">Điểm</span><b id="scoreVal">0</b><span class="streak" id="streak"><i class="fa-solid fa-fire" aria-hidden="true"></i>×2</span></div>
     <div class="stat"><span class="lbl">Mạng</span><div class="hearts" id="hearts"></div></div>
   </section>
 
@@ -434,10 +421,6 @@ footer{ position:fixed; bottom:5px; left:10px; font-size:10px; color:#aaa; opaci
     <span class="secs" id="timerSecs">0.0s</span>
   </div>
   <p class="caption" id="caption">Màn ảo thuật sắp bắt đầu…</p>
-  <div class="stopbar" id="stopbar">
-    <div class="pot"><small>CHẬU CƯỢC</small><b id="potVal">0</b></div>
-    <button class="btn primary" id="stopBtn" type="button" disabled>DỪNG!</button>
-  </div>
   </div>
 </div>
 
@@ -459,12 +442,7 @@ footer{ position:fixed; bottom:5px; left:10px; font-size:10px; color:#aaa; opaci
     </ol>
     <div class="ladder" id="ladder"></div>
     <div class="record" id="startRecord"></div>
-    <div class="modes">
-      <button class="btn primary" id="startBtn">▶&nbsp; BẮT ĐẦU</button>
-      <button class="btn alt" id="demBtn" data-scene>ĐÊM DIỄN</button>
-      <p class="mode-note">Đêm diễn: 10 màn, 3 mạng. Tráo càng lâu chậu cược càng đầy, tự hô <b>Dừng!</b> khi còn theo kịp.</p>
-      <div class="record" id="demRecord"></div>
-    </div>
+    <button class="btn primary" id="startBtn">▶&nbsp; BẮT ĐẦU</button>
   </div>
 </div>
 
@@ -643,19 +621,7 @@ function confettiRain(){
 var stage = $('stage'), cupsBox = $('cups'), caption = $('caption');
 var S = {
   run:0, phase:'idle', round:1, lives:MAX_LIVES, score:0, streak:0, bestStreak:0,
-  hits:0, played:0, diff:1, n:0, cups:[], slotCup:[], ballCup:0, timerLeft:0,
-  mode:'co', maxLives:MAX_LIVES, pot:0, stopAsk:false, lastNhip:''
-};
-// Đêm diễn (hô dừng): 10 màn, 3 mạng; lần tráo thứ k thêm k điểm vào chậu cược, tối đa 15 lần.
-// Đoán đúng ăn cả chậu; đoán trật mất một mạng và bị trừ nửa chậu. Mỗi màn một nhịp tráo khác nhau để không có số lần dừng cố định.
-var DEM = { man:10, lives:3, maxSwaps:15 };
-var DEM_KEY = 'timbong_dem_best';
-function demCups(man){ return man <= 3 ? 3 : man <= 7 ? 4 : 5; }
-var NHIP = {
-  deu:   { ten:'Nhịp đều',      dur:function(k, b){ return b*Math.pow(.88, k); } },
-  giat:  { ten:'Nhịp giật',     dur:function(k, b){ return b*Math.pow(.91, k)*(k % 3 === 2 ? .5 : 1.12); } },
-  don:   { ten:'Chậm rồi dồn',  dur:function(k, b){ return k < 6 ? b*Math.pow(.97, k) : b*.83*Math.pow(.8, k - 6); } },
-  song:  { ten:'Nhịp sóng',     dur:function(k, b){ return b*Math.pow(.9, k)*(1 + .35*Math.sin(k*1.3)); } }
+  hits:0, played:0, diff:1, n:0, cups:[], slotCup:[], ballCup:0, timerLeft:0
 };
 var M = { W:0, H:0, cw:80, ch:90, cx:0, cy:0, rx:1, ry:1, minTop:60, pos:[] };
 // Vị trí cốc trên mặt bàn (u, v ∈ [-1,1]; v > 0 là phía gần người chơi), theo thứ tự đọc từ trên xuống, trái sang phải
@@ -667,7 +633,6 @@ var FORMS = {
 var FORM_PATH = { 3:[0,1,2], 4:[0,1,3,2], 5:[0,4,1,2,3] };
 var ball = document.createElement('div'); ball.className = 'ball';
 var best = (function(){ try { return JSON.parse(store(BEST_KEY)) || { score:0, round:0 }; } catch(e){ return { score:0, round:0 }; } })();
-var demBest = (function(){ try { return JSON.parse(store(DEM_KEY)) || { score:0, man:0 }; } catch(e){ return { score:0, man:0 }; } })();
 
 // ==================== BỐ CỤC ====================
 function measure(){
@@ -797,7 +762,7 @@ function setCaption(text, cls){
 }
 function renderHearts(breakIdx){
   var h = $('hearts'); h.innerHTML = '';
-  for (var i = 0; i < S.maxLives; i++){
+  for (var i = 0; i < MAX_LIVES; i++){
     var d = document.createElement('span');
     d.className = 'heart' + (i >= S.lives ? ' lost' : '') + (i === breakIdx ? ' breaking' : '');
     d.innerHTML = '<svg viewBox="0 0 24 24"><use href="#heartSym"/></svg>';
@@ -809,10 +774,10 @@ function setLevelUI(cfg){
   var chip = $('lvlChip'); chip.className = 'chip ' + cfg.cls; chip.textContent = cfg.name;
 }
 function renderHUD(){
-  $('roundVal').textContent = S.mode === 'dem' ? Math.min(S.round, DEM.man) + '/' + DEM.man : S.round;
+  $('roundVal').textContent = S.round;
   $('scoreVal').textContent = fmt(S.score);
   var st = $('streak');
-  if (S.streak >= 2){ st.innerHTML = '<i data-gi="fire" aria-hidden="true"></i>×' + S.streak; st.title = 'Chuỗi đoán đúng liên tiếp'; if (!st.classList.contains('on')) st.classList.add('on'); }
+  if (S.streak >= 2){ st.textContent = '×' + S.streak; st.title = 'Chuỗi đoán đúng liên tiếp'; if (!st.classList.contains('on')) st.classList.add('on'); }
   else st.classList.remove('on');
 }
 function showBanner(kicker, big, cfg){
@@ -833,10 +798,6 @@ function cupScreenPos(ci){
   var sr = stage.getBoundingClientRect(), q = M.pos[slotOf(ci)], sy = q.y - M.ch*.25;
   return { p:q, sx:q.x, sy:sy, cx:sr.left + q.x, cy:sr.top + sy };
 }
-function demRecordText(){
-  return demBest.score > 0 ? 'Đêm diễn hay nhất: ' + fmt(demBest.score) + ' điểm' : '';
-}
-function setPot(v){ S.pot = v; $('potVal').textContent = fmt(v); bump($('potVal')); }
 function recordText(){
   return best.score > 0 ? ' Kỷ lục: ' + fmt(best.score) + ' điểm · Vòng ' + best.round : '';
 }
@@ -873,7 +834,6 @@ function stopTimer(hide){
 
 // ==================== LUỒNG CHƠI ====================
 async function playRound(run){
-  if (S.mode === 'dem') return playDem(run);
   var d = getDiffForRound(S.round), cfg = DIFF_CONFIG[d];
   var levelUp = S.round > 1 && d > S.diff;
   S.diff = d; S.phase = 'intro';
@@ -933,60 +893,7 @@ async function playRound(run){
   if (cfg.timer) startTimer(cfg.timer, run);
 }
 
-// Một màn Đêm diễn: cho xem bóng, tráo nhanh dần tới khi người chơi hô Dừng (hoặc đủ 15 lần)
-async function playDem(run){
-  var n = demCups(S.round), cfg = { name:'MÀN ' + S.round, cls:'diff-' + Math.min(5, 1 + ((S.round - 1)/2|0)) };
-  S.phase = 'intro';
-  stopTimer(true); setPickable(false);
-  S.cups.forEach(function(c){ c.el.classList.remove('up', 'wrong'); });
-  ball.classList.remove('shine'); aimBeam(null);
-  var keys = Object.keys(NHIP).filter(function(k){ return k !== S.lastNhip; });
-  var nhip = keys[(Math.random()*keys.length)|0]; S.lastNhip = nhip;
-  renderHUD(); bump($('roundVal'));
-  var chip = $('lvlChip'); chip.className = 'chip ' + cfg.cls; chip.textContent = NHIP[nhip].ten.toUpperCase();
-  setPot(0); $('stopBtn').disabled = true; $('stopBtn').classList.remove('hot'); $('stopbar').classList.add('on');
-  if (n !== S.n){ await buildCups(n, true, run); if (run !== S.run) return; }
-  showBanner('MÀN', S.round + '/' + DEM.man, { cls:cfg.cls, name:NHIP[nhip].ten.toUpperCase() });
-  sfx.drum(); setCaption('Chuẩn bị…', 'watch');
-  await sleep(1150); if (run !== S.run) return;
-
-  S.ballCup = S.slotCup[(Math.random()*S.n)|0];
-  putBall(S.ballCup);
-  setCaption(' Nhìn kỹ — quả bóng ở đây!', 'watch');
-  aimBeam(M.pos[slotOf(S.ballCup)]);
-  lift(S.ballCup, true); ball.classList.add('shine'); sfx.reveal();
-  await sleep(1150); if (run !== S.run) return;
-  lift(S.ballCup, false); ball.classList.remove('shine');
-  await sleep(380); if (run !== S.run) return;
-  sfx.drop(); aimBeam(null);
-  await sleep(260); if (run !== S.run) return;
-
-  S.phase = 'shuffle'; S.stopAsk = false;
-  setCaption('Còn theo kịp thì để tráo tiếp. Hô Dừng! lúc nào tuỳ bạn.', 'idle');
-  var base = 760 - (n - 3)*60, prev = null;
-  for (var k = 0; k < DEM.maxSwaps && !S.stopAsk; k++){
-    var a, b, tries = 0;
-    do {
-      a = (Math.random()*S.n)|0; b = (Math.random()*(S.n - 1))|0; if (b >= a) b++;
-      tries++;
-    } while (prev && tries < 4 && ((a === prev[0] && b === prev[1]) || (a === prev[1] && b === prev[0])));
-    prev = [a, b];
-    var dur = Math.max(110, NHIP[nhip].dur(k, base));
-    await swapSlots(a, b, dur); if (run !== S.run) return;
-    setPot(S.pot + k + 1);
-    if (k === 0) $('stopBtn').disabled = false;
-    if (k >= 9) $('stopBtn').classList.add('hot');
-    if (S.stopAsk) break;
-    await sleep(40 + dur*.2); if (run !== S.run) return;
-  }
-  $('stopBtn').disabled = true; $('stopBtn').classList.remove('hot');
-  S.phase = 'pick';
-  setNumbers(); setPickable(true);
-  setCaption('Chậu cược ' + fmt(S.pot) + ' điểm. Bóng ở đâu?', 'pick');
-}
-
 async function onPick(ci){
-  if (S.mode === 'dem') return onPickDem(ci);
   if (S.phase !== 'pick') return;
   var run = S.run, cfg = DIFF_CONFIG[S.diff];
   S.phase = 'result';
@@ -1034,46 +941,6 @@ async function onPick(ci){
   playRound(run);
 }
 
-async function onPickDem(ci){
-  if (S.phase !== 'pick') return;
-  var run = S.run;
-  S.phase = 'result';
-  setPickable(false);
-  S.played++;
-  var ballPos = cupScreenPos(S.ballCup);
-  if (ci === S.ballCup){
-    S.hits++; S.score += S.pot; S.bestPot = Math.max(S.bestPot || 0, S.pot);
-    sfx.click(); aimBeam(ballPos.p);
-    lift(ci, true); ball.classList.add('shine');
-    await sleep(160); if (run !== S.run) return;
-    sfx.correct();
-    burst(ballPos.cx, ballPos.cy + M.ch*.2, 30 + Math.min(40, S.pot), { speed:300, size:6 });
-    floatText('+' + S.pot, Math.max(40, Math.min(M.W - 40, ballPos.sx + (ballPos.sx < M.cx ? 1 : -1)*M.cw*.95)), Math.max(M.minTop + 26, ballPos.p.y - M.ch*1.15));
-    stage.classList.add('cheer');
-    setCaption((S.pot >= 66 ? ' Gan thật! ' : ' Chính xác! ') + '+' + fmt(S.pot) + ' điểm', 'good');
-  } else {
-    var lost = Math.floor(S.pot/2);
-    S.lives--; S.score = Math.max(0, S.score - lost);
-    sfx.wrong();
-    S.cups[ci].el.classList.add('wrong'); lift(ci, true);
-    setCaption(' Trật rồi! Mất một mạng' + (lost ? ' và ' + fmt(lost) + ' điểm' : '') + '.', 'bad');
-    renderHearts(S.lives);
-    await sleep(520); if (run !== S.run) return;
-    aimBeam(ballPos.p);
-    lift(S.ballCup, true); ball.classList.add('shine');
-  }
-  renderHUD(); bump($('scoreVal'));
-  setTimeout(function(){ stage.classList.remove('cheer'); }, 1500);
-  S.round++;
-  await sleep(1650); if (run !== S.run) return;
-  if (S.lives <= 0 || S.round > DEM.man){ gameOver(run); return; }
-  await sleep(150); if (run !== S.run) return;
-  S.cups.forEach(function(c){ c.el.classList.remove('up', 'wrong'); });
-  ball.classList.remove('shine'); sfx.drop();
-  await sleep(450); if (run !== S.run) return;
-  playDem(run);
-}
-
 async function gameOver(run){
   S.phase = 'over';
   stopTimer(true);
@@ -1081,46 +948,33 @@ async function gameOver(run){
   stage.classList.remove('open');
   sfx.over();
   await sleep(1150); if (run !== S.run) return;
-  var reached = S.round - 1, isRecord;
-  $('stopbar').classList.remove('on');
-  if (S.mode === 'dem'){
-    reached = Math.min(reached, DEM.man);
-    isRecord = S.score > demBest.score;
-    if (isRecord){ demBest = { score:S.score, man:reached }; store(DEM_KEY, JSON.stringify(demBest)); }
-  } else {
-    isRecord = S.score > best.score || (S.score === best.score && S.score > 0 && reached > best.round);
-    if (isRecord){ best = { score:S.score, round:reached }; store(BEST_KEY, JSON.stringify(best)); }
-  }
-  document.querySelector('#overPanel .over-title').textContent = S.mode === 'dem' && S.lives > 0 ? 'Hết đêm diễn!' : 'Hết mạng rồi!';
-  document.querySelector('#overPanel .medal small').textContent = S.mode === 'dem' ? 'MÀN' : 'VÒNG';
+  var reached = S.round - 1;
+  var isRecord = S.score > best.score || (S.score === best.score && S.score > 0 && reached > best.round);
+  if (isRecord){ best = { score:S.score, round:reached }; store(BEST_KEY, JSON.stringify(best)); }
   $('overRound').textContent = reached;
   $('overScore').textContent = fmt(S.score);
   $('overHits').textContent = S.hits + '/' + S.played;
-  $('overStreak').textContent = S.mode === 'dem' ? fmt(S.bestPot || 0) : S.bestStreak;
-  $('overStreak').previousElementSibling.textContent = S.mode === 'dem' ? 'Chậu lớn nhất' : 'Chuỗi dài nhất';
+  $('overStreak').textContent = S.bestStreak;
   var cfg = DIFF_CONFIG[S.diff], lv = $('overLevel');
-  lv.className = 'chip ' + cfg.cls; lv.textContent = S.mode === 'dem' ? 'ĐÊM DIỄN' : cfg.name;
+  lv.className = 'chip ' + cfg.cls; lv.textContent = cfg.name;
   $('overRibbon').classList.toggle('on', isRecord);
-  $('overRecord').textContent = S.mode === 'dem' ? demRecordText() : recordText();
+  $('overRecord').textContent = recordText();
   $('overPanel').classList.add('show');
   if (isRecord) setTimeout(confettiRain, 350);
   setTimeout(function(){ $('againBtn').focus({ preventScroll:true }); }, 400);
 }
 
-async function startGame(mode){
-  S.mode = mode === 'dem' ? 'dem' : (mode === 'lai' ? S.mode : 'co');
-  S.maxLives = S.mode === 'dem' ? DEM.lives : MAX_LIVES;
+async function startGame(){
   S.run++;
   var run = S.run;
   ac(); sfx.click();
   $('startPanel').classList.remove('show');
   $('overPanel').classList.remove('show');
-  $('stopbar').classList.toggle('on', S.mode === 'dem'); $('stopBtn').disabled = true; S.lastNhip = '';
-  S.phase = 'intro'; S.round = 1; S.lives = S.maxLives; S.score = 0; S.bestPot = 0; S.streak = 0; S.bestStreak = 0;
+  S.phase = 'intro'; S.round = 1; S.lives = MAX_LIVES; S.score = 0; S.streak = 0; S.bestStreak = 0;
   S.hits = 0; S.played = 0; S.diff = 1;
   stopTimer(true);
   renderHearts(); renderHUD(); setLevelUI(DIFF_CONFIG[1]);
-  if (S.n !== 3) await buildCups(3, false, run);
+  if (S.n !== DIFF_CONFIG[1].cups) await buildCups(DIFF_CONFIG[1].cups, false, run);
   S.cups.forEach(function(c){ c.el.classList.remove('up', 'wrong'); });
   if (ball.parentNode) ball.parentNode.removeChild(ball);
   setCaption('Mở màn!', 'watch');
@@ -1149,16 +1003,9 @@ $('soundBtn').addEventListener('click', function(){
   soundOn = !soundOn; store(SOUND_KEY, soundOn ? '1' : '0'); syncSoundBtn();
   if (soundOn) sfx.click();
 });
-$('startBtn').addEventListener('click', function(){ startGame('co'); });
-$('demBtn').addEventListener('click', function(){ startGame('dem'); });
-$('againBtn').addEventListener('click', function(){ startGame('lai'); });
-$('stopBtn').addEventListener('click', function(){
-  if (S.mode !== 'dem' || S.phase !== 'shuffle' || this.disabled) return;
-  S.stopAsk = true; this.disabled = true; this.classList.remove('hot'); sfx.click();
-  setCaption('Dừng! Chậu cược ' + fmt(S.pot) + ' điểm.', 'watch');
-});
+$('startBtn').addEventListener('click', startGame);
+$('againBtn').addEventListener('click', startGame);
 document.addEventListener('keydown', function(e){
-  if (S.mode === 'dem' && S.phase === 'shuffle' && (e.key === ' ' || e.key === 'Enter')){ e.preventDefault(); $('stopBtn').click(); return; }
   if (S.phase === 'pick' && /^[1-9]$/.test(e.key)){
     var s = +e.key - 1;
     if (s < S.n) onPick(S.slotCup[s]);
@@ -1174,7 +1021,6 @@ syncSoundBtn(); fxResize();
 renderHearts(); renderHUD(); setLevelUI(DIFF_CONFIG[1]);
 buildCups(3, false, S.run);
 $('startRecord').textContent = recordText();
-$('demRecord').textContent = demRecordText();
 setCaption('Màn ảo thuật sắp bắt đầu…', 'watch');
 })();
 </script>

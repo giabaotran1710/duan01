@@ -131,18 +131,14 @@
     const b = s.b, p = s.side, o = 3 - p;
     b[from] = 0; b[to] = p;
     const flips = [];
-    let ganh = false;
-    for (let d = 0; d < 8; d += 2) { const x = NB[to * 8 + d], z = NB[to * 8 + d + 1]; if (x >= 0 && z >= 0 && b[x] === o && b[z] === o) ganh = true; }
     if (captureList(b, to, p, tmpCap)) for (const x of tmpCap) if (b[x] === o) { b[x] = p; flips.push(x); }
-    const nCap = flips.length, sv = [];
+    const sv = [];
     surround(b, p, sv);
     for (const x of sv) { b[x] = p; flips.push(x); }
     s.noCap = flips.length ? 0 : s.noCap + 1;
     s.side = o;
     s.forced = canCaptureInto(b, from, o) ? from : -1;
-    // kind: kiểu ăn để hiện chữ (gánh / chẹt / vây), '' nếu không ăn
-    const kind = nCap ? (ganh ? 'ganh' : 'chet') : sv.length ? 'vay' : '';
-    return { flips, from, to, p, kind };
+    return { flips, from, to, p };
   }
 
   function counts(b) { let r = 0, x = 0; for (let i = 0; i < NN; i++) { if (b[i] === 1) r++; else if (b[i] === 2) x++; } return [r, x]; }
@@ -282,29 +278,17 @@
     return best;
   };
 
-  // Các mức máy: nhìn trước bao nhiêu nước, đôi khi đi bừa (lỡ tay), và chọn ngẫu nhiên trong các nước kém nước tốt nhất không quá `margin`.
-  const LEVELS = {
-    tap:    { maxDepth: 1, blunder: 0.30, margin: 120, timeMs: 400 },
-    quen:   { maxDepth: 2, blunder: 0.08, margin: 25, timeMs: 600 },
-    gioi:   { maxDepth: 4, blunder: 0, margin: 0, timeMs: 1200 },
-    caothu: { maxDepth: 40, blunder: 0, margin: 0, timeMs: 3000 }
-  };
-
-  // s: trạng thái; trả về [from, to]. opts (không bắt buộc): { maxDepth, blunder, margin, rand } — bỏ trống là máy mạnh nhất.
-  function chooseMove(state, timeMs, opts) {
-    const o = opts || {}, rand = o.rand || Math.random;
-    const maxDepth = o.maxDepth || 40;
+  // s: trạng thái; trả về [from, to]
+  function chooseMove(state, timeMs) {
     const s = cloneState(state);
     const moves = legalMoves(s);
     if (!moves.length) return null;
     if (moves.length === 1) { api.lastStats = { depth: 0, val: 0 }; return moves[0]; }
-    // lỡ tay: đi một nước bất kỳ (trừ khi đang bị bắt buộc ăn — luật đã chỉ còn nước ăn)
-    if (o.blunder && rand() < o.blunder) { api.lastStats = { depth: 0, val: 0, blunder: true }; return moves[(rand() * moves.length) | 0]; }
     const S = new Search(timeMs || 1500);
     let root = orderMoves(s, moves, null);
-    let bestMove = root[0], bestVal = -INF, doneDepth = 0, lastScored = null;
+    let bestMove = root[0], bestVal = -INF, doneDepth = 0;
     const p = s.side;
-    for (let depth = 1; depth <= maxDepth; depth++) {
+    for (let depth = 1; depth <= 40; depth++) {
       let alpha = -INF, curBest = null, curVal = -INF;
       const scored = [];
       for (const m of root) {
@@ -322,27 +306,20 @@
       if (S.stop) break;
       doneDepth = depth;
       scored.sort((x, y) => y[1] - x[1]);
-      lastScored = scored;
       root = scored.map(x => x[0]);
       if (Math.abs(bestVal) >= WIN - 60) break;   // đã tìm ra thắng/thua chắc chắn
     }
     api.lastStats = { depth: doneDepth, val: bestVal, nodes: S.nodes };
-    // mức thấp: chọn ngẫu nhiên trong các nước gần tốt nhất (không bao giờ bỏ qua nước thắng ngay)
-    if (o.margin && lastScored && Math.abs(lastScored[0][1]) < WIN - 60) {
-      const top = lastScored[0][1], pool = lastScored.filter(x => x[1] >= top - o.margin);
-      return pool[(rand() * pool.length) | 0][0];
-    }
     return bestMove;
   }
 
-  const api = { N, NN, ADJ, NB, LEVELS, initialBoard, newGame, cloneState, legalMoves, applyMove, result, counts, chooseMove, DRAW_PLIES };
+  const api = { N, NN, ADJ, NB, initialBoard, newGame, cloneState, legalMoves, applyMove, result, counts, chooseMove, DRAW_PLIES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else if (typeof self !== 'undefined' && typeof window === 'undefined') {
     self.onmessage = (e) => {
-      const { id, board, side, forced, noCap, timeMs, level } = e.data;
+      const { id, board, side, forced, noCap, timeMs } = e.data;
       const st = { b: Int8Array.from(board), side, forced, noCap };
-      const L = LEVELS[level] || LEVELS.caothu;
-      self.postMessage({ id, move: chooseMove(st, timeMs || L.timeMs, L) });
+      self.postMessage({ id, move: chooseMove(st, timeMs) });
     };
   }
   root.CoGanh = api;
