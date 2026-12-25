@@ -54,7 +54,7 @@ Có thể trộn: nền canvas + nhân vật sprite + HUD DOM/SVG là mẫu ph�
 
 ## 3. Three.js / WebGL (3D thật)
 
-- **Dùng ở:** Mạt chược Ao Sen (`matchuoc/matchuoc-3d.js`, WebGL2), Bida (`game-bida/replay3d.js`), Block jump, Trượt tuyết 3D, Xây tháp, Bowling, Phi tiêu trăng rằm, Phá gạch, Khinh khí cầu (mỗi game một tệp `game/<id>/<id>-3d.js`, bản 2D cũ giữ làm dự phòng với `?2d`).
+- **Dùng ở:** Mạt chược Ao Sen (`matchuoc/matchuoc-3d.js`, WebGL2), Bida (`game-bida/replay3d.js`), Block jump, Trượt tuyết 3D, Xây tháp, Bowling, Phi tiêu trăng rằm, Phá gạch, Khinh khí cầu, Vườn an nhiên (game 3D thuần: cây hoa dựng thủ tục ghép InstancedMesh, cỏ dày bám camera, `game/vuonannhien/van-hinh.js`, `van-canh.js`; mỗi game một tệp `game/<id>/<id>-3d.js`, bản 2D cũ giữ làm dự phòng với `?2d`).
 - **WebGPU:** Dũng sĩ diệt yêu dùng `three/webgpu` r187 (`game/dungsidietyeu/vendor/three.webgpu.min.js`, có cả TSL và bloom), tự chạy WebGL2 khi máy không có WebGPU, `?webgl` ép WebGL2. Vật liệu đặc biệt (nước, dung nham) viết bằng TSL; không dùng `ShaderMaterial`/`onBeforeCompile`/`PointsMaterial` vì không chạy trên bộ dựng này. Kiểm bằng `tool/dsdy-check.js` (workflow riêng `dsdy-check.yml`, chỉ chạy khi PR đụng tới game; SwiftShader trên CI rất chậm nên mọi bước có hạn giờ).
 - Dùng bản vendor `game/game-bida/vendor/three.module.min.js` (chạy offline); không thêm link CDN mới.
 - **Ưu:** chiều sâu, camera, ánh sáng, đổ bóng.
