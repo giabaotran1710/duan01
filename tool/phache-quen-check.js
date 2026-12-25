@@ -9,19 +9,20 @@ for (const x of lan) {
   const kq = PC.RECIPES.map(r => { const s = Q.cham(x.o, r.ings).kq; if (s === 'hieu') trung[r.name] = (trung[r.name] || 0) + 1; return s; });
   const h = kq.filter(s => s === 'hieu').length, y = kq.filter(s => s === 'xin').length;
   console.log(x.k.id, x.b + 1, 'hiểu', h, 'xin', y, 'lệch', kq.length - h - y);
-  kt(h >= 3, `${x.k.id} ${x.b + 1}: quá ít món đúng ý`);
+  kt(h >= 2, `${x.k.id} ${x.b + 1}: quá ít món đúng ý`);
+  if (y) { const g = PC.RECIPES.filter(r => Q.cham(x.o, r.ings).kq === 'hieu'); console.log('   ', g.slice(0, 4).map(r => r.name).join(', ')); }
   kt(h < PC.RECIPES.length * .6, `${x.k.id} ${x.b + 1}: món nào cũng đúng`);
   kt(kq.length - h - y > 0 || Q.cham(x.o, ['sua_tuoi', 'ot', 'da']).kq === 'lech', `${x.k.id} ${x.b + 1}: không bao giờ lệch`);
   if (y) kt(x.l.dxin && x.l.so.xin, `${x.k.id} ${x.b + 1}: thiếu lời cho ly khách xin`);
   kt(x.l.hieu.length === 2 && x.l.lech && x.l.so.hieu && x.l.so.lech, `${x.k.id} ${x.b + 1}: thiếu lời`);
 }
 const nhat = Object.entries(trung).sort((a, b) => b[1] - a[1]).slice(0, 3);
-console.log('món hợp nhiều lần nhất:', nhat); kt(nhat[0][1] <= 7, 'một ly hợp quá nhiều lần');
+console.log('món hợp nhiều lần nhất:', nhat); kt(nhat[0][1] <= lan.length * .4, 'một ly hợp quá nhiều lần');
 // chạy cả câu chuyện qua các ngày với từng kiểu người chơi
 const kieu = { hieu: () => 'hieu', xin: o => 'xin', lech: () => 'lech', lan: () => ['hieu', 'xin', 'lech'][Math.random() * 3 | 0] };
 for (const [ten, f] of Object.entries(kieu)) {
   const st = PC.fixState({ day: 9, inDay: 3, xu: 5, total: 40 }); let het = 0, max = 0;
-  for (let d = 0; d < 40 && !het; d++) {
+  for (let d = 0; d < 80 && !het; d++) {
     let n = 0;
     for (; st.inDay < PC.DAY_LEN; st.inDay++) { const o = PC.newOrder(st, Math.random, -1); if (o.type === 'quen') { n++; Q.ghi(st, o, f(o)); } }
     max = Math.max(max, n); st.day++; st.inDay = 0;

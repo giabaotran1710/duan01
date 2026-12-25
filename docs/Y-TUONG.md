@@ -89,7 +89,7 @@ Agent `phat-trien-noi-dung` ghi vào đây. Trạng thái: **Mới**, **Đã ch�
 
 ## Thêm nội dung cho game đang có
 
-### Khách quen (Pha chế thức uống) · Đã làm 3 trên 8 khách · 25/12/2026
+### Khách quen (Pha chế thức uống) · Đã làm đủ 8 khách · 25/12/2026
 - **Một câu:** khách không gọi món, chỉ kể chuyện của mình; ly nước bạn đưa ra là câu trả lời, vài hôm sau họ quay lại với chuyện tiếp theo.
 - **Cạn ở đâu (đã đọc mã):** 233 món nhưng ngoài lời tả món, 16 khách nói chung 19 câu (`phache-core.js:554-583`). Món đã biết thì liệt kê sẵn nguyên liệu, chỉ việc bấm theo (`phache.html:434`). Mọi nguyên liệu có sẵn từ đầu, không còn gì để mở.
 - **Mâu thuẫn:** đưa ly họ xin thì được ba sao ngay, đưa ly họ cần thì câu chuyện mới sang trang. Có khi hai ly là một.
