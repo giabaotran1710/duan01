@@ -14,6 +14,7 @@
   'use strict';
   if (!window.NT) return;
   const NT = window.NT, G = NT.G;
+  const thuPx = i => window.NOITHU_THU ? `<img src="${window.NOITHU_THU.hinh(i)}" alt="" draggable="false">` : '';
   const DB = (window.SCORE_FIREBASE_URL || 'https://giabao-f4854-default-rtdb.firebaseio.com').replace(/\/+$/, '');
   const ROOMS = '/noithu_rooms/', QUEUE = '/noithu_queue/';
   const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // bỏ O/0/I/1 cho khỏi nhầm khi đọc mã
@@ -58,7 +59,8 @@
   .onWait i:nth-child(2){animation-delay:.2s}.onWait i:nth-child(3){animation-delay:.4s}
   @keyframes onDot{0%,80%,100%{opacity:.2}40%{opacity:1}}
   .onPaws{display:flex;justify-content:center;gap:12px;font-size:28px;margin-bottom:6px}
-  .onPaws i{animation:bob 1.6s ease-in-out infinite}.onPaws i:last-child{animation-delay:.8s}
+  .onPaws i,.onPaws img{animation:bob 1.6s ease-in-out infinite}.onPaws i:last-child,.onPaws img:last-child{animation-delay:.8s}
+  .onPaws img{width:32px;height:32px;image-rendering:pixelated}.oiIc img{width:44px;height:44px;image-rendering:pixelated}
   .onLink{color:var(--mute);font-size:13px;font-weight:700;padding:6px 0}
   .onSmall{height:40px!important;font-size:14px!important;width:auto!important;padding:0 18px;margin:10px auto 0!important}
 
@@ -134,7 +136,7 @@
       <div class="onRow"><input id="onCodeIn" maxlength="5" placeholder="NHẬP MÃ PHÒNG" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="onJoin">VÀO</button></div>
       <p class="onSub" style="margin:0">Hai người cùng một bàn. Ai nối hết trước thì thắng!</p>
     </div>
-    <div id="onQueueBox"><div class="onPaws"><i class="fa-solid fa-cat" style="color:#ff7a2f"></i><i class="fa-solid fa-dog" style="color:#e6b17a"></i></div>
+    <div id="onQueueBox"><div class="onPaws">${thuPx(0)}${thuPx(1)}</div>
       <div class="onWait">Đang tìm đối thủ<i></i><i></i><i></i></div>
       <button class="btn ghost onSmall" id="onQCancel">HỦY</button></div>
     <div id="onCodeBox"><div class="onSub">Mã phòng của bạn</div><div id="onCode">-----</div>
@@ -395,9 +397,9 @@
   function showIntro(done) {
     const n = names();
     intro.innerHTML = `<div class="oiBox"><div class="oiTitle">GHÉP TRẬN THÀNH CÔNG</div><div class="oiRow">
-      <div class="oiP l"><div class="oiIc"><i class="fa-solid fa-cat"></i></div><div class="oiName">${esc(n.me)}</div><div class="oiTag">BẠN</div></div>
+      <div class="oiP l"><div class="oiIc">${thuPx(0)}</div><div class="oiName">${esc(n.me)}</div><div class="oiTag">BẠN</div></div>
       <div class="oiVs">VS</div>
-      <div class="oiP r"><div class="oiIc"><i class="fa-solid fa-dog"></i></div><div class="oiName">${esc(n.opp)}</div><div class="oiTag">ĐỐI THỦ</div></div></div></div>`;
+      <div class="oiP r"><div class="oiIc">${thuPx(1)}</div><div class="oiName">${esc(n.opp)}</div><div class="oiTag">ĐỐI THỦ</div></div></div></div>`;
     intro.classList.add('show');
     setTimeout(() => { intro.classList.remove('show'); intro.innerHTML = ''; done(); }, 2400);
   }
