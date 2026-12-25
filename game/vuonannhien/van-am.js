@@ -92,6 +92,7 @@ export function taoAm() {
     else if (k === 'cham') ruNoise(t0, 0.45, 2600, 1200, 0.08, 'bandpass', 0.6);
     else if (k === 'cup') { ruNoise(t0, 0.25, 3500, 1800, 0.06); }
     else if (k === 'chup') { ruNoise(t0, 0.03, 4000, 3000, 0.3, 'highpass'); ruNoise(t0 + 0.07, 0.04, 2500, 2000, 0.25, 'highpass'); }
+    else if (k === 'canh') { for (let i = 0; i < 7; i++) ruNoise(t0 + i * 0.055, 0.045, 1500 - i * 90, 700, 0.09 * (1 - i * 0.11), 'bandpass', 0.8); }
     else if (k === 'la') ruNoise(t0, 1.2, 3000, 1500, 0.12, 'highpass');
     else if (k === 'tom') { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(900, t0); o.frequency.exponentialRampToValueAtTime(380, t0 + 0.12); o.connect(g); g.connect(master); env(g, t0, 0.004, 0.12, 0.15); o.start(t0); o.stop(t0 + 0.25); }
     else if (k === 'sach') { ruNoise(t0, 0.3, 1800, 900, 0.1, 'bandpass', 0.5); }

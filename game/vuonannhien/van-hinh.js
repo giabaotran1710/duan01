@@ -9,12 +9,14 @@
 // Mã loại = kind + 10 * cờ; kind 1 cánh hoa mở/khép, 2 lá chét xấu hổ cụp, 3 hạt bồ công anh,
 // 4 hoa cẩm tú cầu đổi màu; cờ bit0 = thuộc đầu hoa (ẩn khi hái), bit1 = đầu hoa xoay theo mặt trời.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
+import { rng } from './van-dat.js?v=20261226d';
+export { rng };
 
 const TAU = Math.PI * 2, D = Math.PI / 180;
-export function rng(seed) {
-  let s = (seed >>> 0) || 0x9e3779b9;
-  return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
-}
+// Mức chi tiết khi dựng: 0 đủ nét (nhìn gần), 1 rút gọn (nhìn từ vài mét). Số lần gọi rnd() không đổi
+// nên hai mức ra cùng một dáng cây, chỉ khác số tam giác.
+let LD = 0;
+export const mucGon = () => LD;
 const _c = new THREE.Color();
 export const C = (h) => { _c.set(h); return [_c.r, _c.g, _c.b]; };
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -34,7 +36,7 @@ const Z4 = [0, 0, 0, 0];
 
 // ---------- bộ gom đỉnh ----------
 export class Geo {
-  constructor() { this.P = []; this.Cl = []; this.U = []; this.PV = []; this.AX = []; this.HD = []; this.I = []; }
+  constructor() { this.P = []; this.Cl = []; this.U = []; this.PV = []; this.AX = []; this.HD = []; this.I = []; this.bo = 0; }
   get n() { return this.P.length / 3; }
   // Lưới nu x nv ô; fn(u, v, o) ghi o.p (toạ độ) và o.c (màu). o: { pt, pv, ax, hd } dùng chung cho cả mảnh.
   grid(nu, nv, fn, o = {}) {
@@ -51,6 +53,7 @@ export class Geo {
   }
   // Chỏm nhỏ (hạt, nụ li ti): đáy tam giác + đỉnh, 3 mặt.
   bump(p, f, r, h, col, o = {}) {
+    if (LD) { if (this.bo = (this.bo + 1) % 3) return; r *= 1.75; h *= 1.4; }
     const t = perp(f), b = cross(f, t), base = this.n, pv = o.pv || Z4, ax = o.ax || Z4, hd = o.hd || Z4, pt = o.pt || 0;
     const pts = [madd(p, f, h)];
     for (let k = 0; k < 3; k++) { const a = k / 3 * TAU; pts.push(add(p, add(sc(t, Math.cos(a) * r), sc(b, Math.sin(a) * r)))); }
@@ -79,7 +82,8 @@ export class Geo {
 // ---------- khối cơ bản ----------
 // Ống theo đường cong: curve(t) -> [x,y,z]; rad(t); col(t, a) -> màu.
 export function tube(g, curve, n, rad, col, o = {}) {
-  const seg = o.seg || 5, P = [], T = [], N = [], B = [];
+  let seg = o.seg || 5; const P = [], T = [], N = [], B = [];
+  if (LD) { seg = seg > 9 ? 8 : 3; n = Math.max(1, Math.ceil(n / 2.5)); }
   for (let i = 0; i <= n; i++) P.push(curve(i / n));
   for (let i = 0; i <= n; i++) T.push(norm(sub(P[Math.min(n, i + 1)], P[Math.max(0, i - 1)])));
   let nn = perp(T[0]);
@@ -106,7 +110,8 @@ function wprof(a, b) {
 // P: { len, wid, a, b, cup (lòng máng ngang), fold (gấp chữ V theo gân giữa), curl (uốn dọc, rad), tip (uốn thêm ở chóp),
 //      ruf (gợn mép), serr (răng cưa), twist, cols: [gốc, giữa, chóp], edge (độ sẫm mép) }
 export function blade(g, base, L, W, N, P, o = {}) {
-  const nu = P.nu || 6, nv = P.nv || 4, w = wprof(P.a ?? 0.5, P.b ?? 0.5);
+  let nu = P.nu || 6, nv = P.nv || 4; const w = wprof(P.a ?? 0.5, P.b ?? 0.5);
+  if (LD) { const to = P.len > 0.09; nu = to ? Math.min(nu, P.len > 0.3 ? 5 : 3) : 2; nv = to || P.wid > 0.03 ? 2 : 1; }
   const cen = [], dL = [], dN = [];
   let p = base.slice(), l = L, nn = N;
   const step = P.len / nu;
@@ -140,6 +145,7 @@ function leafAt(g, base, yaw, el, P, o) {
   blade(g, base, L, W[1] === 0 && W[0] === 0 && W[2] === 0 ? [1, 0, 0] : W, N, P, o);
 }
 function sphere(g, c, r, col, o = {}, nu = 5, nv = 8, sq = 1) {
+  if (LD) { nu = Math.min(nu, r > 0.05 ? 6 : 3); nv = Math.min(nv, r > 0.05 ? 10 : 4); }
   g.grid(nu, nv, (u, v, out) => {
     const th = u * Math.PI, ph = v * TAU;
     out.p = [c[0] + Math.sin(th) * Math.cos(ph) * r, c[1] - Math.cos(th) * r * sq, c[2] + Math.sin(th) * Math.sin(ph) * r];
@@ -148,6 +154,7 @@ function sphere(g, c, r, col, o = {}, nu = 5, nv = 8, sq = 1) {
 }
 // Đĩa/chỏm (nhuỵ hoa cúc, hướng dương, gương sen). dome: độ phồng; col(u) theo bán kính.
 function disk(g, c, F, r, dome, col, o = {}, nr = 4, na = 12) {
+  if (LD) { nr = Math.min(nr, 2); na = Math.min(na, 8); }
   const t = perp(F), b = cross(F, t);
   g.grid(nr, na, (u, v, out) => {
     const a = v * TAU, rr = u * r;
@@ -207,8 +214,9 @@ function head(g, pos, F, H, rnd, yaw) {
       const R = add(sc(R0, Math.cos(a)), sc(T0, Math.sin(a)));
       const b0 = add(pos, sc(R, rr));
       const tip = add(b0, add(sc(R, (ce.spread ?? 0.4) * ce.len), sc(F, ce.len * (0.85 + rnd() * 0.3))));
+      if (LD && i % 3) continue;
       const c1 = madd(b0, F, ce.len * 0.5);
-      tube(g, bez(b0, c1, tip), 2, () => ce.fr || 0.0007, () => ce.cols[0], Object.assign({ seg: 3 }, oh));
+      tube(g, bez(b0, c1, tip), 2, () => (ce.fr || 0.0007) * (LD ? 1.8 : 1), () => ce.cols[0], Object.assign({ seg: 3 }, oh));
       sphere(g, tip, ce.ar || 0.0022, ce.cols[1], oh, 2, 4, 1.6);
     }
   }
@@ -696,135 +704,30 @@ B.colau = (g, sp, rnd) => {
   return { h: 2.0, r: 0.4, heads };
 };
 
-// ---------- cây gỗ: thân cành gộp + vị trí chùm lá (vẽ bằng thẻ lá có ảnh) ----------
-export function treeGeo(kind, rnd) {
-  const g = new Geo(), cards = [];
-  const cfg = {
-    dao: { h: 2.2, r0: 0.11, dep: 4, spread: 0.75, bark: ['#3a2a24', '#5a3f34'], up: 0.35, card: 0.55, nc: 5 },
-    mai: { h: 1.6, r0: 0.09, dep: 4, spread: 0.85, bark: ['#4a4038', '#6a5c4e'], up: 0.3, card: 0.5, nc: 5 },
-    phong: { h: 2.6, r0: 0.12, dep: 4, spread: 0.6, bark: ['#4a3a30', '#6a5444'], up: 0.5, card: 0.8, nc: 6 },
-    xa: { h: 3.2, r0: 0.22, dep: 4, spread: 0.6, bark: ['#3a3028', '#5a4a3a'], up: 0.5, card: 1.9, nc: 7 }
-  }[kind];
-  const bark = cfg.bark.map(C);
-  function br(p, d, L, r, dep) {
-    const end = madd(p, d, L), mid = add(madd(p, d, L * 0.5), [(rnd() - 0.5) * L * 0.15, 0, (rnd() - 0.5) * L * 0.15]);
-    tube(g, bez(p, mid, end), dep > 2 ? 5 : 3, (t) => r * (1 - t * 0.35), (t, a) => mix(bark[0], bark[1], 0.35 + 0.3 * Math.sin(a * TAU * 3 + t * 9)), { seg: dep > 2 ? 7 : 4, pt: 3 });
-    if (dep === 0) { for (let k = 0; k < cfg.nc; k++) cards.push(add(end, [(rnd() - 0.5) * L * 0.9, (rnd() - 0.2) * L * 0.6, (rnd() - 0.5) * L * 0.9])); return; }
-    const nb = dep > 2 ? 3 : 2 + (rnd() < 0.5 ? 1 : 0);
-    for (let k = 0; k < nb; k++) {
-      const yaw = rnd() * TAU, R = [Math.cos(yaw), 0, Math.sin(yaw)];
-      const nd = norm(add(add(sc(d, 1 - cfg.spread * 0.6), sc(R, cfg.spread)), [0, cfg.up, 0]));
-      br(madd(p, d, L * (0.7 + rnd() * 0.3)), nd, L * (0.62 + rnd() * 0.15), r * 0.62, dep - 1);
-    }
-  }
-  br([0, -0.1, 0], norm([(rnd() - 0.5) * 0.2, 1, (rnd() - 0.5) * 0.2]), cfg.h, cfg.r0, cfg.dep);
-  // rễ nổi ở gốc
-  for (let k = 0; k < 5; k++) { const yaw = k / 5 * TAU + rnd(); tube(g, bez([0, 0.25, 0], [Math.cos(yaw) * 0.2, 0.05, Math.sin(yaw) * 0.2], [Math.cos(yaw) * 0.45, -0.05, Math.sin(yaw) * 0.45]), 4, (t) => cfg.r0 * 0.6 * (1 - t * 0.8), () => bark[0], { seg: 5, pt: 3 }); }
-  return { geo: g.build(), cards, card: cfg.card };
-}
-export function bambooGeo(rnd) {
-  const g = new Geo(), cards = [];
-  for (let s = 0; s < 14; s++) {
-    const a = rnd() * TAU, d = Math.sqrt(rnd()) * 0.8, h = 5 + rnd() * 3, lean = 0.4 + rnd() * 0.8;
-    const p0 = [Math.cos(a) * d, -0.1, Math.sin(a) * d], la = a + (rnd() - 0.5);
-    const p2 = [p0[0] + Math.cos(la) * lean, h, p0[2] + Math.sin(la) * lean];
-    const cv = bez(p0, [p0[0], h * 0.5, p0[2]], p2), r = 0.035 + rnd() * 0.02, tone = rnd();
-    tube(g, cv, 24, (t) => r * (1 - t * 0.45) * (Math.abs(((t * 12) % 1) - 0.0) < 0.04 ? 1.12 : 1), (t) => { const node = ((t * 12) % 1) < 0.05; return node ? C('#8a9a4a') : mix(C(tone < 0.3 ? '#9aa83a' : '#4f7a2a'), C('#6a8a30'), t * 0.5); }, { seg: 7, pt: 3 });
-    for (let k = 0; k < 9; k++) { const t = 0.45 + k * 0.06, p = cv(t); const yaw = rnd() * TAU; const R = [Math.cos(yaw), 0.3, Math.sin(yaw)]; const e = madd(p, norm(R), 0.6 + rnd() * 0.4); tube(g, bez(p, madd(p, norm(R), 0.3), e), 2, () => 0.006, () => C('#6a8a30'), { seg: 3, pt: 3 }); cards.push(e); cards.push(add(e, [(rnd() - 0.5) * 0.5, -0.2, (rnd() - 0.5) * 0.5])); }
-  }
-  return { geo: g.build(), cards, card: 0.9 };
-}
-
-export function buildSpecies(id, variant, seed) {
+export const HM = { TAU, D, mix, mul, add, sub, sc, madd, dot, cross, len, norm, perp, rotAx, jit, bez, bez3, leafAt, sphere, disk, head, stem, pinnate, LEAF, G, KIND_HEAD };
+export function buildSpecies(id, variant, seed, gon = 0) {
   const g = new Geo(), rnd = rng(seed * 7919 + variant * 104729 + 17);
+  LD = gon;
   const meta = B[id](g, id, rnd, variant);
+  LD = 0;
   meta.geo = g.build();
   return meta;
 }
-export const SPECIES_BUILDERS = Object.keys(B);
+export const themDang = (o) => Object.assign(B, o);
 
-// ---------- ảnh thẻ lá/hoa cho cây gỗ (vẽ canvas một lần) ----------
 function cv2d(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
-function flower5(x, y, r, petal, petal2, center, rot) {
-  return (c) => {
-    c.save(); c.translate(x, y); c.rotate(rot);
-    for (let k = 0; k < 5; k++) {
-      c.rotate(TAU / 5);
-      const gr = c.createRadialGradient(0, -r * 0.2, r * 0.05, 0, -r * 0.55, r * 0.7);
-      gr.addColorStop(0, petal2); gr.addColorStop(1, petal);
-      c.fillStyle = gr; c.beginPath(); c.moveTo(0, 0);
-      c.bezierCurveTo(r * 0.55, -r * 0.25, r * 0.5, -r * 1.05, 0, -r * 0.95);
-      c.bezierCurveTo(-r * 0.5, -r * 1.05, -r * 0.55, -r * 0.25, 0, 0); c.fill();
-    }
-    c.fillStyle = center; c.beginPath(); c.arc(0, 0, r * 0.22, 0, TAU); c.fill();
-    c.strokeStyle = center; c.lineWidth = Math.max(1, r * 0.05);
-    for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * r * 0.45, Math.sin(a) * r * 0.45); c.stroke(); }
-    c.restore();
-  };
-}
-function leafPath(c, L, W) { c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(W, -L * 0.25, W * 0.8, -L * 0.8, 0, -L); c.bezierCurveTo(-W * 0.8, -L * 0.8, -W, -L * 0.25, 0, 0); }
-export function cardTexture(kind) {
-  const S = 512, [cv, c] = cv2d(S, S), r = rng({ dao: 3, mai: 5, phong: 7, tre: 11, xa: 13, la: 17, rung: 19 }[kind]);
-  c.clearRect(0, 0, S, S);
-  const twig = (x0, y0, x1, y1, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2 + (r() - 0.5) * 60, (y0 + y1) / 2, x1, y1); c.stroke(); };
-  if (kind === 'dao' || kind === 'mai') {
-    const dark = kind === 'dao' ? '#3a2420' : '#4a3a2a';
-    for (let k = 0; k < 6; k++) twig(256, 500, 60 + r() * 400, 40 + r() * 300, 7 - k * 0.6, dark);
-    const n = 26;
-    for (let k = 0; k < n; k++) {
-      const x = 60 + r() * 392, y = 50 + r() * 380, rr = 22 + r() * 18;
-      if (kind === 'mai' && r() < 0.25) { c.save(); c.translate(x, y); c.rotate(r() * TAU); c.fillStyle = r() < 0.5 ? '#9aa83a' : '#b8743a'; leafPath(c, rr * 1.6, rr * 0.5); c.fill(); c.restore(); continue; }
-      const f = kind === 'dao' ? flower5(x, y, rr, r() < 0.5 ? '#f27aa0' : '#f590b0', '#fde4ec', '#b0204a', r() * TAU) : flower5(x, y, rr, '#f6b800', '#ffe36a', '#d8691a', r() * TAU);
-      f(c);
-    }
-  } else if (kind === 'phong') {
-    for (let k = 0; k < 5; k++) twig(256, 500, 60 + r() * 400, 60 + r() * 300, 5, '#5a2a20');
-    for (let k = 0; k < 14; k++) {
-      const x = 70 + r() * 372, y = 60 + r() * 360, s = 38 + r() * 22, hue = r();
-      c.save(); c.translate(x, y); c.rotate(r() * TAU);
-      const col = hue < 0.6 ? ['#a8121a', '#d42a1a'] : hue < 0.85 ? ['#d8501a', '#f2801a'] : ['#c8901a', '#f2b81a'];
-      const gr = c.createRadialGradient(0, 0, 2, 0, 0, s); gr.addColorStop(0, col[0]); gr.addColorStop(1, col[1]);
-      c.fillStyle = gr;
-      for (let q = 0; q < 7; q++) { c.save(); c.rotate((q - 3) * 0.45); leafPath(c, s * (1 - Math.abs(q - 3) * 0.13), s * 0.28); c.fill(); c.restore(); }
-      c.strokeStyle = 'rgba(80,10,10,.45)'; c.lineWidth = 1.2;
-      for (let q = 0; q < 7; q++) { const a = (q - 3) * 0.45 - Math.PI / 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * s * 0.8, Math.sin(a) * s * 0.8); c.stroke(); }
-      c.restore();
-    }
-  } else if (kind === 'rung') {
-    // tán cây xa: các khối tán chồng nhau, mép lởm chởm lá
-    c.fillStyle = '#2a2016'; for (let k = 0; k < 3; k++) c.fillRect(150 + k * 90 + r() * 30, 360, 10, 150);
-    const blobs = [];
-    for (let k = 0; k < 9; k++) blobs.push([110 + r() * 290, 120 + r() * 230, 70 + r() * 70]);
-    blobs.forEach(([x, y, rr]) => { const gr = c.createRadialGradient(x - rr * 0.3, y - rr * 0.4, rr * 0.1, x, y, rr); gr.addColorStop(0, '#5a7f36'); gr.addColorStop(0.6, '#34532a'); gr.addColorStop(1, '#22381c'); c.fillStyle = gr; c.beginPath(); c.arc(x, y, rr, 0, TAU); c.fill(); });
-    for (let k = 0; k < 900; k++) { const b = blobs[Math.floor(r() * blobs.length)], a = r() * TAU, d = Math.sqrt(r()) * b[2] * 1.05, x = b[0] + Math.cos(a) * d, y = b[1] + Math.sin(a) * d; c.save(); c.translate(x, y); c.rotate(r() * TAU); const up = (b[1] - y) / b[2]; const v = 0.35 + up * 0.35 + r() * 0.3; c.fillStyle = 'rgb(' + ((40 + v * 70) | 0) + ',' + ((70 + v * 90) | 0) + ',' + ((30 + v * 40) | 0) + ')'; leafPath(c, 14 + r() * 8, 6 + r() * 3); c.fill(); c.restore(); }
-  } else {
-    const cols = kind === 'tre' ? ['#3f6b2a', '#5a8a35', '#7aa040', '#2f5a20'] : ['#2f5a24', '#3f6b2a', '#4f7f30', '#5f8a3a', '#28481c'];
-    if (kind !== 'tre') for (let k = 0; k < 5; k++) twig(256, 500, 80 + r() * 350, 80 + r() * 300, 4, '#3a3020');
-    const n = kind === 'tre' ? 34 : 170;
-    for (let k = 0; k < n; k++) {
-      const x = 50 + r() * 412, y = 40 + r() * 400;
-      c.save(); c.translate(x, y); c.rotate(kind === 'tre' ? Math.PI + (r() - 0.5) * 1.6 : r() * TAU);
-      const Lq = kind === 'tre' ? 110 + r() * 60 : 42 + r() * 24, Wq = kind === 'tre' ? 9 + r() * 4 : 17 + r() * 7;
-      const col = cols[Math.floor(r() * cols.length)];
-      const gr = c.createLinearGradient(-Wq, 0, Wq, 0); gr.addColorStop(0, col); gr.addColorStop(0.5, '#86b050'); gr.addColorStop(0.52, col); gr.addColorStop(1, col);
-      c.fillStyle = kind === 'tre' ? col : gr; leafPath(c, Lq, Wq); c.fill();
-      c.strokeStyle = 'rgba(200,230,150,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -Lq * 0.95); c.stroke();
-      c.restore();
-    }
-  }
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return t;
-}
-// Ảnh cánh hoa/lá rơi và cánh bướm (atlas 4 ô)
+export function leafPath(c, L, W) { c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(W, -L * 0.25, W * 0.8, -L * 0.8, 0, -L); c.bezierCurveTo(-W * 0.8, -L * 0.8, -W, -L * 0.25, 0, 0); }
+// Ảnh cánh hoa/lá rơi và cánh bướm (atlas)
 export function atlasTexture(kind) {
-  const S = 256, [cv, c] = cv2d(S * 4, S);
+  const S = kind === 'roi' ? 128 : 256, [cv, c] = cv2d(S * (kind === 'roi' ? 8 : 4), S);
   if (kind === 'roi') {
-    const cells = [['#f6a0bc', '#fde4ec'], ['#f6c000', '#ffe680'], ['#c8201a', '#f05a1a'], ['#fbfbf4', '#ffffff']];
+    const cells = [['#f6a0bc', '#fde4ec'], ['#f6c000', '#ffe680'], ['#c8201a', '#f05a1a'], ['#fbfbf4', '#ffffff'], ['#8a6ae0', '#c0a8f8'], ['#6f9a38', '#b4c85a'], ['#e8b41a', '#fbe07a']];
     cells.forEach((cc, i) => {
-      c.save(); c.translate(i * S + S / 2, S / 2);
+      c.save(); c.translate(i * S + S / 2, S / 2); c.scale(0.5, 0.5);
       const gr = c.createRadialGradient(0, 40, 10, 0, 0, 110); gr.addColorStop(0, cc[1]); gr.addColorStop(1, cc[0]); c.fillStyle = gr;
       if (i === 2) { for (let q = 0; q < 5; q++) { c.save(); c.rotate((q - 2) * 0.55); c.translate(0, 70); leafPath(c, 150 - Math.abs(q - 2) * 25, 30); c.fill(); c.restore(); } }
+      else if (i === 5) { c.translate(0, 100); leafPath(c, 200, 62); c.fill(); }
+      else if (i === 6) { c.translate(0, 80); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-40, -60, -105, -70); c.quadraticCurveTo(-80, -165, -8, -165); c.lineTo(0, -110); c.lineTo(8, -165); c.quadraticCurveTo(80, -165, 105, -70); c.quadraticCurveTo(40, -60, 0, 0); c.fill(); }
       else { c.translate(0, 90); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(80, -30, 70, -170, 0, -175); c.bezierCurveTo(-70, -170, -80, -30, 0, 0); c.fill(); }
       c.restore();
     });
