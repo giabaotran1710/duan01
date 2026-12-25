@@ -1308,6 +1308,7 @@ function ExplainVi(){
   return { build, PN };
 }
 </script>
+<script src="covua/covua-ai.js?v=20261225a"></script>
 <script>
 (() => {
   'use strict';
@@ -1328,7 +1329,7 @@ function ExplainVi(){
   }
   function LV(v){
     const val = normElo(v);
-    if(val >= ELO_MAX) return { val, name:'Tối đa', elo:'hết sức', go:'movetime 2500' };
+    if(val >= ELO_MAX) return { val, name:'Tối đa', elo:'hết sức', max:true };   // cách nghĩ: covua/covua-ai.js
     const name = ELO_NAMES.find(([m]) => val < m)[1];
     if(val >= 1350) return { val, name, elo:'≈ '+val, limit:Math.min(3190, val), go:'movetime ' + Math.round(400 + (Math.min(val,2800)-1350)/1450*800) };
     const t = (val-ELO_MIN)/550;
@@ -1391,7 +1392,7 @@ function ExplainVi(){
 
   // ================= Stockfish 19 trong Web Worker =================
   // Mỗi engine là một Worker riêng nói chuyện bằng UCI. Lệnh được xếp hàng nên mỗi lúc chỉ có một lần tìm.
-  function makeEngine(name){
+  function makeEngine(name, hash){
     const E = { name, ok:false, failed:false, worker:null, waiter:null, chain:Promise.resolve(), onInfo:null };
     E.start = () => {
       E.ready = new Promise((resolve, reject) => {
@@ -1400,7 +1401,7 @@ function ExplainVi(){
         const timer = setTimeout(() => { E.failed = true; reject(new Error('timeout')); }, 25000);
         E.worker.onerror = ev => { E.failed = true; clearTimeout(timer); reject(ev); if(E.waiter){ const w=E.waiter; E.waiter=null; w.reject(new Error('worker error')); } };
         E.worker.onmessage = ev => E.line(String(ev.data));
-        E.wait(/^uciok/).then(() => { E.send('setoption name Hash value 16'); return E.wait(/^readyok/, 'isready'); })
+        E.wait(/^uciok/).then(() => { E.send('setoption name Hash value ' + (hash||16)); return E.wait(/^readyok/, 'isready'); })
           .then(() => { clearTimeout(timer); E.ok = true; resolve(); }, reject);
         E.send('uci');
       });
@@ -1414,12 +1415,14 @@ function ExplainVi(){
     };
     E.wait = (pat, cmd) => new Promise((resolve, reject) => { E.waiter = { pat, resolve, reject }; if(cmd) E.send(cmd); });
     // Tìm nước: trả về { best, ponder, cp, mate, depth, pv } theo góc nhìn bên đang đi.
-    E.search = (moves, opts, go, onProgress) => {
+    // `bo` (nếu có): trả về true thì bỏ lượt tìm này ngay trước khi chạy.
+    E.search = (moves, opts, go, onProgress, bo) => {
       const job = E.chain.then(async () => {
         await E.ready;
         for(const [k,v] of opts) E.send(`setoption name ${k} value ${v}`);
         await E.wait(/^readyok/, 'isready');
         const info = { cp:null, mate:null, depth:0, pv:[], lines:[] };
+        if(bo && bo()) return Object.assign(info, { best:null, ponder:null });
         E.onInfo = line => {
           if(/ (lowerbound|upperbound)/.test(line) || !/ score /.test(line)) return;
           const d = /\bdepth (\d+)/.exec(line), cp = /\bscore cp (-?\d+)/.exec(line), mt = /\bscore mate (-?\d+)/.exec(line), pv = / pv (.+)$/.exec(line);
@@ -1450,7 +1453,7 @@ function ExplainVi(){
     E.newGame = () => { E.chain = E.chain.then(async () => { await E.ready; E.send('ucinewgame'); await E.wait(/^readyok/, 'isready'); }).catch(() => {}); };
     return E;
   }
-  const player = makeEngine('player'), analyst = makeEngine('analyst');
+  const player = makeEngine('player', (navigator.deviceMemory||4) >= 4 ? 64 : 32), analyst = makeEngine('analyst');
   let searchToken = 0, evalToken = 0;
   function startEngines(){
     $('loading').classList.add('show');
@@ -1756,9 +1759,12 @@ function ExplainVi(){
     const token = ++searchToken, lv = LV(game.level), t0 = performance.now();
     const opts = [['MultiPV',1]].concat(lv.limit ? [['Skill Level',20],['UCI_LimitStrength','true'],['UCI_Elo',lv.limit]]
                           : [['UCI_LimitStrength','false'],['Skill Level', lv.skill!==undefined ? lv.skill : 20]]);
+    const onInfo = info => { if(token===searchToken && info.depth>game.aiDepth){ game.aiDepth = info.depth; renderInfo(); } };
     game.thinking = true; game.aiDepth = 0; renderInfo();
-    player.search(game.moves.slice(), opts, lv.go, info => { if(token===searchToken && info.depth!==game.aiDepth){ game.aiDepth = info.depth; renderInfo(); } })
-      .then(res => sacrificeCheck(res, lv, token))
+    stopPonder();
+    (lv.max ? CovuaAI.nghi({ moves:game.moves.slice(), search:(m,o,go,cb) => player.search(m,o,go,cb,() => token!==searchToken), stop:player.stop, now:() => performance.now(),
+                             alive:() => token===searchToken, legal:C.moves().length, nho:aiMemo, an:captureValue, onInfo })
+            : player.search(game.moves.slice(), opts, lv.go, onInfo).then(res => sacrificeCheck(res, lv, token)))
       .then(res => {
         if(token !== searchToken) return;
         const wait = Math.max(0, 350 - (performance.now()-t0));
@@ -1768,16 +1774,33 @@ function ExplainVi(){
           const m = res.best && C.findUci(res.best);
           if(!m){ renderInfo(); toast('Stockfish không trả về nước đi hợp lệ.'); return; }
           playMove(m);
+          if(lv.max) ponder(res.ponder);
         }, wait);
       })
       .catch(() => { if(token!==searchToken) return; game.thinking = false; game.engineError = true; renderInfo(); });
   }
+  // Mức tối đa: trong lúc bạn nghĩ, máy nghĩ trước câu trả lời cho nước bạn dễ đi nhất (tối đa 12 giây cho đỡ tốn pin).
+  let ponderToken = 0, aiMemo = {};
+  function ponder(u){
+    if(!u || game.over || document.hidden || !C.findUci(u)) return;
+    const t = ++ponderToken;
+    player.search(game.moves.concat(u), CovuaAI.FULL, 'movetime 12000', null, () => t !== ponderToken).catch(() => {});
+  }
+  function stopPonder(){ ponderToken++; player.stop(); }
+  // Nước `uci` ở thế sau `moves` ăn được quân giá bao nhiêu
+  function captureValue(moves, uci){
+    const A = ChessCore(); A.reset();
+    for(const x of moves) if(!A.play(x)) return 0;
+    const m = A.findUci(uci);
+    return !m ? 0 : m.flag===2 ? 1 : CovuaAI.VAL[(m.cap||0)&7];
+  }
   // Suy nghĩ ẩn của bot (không có tuỳ chọn): sau khi Stockfish chọn xong, thử thêm vài nước hy sinh quân (Mã trở lên đi vào ô bị ăn). Chỉ đổi sang một nước
   // hy sinh khi nó kém nước đã chọn không quá 1,5% tỉ lệ thắng và thế cờ không tệ hơn cân bằng, nên sức chơi hầu như không đổi.
+  // Đang thắng rõ hoặc đã thấy chiếu hết thì không thử: cứ đi đường ngắn nhất. Mức tối đa không dùng bước này.
   // Từ 1350 Elo trở lên (thấp hơn máy nhìn quá nông để thấy đòn hy sinh); nước đã chọn vốn đã yếu (cố ý) thì giữ nguyên.
   const SAC_MIN_ELO = 1350;
   async function sacrificeCheck(res, lv, token){
-    if(lv.val < SAC_MIN_ELO || !res.best || !player.ok || token !== searchToken) return res;
+    if(lv.val < SAC_MIN_ELO || res.mate !== null || res.cp >= 300 || !res.best || !player.ok || token !== searchToken) return res;
     const cands = RV.sacrificeMoves(game.moves).slice(0, 6).map(c => c.uci);
     if(!cands.length || cands.includes(res.best)) return res;
     const list = [res.best].concat(cands);
@@ -1809,7 +1832,7 @@ function ExplainVi(){
       renderInfo();
     }).catch(() => {});
   }
-  function cancelAI(){ searchToken++; game.thinking = false; player.stop(); }
+  function cancelAI(){ searchToken++; ponderToken++; aiMemo = {}; game.thinking = false; player.stop(); }
   function rebuildFromMoves(moves){
     C.reset(); game.moves = []; game.sans = []; game.sansEn = [];
     for(const u of moves){
