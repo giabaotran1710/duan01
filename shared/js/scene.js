@@ -75,6 +75,8 @@
     xoaygach: ['tiles', '#0e2a2f', '#f1e6cc', '#bb3a2c'],
     tanglop: ['iris', '#232347', '#cb5650', '#f5c266'],
     nguoigiucua: ['iris', '#1a1536', '#3a2a78', '#f3b13a'],
+    hoami: ['iris', '#0b1436', '#2f4c7c', '#fff3cf'],
+    vuonannhien: ['iris', '#1f2a1c', '#4f6b3a', '#f3ecda'],
     phapsuphep: ['iris', '#1a1036', '#6a2fe0', '#f3bd4c'],
     rutkhoi: ['tiles', '#2a1812', '#c4442c', '#efae34'],
     heodaichien: ['iris', '#2a1458', '#1f66c8', '#ffc83d'],
