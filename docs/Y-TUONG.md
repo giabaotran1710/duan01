@@ -39,6 +39,54 @@ Agent `phat-trien-noi-dung` ghi vào đây. Trạng thái: **Mới**, **Đã ch�
 - **Gần giống:** Nhạc công, Nhịp điệu âm nhạc (chơi theo nhạc có sẵn, còn ở đây tự dựng bản nhạc).
 - **Công sức:** lớn. **Rủi ro:** các câu nhạc phải hợp nhau dù ghép kiểu nào.
 
+### Đũa nhịp · Mới · 25/12/2026
+- **Một câu:** bạn là nhạc trưởng; cả dàn nhạc thú chơi nhanh chậm, to nhỏ đúng theo ngón tay bạn vẫy.
+- **30 giây đầu:** bốn nhạc công nhìn bạn chờ. Vẩy ngón xuống là nốt đầu vang lên, vẩy nhanh thì cả dàn chạy theo, vẩy rộng thì chơi to. Chú khỉ đánh trống bắt đầu chạy trước nhịp: nhấc tay chạm chú một cái rồi vẩy tiếp.
+- **Luật:** ngón tay chạm đáy rồi bật lên là một phách; cú vẩy rộng là to; giữ yên trên màn là ngân dài; nhấc tay thì dàn nhạc giữ đà hai phách rồi chậm dần. Cuối bài có hai lời khen riêng: Thầy (đúng bản nhạc) và Khán giả (có hứng).
+- **Mâu thuẫn:** một ngón, đang giữ nhịp thì không rảnh cứu nhạc công; chiều khán giả hay giữ đúng bản nhạc.
+- **Chơi lại:** mỗi nhạc công một tật, mỗi nơi diễn một kiểu khán giả; đêm diễn tự do lưu lại để gửi bạn bè nghe.
+- **Hình:** rối vải nỉ 2D (dựng Blender rồi chụp); dáng nhạc công chính là bảng báo nhanh, chậm, to, nhỏ.
+- **Gần giống:** Nhịp điệu âm nhạc (chạy theo nhịp; ở đây nhịp chạy theo mình), Nhạc công (tự đánh từng nốt). Ngoài kho đã có game chỉ huy dàn nhạc (Symphonica).
+- **Đã đọc mã:** Nhạc công có sẵn nốt của 129 bài và tiếng nhạc cụ thu thật.
+- **Các bước:** (1) trang thử một bài, chỉ có nhanh chậm to nhỏ, không thấy sướng trong 10 giây thì dừng; (2) một đêm diễn đủ luật, 3 bài; (3) đủ hình, 12 bài, 3 nơi diễn, bảng xếp hạng.
+- **Công sức:** vừa. **Rủi ro:** tay vẫy mà nhạc không ăn theo thì hỏng cả game; máy tắt tiếng thì không chơi được.
+
+### Miếng cuối · Mới · 25/12/2026
+- **Một câu:** bạn được cắt bánh nhưng phải lấy miếng cuối cùng; làm sao để miếng ngon nhất không ai thèm đụng?
+- **30 giây đầu:** bánh có dâu (món bạn mê), bác gấu chỉ thích miếng to. Cắt đôi, bấm Mời, gấu bưng miếng to có cả dâu. Bánh sau: để phần nhiều dâu hơi bé hơn, dâu về tay bạn.
+- **Luật:** mấy khách thì mấy nhát, chỉ cắt thẳng, không được cắt miếng bé tí; khách chọn lần lượt, bạn lấy miếng còn lại. Khách lấy phải miếng quá tệ thì dỗi, dỗi ba lần thì bỏ về.
+- **Điều khiển:** kéo một đường là thành nhát dao; nút Gắn lại và nút Mời.
+- **Mâu thuẫn:** nhiều dâu thì miếng to, to thì bị lấy mất; tham quá thì khách bỏ về.
+- **Chơi lại:** khách có tật mới, bánh vuông, bánh vòng, nhân giấu; Bánh hôm nay; hai người chuyền máy (một cắt, một chọn).
+- **Hình:** bánh và thú kiểu sách tranh 2D; khách liếc, hít, chần chừ trước khi lấy.
+- **Gần giống:** Khách quen trong Pha chế (khách có khẩu vị), Vết cắt vô hình (cũng cắt). Luật "người cắt chọn sau" đã có trong trò chơi bàn (Piece o' Cake).
+- **Số đo (mô phỏng luật thu gọn, 1 đến 2 khách, chưa thử người thật):** trên thang 0 (nhát tệ nhất) đến 100 (nhát tốt nhất máy tìm được), cắt đều được 37 đến 61, cắt bừa 21 đến 41, dồn hết đồ ngon vào một miếng được 0.
+- **Đã loại khi nghĩ:** cho vẽ đường cắt tự do, vì khoét riêng quả dâu là thắng mãi.
+- **Các bước:** (1) bản thử 20 bánh, 1 rồi 2 khách, hình tạm; (2) máy chấm sao, tật khách, hình thật; (3) tiệc nhiều bánh, Bánh hôm nay, hai người.
+- **Công sức:** nhỏ đến vừa. **Rủi ro:** ít tật khách thì vài chục bánh là hết bất ngờ; bỏ hình bánh đi luật vẫn chạy.
+
+### Mạng sương · Mới · 25/12/2026
+- **Một câu:** bạn là con nhện chỉ có một bụng tơ; giăng dày thì chắc mà mồi thấy rồi né, giăng mảnh thì mồi không thấy mà dễ thủng.
+- **30 giây đầu:** kéo từ cành này sang cành kia, nhện chạy theo nhả tơ, bụng xẹp dần. Con ruồi đầu tiên dính, mạng võng xuống rung; chạm nó để nhện bò tới gói. Rồi một con bọ cứng xé toạc một góc.
+- **Luật:** vuốt nhanh ra tơ mảnh, kéo chậm ra tơ dày (tốn gấp đôi); ăn mồi thì có thêm tơ; bọ nặng xé tơ mảnh, bướm tinh mắt né tơ dày; mỗi đêm phải ăn đủ.
+- **Mâu thuẫn:** dày hay mảnh; giăng thêm hay đi gói mồi đang giãy.
+- **Chơi lại:** mỗi vườn một kiểu cành, mưa làm nặng mạng, sương làm tơ lộ ra, ong bắp cày cắn tơ, mở loại tơ mới.
+- **Hình:** vườn cận cảnh 2D, tơ đọng sương; nhện nhảy lông xù, mắt to.
+- **Gần giống:** Thả diều (dây căng thì đứt), Nối mạch (vẽ đường). Ngoài kho đã có vài game giăng tơ nhỏ.
+- **Các bước:** (1) chỉ mạng và ruồi, xem giăng, rung, đứt có sướng tay không; (2) hai loại tơ, ba loại mồi, máy chơi thử để tìm cách chơi lười; (3) vườn, thời tiết, hình.
+- **Công sức:** lớn. **Rủi ro:** mạng phải đung đưa thật tay; chưa kiểm được có kiểu mạng nào luôn thắng không; có người sợ nhện.
+
+### Ý liều: Vo ve · Mới · 25/12/2026
+- **Một câu:** bạn là con muỗi; hút càng no thì càng nặng, bay càng ì, và chỉ dám bay mạnh lúc người ta ngáy.
+- **30 giây đầu:** kéo chậm là bò êm, kéo nhanh là vo ve và bàn tay mò tới. Nghe tiếng "khò" thì phóng một mạch tới má, giữ để hút, buông trước khi người ta gãi, rồi ì ạch bay về khe cửa.
+- **Luật:** tốc độ ngón tay là tiếng ồn; tay đập vào chỗ ồn cuối cùng, trừ lúc đang ngáy; máu chỉ tính khi mang được về, một chuyến càng no càng nhân điểm; trời sáng là hết.
+- **Mâu thuẫn:** hút thêm một giọt hay chuồn; bay cho kịp nhịp ngáy hay bò êm mà chậm.
+- **Chơi lại:** người ngủ mới (ngáy ngắt quãng, ngủ tỉnh), quạt máy, màn có lỗ, thạch sùng rình, khói nhang.
+- **Hình:** truyện tranh nét mực 2D, đêm xanh, đèn ngủ vàng.
+- **Gần giống:** Cá lớn nuốt cá bé, Mèo đêm đột nhập. Ngoài kho đã có game làm muỗi (Mister Mosquito, PS2, 2001).
+- **Các bước:** (1) bản thử muỗi, bàn tay, tiếng ngáy, xem có hồi hộp không; (2) độ no và cất máu, máy chơi thử kiểu lười; (3) người ngủ, hình, tiếng.
+- **Công sức:** vừa. **Rủi ro:** tiếng vo ve dễ khó chịu thật; cảnh đêm khó nhìn ngoài nắng; có người thấy ghê.
+
 ## Làm mới game cũ
 
 ### Né đạn: bay sát để ăn điểm · Mới · 24/12/2026
