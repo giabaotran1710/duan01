@@ -131,8 +131,8 @@
   panel.id = 'onPanel';
   panel.innerHTML = `
     <div id="onMenu" style="display:flex;flex-direction:column;gap:10px">
-      <button class="btn" id="onQuick"><i class="fa-solid fa-bolt"></i>CHƠI NGAY</button>
-      <button class="btn alt" id="onCreate" style="margin-top:0"><i class="fa-solid fa-door-open"></i>TẠO PHÒNG</button>
+      <button class="btn" id="onQuick"><i data-gi="bolt"></i>CHƠI NGAY</button>
+      <button class="btn alt" id="onCreate" style="margin-top:0"><i data-gi="plus"></i>TẠO PHÒNG</button>
       <div class="onRow"><input id="onCodeIn" maxlength="5" placeholder="NHẬP MÃ PHÒNG" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="onJoin">VÀO</button></div>
       <p class="onSub" style="margin:0">Hai người cùng một bàn. Ai nối hết trước thì thắng!</p>
     </div>
@@ -143,7 +143,7 @@
       <button class="btn ghost onSmall" id="onCopy" style="margin-top:4px!important">SAO CHÉP MÃ</button>
       <div class="onWait">Đang chờ người chơi thứ hai<i></i><i></i><i></i></div></div>
     <div id="onMsg"></div>
-    <button class="onLink" id="onBack"><i class="fa-solid fa-arrow-left"></i> Quay lại</button>`;
+    <button class="onLink" id="onBack"><i data-gi="back"></i> Quay lại</button>`;
   menuCard.appendChild(panel);
 
   // khung thông tin trong ván
@@ -153,7 +153,7 @@
   $('top').after(hud);
   const bar = document.createElement('div');
   bar.id = 'onBar';
-  bar.innerHTML = `<button class="tb" id="onLeaveBtn"><i class="fa-solid fa-right-from-bracket"></i>THOÁT PHÒNG</button>`;
+  bar.innerHTML = `<button class="tb" id="onLeaveBtn"><i data-gi="exit"></i>THOÁT PHÒNG</button>`;
   $('tools').after(bar);
 
   const count = document.createElement('div'); count.id = 'onCount'; document.body.appendChild(count);
@@ -435,7 +435,7 @@
     const n = names(), w = wins();
     const icon = $('orIcon'), title = $('orTitle'), sub = $('orSub');
     icon.className = kind === 'lose' ? 'lose' : '';
-    icon.innerHTML = kind === 'lose' ? '<i class="fa-solid fa-face-sad-tear"></i>' : '<i class="fa-solid fa-trophy"></i>';
+    icon.innerHTML = kind === 'lose' ? '<i data-gi="sad"></i>' : '<i data-gi="trophy"></i>';
     if (kind === 'win') { title.textContent = 'BẠN THẮNG!'; sub.textContent = 'Bạn nối hết bàn trước đối thủ.'; }
     else if (kind === 'lose') { title.textContent = 'ĐỐI THỦ THẮNG'; sub.textContent = n.opp + ' nối hết bàn trước.'; }
     else { title.textContent = 'BẠN THẮNG!'; sub.textContent = 'Đối thủ đã rời phòng.'; }
@@ -491,12 +491,12 @@
     const winner = on.over && !on.forfeit ? (on.tree.win && on.tree.win[on.round] && on.tree.win[on.round].r) : (on.forfeit ? on.role : null);
     const dot = ok => `<i class="d${ok ? '' : ' off'}"></i>`;
     $('pcMe').className = 'pc me' + (winner === on.role ? ' win' : '');
-    $('pcMe').innerHTML = `<div class="pcTop"><span class="pcName">${esc(n.me)}</span><span class="pcWins"><i class="fa-solid fa-trophy"></i> ${w.me}</span></div>
+    $('pcMe').innerHTML = `<div class="pcTop"><span class="pcName">${esc(n.me)}</span><span class="pcWins"><i data-gi="trophy"></i> ${w.me}</span></div>
       <div class="pcTag">${dot(on.connOk)}BẠN</div><div class="bar"><i style="width:${(myN / total * 100).toFixed(1)}%"></i></div>
       <div class="pcNum"><b>${myN}</b>/${total} cặp</div>`;
     const left = on.forfeit, lost = on.oppLost && !left;
     $('pcOpp').className = 'pc opp' + (winner === oppRole() ? ' win' : '');
-    $('pcOpp').innerHTML = `<div class="pcTop"><span class="pcName">${esc(n.opp)}</span><span class="pcWins"><i class="fa-solid fa-trophy"></i> ${w.opp}</span></div>
+    $('pcOpp').innerHTML = `<div class="pcTop"><span class="pcName">${esc(n.opp)}</span><span class="pcWins"><i data-gi="trophy"></i> ${w.opp}</span></div>
       <div class="pcTag">${dot(!left && !lost)}${left ? 'ĐÃ THOÁT' : lost ? 'MẤT KẾT NỐI' : 'ĐỐI THỦ'}</div><div class="bar"><i style="width:${(opN / total * 100).toFixed(1)}%"></i></div>
       <div class="pcBody"><canvas id="oppMini"></canvas><div class="pcNum"><b>${opN}</b>/${total} cặp</div></div>`;
     miniBoard(op && op.m);
