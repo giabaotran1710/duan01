@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<script src="../shared/js/maintenance.js?v=20261214m" data-game="hoami"></script>
+<script src="../shared/js/scene.js" data-game="hoami"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1436">
+<title>Họa mi ngân nga</title>
+<link rel="stylesheet" href="../shared/css/rotate-lock.css?v=20261128b">
+<script src="../shared/js/rotate-lock.js?v=20261128b"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Itim&display=swap">
+<link rel="stylesheet" href="../shared/css/footer.css?v=20261027174003">
+<link rel="stylesheet" href="../shared/css/home-btn.css?v=20261223a">
+<style>
+:root{--dem:#0b1436;--trang:#fff3cf;--vang:#ffd76a;--nau:#2b1a12;--go:#6d4526}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--dem);color:var(--trang);font:18px/1.45 Itim,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;left:0;top:0;image-rendering:pixelated}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+/* biển gỗ cắm dưới ruộng: lời dẫn và nút luôn ở tầm ngón cái */
+#bien{position:fixed;left:16px;right:16px;bottom:calc(26px + env(safe-area-inset-bottom));max-width:440px;margin:auto;padding:16px 18px 18px;background:var(--go);border:3px solid var(--nau);box-shadow:inset 0 3px #94643a,inset 0 -4px #4d2f1a;text-align:center}
+#bien h1{margin:0;font-size:27px;line-height:1.25;font-weight:400;text-wrap:balance}
+#bien p{margin:6px 0 0;text-wrap:pretty}
+#bien .nho{font-size:15px;color:#f0d9ae}
+#nut{display:flex;gap:10px;margin-top:14px}
+#nut button{flex:1;min-height:50px;padding:6px 12px;border:3px solid var(--nau);background:#8b5a31}
+#nut button.to{background:var(--vang);color:#33200f;font-size:20px}
+#vach{height:10px;margin-top:14px;background:var(--nau)}#vach i{display:block;height:100%;width:100%;transform-origin:0 0;transform:scaleX(0);background:var(--vang)}
+/* lúc bay: chuông mạng treo góc trái, quãng đường góc phải */
+#mang{position:fixed;left:30px;top:0;display:flex;gap:9px}
+#mang i{width:18px;height:34px;position:relative}
+#mang i::before{content:"";position:absolute;left:8px;top:0;width:2px;height:18px;background:#c9b48a}
+#mang i::after{content:"";position:absolute;left:0;bottom:0;width:18px;height:17px;border-radius:9px 9px 3px 3px;background:var(--vang);box-shadow:inset -4px -3px #b8862f}
+#mang i.tat::after{background:#32456e;box-shadow:none}
+#mang{padding-top:env(safe-area-inset-top)}
+#moc{position:fixed;left:0;right:0;top:22%;text-align:center;font-size:30px;text-shadow:0 2px var(--dem),2px 0 var(--dem),-2px 0 var(--dem);pointer-events:none;transition:opacity .5s}
+#moc.an{opacity:0}
+/* số đo treo góc phải trên, hàng nút sát đáy */
+#do{position:fixed;right:14px;top:calc(12px + env(safe-area-inset-top));text-align:right;text-shadow:0 2px var(--dem),0 -1px var(--dem),2px 0 var(--dem),-2px 0 var(--dem)}
+#do b{display:block;font-weight:400;font-size:32px;line-height:1.2;font-variant-numeric:tabular-nums}
+#do span{display:block}
+#day{position:fixed;left:12px;right:12px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;gap:8px;max-width:460px;margin:auto}
+#day button{flex:1;min-height:48px;padding:4px 6px;font-size:16px;line-height:1.2;background:var(--go);border:3px solid var(--nau)}
+#day button[aria-pressed=true]{background:#2f7350}
+#day button.to{background:var(--vang);color:#33200f;font-size:22px;flex:1.6}
+body{touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="cv" role="img" aria-label="Đồng lúa đêm trăng, chim họa mi bay theo giọng của bạn"></canvas>
+<section id="bien" aria-live="polite"><h1 id="ten"></h1><p id="loi"></p><p id="nho" class="nho"></p><div id="vach" hidden><i></i></div><div id="nut"></div></section>
+<div id="mang" role="img" hidden><i></i><i></i><i></i></div>
+<div id="do" hidden><b id="hz">0 m</b><span id="dem"></span><span id="vi"></span></div>
+<div id="moc" class="an" role="status"></div>
+<div id="day" hidden><button id="am" data-no-scene type="button" aria-pressed="true">Âm thanh: bật</button><button id="hay" class="to" data-no-scene type="button" hidden>Hô!</button><button type="button" data-home>Trang chủ</button></div>
+<footer class="tbFooter">Version: D20261225200000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
+<script src="../shared/js/scores.js?v=20261225h"></script>
+<script src="../shared/js/nghe-giong.js?v=20261225b"></script>
+<script src="hoami/hoami-canh.js?v=20261225c"></script>
+<script src="../shared/js/home-btn.js?v=20261223a" defer></script>
+<script src="../shared/js/activity.js?v=20261103ban" defer></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), G = NgheGiong, tai = G.tao(), canh = HoaMiCanh($('cv')), KHO = 'hoami_giong';
+  const TEN = { nam: 'Nam', nu: 'Nữ' };
+  let buoc = 'chao', gom = [], tuBuoc = 0, hs = null, k = null, truoc = performance.now(), t = 0, di = 0, y = 0.5, canhT = 0, lao = 0, chuHien = 0, ngheCuoi = 0, v = null, cham = false, tayY = null, diec = 0, amBat = true, ac = null, hMoc = 0;
+  const KY = 'hoami_best', kyLuc = () => +(localStorage.getItem(KY) || 0) || 0;
+  const MOC = [[0, 'Cánh đồng'], [300, 'Bờ tre'], [700, 'Bến sông'], [1200, 'Làng']];
+  try { hs = JSON.parse(localStorage.getItem(KHO)); if (!(hs && hs.tram && hs.dinh && hs.gioi)) hs = null; } catch (e) {}
+
+  // tiếng hiệu ứng: ngắn, và trong lúc kêu thì bỏ qua micro để tiếng loa không lái chim
+  function keu(not, dai = 0.07, loai = 'triangle') {
+    if (!amBat) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+      not.forEach((hz, i) => { const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + i * dai; o.type = loai; o.frequency.value = hz; g.gain.setValueAtTime(0.09, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dai); o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dai); });
+      diec = performance.now() + not.length * dai * 1000 + 90;
+    } catch (e) {}
+  }
+  function bien(ten, loi, nut, nho) {
+    $('bien').hidden = false; $('do').hidden = $('day').hidden = $('mang').hidden = true; $('moc').classList.add('an'); $('vach').hidden = true;
+    $('ten').textContent = ten; $('loi').textContent = loi; $('nho').textContent = nho || ''; $('nho').hidden = !nho;
+    $('nut').replaceChildren(...nut.map(([chu, lam, to]) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-no-scene', ''); b.textContent = chu; if (to) b.className = 'to'; b.onclick = lam; return b; })); $('nut').hidden = !nut.length;
+  }
+  const vach = x => { $('vach').hidden = false; $('vach').firstChild.style.transform = 'scaleX(' + Math.max(0, Math.min(1, x)) + ')'; };
+  function sang(b) { buoc = b; gom = []; tuBuoc = performance.now(); MAN[b](); }
+  const MAN = {
+    chao() {
+      const ky = kyLuc(), chamNut = ['Chơi bằng tay', () => { cham = true; sang('bay'); }];
+      cham = false;
+      bien('Họa mi ngân nga', 'Ngân cao chim bay lên, ngân trầm chim hạ xuống. Hô to để lao qua rào lá.', hs ? [['Đo lại giọng', () => mo('im')], ['Bay luôn', () => mo('bay'), 1]] : [chamNut, ['Bật micro', () => mo('im'), 1]], (ky ? 'Kỷ lục: ' + ky.toLocaleString('vi-VN') + ' điểm. ' : '') + 'Tiếng của bạn chỉ nghe trên máy này, không ghi âm, không gửi đi.');
+      if (hs) { const b = document.createElement('button'); b.type = 'button'; b.textContent = chamNut[0]; b.onclick = chamNut[1]; const hang = document.createElement('div'); hang.style.cssText = 'display:flex;margin-top:10px'; b.style.cssText = 'flex:1;min-height:44px;background:#8b5a31;border:3px solid var(--nau)'; hang.append(b); $('nut').append(hang); $('nut').style.flexWrap = 'wrap'; hang.style.flexBasis = '100%'; }
+      else $('nut').style.flexWrap = '';
+    },
+    het() {
+      const diem = v.diem(), ky = kyLuc(), moi = !cham && diem > ky;
+      if (moi) localStorage.setItem(KY, diem);
+      if (!cham && window.Scores) Scores.submit('hoami', diem);
+      bien(diem.toLocaleString('vi-VN') + ' điểm', 'Bay được ' + Math.floor(v.met) + ' m, ăn ' + v.dom + ' đom đóm, mở ' + v.cong + ' cổng, phá ' + v.rao + ' rào.', [[cham ? 'Đổi sang giọng' : 'Đo lại giọng', () => { cham = false; mo('im'); }], ['Bay lại', () => cham ? sang('bay') : mo('bay'), 1]], cham ? 'Chơi bằng tay không tính vào bảng xếp hạng.' : moi ? 'Kỷ lục mới của bạn!' : 'Kỷ lục: ' + ky.toLocaleString('vi-VN') + ' điểm.');
+      const t2 = document.createElement('button'); t2.type = 'button'; t2.dataset.home = 'ngay'; t2.textContent = 'Trang chủ'; t2.onclick = () => { location.href = '../'; }; t2.style.cssText = 'flex-basis:100%;min-height:44px;background:#8b5a31;border:3px solid var(--nau)'; $('nut').style.flexWrap = 'wrap'; $('nut').append(t2);
+    },
+    im() { $('nut').style.flexWrap = ''; hs = { nen: -60 }; tai.ho_so = hs; bien('Suỵt, im lặng chút', 'Chim đang nghe tiếng ồn quanh bạn.', []); vach(0); },
+    noi() { tai.ho_so = hs; bien('Đếm từ 1 đến 10', 'Nói bằng giọng thường ngày của bạn.', [], hs.nen > -38 ? 'Chỗ này khá ồn, bạn nói gần máy một chút nhé.' : ''); vach(0); },
+    gioi() { const d = hs.doan; bien('Giọng ' + TEN[hs.gioi], d.chac || hs.gioi !== d.gioi ? 'Chim nghe giọng nói của bạn quanh ' + Math.round(d.hz) + ' Hz.' : 'Giọng bạn nằm giữa Nam và Nữ, chim đoán chưa chắc.', [['Đổi thành ' + TEN[hs.gioi === 'nam' ? 'nu' : 'nam'], () => { hs.gioi = hs.gioi === 'nam' ? 'nu' : 'nam'; MAN.gioi(); }], ['Đúng rồi', () => sang('tram'), 1]]); },
+    tram() { tai.ho_so = hs; bien('Ngân “ùuu” thật trầm', 'Giữ đều nốt thấp nhất mà bạn thấy thoải mái.', []); vach(0); },
+    dinh() { tai.ho_so = hs; bien('Giờ ngân “úuu” thật cao', 'Giữ đều nốt cao nhất mà không phải gắng.', []); vach(0); },
+    bay() {
+      if (!cham) tai.ho_so = hs; else tai.dong();
+      $('bien').hidden = true; $('do').hidden = $('day').hidden = $('mang').hidden = false; $('hay').hidden = !cham; $('vi').textContent = '';
+      y = 0.5; lao = 0; di = 0; tayY = null;
+      v = { met: 0, dom: 0, cong: 0, rao: 0, mang: 3, bat_tu: 0, vat: [], doms: [], tiep: canh.rong * 1.25, dem: 0, moc: -1, t: 0, diem() { return Math.floor(this.met) + this.dom * 5 + this.cong * 30 + this.rao * 15; } };
+      mang(); bao(cham ? 'Giữ và kéo ngón tay để bay' : 'Ngân lên để bay');
+    },
+    loi() {}
+  };
+  async function mo(roi) {
+    bien('Đang xin micro', 'Bấm Cho phép khi trình duyệt hỏi.', []);
+    try { await tai.mo(); sang(roi); }
+    catch (e) {
+      buoc = 'loi'; tai.dong(); const trong = /FBAN|FBAV|FB_IAB|Zalo|Instagram|; wv\)/i.test(navigator.userAgent), chep = ['Chép link', async ev => { const b = ev.target; try { await navigator.clipboard.writeText(location.href); b.textContent = 'Đã chép'; } catch (x) { b.textContent = 'Không chép được'; } }];
+      const lai = ['Thử lại', () => mo(roi), 1];
+      if (trong || e.name === 'KhongHoTro') bien('Ở đây không dùng được micro', 'Mở trang này bằng Chrome hoặc Safari rồi thử lại nhé.', [chep, lai]);
+      else if (e.name === 'NotAllowedError') bien('Micro đang bị chặn', 'Bấm biểu tượng cạnh địa chỉ trang, cho phép Micro rồi thử lại.', [lai]);
+      else if (e.name === 'NotFoundError') bien('Máy chưa có micro', 'Cắm tai nghe có micro rồi thử lại nhé.', [lai]);
+      else bien('Chưa bật được micro', 'Có thể ứng dụng khác đang dùng micro. Tắt nó đi rồi thử lại.', [lai]);
+    }
+  }
+  // giữ đều một nốt 0,8 giây (lệch không quá 1,5 nửa cung)
+  function giuNot(now) {
+    if (!k.co) { if (gom.length && now - gom[gom.length - 1][0] > 80) { gom = []; vach(0); } return 0; }
+    if (now - tuBuoc < 700) return 0;
+    gom.push([now, k.hz, k.db]); const m = G.giua(gom.slice(-20).map(q => q[1])); while (gom.length && Math.abs(G.nua(gom[0][1], m)) > 1.5) gom.shift();
+    if (!gom.length) return 0; const d = (now - gom[0][0]) / 800; vach(d); return d >= 1 ? G.giua(gom.map(q => q[1])) : 0;
+  }
+  const toHon = () => { hs.muc = Math.max(hs.muc, G.giua(gom.map(q => q[2]))); };
+  const LAM = {
+    im(now) { const d = (now - tuBuoc) / 2300; if (d > 0.13) gom.push(k.db); vach(d); if (d >= 1) { gom.sort((a, b) => a - b); hs.nen = Math.round(Math.max(-70, gom[Math.floor(gom.length * 0.8)])); sang('noi'); } },
+    noi(now, dt) { if (k.co) { gom.push([k.hz, k.db]); chuHien += dt; } if (!gom.length) chuHien = 0; vach(chuHien / 1.5); if (chuHien >= 1.5) { chuHien = 0; const d = G.doanGioi(gom.map(q => q[0])); hs.doan = d; hs.gioi = d.gioi; hs.muc = G.giua(gom.map(q => q[1])); sang('gioi'); } else if (now - tuBuoc > 7000 && !gom.length) $('loi').textContent = 'Chim chưa nghe thấy bạn. Nói to hơn hoặc lại gần máy nhé.'; },
+    tram(now) { const n = giuNot(now); if (n) { toHon(); hs.tram = n; sang('dinh'); } },
+    dinh(now) {
+      const n = giuNot(now); if (!n) return;
+      if (G.nua(n, hs.tram) < 5) { gom = []; $('loi').textContent = 'Cao thêm chút nữa, chim cần khoảng bay rộng hơn.'; return; }
+      toHon(); hs.dinh = n; try { localStorage.setItem(KHO, JSON.stringify(hs)); } catch (e) {} sang('bay');
+    },
+    bay(now, dt) {
+      v.t += dt; v.bat_tu -= dt;
+      const met = v.met, kho = Math.min(1, met / 1500), [tr, du] = tam(), cx = canh.rong * 0.24, mua = met % 900 > 620;
+      let ngheDuoc = false;
+      if (cham) { if (tayY != null) y += (Math.max(0, Math.min(1, (du - tayY / canh.px) / (du - tr))) - y) * (1 - Math.exp(-dt / 0.08)); else y = Math.max(0, y - dt * 0.14); ngheDuoc = tayY != null; }
+      else if (k && now > diec) {
+        ngheDuoc = k.co;
+        // trời mưa: chim nặng, ngân nhỏ thì bị kéo xuống
+        const nang = mua && hs.muc ? 0.1 * (1 - Math.max(0, Math.min(1, (k.db - tai.loc.nguong()) / Math.max(6, hs.muc - tai.loc.nguong())))) : 0;
+        if (k.co) { y += (Math.max(0, k.cao - nang) - y) * (1 - Math.exp(-dt / 0.07)); ngheCuoi = now; } else if (now - ngheCuoi > (k.vi === 'im' ? 250 : 900)) y = Math.max(0, y - dt * (mua ? 0.22 : 0.14));
+        if (k.ho) ho();
+      }
+      const toc = 26 + 20 * kho, vt = toc + (lao > 0 ? 75 : 0); lao = Math.max(0, lao - dt); di += vt * dt; v.met += vt * dt / 8;
+      while (v.tiep < di + canh.rong * 1.4) sinh();
+      const cy = du - (du - tr) * y;
+      v.doms = v.doms.filter(d => { const x = d[0] - di; if (x < -6) return false; if (Math.abs(x - cx) < 9 && Math.abs(du - (du - tr) * d[1] - cy) < 10) { v.dom++; if (cham) keu([1320 + (v.dom % 5) * 110], 0.05, 'sine'); return false; /* dùng giọng thì ăn đom đóm không kêu, kẻo chim khựng liên tục */ } return true; });
+      v.vat = v.vat.filter(o => {
+        const x = o.d - di; if (o.vo) o.vo += dt * 2.5; if (x < -12 || o.vo > 1.6) return false;
+        if (o.loai === 'cong' && !o.mo && x < canh.rong * 0.95 && x > cx) {
+          const trung = ngheDuoc && Math.abs(y - o.a) < 0.13; o.day = Math.max(0, Math.min(1, o.day + (trung ? dt / o.can : -dt * 0.25)));
+          if (o.day >= 1) { o.mo = true; v.cong++; keu([660, 880, 1320]); }
+        }
+        const gan = Math.abs(x - cx) < (o.loai === 'tre' ? 11 : 7);
+        if (gan && !o.xong) {
+          let dung = false;
+          if (o.loai === 'tre') dung = cy + 4 > du - (du - tr) * o.a + 3;
+          else if (o.loai === 'dieu') dung = cy - 4 < du - (du - tr) * o.a - 3;
+          else if (o.loai === 'cong') { dung = !o.mo; if (!dung) o.xong = true; }
+          else if (lao > 0) { o.vo = 0.01; o.xong = true; v.rao++; keu([520, 390], 0.06, 'square'); }
+          else dung = !o.vo;
+          if (dung && v.bat_tu <= 0) { o.xong = true; if (o.loai === 'rao') o.vo = 0.01; if (o.loai === 'cong') o.mo = true; v.mang--; v.bat_tu = 1.8; mang(); keu([220, 160], 0.09, 'sawtooth'); if (navigator.vibrate) navigator.vibrate(90); }
+        }
+        return true;
+      });
+      const m = MOC.filter(q => v.met >= q[0]).length - 1; if (m > v.moc) { v.moc = m; if (m) bao(MOC[m][1]); }
+      if (now - tuBuoc > 150) { tuBuoc = now; $('hz').textContent = Math.floor(v.met) + ' m'; $('dem').textContent = 'Đom đóm ' + v.dom;
+        const c = v.vat.find(o => o.loai === 'cong' && !o.mo && o.d - di < canh.rong && o.d - di > cx), r = v.vat.find(o => o.loai === 'rao' && !o.vo && o.d - di < canh.rong && o.d - di > cx);
+        $('vi').textContent = c ? 'Giữ đều ở tầm vòng sáng' : r ? (cham ? 'Bấm Hô! để phá rào' : 'Hô thật to để phá rào') : !cham && k && (k.vi === 'ngoai' || k.vi === 'nhay') ? 'Có tiếng lạ, chim bỏ qua' : mua ? 'Mưa nặng cánh, ngân to lên' : ''; }
+      if (v.mang <= 0) { buoc = 'het'; MAN.het(); }
+    }
+  };
+  function mang() { [...$('mang').children].forEach((e, i) => e.classList.toggle('tat', i >= v.mang)); $('mang').setAttribute('aria-label', 'Còn ' + v.mang + ' mạng'); }
+  function bao(chu) { $('moc').textContent = chu; $('moc').classList.remove('an'); clearTimeout(hMoc); hMoc = setTimeout(() => $('moc').classList.add('an'), 1800); }
+  function ho() { if (buoc === 'bay' && lao <= 0) { lao = 0.55; } }
+  // vật cản kế tiếp: mở dần từng loại, càng xa càng sát nhau
+  function sinh() {
+    const n = v.dem++, kho = Math.min(1, v.met / 1500), x = v.tiep, cuoi = v.truoc;
+    const ds = ['tre', 'dieu']; if (n >= 4) ds.push('cong'); if (n >= 6) ds.push('rao');
+    let loai = n < 2 ? ['tre', 'dieu'][n] : n === 4 ? 'cong' : n === 6 ? 'rao' : ds[Math.floor(Math.random() * ds.length)];
+    if (loai === cuoi && (loai === 'cong' || loai === 'rao')) loai = 'tre'; v.truoc = loai;
+    const o = { loai, d: x, a: 0, vo: 0, day: 0, mo: false, xong: false, can: 1 + kho };
+    if (loai === 'tre') o.a = 0.3 + Math.random() * (0.2 + 0.2 * kho);
+    else if (loai === 'dieu') o.a = 0.68 - Math.random() * (0.2 + 0.18 * kho);
+    else if (loai === 'cong') { o.a = 0.25 + Math.random() * 0.5; if (cham) o.can = 0.8; }
+    v.vat.push(o);
+    const cach = (loai === 'cong' ? 150 : 100) - 30 * kho;
+    // đường đom đóm dẫn từ vật này sang vật sau, né đúng chỗ
+    const tu = loai === 'tre' ? Math.min(0.92, o.a + 0.28) : loai === 'dieu' ? Math.max(0.08, o.a - 0.28) : o.a || 0.5;
+    const den = 0.15 + Math.random() * 0.7;
+    for (let i = 0; i < 5; i++) { const q = i / 6; v.doms.push([x + q * cach * 0.7, tu + (den - tu) * q * q]); }
+    v.tiep = x + cach + (v.tiep > 0 && n % 5 === 4 ? 40 : 0);
+  }
+  const choi = () => buoc === 'bay' || buoc === 'het';
+  const tam = () => [Math.round(canh.cao * 0.16), Math.round(canh.cao * (choi() ? 0.76 : 0.5))];
+  const tren = hz => Math.max(0, Math.min(1, G.nua(hz, 75) / G.nua(700, 75)));
+
+  function khung(now) {
+    requestAnimationFrame(khung);
+    const dt = Math.min(0.05, (now - truoc) / 1000); truoc = now;
+    if (window.RotateLock && RotateLock.locked) return;
+    if (buoc !== 'het') t += dt;
+    k = tai.dang ? tai.nghe() : null; if (LAM[buoc] && (k || cham)) LAM[buoc](now, dt);
+    const [tr, du] = tam(), bay = choi() && v, co = !!(k && k.co) || (cham && tayY != null);
+    canhT += dt * (buoc === 'bay' ? (lao > 0 ? 26 : co ? 11 : 4) : 0);
+    const viTri = bay ? { x: canh.rong * 0.24, y: du - (du - tr) * y, canh: co || lao > 0 ? [0, 1, 2, 1][Math.floor(canhT) % 4] : 1, vet: lao > 0, nhay: v.bat_tu > 0 } : { x: canh.rong * 0.56, y: (tr + du) / 2 + 6 - (co ? Math.abs(Math.sin(t * 14)) * 2 : 0), canh: 1, dau: true };
+    canh.ve({ t, di, chim: viTri, mua: !!bay && v.met % 900 > 620,
+      dom: bay ? v.doms.map(d => [d[0] - di, du - (du - tr) * d[1]]) : [],
+      vat: bay ? v.vat.map(o => ({ loai: o.loai, x: o.d - di, y: du - (du - tr) * o.a, vo: o.vo, day: o.day, mo: o.mo })) : [],
+      sao: k && { tren: tr, duoi: du, sang: co, hat: choi() ? (k.co ? k.cao : null) : (k.hz ? tren(k.hz) : null), tram: choi() ? 0 : hs && hs.tram ? tren(hs.tram) : null, dinh: choi() ? 1 : null } });
+  }
+  $('am').onclick = () => { amBat = !amBat; $('am').setAttribute('aria-pressed', amBat); $('am').textContent = 'Âm thanh: ' + (amBat ? 'bật' : 'tắt'); };
+  $('hay').onpointerdown = e => { e.preventDefault(); ho(); };
+  const cv = $('cv');
+  cv.addEventListener('pointerdown', e => { if (cham) { tayY = e.clientY; cv.setPointerCapture(e.pointerId); } });
+  cv.addEventListener('pointermove', e => { if (cham && tayY != null) tayY = e.clientY; });
+  ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { tayY = null; }));
+  addEventListener('keydown', e => { if (e.code === 'Space' && buoc === 'bay') { e.preventDefault(); ho(); } });
+  addEventListener('resize', () => canh.do());
+  document.addEventListener('visibilitychange', () => { if (document.hidden && (tai.dang || buoc === 'loi' || buoc === 'bay')) { tai.dong(); if (!(hs && hs.dinh)) hs = null; v = null; sang('chao'); } });
+  window.__thu = () => ({ buoc, hs, y, k, v, di });
+  sang('chao'); requestAnimationFrame(khung);
+})();
+</script>
+</body>
+</html>
