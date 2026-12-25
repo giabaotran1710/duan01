@@ -84,6 +84,7 @@
     { id: 'hongom', name: 'Hồn Gốm', fmt: v => v.toLocaleString('vi-VN') + ' điểm' },
     { id: 'heodaichien', name: 'Heo đại chiến', fmt: v => v.toLocaleString('vi-VN') + ' xu' },
     { id: 'phapsuphep', name: 'Pháp sư phép', fmt: v => v.toLocaleString('vi-VN') + ' điểm' },
+    { id: 'nguoigiucua', name: 'Người giữ cửa', fmt: v => v.toLocaleString('vi-VN') + ' điểm' },
     { id: 'rutkhoi', name: 'Rút khối', fmt: v => v.toLocaleString('vi-VN') + ' khối' },
     { id: 'codomino', name: 'Cờ Domino', fmt: v => v.toLocaleString('vi-VN') + ' điểm' },
   ];

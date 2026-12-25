@@ -1,25 +1,25 @@
 # Công nghệ làm game trong kho
 
-Cập nhật ngày 24/12/2026, dựa trên trang chủ: 95 trò chơi. Bảng lập bằng cách quét mã nguồn, nên có thể sót chi tiết nhỏ.
+Cập nhật ngày 25/12/2026, dựa trên trang chủ: 98 trò chơi (gồm cả Cá chép vượt thác sắp ra mắt). Bảng lập bằng cách quét mã nguồn, nên có thể sót chi tiết nhỏ.
 
 ## Tổng quan
 
 | Công nghệ vẽ chính | Số game |
 |---|---|
-| 3D thời gian thực (Three.js) | 12 |
-| WebGL tự viết | 2 |
-| Canvas 2D | 51 |
+| 3D thời gian thực (Three.js) | 13 |
+| WebGL tự viết | 3 |
+| Canvas 2D | 52 |
 | SVG | 23 |
 | Chỉ HTML/CSS | 7 |
-| **Tổng** | **95** |
+| **Tổng** | **98** |
 
 | Công nghệ bổ sung | Đã có | Chưa có |
 |---|---|---|
-| 3D (Three.js) | 12 | 83 |
-| Hình/mô hình Blender | 7 | 88 |
-| Âm thanh | 95 | 0 |
+| 3D (Three.js) | 13 | 85 |
+| Hình/mô hình Blender | 9 | 89 |
+| Âm thanh | 98 | 0 |
 
-## 3D thời gian thực (Three.js) (12)
+## 3D thời gian thực (Three.js) (13)
 
 Dựng cảnh 3D ngay trong trình duyệt.
 
@@ -34,11 +34,12 @@ Dựng cảnh 3D ngay trong trình duyệt.
 | Nhảy! Nhảy và nhảy! | Có | Có |
 | Phi tiêu trăng rằm | · | Có |
 | Phá gạch | · | Có |
+| Rút khối | Có | Có |
 | Trượt tuyết | · | Có |
 | Vật thể xuyên tường | · | Có |
 | Xây tháp | · | Có |
 
-## WebGL tự viết (2)
+## WebGL tự viết (3)
 
 Tự viết bộ vẽ bằng card đồ hoạ, không dùng thư viện.
 
@@ -46,8 +47,9 @@ Tự viết bộ vẽ bằng card đồ hoạ, không dùng thư viện.
 |---|---|---|
 | Gà năng động | · | Có |
 | Hồn Gốm | · | Có |
+| Người giữ cửa | · | Có |
 
-## Canvas 2D (51)
+## Canvas 2D (52)
 
 Vẽ hình 2D bằng mã lên khung vẽ, nhiều game kèm SVG cho nút và biểu tượng.
 
@@ -155,9 +157,9 @@ Chưa dùng công nghệ đồ hoạ nào: chỉ có chữ, ô và nút (có th�
 
 **Âm thanh:** game nào cũng đã có.
 
-**Chưa có 3D:** 83 game, gồm toàn bộ nhóm Canvas 2D, SVG, WebGL tự viết và Chỉ HTML/CSS ở trên.
+**Chưa có 3D:** 85 game, gồm toàn bộ nhóm Canvas 2D, SVG, WebGL tự viết và Chỉ HTML/CSS ở trên.
 
-**Chưa có Blender:** 88 game, là những dòng để dấu "·" ở cột Blender.
+**Chưa có Blender:** 89 game, là những dòng để dấu "·" ở cột Blender.
 
 **Chưa dùng engine game** (Unity, Phaser...): toàn bộ game viết thẳng bằng HTML, CSS và JavaScript.
 

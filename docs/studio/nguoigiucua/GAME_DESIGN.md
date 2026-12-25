@@ -24,10 +24,11 @@ Thêm dần: kính hai màu (chỉ người xuôi hoặc chỉ người ngược
 - **Khúc dạo:** một căn phòng, có người lạ giữ cửa. Đường đi của người chơi được ghi lại.
 - **Sáu canh, mỗi canh tám tầng**, xếp trên một cửa sổ hoa hồng. Giải xong tầng nào, mảnh kính ấy sáng lên và diễn lại lời giải của chính người chơi bằng những đốm sáng nhỏ.
 - **Tầng cuối canh một** quay lại căn phòng của khúc dạo: người chơi giờ đi ngược, và phải giữ cửa cho đúng những bước chân họ đã đi lúc đầu.
-- **Đêm nay:** mỗi ngày một căn phòng chung cho mọi người, chủ nhật khó nhất.
+- **Đêm nay:** mỗi ngày một căn phòng chung cho mọi người, chủ nhật khó nhất. Mở sau khi qua bốn tầng đầu.
+- **Mở khoá:** bốn tầng đầu đi lần lượt, sau đó luôn có hai tầng chưa giải để chọn. Qua năm tầng trong một canh thì mở canh sau.
 
 ## Điểm
-Qua tầng: 100 điểm nhân số thứ tự canh. Đi đúng số bước ít nhất: mảnh kính viền vàng, thêm một nửa. Đêm nay: 150 điểm. Dùng gợi ý chỉ đường thì tầng ấy không được viền vàng ở lượt đó.
+Qua tầng: 100 điểm nhân số thứ tự canh. Đi đúng số bước ít nhất: mảnh kính viền vàng, thêm một nửa. Đêm nay: 150 điểm, ít bước nhất thì 200. Dùng gợi ý chỉ đường thì tầng ấy không được viền vàng ở lượt đó.
 
 ## Đo độ khó
 Mỗi đề qua hai máy: bộ giải (số bước ít nhất, số lượt gương ít nhất, số lời giải) và một người chơi mô phỏng nghĩ theo kiểu "đi tới đâu". Độ khó = âm log cơ số 2 của xác suất người mô phỏng qua màn trong một lượt.

@@ -1,4 +1,4 @@
-/* Người giữ cửa: các phòng. Tệp này do máy ghi (tool/nguoigiucua/dungman.js), đừng sửa tay.
+/* Người giữ cửa: các phòng. Tệp này do máy ghi (tool/nguoigiucua/dungman.js, cách chạy ở README.md cạnh đó), đừng sửa tay.
    ten: tên, m: bản đồ, T: số nhịp của đêm, b: số bước ít nhất, g: một lời giải ít bước nhất. */
 (function(G){'use strict';const N=G.NGC=G.NGC||{};
 // khúc dạo và căn phòng đầu tiên là cùng một chỗ: lần đầu có hai người lạ đi ở phòng trên, lần sau người chơi ở phòng trên
