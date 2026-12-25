@@ -11,8 +11,9 @@ const js = html.split('<script>')[1].split('</script>')[0];
 const { ChessCore, ReviewCore } = vm.runInNewContext(js + ';({ChessCore,ReviewCore})', { console });
 const RV = ReviewCore();
 
-function may() {   // cùng giao diện với makeEngine trong covua.html
-  const p = spawn(process.execPath, [path.join(G, 'stockfish/stockfish-19-lite-single.js')], { cwd: path.join(G, 'stockfish'), stdio: ['pipe', 'pipe', 'ignore'] });
+function may(tep) {   // cùng giao diện với makeEngine trong covua.html
+  tep = tep || path.join(G, 'covua/stockfish/stockfish-19-lite-single.js');
+  const p = spawn(process.execPath, [tep], { cwd: path.dirname(tep), stdio: ['pipe', 'pipe', 'ignore'] });
   let buf = '', cho = null, nghe = null;
   p.stdout.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (nghe && l.startsWith('info ')) nghe(l); if (cho && cho.p.test(l)) { const c = cho; cho = null; c.r(l); } } });
   const gui = s => p.stdin.write(s + '\n'), doi = (re, s) => new Promise(r => { cho = { p: re, r }; gui(s); });
@@ -38,8 +39,12 @@ function may() {   // cùng giao diện với makeEngine trong covua.html
 const an = (moves, u) => { const A = ChessCore(); A.reset(); for (const x of moves) A.play(x); const m = A.findUci(u); return m ? (m.flag === 2 ? 1 : AI.VAL[(m.cap || 0) & 7]) : 0; };
 
 async function nguoi(kieu, k) {
-  const E = may(); await E.san; const nho = {};
-  if (kieu === 'cu') E.gui('setoption name Hash value 16'); else if (kieu.startsWith('moi')) E.gui('setoption name Hash value 64');
+  // tho[.day][.N]: chỉ nghĩ đúng giờ, không qua covua-ai; `day` = bản đầy đủ (SF_DAY = thư mục bin của gói npm stockfish), N = số nhân
+  const day = /\.day/.test(kieu), nhan = +((/\.(\d)$/.exec(kieu) || [0, 1])[1]);
+  const E = may(day ? path.join(process.env.SF_DAY, nhan > 1 ? 'stockfish-19.js' : 'stockfish-19-single.js') : ''); await E.san; const nho = {};
+  if (nhan > 1) E.gui('setoption name Threads value ' + nhan);
+  if (kieu.startsWith('tho')) { E.gui('setoption name Hash value 64'); return { kieu, E, thay: 0, di: m => E.search(m, AI.FULL, 'movetime ' + Math.round(3000 * k)) }; }
+  if (kieu === 'cu') E.gui('setoption name Hash value 16'); else if (/^(moi|sat)/.test(kieu)) E.gui('setoption name Hash value 64');
   return { kieu, E, thay: 0, async di(moves, C) {
     if (kieu[0] === 'e') return E.search(moves, [['Skill Level', 20], ['UCI_LimitStrength', 'true'], ['UCI_Elo', +kieu.slice(1)]], 'movetime 40');
     if (kieu === 'cu') {
@@ -50,13 +55,18 @@ async function nguoi(kieu, k) {
       if (p !== r.best) { this.thay++; return Object.assign({}, r, { best: p, doi: true }); }
       return r;
     }
-    const r = await AI.nghi({ moves, search: E.search, stop: E.stop, now: () => performance.now(), alive: () => true, legal: C.moves().length, nho, an, nhanh: k, bay: kieu === 'moi' });
-    if (r.bay) this.thay++; return r;
+    const sat = kieu.startsWith('sat'), yeu = +((/^sat(\d+)$/.exec(kieu) || [])[1]) || 0, hySinh = m => RV.sacrificeMoves(m).map(c => c.uci), ban = () => ChessCore();
+    if (yeu) {   // satNNNN: Sát thủ ở mức Elo NNNN
+      const g = await E.search(moves, [['Skill Level', 20], ['UCI_LimitStrength', 'true'], ['UCI_Elo', yeu]], 'movetime 40');
+      const q = await AI.satThu({ moves, search: E.search, alive: () => true, legal: C.moves().length, yeu: true, ban, hySinh }, g, .06); if (q.nong) this.thay++; return q;
+    }
+    const r = await AI.nghi({ moves, search: E.search, stop: E.stop, now: () => performance.now(), alive: () => true, legal: C.moves().length, nho, an, nhanh: k, bay: kieu === 'moi', sat, ban, hySinh });
+    if (r.bay || r.nong) this.thay++; return r;
   } };
 }
 async function dau(a, b, n, k, hat) {
   let s = hat * 7919 + 1; const rnd = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
-  let diem = 0, dai = [], mat = 0, thay = 0; const kq = [];
+  let hc = [0, 0], diem = 0, dai = [], mat = 0, thay = 0; const kq = [];
   for (let v = 0; v < n; v++) {
     if (v % 2 === 0) dau.mo = RV.BOOK_LINES[Math.floor(rnd() * RV.BOOK_LINES.length)].split(' ').slice(0, 6);
     const A = await nguoi(a, k), B = await nguoi(b, k), C = ChessCore(); C.reset(); const mv = dau.mo.slice(); mv.forEach(u => C.play(u));
@@ -64,13 +74,13 @@ async function dau(a, b, n, k, hat) {
     while (!(st = C.status()).over && mv.length < 300) {
       const luotA = (C.turn === 0) === Atrang, r = await (luotA ? A : B).di(mv.slice(), C);
       if (luotA) { if (truoc && !(r.mate > 0 && r.mate < truoc)) mat++; truoc = r.mate > 0 ? r.mate : null; if (r.doi && r.mate > 0) { mat++; truoc = null; } }
-      if (!C.play(r.best)) throw new Error('nước sai ' + r.best); mv.push(r.best);
+      if (!C.play(r.best)) throw new Error('nước sai ' + r.best); mv.push(r.best); if (C.inCheck()) hc[luotA ? 0 : 1]++;
     }
     const w = st.over && st.reason === 'checkmate' ? (C.turn === 1 ? 'T' : 'D') : '=';
     const d = w === '=' ? .5 : (w === 'T') === Atrang ? 1 : 0; diem += d; if (d === 1) dai.push(Math.ceil(mv.length / 2)); thay += A.thay; kq.push(d);
-    A.E.tat(); B.E.tat();
+    A.E.tat(); B.E.tat(); if (process.env.KE) console.log(a, b, 'ván', v + 1, d, 'tổng', diem);
   }
-  console.log(JSON.stringify({ a, b, n, diem, kq: kq.join(' '), nuocThang: dai, tb: +(dai.reduce((x, y) => x + y, 0) / (dai.length || 1)).toFixed(1), matDuongChieu: mat, doiNuoc: thay }));
+  console.log(JSON.stringify({ a, b, n, diem, kq: kq.join(' '), nuocThang: dai, tb: +(dai.reduce((x, y) => x + y, 0) / (dai.length || 1)).toFixed(1), matDuongChieu: mat, doiNuoc: thay, chieuVua: hc }));
 }
 async function nhanh() {
   let loi = 0; const kt = (d, t) => { console.log((d ? 'đạt  ' : 'LỖI  ') + t); if (!d) loi++; };
@@ -78,6 +88,14 @@ async function nhanh() {
   kt(AI.nenDung({ depth: 20, cp: 0, mate: 3, giu: 0, tut: 0 }, 900, 3000), 'thấy chiếu hết gần thì đi ngay');
   const l = (cp, u) => ({ cp, mate: null, pv: [u] });
   kt(AI.doHiem([l(0, 'a'), l(-300, 'b'), l(-300, 'c')], x => x === 'b' ? 3 : 0) > AI.doHiem([l(0, 'a'), l(-5, 'b'), l(-9, 'c')], () => 0), 'thế chỉ có một nước đỡ được coi là bẫy');
+  const nc = (uci, category, dtm, zeroing) => ({ uci, category, dtm, zeroing: !!zeroing });
+  kt(AI.chonTan({ category: 'win', moves: [nc('a1a2', 'loss', -20), nc('a1a8', 'loss', -4), nc('a1a3', 'draw', 0)] }, { best: 'a1a3', mate: null }) === 'a1a8', 'bảng tàn cuộc: chọn đường chiếu hết ngắn nhất');
+  kt(AI.chonTan({ category: 'draw', moves: [nc('a1a2', 'draw', 0), nc('a1a3', 'draw', 0), nc('a1a4', 'win', 9)] }, { best: 'a1a4', mate: null }) === 'a1a2', 'bảng tàn cuộc: không đi nước làm hỏng thế hoà');
+  kt(AI.chonTan({ category: 'win', moves: [nc('a1a2', 'loss', null), nc('b2b4', 'loss', null, true)] }, { best: 'b2b4', mate: null }) === 'b2b4', 'bảng tàn cuộc: thắng mà chưa rõ số nước thì ưu tiên nước tiến triển');
+  const nong = u => AI.doNong(ChessCore(), 'e2e4 e7e5 f1c4 b8c6 g1f3 g8f6 f3g5 d7d5 e4d5 f6d5'.split(' '), u);
+  kt(nong('g5f7') > 25 && nong('g5f7') > nong('b1a3') + 10 && nong('d2d3') < 5, 'Sát thủ: hy sinh Mã vào Vua được coi là nước nóng');
+  let song = true; const cham = o => AI.nghi(Object.assign({ moves: [], stop() {}, now: () => 0, alive: () => song, legal: 5, nho: {}, an: () => 0, search: () => new Promise(() => {}) }, o));
+  const nh = await cham({ tan: async () => ({ category: 'win', moves: [nc('a1a8', 'loss', -4), nc('a1a2', 'loss', -20)] }) }); kt(nh.best === 'a1a8' && nh.mate === 3 && nh.tan === 'win', 'bảng tàn cuộc đã rõ thì đi ngay, không chờ máy nghĩ');
   const E = may(); await E.san;
   const thu = async (moves, k, nho) => { const C = ChessCore(); C.reset(); moves.forEach(u => { if (!C.play(u)) throw Error(u); }); const r = await AI.nghi({ moves, search: E.search, stop: E.stop, now: () => performance.now(), alive: () => true, legal: C.moves().length, nho: nho || {}, an, nhanh: k }); return { r, C }; };
   let x = await thu('e2e4 e7e5 f1c4 b8c6 d1h5 g8f6'.split(' '), .3); kt(x.r.best === 'h5f7' && x.r.mate === 1, 'chiếu hết trong 1');
