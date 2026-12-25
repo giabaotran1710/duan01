@@ -16,6 +16,7 @@ function walk(dir, out) {
   for (const name of fs.readdirSync(path.join(ROOT, dir))) {
     const rel = dir + '/' + name;
     const st = fs.statSync(path.join(ROOT, rel));
+    if (rel === 'game/covua/stockfish/day-du') continue;       // gói Stockfish đầy đủ: người chơi tự tải trong Cờ Vua
     if (st.isDirectory()) walk(rel, out);
     else if (!SKIP_EXT.test(name) && !SKIP_NAME.test(name)) out.push([rel, st.size]);
   }

@@ -1,12 +1,26 @@
 /* Service worker cho chế độ chơi offline.
    Chỉ được đăng ký sau khi người chơi bấm "Tải xuống" ở trang chủ (shared/js/offline.js),
-   nên người chưa bấm không bị ảnh hưởng gì. */
+   nên người chưa bấm không bị ảnh hưởng gì.
+   Cờ Vua đăng ký thêm tệp này cho riêng trang của nó (phạm vi game/covua) khi người chơi tải gói Stockfish đầy đủ:
+   lúc đó mọi tệp của trang được gắn tiêu đề cách ly để Stockfish chạy nhiều nhân. */
 'use strict';
 var CACHE = 'gb-offline-v1';   // giữ tên này: đổi tên sẽ làm mất bản người chơi đã tải
 var EXT = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com|unpkg\.com|cdn\.jsdelivr\.net)\//;
 var LIVE = /\/(maintenance\.json|patchnote\.txt|offline-manifest\.json)$/;   // luôn thử mạng trước
 var TEXTY = /\.(html|js|css|json|txt|webmanifest)$/;                          // có mạng thì lấy bản mới trước
 var WAIT = 4000;                                                                // mạng chậm quá thì dùng bản đã lưu
+
+var CO_LAP = /\/game\/covua$/.test(self.registration.scope);
+var GOI = /\/covua\/stockfish\/day-du\//;                                        // gói tải riêng, đã có kho riêng
+
+function coLap(res) {
+  if (!res || res.status === 0 || res.type === 'opaque' || res.type === 'opaqueredirect') return res;
+  var h = new Headers(res.headers);
+  h.set('Cross-Origin-Opener-Policy', 'same-origin');
+  h.set('Cross-Origin-Embedder-Policy', 'require-corp');
+  h.set('Cross-Origin-Resource-Policy', 'same-origin');
+  return new Response(/^(101|204|205|304)$/.test(res.status) ? null : res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
 
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
@@ -107,5 +121,12 @@ self.addEventListener('fetch', function (e) {
   var u = new URL(req.url), same = u.origin === self.location.origin;
   if (!same && !EXT.test(req.url)) return;
   if (same && /\/(sw\.js)$/.test(u.pathname)) return;
+  if (GOI.test(u.pathname)) return;
+  if (CO_LAP) {
+    if (!same) return;
+    // chưa tải trang để chơi offline thì chỉ gắn tiêu đề, không lưu gì
+    e.respondWith(caches.has(CACHE).then(function (co) { return co ? handle(e, req, u, same) : fetch(req); }).then(coLap));
+    return;
+  }
   e.respondWith(handle(e, req, u, same));
 });
