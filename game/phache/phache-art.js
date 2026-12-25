@@ -830,7 +830,7 @@
 
   // ===== Âm thanh tổng hợp (Web Audio) =====
   var Snd = (function () {
-    var ac = null, out = null, verb = null, noise = null, sfxOn = true, musOn = true, musT = null, musGain = null, step = 0;
+    var ac = null, out = null, verb = null, noise = null, sfxOn = true, musOn = true, musT = null, musGain = null, step = 0, muaG = null;
     function ctx() {
       if (ac) return ac;
       try {
@@ -865,7 +865,7 @@
     var api = {
       unlock: function () { if (!ctx()) return; if (ac.state === 'suspended') ac.resume(); if (musOn && !musT) api.music(true); },
       setMus: function (on) { musOn = on; },
-      setSfx: function (on) { sfxOn = on; },
+      setSfx: function (on) { sfxOn = on; api.mua(!!api.coMua); },
       play: function (name, arg) {
         if (!sfxOn || !ctx() || ac.state !== 'running') return;
         var t = ac.currentTime + 0.01;
@@ -887,6 +887,7 @@
           case 'star': tone(note(10 + (arg || 0) * 2), t, 0.5, 0.07); break;
           case 'discover': [0, 2, 4, 5, 7, 9].forEach(function (n, q) { tone(note(10 + n), t + q * 0.09, 0.7, 0.07); tone(note(5 + n), t + q * 0.09, 0.7, 0.025, 'triangle'); }); break;
           case 'buy': tone(659, t, 0.15, 0.07, 'triangle'); tone(988, t + 0.1, 0.3, 0.07, 'triangle'); tone(1319, t + 0.2, 0.45, 0.05); break;
+          case 'tim': [[0, 0], [4, .16], [7, .34], [9, .62]].forEach(function (q) { tone(note(7 + q[0]), t + q[1], 1.5, 0.06, 'sine', null, 0.02); tone(note(2 + q[0]), t + q[1], 1.6, 0.02, 'triangle', null, 0.05); }); break;
           case 'day': [0, 4, 7, 9, 12].forEach(function (n, q) { tone(note(5 + n), t + q * 0.16, 1, 0.06); }); break;
         }
       },
@@ -912,6 +913,16 @@
           }, 150);
         }
         if (!on && musT) { clearInterval(musT); musT = null; }
+      },
+      // tiếng mưa ngoài hiên: rì rào liên tục, thỉnh thoảng giọt rơi trên mái bạt
+      mua: function (on) {
+        api.coMua = on;
+        if (!on || !sfxOn || !ctx()) { if (muaG) { var m = muaG; muaG = null; clearInterval(m.t); m.g.gain.setTargetAtTime(0.0001, ac.currentTime, 0.4); m.s.stop(ac.currentTime + 2.5); } return; }
+        if (muaG) return;
+        var s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+        s.buffer = noise; s.loop = true; f.type = 'lowpass'; f.frequency.value = 1500; g.gain.value = 0.0001; g.gain.setTargetAtTime(0.05, ac.currentTime, 0.8);
+        s.connect(f); f.connect(g); g.connect(out); s.start();
+        muaG = { s: s, g: g, t: setInterval(function () { if (ac.state === 'running') tone(700 + Math.random() * 900, ac.currentTime + Math.random() * 0.2, 0.05, 0.012 + Math.random() * 0.014, 'sine'); }, 170) };
       },
       suspend: function () { if (ac && ac.state === 'running') ac.suspend(); },
       resume: function () { if (ac && ac.state === 'suspended') ac.resume(); }

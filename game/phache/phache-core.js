@@ -360,6 +360,7 @@
 
   // Chấm ly: target là công thức khách muốn (null khi khách để tuỳ quán)
   function judge(order, ids) {
+    if (order.type === 'quen') return quen().cham(order, ids);
     var made = findRecipe(ids);
     if (order.type === 'free') {
       if (!ids.length) return { stars: 0, made: made };
@@ -587,11 +588,16 @@
 
   function pick(a, rnd) { return a[Math.floor(rnd() * a.length) % a.length]; }
 
+  // Khách quen nằm ở phache-quen.js, nạp sau tệp này
+  function quen() { return typeof module !== 'undefined' && module.exports ? require('./phache-quen.js') : root.PCQuen; }
+
   // Tạo khách mới: phần lớn gọi món đã biết, đôi khi tả món chưa biết (để khám phá), đôi khi để tuỳ quán
   function newOrder(st, rnd, lastCust) {
     rnd = rnd || Math.random;
+    var q = quen(), kq = q && q.den(st);
+    if (kq) return kq;
     var ci;
-    do { ci = Math.floor(rnd() * CUSTS.length); } while (CUSTS.length > 1 && ci === lastCust);
+    do { ci = Math.floor(rnd() * CUSTS.length); } while ((CUSTS.length > 1 && ci === lastCust) || (q && q.KHACH.some(function (k) { return k.cust === ci; }))); // khách quen chỉ tới khi có chuyện để kể
     var known = RECIPES.filter(function (r) { return st.known.indexOf(r.id) >= 0 && canMake(r, st.owned); });
     var hidden = RECIPES.filter(function (r) { return st.known.indexOf(r.id) < 0 && canMake(r, st.owned); });
     var x = rnd(), o;
@@ -611,12 +617,13 @@
   function validOrder(o, st) {
     if (!o || typeof o !== 'object' || !(o.cust >= 0 && o.cust < CUSTS.length) || typeof o.text !== 'string') return false;
     if (o.type === 'free') return true;
+    if (o.type === 'quen') { var q = quen(); return !!q && q.hop(o, st); }
     if (o.type !== 'known' && o.type !== 'hint') return false;
     var r = RBY[o.recipe];
     return !!r && canMake(r, st.owned);
   }
   function freshState() {
-    return { v: 1, xu: 0, day: 1, served: 0, inDay: 0, dayXu: 0, dayStars: 0, owned: ING.map(function (g) { return g.id; }), known: START_KNOWN.slice(), made: {}, total: 0, snd: 1, mus: 1, seenHelp: 0, dayNew: [], order: null };
+    return { v: 1, xu: 0, day: 1, served: 0, inDay: 0, dayXu: 0, dayStars: 0, owned: ING.map(function (g) { return g.id; }), known: START_KNOWN.slice(), made: {}, total: 0, snd: 1, mus: 1, seenHelp: 0, dayNew: [], quen: {}, order: null };
   }
   function fixState(s) {
     var f = freshState();
@@ -631,6 +638,7 @@
     if (s.inDay > DAY_LEN) s.inDay = DAY_LEN; // đủ khách mà chưa bấm qua ngày: giữ nguyên để vào quán là hiện bảng Hết ngày
     if (!s.made || typeof s.made !== 'object' || Array.isArray(s.made)) s.made = {};
     s.dayNew = s.dayNew.filter(function (i) { return RBY[i]; });
+    if (quen()) quen().va(s);
     if (!validOrder(s.order, s)) s.order = null;
     else if (s.order.text.indexOf('Cho cô xin ly ') === 0) s.order.text = s.order.text.replace('cô', xung(CUSTS[s.order.cust]));
     return s;
