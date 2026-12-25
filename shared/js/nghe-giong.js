@@ -23,8 +23,10 @@
   var kep = function (x, a, b) { return x < a ? a : x > b ? b : x; };
   var giua = function (a) { var s = a.slice().sort(function (x, y) { return x - y; }); return s.length ? s[s.length >> 1] : 0; };
 
-  /* Đo cao độ bằng thuật toán YIN. buf: mẫu âm, sr: tần số lấy mẫu. */
-  function doCao(buf, sr) {
+  /* Đo cao độ bằng thuật toán YIN. buf: mẫu âm, sr: tần số lấy mẫu, quen: nốt đang theo (0 nếu chưa có).
+   * Giọng cao hay có nhịp mạnh yếu xen kẽ nên chu kỳ gấp đôi, gấp ba cũng khớp, đo ra thấp hơn một quãng tám:
+   * vì vậy phải xét cả các chu kỳ con, ưu tiên cái gần nốt đang theo. */
+  function doCao(buf, sr, quen) {
     var buoc = Math.max(1, Math.round(sr / 16000)), n = Math.floor(buf.length / buoc), r = sr / buoc, x = new Float32Array(n), i, j, s, tong = 0;
     for (i = 0; i < n; i++) { s = 0; for (j = 0; j < buoc; j++) s += buf[i * buoc + j]; x[i] = s / buoc; tong += x[i]; }
     for (tong /= n, i = 0; i < n; i++) x[i] -= tong;
@@ -40,10 +42,20 @@
       if (d[t] < nho) { nho = d[t]; tot = t; }
     }
     if (!tot) return { hz: 0, ro: 0 };
+    var goc0 = tot, chon = quen ? Math.abs(nua(r / tot, quen)) : 0;
+    for (j = 2; j <= 4; j++) {
+      var v = Math.round(goc0 / j), q = 0; if (v - 1 < gan) break;
+      for (t = Math.max(gan, v - 2); t <= v + 2; t++) if (d[t] <= d[t - 1] && d[t] <= d[t + 1] && (!q || d[t] < d[q])) q = t;
+      if (!q || d[q] > (quen ? 0.5 : 0.4)) continue;
+      if (quen) { h = Math.abs(nua(r / q, quen)); if (h < chon - 3 && h < 5) { chon = h; tot = q; } }
+      else if (d[q] < nho + 0.3) tot = q;
+    }
     var a = d[tot - 1], b = d[tot], c = d[tot + 1], m = a - 2 * b + c, le = m > 0 ? kep((a - c) / (2 * m), -0.5, 0.5) : 0;
     return { hz: r / (tot + le), ro: kep(1 - nho, 0, 1) };
   }
   function doTo(buf) { for (var s = 0, i = 0; i < buf.length; i++) s += buf[i] * buf[i]; return Math.max(-90, 10 * Math.log10(s / buf.length + 1e-9)); }
+
+  function quangTam(n) { n = Math.abs(n); return Math.abs(n - 12) < 1.2 || Math.abs(n - 19) < 1.2; }
 
   /* Các lớp lọc. Tách khỏi micro để kiểm được bằng tệp âm giả lập. */
   function taoLoc() {
@@ -56,21 +68,22 @@
     };
     L.nguong = function () { return Math.max(-62, (L.ho_so ? L.ho_so.nen : -60) + 8); };
     L.xet = function (buf, sr, t) {
-      var h = L.ho_so, db = doTo(buf), ng = L.nguong(), p = db > ng - 3 ? doCao(buf, sr) : { hz: 0, ro: 0 }, k = L.khung(), vi = '', ho = false;
+      var h = L.ho_so, db = doTo(buf), ng = L.nguong(), theo = cu && t - tCu < 300, p = db > ng - 6 ? doCao(buf, sr, theo && L.loc ? cu : 0) : { hz: 0, ro: 0 }, k = L.khung(), vi = '', ho = false;
       // tiếng hô: to bật lên hơn hẳn lúc trước đó 0,15 giây và hơn hẳn độ to thường ngày
       vet.push([t, db]); while (vet.length && t - vet[0][0] > 220) vet.shift();
       var truoc = 0; for (var i = 0; i < vet.length; i++) if (t - vet[i][0] >= 80) truoc = Math.min(truoc, vet[i][1]);
       if (h && h.muc && t - tHo > 450 && db > h.muc + 7 && truoc && db - truoc > 9) { ho = true; tHo = t; }
-      if (db < (dangCo ? ng - 3 : ng)) vi = 'im';
+      if (db < (theo ? ng - 6 : ng)) vi = 'im';
       else if (p.ro < 0.75) vi = 'mo';
-      else if (p.hz < k[0] || p.hz > k[1]) vi = 'ngoai';
-      else if (L.loc && cu && t - tCu < 250 && Math.abs(nua(p.hz, cu)) > 7) {
-        // nhảy quá 7 nửa cung giữa chừng: phải giữ nốt mới 0,12 giây mới tin
+      // đang theo giọng mà trượt liền ra ngoài khung thì vẫn là người chơi, chỉ chặn tiếng lạ xuất hiện ngoài khung
+      else if ((p.hz < k[0] || p.hz > k[1]) && !(theo && Math.abs(nua(p.hz, cu)) < 3)) vi = 'ngoai';
+      else if (L.loc && theo && Math.abs(nua(p.hz, cu)) > 7) {
+        // nhảy quá 7 nửa cung giữa chừng: phải giữ nốt mới 0,12 giây mới tin; đúng một quãng tám thì hay là đo nhầm, chờ 0,26 giây
         if (!la || Math.abs(nua(p.hz, la)) > 2) { la = p.hz; tLa = t; }
-        if (t - tLa < 120) { vi = 'nhay'; tCu = t; }
+        if (t - tLa < (quangTam(nua(p.hz, cu)) ? 260 : 120)) { vi = 'nhay'; tCu = t; }
       }
       if (!vi) {
-        la = 0; cu = cu && t - tCu < 250 && Math.abs(nua(p.hz, cu)) < 7 ? cu * Math.pow(p.hz / cu, 0.5) : p.hz; tCu = t;
+        la = 0; cu = theo && Math.abs(nua(p.hz, cu)) < 7 ? cu * Math.pow(p.hz / cu, 0.5) : p.hz; tCu = t;
         if (h && h.tram && h.dinh) cao = kep(nua(cu, h.tram) / nua(h.dinh, h.tram), 0, 1);
       }
       dangCo = !vi;
@@ -91,8 +104,8 @@
       if (!md || !md.getUserMedia) throw Object.assign(new Error('không có micro'), { name: 'KhongHoTro' });
       ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
       var chay = ctx.resume();
-      // tắt lọc ồn của máy: nó coi tiếng ngân đều là tiếng ồn và xoá mất
-      luong = await md.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+      // tắt mọi bộ xử lý của máy: chúng coi tiếng ngân đều là tiếng ồn hay tiếng vọng rồi làm nhỏ dần
+      luong = await md.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       await chay;
       nut = ctx.createAnalyser(); nut.fftSize = 2048; buf = new Float32Array(2048);
       T.nguon = ctx.createMediaStreamSource(luong); T.nguon.connect(nut);

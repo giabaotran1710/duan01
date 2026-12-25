@@ -36,5 +36,12 @@ for (const [ten, h] of [['nam', nam], ['nữ', nu]]) {
 { const f = t => t > 1 && t < 1.09 ? 215 : 110, r = chay(loc(nam), giong(2, f, 0.2)); dung(!r.some(k => k.co && k.hz > 180), 'tiếng chen ngắn 0,09 giây: chim không giật'); }
 { const x = tron(giong(3, t => t > 0.3 ? 150 : 0, t => t > 1.5 && t < 1.8 ? 0.75 : 0.13), on(3, 0.0015)), h = { ...nam, muc: G.doTo(giong(1, () => 150, 0.13)) }, r = chay(loc(h), x).filter(k => k.ho); dung(r.length === 1 && r[0].t > 1.5 && r[0].t < 1.65, `hô một tiếng giữa lúc ngân: bắt ${r.length} lần, trễ ${r[0] ? Math.round((r[0].t - 1.5) * 1000) : '-'} ms`);
   dung(!chay(loc(h), giong(3, () => 150, t => 0.05 + t * 0.1)).some(k => k.ho), 'ngân to dần: không tính là hô'); }
+// giọng cao khi ngân thật: nhịp dây thanh mạnh yếu xen kẽ (dễ đo nhầm xuống một quãng tám), lẫn hơi, chập chờn
+// 0,3 giây đầu ngân trong, sau đó mới khàn
+const caoThat = (giay, f, xen0, hoi0, to = 0.2) => { let pha = 0; const n = Math.round(giay * SR), x = new Float32Array(n); for (let i = 0; i < n; i++) { const t = i / SR; const u = t < 0.3 ? 0 : 1, xen = xen0 * u, hoi = hoi0 * u; pha += f(t) / SR; x[i] = to * ((1 + xen * Math.sin(Math.PI * pha * 1)) * Math.sin(2 * Math.PI * pha) + 0.3 * Math.sin(4 * Math.PI * pha) + hoi * ngau()) * (1 + 0.2 * Math.sin(t * 21)); } return x; };
+for (const [ten, h] of [['nam', nam], ['nữ', nu]]) for (const [xen, hoi] of [[0.3, 0.2], [0.5, 0.3], [0.8, 0.5]]) {
+  const r = chay(loc(h), caoThat(3, t => h.dinh * (0.95 + 0.04 * Math.sin(t * 5)), xen, hoi)).slice(10), tut = r.filter(k => k.cao < 0.7).length; dung(!tut, `giọng ${ten} cao, xen ${xen}, hơi ${hoi}: ${tut}/${r.length} khung tụt xuống, nhận ${(r.filter(k => k.co).length / r.length * 100).toFixed(0)}%`); }
+for (const [ten, h] of [['nam', nam], ['nữ', nu]]) { const r = chay(loc(h), tron(giong(3, t => h.dinh * Math.min(1.5, 0.9 + t * 0.4), 0.2), on(3, 0.0015))).slice(5); dung(r.filter(k => k.co).length / r.length > 0.97 && r[r.length - 1].cao === 1, `giọng ${ten} ngân vượt quá nốt cao đã đo: vẫn nhận ${(r.filter(k => k.co).length / r.length * 100).toFixed(0)}%`); }
+{ const r = chay(loc(nam), tron(giong(3, t => t < 1.5 ? 210 : 105, 0.2), on(3, 0.0015))), i = r.find(k => k.t > 1.5 && k.cao < 0.2); dung(i && i.t < 2, `cố ý hạ hẳn một quãng tám: chim theo sau ${i ? Math.round((i.t - 1.5) * 1000) : '-'} ms`); }
 { const x = giong(1, () => 150, 0.2), t0 = process.hrtime.bigint(), n = chay(loc(nam), x).length; console.log(`mỗi khung tính hết ${(Number(process.hrtime.bigint() - t0) / 1e6 / n).toFixed(2)} ms`); }
 process.exit(loi ? 1 : 0);
