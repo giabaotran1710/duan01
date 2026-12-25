@@ -132,15 +132,23 @@
   /* đầu thú; nhin = [-1..1, -1..1], mieng: 'cuoi' | 'thuong' | 'doi' | 'nhai' */
   V.thu = function (g, ai, x, y, r, nhin, mieng, t) {
     const M = { gau: ['#c48a58', '#8f5a34', '#f1d6b2'], tho: ['#fbf3ee', '#d9c4bd', '#ffffff'], meo: ['#f4b25c', '#c97a2c', '#ffeeda'],
-      soc: ['#cf7440', '#94481f', '#f6dcc0'], cao: ['#ee7a32', '#b4491a', '#fff4e8'] }[ai];
+      soc: ['#cf7440', '#94481f', '#f6dcc0'], cao: ['#ee7a32', '#b4491a', '#fff4e8'],
+      chuot: ['#b9b6c4', '#85809a', '#f3eef2'], rua: ['#9cc46a', '#5f8c3f', '#e4eec0'] }[ai];
     const net = r * .065;
     g.save(); g.translate(x, y + Math.sin(t * 1.8 + x) * r * .03);
     /* vai áo */
-    const AO = { gau: '#5b8fb0', tho: '#e88c9c', meo: '#7fae6e', soc: '#e6b04a', cao: '#8a6fb0' }[ai];
+    const AO = { gau: '#5b8fb0', tho: '#e88c9c', meo: '#7fae6e', soc: '#e6b04a', cao: '#8a6fb0', chuot: '#d9607a', rua: '#a8743f' }[ai];
     hinh(g, [-r * 1.05, r * 1.4, -r, r * .7, -r * .55, r * .6, 0, r * .6, r * .55, r * .6, r, r * .7, r * 1.05, r * 1.4], AO, net);
+    if (ai === 'rua') {
+      tron(g, 0, r * .75, r * 1.25, r * .8, toa(g, 0, r * .5, r * 1.2, '#c99455', '#7c4f28'), net);
+      g.strokeStyle = 'rgba(80,45,25,.6)'; g.lineWidth = net * .8; g.beginPath();
+      [-1, 1].forEach(q => { g.moveTo(q * r * .95, r * .25); g.lineTo(q * r * 1.05, r * .95); }); g.stroke();
+    }
     const tai = (s) => {
       g.save(); g.scale(s, 1);
       if (ai === 'tho') { tron(g, r * .38, -r * 1.12, r * .24, r * .68, M[0], net, .2); tron(g, r * .38, -r * 1.1, r * .11, r * .48, '#f6b7bd', 0, .2); }
+      else if (ai === 'chuot') { tron(g, r * .8, -r * .66, r * .52, r * .52, M[0], net); tron(g, r * .8, -r * .64, r * .34, r * .34, '#f6b7bd'); }
+      else if (ai === 'rua') { /* rùa không có tai, chỉ có mai sau lưng */ }
       else if (ai === 'gau') { tron(g, r * .66, -r * .68, r * .34, r * .34, M[0], net); tron(g, r * .66, -r * .68, r * .17, r * .17, M[2]); }
       else {
         hinh(g, [r * .2, -r * .72, r * .45, -r, r * .7, -r * 1.3, r * .88, -r * 1.34, r * .98, -r * 1.1, r, -r * .7, r * .9, -r * .35], M[0], net);
@@ -154,6 +162,17 @@
       r * .8, r * .7, r * .35, r * .9, 0, r * .9, -r * .35, r * .9, -r * .8, r * .7, -r * .98, r * .05], M[2], net * .6);
     else tron(g, 0, r * .36, r * .55, r * .4, M[2]);
     if (ai === 'meo') { g.strokeStyle = M[1]; g.lineWidth = r * .09; g.lineCap = 'round'; [-.22, 0, .22].forEach(d => { g.beginPath(); g.moveTo(d * r, -r * .84); g.lineTo(d * r * .8, -r * .6); g.stroke(); }); }
+    if (ai === 'rua') {
+      [-1, 1].forEach(q => { tron(g, q * r * .5, -r * .6, r * .12, r * .08, 'rgba(80,120,50,.45)', 0, q * .5); });
+      tron(g, 0, -r * .72, r * .13, r * .07, 'rgba(80,120,50,.45)');
+      g.strokeStyle = VIEN; g.lineWidth = net * .7;
+      [-1, 1].forEach(q => { g.beginPath(); g.arc(q * r * .38, -r * .12, r * .3, 0, HAI); g.stroke(); });
+      g.beginPath(); g.moveTo(-r * .08, -r * .14); g.lineTo(r * .08, -r * .14); g.stroke();
+    }
+    if (ai === 'chuot') {
+      g.strokeStyle = VIEN; g.lineWidth = net * .5; g.beginPath();
+      [-1, 1].forEach(q => [.2, .36].forEach(y => { g.moveTo(q * r * .5, y * r); g.lineTo(q * r * 1.12, (y * 1.5 - .16) * r); })); g.stroke();
+    }
     const chop = (t + x * .013) % 3.6 < .14;
     for (const s of [-1, 1]) {
       const ex = s * r * .38, ey = -r * .12;
@@ -166,14 +185,14 @@
       if (mieng === 'doi') { g.beginPath(); g.moveTo(ex - s * r * .18, ey - r * .25); g.lineTo(ex + s * r * .16, ey - r * .36); g.strokeStyle = VIEN; g.lineWidth = net * 1.2; g.stroke(); }
       tron(g, s * r * .62, r * .24, r * .16, r * .1, 'rgba(235,100,110,.38)');
     }
-    tron(g, 0, r * .2, r * .13, r * .09, ai === 'tho' || ai === 'meo' ? '#d9697a' : '#3a221c');
+    tron(g, 0, r * .2, r * .13, r * .09, ai === 'tho' || ai === 'meo' || ai === 'chuot' ? '#d9697a' : '#3a221c');
     g.strokeStyle = VIEN; g.lineWidth = net; g.lineCap = 'round'; g.beginPath();
     if (mieng === 'doi') g.arc(0, r * .66, r * .17, PI * 1.15, PI * 1.85);
     else if (mieng === 'nhai') { const o = Math.abs(Math.sin(t * 14)); g.ellipse(0, r * .48, r * .15, r * (.04 + o * .1), 0, 0, HAI); g.fillStyle = '#9c3b43'; g.fill(); }
     else if (mieng === 'cuoi') { g.arc(0, r * .34, r * .24, .25, PI - .25); }
     else { g.arc(-r * .11, r * .38, r * .11, .1, PI * .85); g.moveTo(r * .22, r * .42); g.arc(r * .11, r * .38, r * .11, .15, PI * .9); }
     g.stroke();
-    if (ai === 'tho') { g.fillStyle = '#fff'; g.fillRect(-r * .09, r * .48, r * .18, r * .14); g.lineWidth = net * .6; g.strokeRect(-r * .09, r * .48, r * .18, r * .14); }
+    if (ai === 'tho' || ai === 'chuot') { g.fillStyle = '#fff'; g.fillRect(-r * .09, r * .48, r * .18, r * .14); g.lineWidth = net * .6; g.strokeRect(-r * .09, r * .48, r * .18, r * .14); }
     g.restore();
   };
 
