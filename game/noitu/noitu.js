@@ -5,7 +5,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const SAVE_KEY = 'noitu_v1';
-  const V = '20261112a';
+  const V = '20261112a', VN = '20261225a';
   const LEVELS = {
     easy:   { name: 'DỄ',     vocab: .6,  trap: 0,   think: [1100, 1500], time: 40, mult: 1 },
     normal: { name: 'THƯỜNG', vocab: .85, trap: .2, think: [800, 1300],  time: 28, mult: 2 },
@@ -104,6 +104,26 @@
     D.ready = D.cur.size > 1000;
     if (!D.ready) throw new Error('empty');
   }
+  // ---------- Nghĩa của từ (noitu-data/nghia/<chữ cái đầu>.txt, mỗi dòng "từ|nghĩa"; tải dần theo chữ cần dùng) ----------
+  const NG = { co: new Map(), tai: new Map() };
+  const chuDau = w => { const c = w.normalize('NFD')[0]; return c === 'đ' ? 'dd' : c; };
+  function taiNghia(w) {
+    if (!w) return Promise.resolve();
+    const c = chuDau(w);
+    if (!NG.tai.has(c)) NG.tai.set(c, fetch('noitu-data/nghia/' + c + '.txt?v=' + VN)
+      .then(r => { if (!r.ok) throw new Error('nghia'); return r.text(); })
+      .then(t => { for (const l of t.split('\n')) { const i = l.indexOf('|'); if (i > 0) NG.co.set(l.slice(0, i), l.slice(i + 1)); } })
+      .catch(() => { NG.tai.delete(c); }));   // mất mạng: lần sau thử lại
+    return NG.tai.get(c);
+  }
+  function ghiNghia(o, w) {
+    taiNghia(w).then(() => {
+      const n = NG.co.get(w), s = $('chainScroll'), cuoi = s.scrollHeight - s.scrollTop - s.clientHeight < 60;
+      o.textContent = n || 'Chưa có lời giải nghĩa cho từ này.';
+      o.classList.toggle('trong', !n); o.classList.add('hien');
+      if (cuoi) scrollEnd(true);
+    });
+  }
   // đếm từ còn nối được sau tiếng `syl`
   function avail(syl, exclude) {
     const arr = D.allBy.get(syl); if (!arr) return 0;
@@ -190,11 +210,12 @@
     clearThink();
     const prev = chainIn().querySelector('.wd.cur');
     if (prev) { prev.classList.remove('cur'); prev.querySelector('.l').classList.add('k'); }
-    const el = wordEl(m, G.chain.length - 1);
-    chainIn().appendChild(el);
-    scrollEnd(true);
-    if (fx) { el.classList.add('rolling'); reel(el, fx[0], fx[1], () => { el.classList.remove('rolling'); scrollEnd(true); if (done) done(); }); }
-    else if (done) done();
+    const el = wordEl(m, G.chain.length - 1), khoi = document.createElement('div'), ng = document.createElement('p');
+    khoi.className = 'khoi ' + m.by; ng.className = 'ng';
+    khoi.append(el, ng); chainIn().appendChild(khoi);
+    scrollEnd(true); taiNghia(m.w); taiNghia(last(m.w));   // tải sẵn nghĩa cho từ kế tiếp
+    if (fx) { el.classList.add('rolling'); reel(el, fx[0], fx[1], () => { el.classList.remove('rolling'); ghiNghia(ng, m.w); scrollEnd(true); if (done) done(); }); }
+    else { ghiNghia(ng, m.w); if (done) done(); }
   }
   function renderNeed() {
     $('need').textContent = G.need || '';
@@ -284,13 +305,14 @@
     }
     if (!pool.length) { finishSolo('win', 'Máy không nối được.'); return; }
     const sc = pool.map(w => ({ w, f: avail(last(w), w) }));
+    const coNghia = a => { const b = a.filter(x => NG.co.has(x.w)); return b.length ? b : a; };   // ưu tiên từ có lời giải nghĩa
     let pick;
     if (Math.random() < lv.trap) {
       const m = Math.min(...sc.map(x => x.f));
-      pick = pickOf(sc.filter(x => x.f === m)).w;
+      pick = pickOf(coNghia(sc.filter(x => x.f <= m + 1))).w;
     } else {
       const ok = sc.filter(x => x.f > 0);
-      pick = pickOf(ok.length ? ok : sc).w;
+      pick = pickOf(coNghia(ok.length ? ok : sc)).w;
     }
     applyMove('opp', pick);
   }
