@@ -49,6 +49,7 @@ const CO = { an: 0, cham: 16, tron: 50 }, KIEU = { // [kính trên, kính dướ
 const NUT = {}; let thuTu = 217; // 13 nút: 217 đến 229; 200 đến 216 là dải nhịp, 230 dải chữ, 232 trở đi là cửa và người
 function taoNut(ten, nhom) { const el = $(ten), n = NUT[ten] = { ten, el, b: el.querySelector('b'), id: thuTu++, nhom, w: new Lo(0, 330), h: new Lo(0, 330), x: new Lo(0, 330), y: new Lo(0, 330), mo: new Lo(0, 200), co: 'an', chu: '', kieu: 'phu', rong: 0 }; return n; }
 const DOCK = ['nLui', 'nCho', 'nPhim', 'nChinh', 'nSoi', 'nBuoc'], TREN = ['nThem', 'nAm', 'nSach', 'nLai', 'nNha'];
+const beRong = n => n.co === 'dai' ? n.rong + 70 : CO[n.co];
 function dat(ten, co, chu, kieu, hinh) {
   const n = NUT[ten]; n.co = co; if (kieu) n.kieu = kieu; if (chu !== undefined && chu !== n.chu) { n.chu = chu; n.b.textContent = chu; $('do2').textContent = chu; n.rong = $('do2').getBoundingClientRect().width; }
   if (hinh && hinh !== n.hinh) { n.hinh = hinh; n.el.querySelector('use').setAttribute('href', '#i-' + hinh); } n.el.classList.toggle('dai', co === 'dai'); n.el.classList.toggle('sam', !!KIEU[n.kieu][3]); n.el.disabled = co === 'an'; n.el.tabIndex = co === 'an' ? -1 : 0;
@@ -60,18 +61,18 @@ function noi(html, giay) { // chữ mới thì mảnh kính co giãn theo; '' l�
   if (html === LOI.html && LOI.hien === !!html) { if (giay) loiT = bd + giay; return; } LOI.html = html; LOI.hien = !!html; loiT = giay ? bd + giay : 0;
   const e = $('loi'); if (html) { e.innerHTML = html; if (!LOI.mo.x) { LOI.w.x = 40; LOI.h.x = 10; } } e.classList.toggle('an', !html); $('nghe').textContent = html ? e.textContent : ''; doLoi();
 }
-function doLoi() { if (!LOI.hien || !L) return; const e = $('loi'); e.classList.toggle('sach', sach); e.style.width = 'max-content'; e.style.maxWidth = (sach ? Math.min(W - 26, 420) : L.loi.w) + 'px'; const r = e.getBoundingClientRect(), z = 1; e.style.width = Math.ceil(r.width / z) + 1 + 'px'; LOI.w.d = e.offsetWidth; LOI.h.d = e.offsetHeight; LOI.x.d = sach ? W / 2 : L.loi.x; LOI.y.d = sach ? H / 2 - 24 : L.loi.y; if (!LOI.mo.x) { LOI.x.x = LOI.x.d; LOI.y.x = LOI.y.d; } }
+function doLoi() { if (!LOI.hien || !L) return; const e = $('loi'); e.classList.toggle('sach', sach); e.style.width = 'max-content'; e.style.maxWidth = (sach ? Math.min(W - 26, 420) : L.loi.w) + 'px'; const r = e.getBoundingClientRect(), z = 1; e.style.width = Math.ceil(r.width / z) + 1 + 'px'; LOI.w.d = e.offsetWidth; LOI.h.d = e.offsetHeight; LOI.x.d = sach ? W / 2 : L.loi.x; LOI.y.d = sach ? H / 2 - 24 : L.loi.tren ? L.loi.tren + LOI.h.d / 2 : L.loi.y; if (!LOI.mo.x) { LOI.x.x = LOI.x.d; LOI.y.x = LOI.y.d; } }
 
 /* ---------- bố cục theo khổ màn hình ---------- */
 function doKho() { W = innerWidth; H = innerHeight; const c = getComputedStyle($('do')); an = { t: parseFloat(c.paddingTop) || 0, r: parseFloat(c.paddingRight) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0 }; }
 function boCuc(B) {
   const doc = H > W * 1.02, l = { W, H, doc, w: 0, h: 0, bx: 0, by: H * .6, s: 46 }, vien = Math.max(9, Math.min(14, W * .032)); const chan = H - an.b - 18;
   if (doc) {
-    const rong = Math.min(W - 14, (H - 210) * .86, 680), dock = chan - 60; l.x0 = (W - rong) / 2; l.x1 = l.x0 + rong; l.y0 = an.t + 58; l.dock = { x: W / 2, y: dock + 27, doc: false }; l.dai = { x0: l.x0 + 4, x1: l.x1 - 4, y1: dock - 10, h: 24 };
+    const rong = Math.min(W - 14, (H - 210) * .86, 680), dock = chan - 60; l.x0 = (W - rong) / 2; l.x1 = l.x0 + rong; l.y0 = an.t + 58; l.dock = { x: W / 2, y: dock + 27, doc: false, rong: W - an.l - an.r - 14 }; l.dai = { x0: l.x0 + 4, x1: l.x1 - 4, y1: dock - 10, h: 24 };
     l.y1 = B ? l.dai.y1 - 24 - 13 : dock - 14; l.vai = l.y0 + Math.min(B ? 150 : 190, rong * (B ? .36 : .5)); l.loi = { x: W / 2, y: B ? l.y0 + (l.vai - l.y0) * .5 + 26 : l.y1 - 62, w: Math.min(rong - 70, 400) }; l.dinh = l.loi.y + 33; l.tren = { x: W - an.r - 34, y: an.t + 30 }; l.trai = { x: an.l + 34, y: an.t + 30 };
   } else {
     const cot = kep(W * .24, 172, 250); l.x0 = an.l + 68; l.x1 = Math.min(W - an.r - cot - 14, l.x0 + (H - 40) * 1.7); const du = (W - an.r - cot - 14 - l.x1) / 2; l.x0 += du; l.x1 += du; l.y0 = an.t + 9; l.dai = { x0: l.x0 + 4, x1: l.x1 - 4, y1: chan - 1, h: 22 }; l.y1 = B ? l.dai.y1 - 22 - 11 : chan - 3; l.vai = l.y0 + Math.min(80, (l.y1 - l.y0) * .27);
-    const cx = (l.x1 + 8 + W - an.r) / 2; l.dock = { x: cx, y: chan - 34, doc: true }; l.loi = { x: cx, y: B ? an.t + 84 : an.t + 92, w: W - an.r - l.x1 - 22 }; l.dinh = l.y0 + (l.vai - l.y0) * .62; l.tren = { x: an.l + 34, y: an.t + 88, doc: true }; l.trai = { x: an.l + 34, y: an.t + 32 };
+    const cx = (l.x1 + 8 + W - an.r) / 2; l.dock = { x: cx, y: chan - 34, doc: true, rong: W - an.r - l.x1 - 14 }; l.loi = { x: cx, y: B ? an.t + 84 : an.t + 92, tren: B ? an.t + 52 : 0, w: W - an.r - l.x1 - 22 }; l.dinh = l.y0 + (l.vai - l.y0) * .62; l.tren = { x: an.l + 34, y: an.t + 88, doc: true }; l.trai = { x: an.l + 34, y: an.t + 32 };
   }
   if (B) {
     let a = 99, b = 99, c = 0, d = 0; B.o.forEach((q, i) => { if (q === '#') return; const x = i % B.w, y = i / B.w | 0; a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }); const cw = c - a + 1, ch = d - b + 1;
@@ -180,7 +181,7 @@ function chayPhim(dau) {
 }
 const vongXong = () => { let m = 0; for (const s of van.doan) for (const t of [s.t0, s.t0 + s.d * (s.p.length - 1)]) m = Math.max(m, t); return m; };
 function hetPhim() {
-  phim = null; man = 'xong'; thapSang = bd; if (muc.id === 'dao') { noi('Người ấy là ai?'); capNut(); return; } const r = muc.kq || { b: van.buoc, v: false }, n = van.doan.length;
+  phim = null; man = 'xong'; $('dau').classList.remove('dem'); $('dau').classList.add('nho'); thapSang = bd; if (muc.id === 'dao') { noi('Người ấy là ai?'); capNut(); return; } const r = muc.kq || { b: van.buoc, v: false }, n = van.doan.length;
   if (muc.id === 47 && muc.lanDau) noi(`<b>Trời sáng rồi.</b><span>Ở căn phòng đầu tiên, có ai đó vừa bước vào.</span>`); else if (muc.phongDau) noi(`<b>Người giữ cửa đêm ấy là bạn.</b><span>${r.b} bước.</span>`); else noi(`<b>Đêm ấy có ${n} bạn.</b><span>${r.b} bước${r.b <= muc.b ? ': ít nhất có thể.' : `. Có cách chỉ ${muc.b} bước.`}${r.b <= muc.b && !r.v ? ' Có xem chỉ đường nên chưa viền vàng.' : ''}</span>`);
   if (r.v) Am.vang(); else Am.sang(); for (let i = 0; i < 70; i++) { const u = Math.random(); HAT.push({ x: lerp(L.x0, L.x1, Math.random()), y: lerp(L.y0 + 40, L.y1, Math.random()), vx: 0, vy: -12 - 20 * u, r: 5 + 9 * u, a: 0, s: .9 + Math.random() * 1.2, t: -Math.random() * .7, c: r.v ? [1.6, 1.15, .4] : [1.1, 1, 1.2], g: 0 }); } capNut();
 }
@@ -205,7 +206,7 @@ function capNut() {
   else if (man === 'xong') { if (muc.id === 'dao') chinh = ['Vào tầng 1', 'xuoi', 'cua']; else { const k = typeof muc.id === 'number' ? keTiep(muc.id) : -1; chinh = k >= 0 ? [(k >> 3) !== muc.canh ? 'Sang canh ' + LAMA[k >> 3] : 'Tầng kế', 'xuoi', 'cua'] : ['Về cửa sổ', 'xuoi', 'hoa']; dat('nPhim', 'tron', 'Xem lại', 'phu', 'phim'); if (muc.kq && muc.kq.b > muc.b) dat('nLui', 'tron', 'Thử lại', 'phu', 'lai'); } }
   else if (man === 'choi' || man === 'dao') {
     const x = [0, 1, 2, 3, 4].map(k => van.xet(k)), ra = x.find(r => r.loai === 'ra'), g = man === 'dao' ? null : x.find(r => r.loai === 'guong'), ket = x.every(r => r.loai === 'khong'), co = van.nhatKy.length, hetDao = man === 'dao' && van.t > 8 && van.o % van.B.w < 4;
-    if (soiMo) { dat('nSoi', 'dai', 'Còn lối ra?', 'luc', 'mat'); dat('nBuoc', 'dai', 'Bước kế', 'luc', 'mui'); }
+    if (soiMo) { dat('nSoi', 'dai', W < 350 ? 'Lối ra?' : 'Còn lối ra?', 'luc', 'mat'); dat('nBuoc', 'dai', 'Bước kế', 'luc', 'mui'); }
     else {
       if (ra) chinh = ['Ra cửa', van.d > 0 ? 'xuoi' : 'nguoc', 'cua']; else if (g) chinh = ['Bước vào gương', 'guong', 'guong'];
       const luiTo = ket || luiDe || hetDao; if (co) dat('nLui', luiTo ? 'dai' : nghi && !lau ? 'cham' : 'tron', luiDe > 1 ? `Lùi ${luiDe} bước` : 'Lùi lại', luiTo ? 'do' : 'phu', 'lui');
@@ -214,6 +215,8 @@ function capNut() {
     }
   }
   if (chinh) dat('nChinh', 'dai', chinh[0], chinh[1], chinh[2]); else dat('nChinh', 'an');
+  // chật thì nút ít cần hơn khép trước, không nút nào lòi khỏi màn hình
+  for (const t of ['nCho', 'nSoi', ...(luiDe ? ['nChinh', 'nLui'] : ['nLui', 'nChinh'])]) { if (soiMo || NUT[t].co !== 'dai') continue; if (L.dock.doc ? beRong(NUT[t]) > L.dock.rong : DOCK.reduce((a, k) => a + (NUT[k].co === 'an' ? 0 : beRong(NUT[k]) + 11), -11) > L.dock.rong) dat(t, 'tron'); }
   $('nSoi').classList.toggle('quay', soiCho); const m = man === 'hoa'; dat('nTrai', m || man === 'dao' ? 'an' : nghi && man === 'choi' ? 'cham' : 'tron', '', 'phu', 'hoa'); dat('nVe', m || man === 'dao' ? 'tron' : 'an');
   dat('nThem', themMo ? 'tron' : nghi && !m ? 'cham' : 'tron', '', 'phu', themMo ? 'dong' : 'them'); dat('nAm', themMo ? 'tron' : 'an', '', 'phu', luu.am ? 'am' : 'im'); dat('nSach', themMo ? 'tron' : 'an'); dat('nLai', themMo && (man === 'choi') && van.nhatKy.length ? 'tron' : 'an'); dat('nNha', themMo && !m && man !== 'dao' ? 'tron' : 'an');
   document.body.classList.toggle('nghi', nghi); document.body.classList.toggle('them', themMo); trangThai = [nghi, lau, themMo].join();
@@ -275,10 +278,10 @@ function veDai(ui, dt) {
 /* ---------- nút và dải chữ: lò xo ---------- */
 function capGiaoDien(ui, dt) {
   const ds = DOCK.map(t => NUT[t]), doc = L.dock.doc, cao = 52; let tong = 0;
-  const kho = n => { const m = n.co === 'dai' ? n.rong + 70 : CO[n.co]; n.w.d = m; n.h.d = n.co === 'dai' ? cao : CO[n.co]; n.mo.d = n.co === 'dai' ? 1 : 0; n.w.buoc(dt); n.h.buoc(dt); n.mo.buoc(dt); };
-  ds.forEach(n => { kho(n); }); const khe = n => 11 * kep((doc ? n.h.x : n.w.x) / 16, 0, 1); ds.forEach(n => { tong += (doc ? n.h.x : n.w.x) + khe(n); });
+  const kho = n => { n.w.d = beRong(n); n.h.d = n.co === 'dai' ? cao : CO[n.co]; n.mo.d = n.co === 'dai' ? 1 : 0; n.w.buoc(dt); n.h.buoc(dt); n.mo.buoc(dt); };
+  ds.forEach(n => { kho(n); }); const hoDoc = doc ? kep((L.dock.y + cao / 2 + 6 - (LOI.hien ? LOI.y.d + LOI.h.d / 2 + 5 : 0) - ds.reduce((a, n) => a + n.h.x, 0)) / Math.max(1, ds.filter(n => n.h.x > 6).length), 3, 11) : 11, khe = n => hoDoc * kep((doc ? n.h.x : n.w.x) / 16, 0, 1); ds.forEach(n => { tong += (doc ? n.h.x : n.w.x) + khe(n); });
   if (doc) { let y = L.dock.y + cao / 2 + 6; for (const n of ds.slice().reverse()) { y -= n.h.x + khe(n); n.x.x = L.dock.x; n.y.x = y + n.h.x / 2; } } else { let x = L.dock.x - (tong - 11) / 2; for (const n of ds) { n.x.x = x + n.w.x / 2; n.y.x = L.dock.y; x += n.w.x + khe(n); } }
-  let k = 0; for (const t of TREN) { const n = NUT[t]; kho(n); const b = t === 'nThem' ? 0 : n.co === 'an' ? k : ++k; n.x.d = L.tren.x - (L.tren.doc ? 0 : b * 58); n.y.d = L.tren.y + (L.tren.doc ? b * 56 : 0); n.x.buoc(dt); n.y.buoc(dt); }
+  let k = 0; const soT = Math.max(1, TREN.filter(t => NUT[t].co !== 'an').length - 1), cach = L.tren.doc ? Math.min(56, (H - an.b - 27 - L.tren.y) / soT) : Math.min(58, (L.tren.x - L.trai.x - 53) / soT); for (const t of TREN) { const n = NUT[t]; kho(n); const b = t === 'nThem' ? 0 : n.co === 'an' ? k : ++k; n.x.d = L.tren.x - (L.tren.doc ? 0 : b * cach); n.y.d = L.tren.y + (L.tren.doc ? b * cach : 0); n.x.buoc(dt); n.y.buoc(dt); }
   for (const t of ['nTrai', 'nVe']) { const n = NUT[t]; kho(n); n.x.x = L.trai.x; n.y.x = L.trai.y; }
   for (const t in NUT) {
     const n = NUT[t], w = Math.max(0, n.w.x), h = Math.max(0, n.h.x), q = KIEU[n.kieu]; if (w < 3) { if (n.hien !== false) { n.hien = false; n.el.style.visibility = 'hidden'; } continue; } if (n.hien !== true) { n.hien = true; n.el.style.visibility = 'visible'; }
