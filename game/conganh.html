@@ -73,6 +73,7 @@
 
   .status{grid-area:status;text-align:center;font-family:'Patrick Hand',cursive;font-size:24px;line-height:1.1;min-height:28px;color:var(--chalk);text-shadow:0 2px 0 rgba(0,0,0,.3)}
   .status.warn{color:#ffd54a}
+  .status.hoc{font-size:19px;line-height:1.2}
   .status.win{color:#b9ffc9}
   .status.draw{color:#ffe08a}
 
@@ -85,7 +86,7 @@
   .info{grid-area:info;display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--muted);padding:0 4px}
 
   .setup{grid-area:setup;display:grid;gap:8px;padding:10px;border-radius:14px;background:rgba(42,26,16,.5)}
-  .mode-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mode-bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
   .mode-btn,.opt{border:2px solid rgba(243,237,220,.35);background:transparent;color:var(--muted);padding:9px 8px;border-radius:12px;font-size:13.5px;font-weight:700}
   .mode-btn.on{color:var(--ink);background:var(--chalk);border-color:var(--chalk)}
   .pick{display:none;gap:8px;align-items:center}
@@ -169,6 +170,7 @@
     <div class="mode-bar">
       <button class="mode-btn" id="btnPVP">Hai người</button>
       <button class="mode-btn on" id="btnPVE">Đấu với máy</button>
+      <button class="mode-btn" id="btnHoc" data-no-scene>Học chơi</button>
     </div>
     <div class="pick show" id="pick">
       <span>Bạn cầm:</span>
@@ -188,13 +190,13 @@
     <p><b>Gánh:</b> đi quân vào <b>giữa</b> hai quân đối phương nằm đối diện nhau trên một đường → cả hai đổi sang màu của bạn.</p>
     <p><b>Chẹt:</b> hai quân đối phương nằm <b>liền nhau</b> trên một đường, bạn có quân ở một đầu và đi quân tới đầu kia → cả hai đổi màu. (Ba quân liền nhau thì không bị chẹt.)</p>
     <p><b>Vây:</b> sau nước đi, nhóm quân đối phương liền nhau mà không còn điểm trống nào kề → cả nhóm đổi sang màu bạn.</p>
-    <p><b>Mức máy:</b> <b>Tập chơi</b> hay lỡ tay, <b>Quen tay</b> nhìn trước hai nước, <b>Giỏi</b> nhìn xa hơn, <b>Cao thủ</b> dốc sức tính. Thắng mức nào thì mức đó được đánh dấu ✓.</p>
+    <p><b>Mức máy:</b> <b>Tập chơi</b> hay lỡ tay, <b>Quen tay</b> nhìn trước hai nước, <b>Giỏi</b> nhìn xa hơn, <b>Cao thủ</b> dốc sức tính. Thắng mức nào thì mức đó được đánh dấu ✓. Mới chơi thì bấm <b>Học chơi</b> để thử bốn thế nhỏ.</p>
     <p><b>Mở (bắt buộc ăn):</b> nếu đối phương vừa đi quân mà để lại chỗ trống cho bạn gánh hoặc chẹt khi đi vào đó, bạn <b>bắt buộc</b> phải đi vào chỗ trống đó để ăn (điểm vàng trên bàn).</p>
   </div>
 </div>
 <footer class="tbFooter">Version: D20261103200000 &gt;&gt;&gt; developed by Tran Gia Bao</footer>
 
-<script src="conganh/conganh-ai.js?v=20261226a"></script>
+<script src="conganh/conganh-ai.js?v=20261226b"></script>
 <script>
 'use strict';
 const CG = window.CoGanh;
@@ -209,11 +211,19 @@ const $ = id => document.getElementById(id);
 const px = c => OFF + c * STEP;
 const xy = i => [px(i % SZ), px((i / SZ) | 0)];
 
+// Học chơi: mỗi bài một thế nhỏ, đúng một nước ăn được quân (đã kiểm bằng máy luật)
+const BAI = [
+  { ten: 'Gánh', r: [7, 20], b: [11, 13, 4], loi: 'Đi vào GIỮA hai quân Xanh để gánh cả hai.' },
+  { ten: 'Chẹt', r: [10, 8], b: [11, 12, 24], loi: 'Hai quân Xanh liền nhau, đầu kia là quân bạn: chặn nốt đầu này để chẹt.' },
+  { ten: 'Vây', r: [1, 5, 12], b: [0, 23], loi: 'Bịt nốt chỗ trống cuối cùng quanh quân Xanh ở góc để vây.' },
+  { ten: 'Mở', r: [7, 20], b: [11, 13, 17], forced: 12, last: [12, 17], loi: 'Xanh vừa rời điểm vàng, để hở cho bạn gánh. Luật mở: bắt buộc ăn vào đó.' }
+];
+let bai = 0, baiXong = false;
 let state, history = [], mode = 'pve', playerColor = 1, over = false, aiLock = false, gen = 0;
 let selected = -1, lastMove = null, moveCount = 0, pieceEls = [];
 const boardEl = $('board');
 let aiWorker = null, aiReq = 0;
-try { aiWorker = new Worker('conganh/conganh-ai.js?v=20261226a'); } catch (e) { aiWorker = null; }
+try { aiWorker = new Worker('conganh/conganh-ai.js?v=20261226b'); } catch (e) { aiWorker = null; }
 
 // ---------- vẽ bàn ----------
 function mk(tag, attrs, cls) {
@@ -284,6 +294,7 @@ function sideName(side) {
   return side === 1 ? 'Đỏ' : 'Xanh';
 }
 function updateLabels() {
+  if (mode === 'hoc') { $('whoR').textContent = 'Bạn'; $('whoB').textContent = 'Xanh'; return; }
   if (mode === 'pve') {
     $('whoR').textContent = playerColor === 1 ? 'Người chơi' : aiName();
     $('whoB').textContent = playerColor === 2 ? 'Người chơi' : aiName();
@@ -292,17 +303,23 @@ function updateLabels() {
 function updateHUD() {
   const [r, b] = CG.counts(state.b);
   $('numR').textContent = r; $('numB').textContent = b;
-  const red = state.side === 1;
-  $('cardR').className = 'card' + (!over && red ? ' act-r' : '');
-  $('cardB').className = 'card' + (!over && !red ? ' act-b' : '');
-  $('badgeR').style.display = !over && red ? 'block' : 'none';
-  $('badgeB').style.display = !over && !red ? 'block' : 'none';
+  const red = state.side === 1, fin = over || (mode === 'hoc' && (baiXong || !red));
+  $('cardR').className = 'card' + (!fin && red ? ' act-r' : '');
+  $('cardB').className = 'card' + (!fin && !red ? ' act-b' : '');
+  $('badgeR').style.display = !fin && red ? 'block' : 'none';
+  $('badgeB').style.display = !fin && !red ? 'block' : 'none';
   $('capInfo').textContent = `Nước không ăn quân: ${state.noCap}/${CG.DRAW_PLIES}`;
   $('moveInfo').textContent = `Nước đi: ${moveCount}`;
 }
 function setStatus(text, cls) { const s = $('status'); s.textContent = text; s.className = 'status' + (cls ? ' ' + cls : ''); }
 
 function updateStatus() {
+  if (mode === 'hoc') {
+    const L = BAI[bai];
+    if (baiXong) setStatus(bai + 1 < BAI.length ? `Đúng rồi! Sang bài ${bai + 2}…` : 'Xong 4 bài! Thử sức với máy Tập chơi nhé.', 'win');
+    else setStatus(`Bài ${bai + 1}/${BAI.length} · ${L.ten}: ${L.loi}`, 'hoc' + (state.forced >= 0 ? ' warn' : ''));
+    return;
+  }
   const res = CG.result(state);
   if (res) {
     over = true;
@@ -328,7 +345,7 @@ function showHints() {
     const [x2, y2] = xy(lastMove[1]); layer.appendChild(mk('circle', { cx: x2, cy: y2, r: 25 }, 'last'));
   }
   if (over || aiLock) return;
-  const humanTurn = mode === 'pvp' || state.side === playerColor;
+  const humanTurn = mode !== 'pve' || state.side === playerColor;
   if (!humanTurn) return;
   const moves = CG.legalMoves(state);
   const forced = state.forced >= 0 && moves.length && moves.every(m => m[1] === state.forced);
@@ -370,7 +387,7 @@ function onPoint(i) {
 
 // ---------- hiệu ứng ----------
 const CGCOL = { 1: ['#ff5a4d', '#ffd1cc', '#ffffff'], 2: ['#4da3ff', '#cfe6ff', '#ffffff'] };
-function fxCG(el, mover, flips, to) {
+function fxCG(el, mover, flips, to, kind) {
   try {
     const svg = document.getElementById('board'), [bx, by] = xy(to), pt = svg.createSVGPoint(); pt.x = bx; pt.y = by;
     const sp = pt.matrixTransform(svg.getScreenCTM()), c = { x: sp.x, y: sp.y };   // đích của quân (không phải vị trí đang trượt)
@@ -387,10 +404,11 @@ function fxCG(el, mover, flips, to) {
           FX.burst(f.x, f.y, { n: 12, colors: CGCOL[mover], shapes: ['star', 'circle'], speed: 240, gravity: 300, size: 8, life: .7 });
         }, 240 + k * 110);
       });
+      const ten = kind === 'vay' ? 'VÂY' : kind === 'chet' ? 'CHẸT' : 'GÁNH';
       if (flips.length >= 2) {
-        FX.text(c.x, c.y - 46, flips.length >= 3 ? 'GÁNH x' + flips.length + '!' : 'GÁNH!', { color: '#ffd25a', font: '900 ' + (24 + flips.length * 3) + 'px system-ui,sans-serif', shadow: '0 3px 0 #5a2a00', dur: 1000 });
+        FX.text(c.x, c.y - 46, flips.length >= 3 ? ten + ' x' + flips.length + '!' : ten + '!', { color: '#ffd25a', font: '900 ' + (24 + flips.length * 3) + 'px system-ui,sans-serif', shadow: '0 3px 0 #5a2a00', dur: 1000 });
         FX.shake(document.getElementById('board') || document.body, 3 + flips.length, 300);
-      } else FX.text(c.x, c.y - 40, 'CHẸT!', { color: '#fff', font: '900 20px system-ui,sans-serif', shadow: '0 2px 0 #333', dur: 800 });
+      } else FX.text(c.x, c.y - 40, ten + '!', { color: '#fff', font: '900 20px system-ui,sans-serif', shadow: '0 2px 0 #333', dur: 800 });
     }
   } catch (e) {}
 }
@@ -412,8 +430,9 @@ function doMove(from, to) {
       setTimeout(() => q.el.classList.remove('flip'), 500);
     }
   }
-  if (p) fxCG(p.el, mover, info.flips, to);
+  if (p) fxCG(p.el, mover, info.flips, to, info.kind);
   if (window.SFX) { SFX.play('move', { pitch: mover === 1 ? 1.08 : 0.94 }); if (info.flips.length) setTimeout(() => SFX.play('flip', { pitch: 1 + Math.min(info.flips.length, 6) * 0.05 }), 110); }
+  if (mode === 'hoc') { xetBai(info); return; }
   updateSelection();
   updateStatus();   // đặt `over` trước khi vẽ thẻ người chơi, để hết ván không còn hiện chữ "Lượt"
   updateHUD();
@@ -458,16 +477,43 @@ function scheduleAI() {
   });
 }
 
+// ---------- học chơi ----------
+function xetBai(info) {
+  const g = gen;
+  if (info.flips.length) {
+    baiXong = true; aiLock = true;
+    updateSelection(); updateHUD(); updateStatus(); showHints();
+    if (window.SFX) setTimeout(() => SFX.play('win'), 350);
+    setTimeout(() => {
+      if (g !== gen) return;
+      if (bai + 1 < BAI.length) { bai++; newGame(); }
+      else { bai = 0; level = 'tap'; store.set('conganh.level', level); updateLevelBar(); setMode('pve'); }
+    }, bai + 1 < BAI.length ? 1700 : 2600);
+    return;
+  }
+  // chưa ăn được quân: đặt lại thế cờ cho thử lần nữa
+  aiLock = true;
+  updateSelection(); updateHUD(); setStatus('Chưa ăn được quân nào, thử lại nhé.', 'warn'); showHints();
+  setTimeout(() => { if (g !== gen) return; aiLock = false; newGame(); }, 900);
+}
+
 // ---------- điều khiển ----------
+function loadBai() {
+  const L = BAI[bai], b = new Int8Array(25);
+  L.r.forEach(i => b[i] = 1); L.b.forEach(i => b[i] = 2);
+  state = { b, side: 1, forced: L.forced >= 0 ? L.forced : -1, noCap: 0 };
+  lastMove = L.last || null; baiXong = false;
+}
 function newGame() {
   gen++;
   state = CG.newGame(); history = []; over = false; aiLock = false; selected = -1; lastMove = null; moveCount = 0;
+  if (mode === 'hoc') loadBai();
   $('thinking').classList.remove('show');
   updateLabels(); buildPieces(); updateHUD(); updateStatus(); showHints();
   if (mode === 'pve' && playerColor === 2) scheduleAI();
 }
 function undo() {
-  if (aiLock || !history.length) return;
+  if (aiLock || !history.length || mode === 'hoc') return;
   gen++;
   let h = history.pop();
   if (mode === 'pve') {
@@ -483,6 +529,7 @@ function setMode(m) {
   mode = m;
   $('btnPVP').classList.toggle('on', m === 'pvp');
   $('btnPVE').classList.toggle('on', m === 'pve');
+  $('btnHoc').classList.toggle('on', m === 'hoc');
   $('pick').classList.toggle('show', m === 'pve');
   $('lvlBar').classList.toggle('show', m === 'pve');
   newGame();
@@ -496,6 +543,7 @@ function setColor(c) {
 }
 $('btnPVP').onclick = () => setMode('pvp');
 $('btnPVE').onclick = () => setMode('pve');
+$('btnHoc').onclick = () => { bai = 0; setMode('hoc'); };
 $('optRed').onclick = () => setColor(1);
 $('optBlue').onclick = () => setColor(2);
 function updateLevelBar() {

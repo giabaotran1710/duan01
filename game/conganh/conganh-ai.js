@@ -131,14 +131,18 @@
     const b = s.b, p = s.side, o = 3 - p;
     b[from] = 0; b[to] = p;
     const flips = [];
+    let ganh = false;
+    for (let d = 0; d < 8; d += 2) { const x = NB[to * 8 + d], z = NB[to * 8 + d + 1]; if (x >= 0 && z >= 0 && b[x] === o && b[z] === o) ganh = true; }
     if (captureList(b, to, p, tmpCap)) for (const x of tmpCap) if (b[x] === o) { b[x] = p; flips.push(x); }
-    const sv = [];
+    const nCap = flips.length, sv = [];
     surround(b, p, sv);
     for (const x of sv) { b[x] = p; flips.push(x); }
     s.noCap = flips.length ? 0 : s.noCap + 1;
     s.side = o;
     s.forced = canCaptureInto(b, from, o) ? from : -1;
-    return { flips, from, to, p };
+    // kind: kiểu ăn để hiện chữ (gánh / chẹt / vây), '' nếu không ăn
+    const kind = nCap ? (ganh ? 'ganh' : 'chet') : sv.length ? 'vay' : '';
+    return { flips, from, to, p, kind };
   }
 
   function counts(b) { let r = 0, x = 0; for (let i = 0; i < NN; i++) { if (b[i] === 1) r++; else if (b[i] === 2) x++; } return [r, x]; }
