@@ -3,17 +3,8 @@
 (function (root) {
   'use strict';
   const L = {};
-  L.TEN = { gau: 'Bác Gấu', tho: 'Cô Thỏ', soc: 'Chú Sóc', meo: 'Chị Mèo', cao: 'Cậu Cáo' };
-  /* to = giá của cả chiếc bánh tính theo diện tích; các số còn lại là giá mỗi món trên mặt */
-  L.KHAU_VI = {
-    ban:  { to: 1.5, dau: 1 },
-    gau:  { to: 1 },
-    tho:  { to: 2, carot: 1 },
-    soc:  { to: 2, de: 1 },
-    meo:  { to: 3, dau: -.7 },
-    cao:  { to: 3.5, dau: .6 }
-  };
-  L.NHO_NHAT = k => .45 / (k + 1);
+  L.TEN = { gau: 'Bác Gấu', tho: 'Cô Thỏ', soc: 'Chú Sóc', meo: 'Chị Mèo', cao: 'Cậu Cáo', chuot: 'Bé Chuột', rua: 'Cụ Rùa' };
+  L.NHO_NHAT = k => .4 / (k + 1);
 
   L.banh = function (hinh) {
     const p = [];
@@ -77,70 +68,78 @@
     }
     return (t1 - t0) * Math.hypot(dx, dy);
   };
-  /* một nhát: chia đúng một miếng, là miếng mà nét kéo đi qua nhiều nhất */
-  L.cat = function (ds, a, b, k) {
+  L.bia = function (hinh) { const ds = [L.banh(hinh)]; ds.hinh = hinh; ds.ca = L.dienTich(ds[0]); return ds; };
+  L.chua = function (p, m) {
+    let am = 0, duong = 0;
+    for (let i = 0; i < p.length; i++) {
+      const u = p[i], v = p[(i + 1) % p.length], c = (v[0] - u[0]) * (m.y - u[1]) - (v[1] - u[1]) * (m.x - u[0]);
+      if (c > 1e-9) duong++; else if (c < -1e-9) am++;
+    }
+    return !am || !duong;
+  };
+  /* chia miếng i bằng đường (nx, ny, d); không được chạm món nào, không được để miếng quá bé */
+  L.catMieng = function (ds, i, u, de) {
+    const cham = de.mon.filter(m => Math.abs(m.x * u.nx + m.y * u.ny - u.d) < m.r * .7 && L.chua(ds[i], m));
+    const hai = L.chia(ds[i], u.nx, u.ny, u.d);
+    if (hai.some(p => p.length < 3)) return { loi: 'truot' };
+    const co = hai.map(p => L.dienTich(p) / ds.ca);
+    const ra = { chon: i, duong: u, hai, co, cham };
+    if (cham.length) { ra.loi = 'cham'; return ra; }
+    if (Math.min(co[0], co[1]) < L.NHO_NHAT(de.khach.length)) { ra.loi = 'nho'; return ra; }
+    const moi = ds.slice(); moi.splice(i, 1, hai[0], hai[1]); moi.hinh = ds.hinh; moi.ca = ds.ca;
+    ra.ds = moi; return ra;
+  };
+  /* nét kéo ab: chia đúng một miếng, là miếng nét đi qua nhiều nhất */
+  L.cat = function (ds, a, b, de) {
     let chon = -1, dai = .12;
     ds.forEach((p, i) => { const l = L.trong(p, a, b); if (l > dai) { dai = l; chon = i; } });
-    if (chon < 0) return { loi: 'truot' };
-    const u = L.duong(a, b), hai = L.chia(ds[chon], u.nx, u.ny, u.d);
-    const ca = L.dienTich(L.banh(ds.hinh));
-    if (hai.some(p => p.length < 3 || L.dienTich(p) / ca < L.NHO_NHAT(k))) return { loi: 'nho' };
-    const moi = ds.slice(); moi.splice(chon, 1, hai[0], hai[1]); moi.hinh = ds.hinh;
-    return { ds: moi, chon, duong: u };
+    return chon < 0 ? { loi: 'truot' } : L.catMieng(ds, chon, L.duong(a, b), de);
   };
-  L.bia = function (hinh) { const ds = [L.banh(hinh)]; ds.hinh = hinh; return ds; };
-
-  const TRON = []; for (let i = 0; i < 14; i++) { const t = i / 14 * Math.PI * 2; TRON.push([Math.cos(t), Math.sin(t)]); }
-  /* phần của một món (tính là hình tròn) rơi vào miếng p */
-  function phan(p, m) {
-    let q = TRON.map(v => [m.x + v[0] * m.r, m.y + v[1] * m.r]);
-    const goc = L.dienTich(q), c = L.tam(p);
-    for (let i = 0; i < p.length && q.length; i++) {
-      const u = p[i], v = p[(i + 1) % p.length];
-      let nx = v[1] - u[1], ny = u[0] - v[0];
-      if (nx * nx + ny * ny < 1e-12) continue;
-      let d = u[0] * nx + u[1] * ny;
-      if (c[0] * nx + c[1] * ny > d) { nx = -nx; ny = -ny; d = -d; }
-      const n = Math.hypot(nx, ny);
-      if ((m.x * nx + m.y * ny - d) / n <= -m.r) continue;
-      q = xen(q, nx, ny, d);
+  /* hai miếng có chung đường cắt không */
+  L.ke = function (p, q) {
+    for (let i = 0; i < p.length; i++) {
+      const a = p[i], b = p[(i + 1) % p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (l < .02) continue;
+      const tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l;
+      for (let j = 0; j < q.length; j++) {
+        const c = q[j], d = q[(j + 1) % q.length];
+        if (Math.abs((c[0] - a[0]) * ty - (c[1] - a[1]) * tx) > 1e-6 || Math.abs((d[0] - a[0]) * ty - (d[1] - a[1]) * tx) > 1e-6) continue;
+        const s = (c[0] - a[0]) * tx + (c[1] - a[1]) * ty, e = (d[0] - a[0]) * tx + (d[1] - a[1]) * ty;
+        if (Math.min(l, Math.max(s, e)) - Math.max(0, Math.min(s, e)) > .04) return true;
+      }
     }
-    return q.length > 2 ? L.dienTich(q) / goc : 0;
-  }
-  L.phanTich = function (p, de, ca) {
-    const s = { to: L.dienTich(p) / ca, dau: 0, carot: 0, de: 0 };
-    de.mon.forEach(m => { s[m.t] += phan(p, m); });
+    return false;
+  };
+  /* cỡ miếng tính tròn phần trăm, đúng con số người chơi nhìn thấy */
+  L.dem = function (p, de, ca) {
+    const s = { to: Math.round(L.dienTich(p) / ca * 100), dau: 0, carot: 0, de: 0 };
+    de.mon.forEach(m => { if (L.chua(p, m)) s[m.t]++; });
     return s;
   };
-  L.gia = function (ai, s) {
-    const k = L.KHAU_VI[ai];
-    let g = 0;
-    for (const t in k) g += k[t] * s[t];
-    return g;
+  /* mỗi khách chỉ nhìn một thứ; bằng nhau thì lấy miếng to hơn, vẫn bằng thì lấy miếng nhiều dâu hơn */
+  const NHIN = {
+    gau: s => [s.to, s.dau], chuot: s => [-s.to, s.dau],
+    tho: s => [s.carot, s.to, s.dau], soc: s => [s.de, s.to, s.dau],
+    cao: s => [s.dau, s.to], meo: s => [-s.dau, s.to],
+    rua: s => [s.ke ? 1 : 0, s.to, s.dau]
   };
-  L.caBanh = function (ai, de) {
-    const s = { to: 1, dau: 0, carot: 0, de: 0 };
-    de.mon.forEach(m => { s[m.t] += 1; });
-    return L.gia(ai, s);
-  };
-  /* khách chọn lần lượt, bạn lấy miếng còn lại. Hai miếng gần bằng nhau thì khách lấy miếng bạn thích hơn. */
+  const DOI = { tho: s => !s.carot, soc: s => !s.de, cao: s => !s.dau, meo: s => s.dau > 0 };
   L.chiaPhan = function (ds, de) {
-    const ca = L.dienTich(L.banh(de.hinh));
-    const so = ds.map(p => L.phanTich(p, de, ca));
-    const con = so.map((_, i) => i), luot = [];
+    const so = ds.map(p => L.dem(p, de, ds.ca)), con = ds.map((_, i) => i), luot = [];
+    let truoc = -1;
     de.khach.forEach(ai => {
-      const nguong = Math.abs(L.caBanh(ai, de)) * .015;
-      const max = Math.max(...con.map(i => L.gia(ai, so[i])));
-      const ngang = con.filter(i => L.gia(ai, so[i]) >= max - nguong);
-      const i = ngang.reduce((a, b) => L.gia('ban', so[b]) > L.gia('ban', so[a]) ? b : a);
-      con.splice(con.indexOf(i), 1);
-      luot.push({ ai, i, doi: L.gia(ai, so[i]) < .6 * L.caBanh(ai, de) / (de.khach.length + 1) });
+      if (ai === 'rua') con.forEach(i => { so[i].ke = truoc >= 0 && L.ke(ds[i], ds[truoc]); });
+      let hay = con[0];
+      con.forEach(i => {
+        const a = NHIN[ai](so[i]), b = NHIN[ai](so[hay]);
+        for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) { if (a[k] > b[k]) hay = i; break; }
+      });
+      con.splice(con.indexOf(hay), 1); truoc = hay;
+      luot.push({ ai, i: hay, doi: !!(DOI[ai] && DOI[ai](so[hay])) });
     });
-    return { so, luot, ban: con[0], gia: L.gia('ban', so[con[0]]) };
+    const dau = so[con[0]].dau;
+    return { so, luot, ban: con[0], dau, qua: dau >= de.can && !luot.some(l => l.doi) };
   };
-  /* 0 = nhát tệ nhất, 100 = nhát tốt nhất máy tìm được */
-  L.diem = (gia, de) => Math.max(0, Math.min(100, Math.round((gia - de.te) / (de.tot - de.te) * 100)));
-  L.sao = d => d >= 85 ? 3 : d >= 60 ? 2 : d >= 30 ? 1 : 0;
 
   root.CB_LUAT = L;
   if (typeof module !== 'undefined') module.exports = L;
