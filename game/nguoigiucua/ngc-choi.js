@@ -105,7 +105,7 @@ function veHoa(vuaXong) { khoaVe();
   if (chuyen) return; if (di && di.kieu === 'ra') { tau = di.den; di = null; thang(); } // đã ra cửa thì ghi công trước khi đi
   Am.cham(); doiCanh(() => {
     donViec(); man = 'hoa'; van = null; muc = null; sach = false; no_ = []; capNo(); Am.tatNen(); const i = vuaXong === 'dem' ? -1 : typeof vuaXong === 'number' ? vuaXong : luu.muc; if (i < 0) { hoa.canh = -1; hoa.chon = 48; } else { hoa.canh = i >> 3; hoa.chon = i; if (typeof vuaXong === 'number') { const k = keTiep(i); if (k >= 0) { hoa.canh = k >> 3; hoa.chon = k; } } }
-    datHoa(true); veLai(null); dungDai(); $('ten').hidden = false; $('nhanHoa').hidden = false; song = null; chieu = 1; tieuDe(); thongTin(); capNut(); vetHoa = {}; if (typeof vuaXong === 'number') { hoa.moi = { k: vuaXong, t: bd + .5 }; }
+    datHoa(true); veLai(null); dungDai(); $('ten').hidden = false; $('nhanHoa').hidden = false; song = null; chieu = 1; tieuDe(); thongTin(); capNut(); if (typeof vuaXong === 'number') { hoa.moi = { k: vuaXong, t: bd + .5 }; }
   });
 }
 const tangNay = () => moT(luu.muc) && !xongT(luu.muc) ? luu.muc : keTiep(luu.muc);
@@ -182,7 +182,7 @@ function lamLai() { if (sach) return; if (!van || !van.nhatKy.length && man !== 
 
 /* ---------- xong tầng ---------- */
 function thang() {
-  giaiXong = true; const s = van.chuoi(), b = van.buoc; if (man === 'dao') { luu.dao = s; ghi(); }
+  giaiXong = true; const s = van.chuoi(), b = van.buoc; delete vetHoa[man === 'dao' ? 7 : muc.id]; if (man === 'dao') { luu.dao = s; ghi(); }
   else { const toiUu = b <= muc.b; const r = { s, b, v: toiUu && !buocGY }, kho = muc.id === 'dem' ? luu.dem : luu.tang, k = muc.id === 'dem' ? muc.ngay : muc.id, cu = kho[k]; if (!cu || b < cu.b || r.v && !cu.v) kho[k] = { s: !cu || b <= cu.b ? s : cu.s, b: cu ? Math.min(b, cu.b) : b, v: r.v || !!(cu && cu.v) }; ghi(); muc.kq = r; muc.lanDau = !cu; try { if (window.Scores) Scores.submit('nguoigiucua', diem()); } catch (e) {} }
   chayPhim(true);
 }
@@ -366,11 +366,11 @@ function veBan(S, gio) {
 }
 
 /* ---------- một khung hình ---------- */
-let doKhung = [], bo = 0, lanCuoi = 0;
+let doKhung = [], lanCuoi = 0, thuNet = null;
 function khung(now) {
   requestAnimationFrame(khung); if (document.hidden || !K) { truoc = now; return; } const dt0 = (now - truoc) / 1000; if (dt0 < .001) return;
   // đứng yên thì vẽ thưa lại cho đỡ tốn pin
-  const dong = di || lat || song || chuyen || phim || xem || HAT.length || can || bd - cham_ < 1.2; if (!dong && (bo = !bo) && dt0 < .03) return; truoc = now; const dt = Math.min(.05, dt0); bd += dt; if (dong && dt0 < .2) doMay(dt0 * 1000);
+  const dong = di || lat || song || chuyen || phim || xem || HAT.length || can || bd - cham_ < 1.2; if (!dong && dt0 < 1 / 31) return; truoc = now; const dt = Math.min(.05, dt0); bd += dt; if (dong && dt0 < .2) doMay(dt0 * 1000);
   if (chuyen) { const c = chuyen; c.t += dt; const A = GIAM ? .12 : .26, D = GIAM ? .16 : .5; if (c.t < A) { const k = c.t / A; toi = 1 - k * k; phong = [c.tam[0], c.tam[1], GIAM ? 1 : 1 + .5 * k * k]; } else { if (!c.xong) { c.xong = true; toi = 0; c.t = A; truoc = 0; c.lam(); truoc = performance.now(); } else { const k = kep((c.t - A) / D, 0, 1); toi = muot(k * 1.15); phong = [W / 2, H * .45, GIAM ? 1 : lerp(.93, 1, raNhanh(k))]; if (k >= 1) { chuyen = null; toi = 1; phong = [0, 0, 1]; } } } }
   if (!L) return;
   if (di) { const k = (bd - di.t) / (hang.length ? di.dai * .62 : di.dai), e = di.kieu === 'di' && hang.length ? kep(k, 0, 1) : muot(k); tau = lerp(di.tu, di.den, e); if (k >= 1) { const d = di; di = null; tau = d.den; boLui = null; if (d.kieu === 'ra') { thang(); } else if (hang.length) lamNgay(hang.shift()); } } else if (hang.length && !(lat && bd - lat.t < .34)) lamNgay(hang.shift());
@@ -386,8 +386,8 @@ function khung(now) {
   capGiaoDien(S.ui, dt); const an_ = sach ? 1 - kep(LOI.mo.x * 1.6, 0, 1) : 1; if (an_ < 1) { for (const e of S.o) e.a = (e.a === undefined ? 1 : e.a) * an_; S.den = []; } $('the').style.opacity = an_; capHat(dt); const z = phong[2]; if (z !== 1) for (const e of S.o) { e.x = (e.x - phong[0]) * z + phong[0]; e.y = (e.y - phong[1]) * z + phong[1]; e.w *= z; e.h *= z; } if (S.hoa && z !== 1) { S.hoa.x = (S.hoa.x - phong[0]) * z + phong[0]; S.hoa.y = (S.hoa.y - phong[1]) * z + phong[1]; S.hoa.R *= z; }
   $('lop').style.opacity = kep(toi * 1.3 - .3, 0, 1).toFixed(2); S.hat = HB; S.soHat = soHat; K.ve(S); const m = [bd - cham_ > 6.5, bd - cham_ > 32, themMo].join(); if (m !== trangThai && !chuyen) capNut();
 }
-// máy yếu thì hạ độ nét dần; đo bằng trung vị của 40 khung
-function doMay(ms) { doKhung.push(ms); if (doKhung.length < 40) return; const a = doKhung.sort((x, y) => x - y)[20]; doKhung = []; if (a > 27 && dpr > 1 && bd - lanCuoi > 3 && !NGC.giuNet && !chuyen) { lanCuoi = bd; dpr = Math.max(1, dpr - (dpr > 1.5 ? .5 : .25)); veLai(van ? van.B : null); } }
+// máy yếu thì hạ độ nét dần; đo bằng trung vị của 40 khung. Hạ mà không nhanh hơn thật (máy tiết kiệm pin khoá 30 khung/giây) thì trả lại và thôi hạ
+function doMay(ms) { doKhung.push(ms); if (doKhung.length < 40) return; const a = doKhung.sort((x, y) => x - y)[20]; doKhung = []; if (thuNet) { const c = thuNet; thuNet = null; if (a > c.a * .85) { dpr = c.dpr; NGC.giuNet = true; veLai(van ? van.B : null); } return; } if (a > 27 && dpr > 1 && bd - lanCuoi > 3 && !NGC.giuNet && !chuyen) { lanCuoi = bd; thuNet = { a, dpr }; dpr = Math.max(1, dpr - (dpr > 1.5 ? .5 : .25)); veLai(van ? van.B : null); } }
 
 /* ---------- chạm, vuốt, phím ---------- */
 let vuot = null; const cv = $('cv');
