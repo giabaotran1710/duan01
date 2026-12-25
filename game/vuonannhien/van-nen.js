@@ -1,6 +1,6 @@
 // Vườn an nhiên - mặt đất, cỏ, hoa dại li ti, lá rụng và mặt nước.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { MAP, TAU, clamp, lerp, sm, n2, hash2, rng, aoD, nuocM, loiD, loiG, bonD, cao, khuK, DUONG, vanCau } from './van-dat.js?v=20261226a';
+import { MAP, TAU, clamp, lerp, sm, n2, hash2, rng, aoD, nuocM, loiD, loiG, bonD, cao, khuK, DUONG, vanCau } from './van-dat.js?v=20261226b';
 
 export const GLSL_NHIEU = `
 float vh21(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }

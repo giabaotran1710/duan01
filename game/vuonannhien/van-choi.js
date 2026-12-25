@@ -1,10 +1,10 @@
 // Vườn an nhiên - vòng chơi: đi dạo, ngắm cận, chạm, tưới, hái, gieo hạt, chụp ảnh, sổ thực vật, bản đồ, lưu vườn.
 // Điều khiển làm cho ngón cái: cần gạt bên trái để đi, nút tròn bên phải làm việc với cây trước mặt, dụng cụ nằm dưới đáy.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { taoCanh, MAP, aoD, loiD, bonD, cao, nen } from './van-canh.js?v=20261226a';
-import { LOAI, LOAI_ID, doMo, nhipChu } from './van-loai.js?v=20261226a';
-import { taoAm } from './van-am.js?v=20261226a';
-import { rng, nuocM, cayMoc, khuO, DUONG } from './van-dat.js?v=20261226a';
+import { taoCanh, MAP, aoD, loiD, bonD, cao, nen } from './van-canh.js?v=20261226b';
+import { LOAI, LOAI_ID, doMo, nhipChu } from './van-loai.js?v=20261226b';
+import { taoAm } from './van-am.js?v=20261226b';
+import { rng, nuocM, cayMoc, khuO, DUONG } from './van-dat.js?v=20261226b';
 
 const $ = (id) => document.getElementById(id);
 const TAU = Math.PI * 2;
@@ -19,9 +19,9 @@ const Am = taoAm();
 const DPR = devicePixelRatio || 1;
 // co: số lá cỏ vòng gần/vừa/xa; gan, vua, xa, cay: tầm (mét) của cây đủ nét, cây rút gọn, cây hoa còn thấy, cây gỗ dựng khối
 const QS = {
-  thap: { pr: Math.min(DPR, 1), aa: false, sh: 1024, bong: 18, shNhip: 3, gn: 150, co: [12000, 11000, 9000], hoa: 2200, la: 500, gan: 0.45, vua: 13, xa: 52, cay: 13, rung: 240, guong: 0, buom: 6, ong: 5, mua: 900 },
-  vua: { pr: Math.min(DPR, 1.5), aa: true, sh: 2048, bong: 24, shNhip: 2, gn: 220, co: [32000, 30000, 24000], hoa: 7000, la: 1500, gan: 0.9, vua: 20, xa: 78, cay: 26, rung: 440, guong: 512, buom: 10, ong: 8, mua: 1700 },
-  cao: { pr: Math.min(DPR, 2), aa: true, sh: 2048, bong: 26, shNhip: 1, gn: 300, co: [56000, 54000, 42000], hoa: 13000, la: 2600, gan: 1.5, vua: 32, xa: 110, cay: 40, rung: 640, guong: 768, buom: 14, ong: 10, mua: 2400 }
+  thap: { pr: Math.min(DPR, 1), aa: false, sh: 1024, bong: 18, shNhip: 3, gn: 150, co: [12000, 11000, 9000], hoa: 2200, la: 500, gan: 0.45, vua: 13, xa: 52, cay: 13, rung: 240, guong: 0, buom: 18, chim: 8, dan: 1, vit: 3, ca: 16, ong: 5, mua: 900 },
+  vua: { pr: Math.min(DPR, 1.5), aa: true, sh: 2048, bong: 24, shNhip: 2, gn: 220, co: [32000, 30000, 24000], hoa: 7000, la: 1500, gan: 0.9, vua: 20, xa: 78, cay: 26, rung: 440, guong: 512, buom: 32, chim: 12, dan: 2, vit: 5, ca: 26, ong: 8, mua: 1700 },
+  cao: { pr: Math.min(DPR, 2), aa: true, sh: 2048, bong: 26, shNhip: 1, gn: 300, co: [56000, 54000, 42000], hoa: 13000, la: 2600, gan: 1.5, vua: 32, xa: 110, cay: 40, rung: 640, guong: 768, buom: 42, chim: 16, dan: 2, vit: 6, ca: 34, ong: 10, mua: 2400 }
 };
 
 // ---------- lưu trữ ----------
@@ -656,7 +656,7 @@ function ganNut() {
     if (keo.moved < 6) return;
     const k = 0.0052 * (cam.fov / 58) * (e.pointerType === 'mouse' ? 1 : 1.12);
     if (C.mode === 'ngam') { C.ng.az -= dx * k * 1.2; C.ng.el = clamp(C.ng.el + dy * k, -0.15, 1.35); }
-    else { C.yaw -= dx * k; C.pitch = clamp(C.pitch + dy * k, -1.25, 1.1); }
+    else { C.yaw += dx * k; C.pitch = clamp(C.pitch - dy * k, -1.25, 1.1); }   // kéo về phía nào thì nhìn về phía đó
   });
   const len = (e) => {
     const p = ptrs.get(e.pointerId); ptrs.delete(e.pointerId);
@@ -776,7 +776,7 @@ function cham_(ndc) {
     if (ghe) { ngoiGhe(ghe); return; }
     if (C.mode === 'ngam') { roiNgam(); return; }
     if (C.mode === 'ngoi') dungDay();
-    if (g.nuoc) { W.giotNuoc(g.x, g.z, 0.8); Am.phat('tom'); }
+    if (g.nuoc) { W.giotNuoc(g.x, g.z, 0.8); W.goiCa(g.x, g.z); Am.phat('tom'); if (Math.hypot(g.x - C.x, g.z - C.z) < 9) return; }   // chạm mặt nước gần bờ: gọi cá tới
     C.dich = [g.x, g.z];
   }
 }
@@ -831,7 +831,7 @@ function vong(now) {
   capNhatCay(dt, now);
   capNhatTuoi(dt);
   roiTuNhien(dt);
-  W.capNhatVat(dt, tGame, cam.position);
+  if (W.capNhatVat(dt, tGame, cam.position)) Am.phat('canh');
   W.U.uPush.value.set(C.x, C.z, 0.55, C.mode === 'di' ? 0.35 + 0.65 * C.chay : 0.2);
   W.capNhatSun(cam);
   W.camMua(cam.position);

@@ -3,12 +3,13 @@
 // Để vườn rộng mà điện thoại vẫn chạy được, mỗi cây có ba mức: đủ nét khi đứng gần, rút gọn ở tầm vừa,
 // và một thẻ ảnh chụp sẵn khi ở xa. Cây sau lưng thì không vẽ.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { buildSpecies, atlasTexture, HM } from './van-hinh.js?v=20261226a';
-import './van-hoa.js?v=20261226a';
-import { dungCay, anhLa } from './van-cay.js?v=20261226a';
-import { taoDat, taoCo, taoNuoc, matNa, GLSL_NHIEU } from './van-nen.js?v=20261226a';
-import { taoDo } from './van-do.js?v=20261226a';
-import { MAP, TAU, clamp, lerp, sm, rng, aoD, loiD, bonD, cao, nen, vanCau, rungCanh } from './van-dat.js?v=20261226a';
+import { buildSpecies, atlasTexture, HM } from './van-hinh.js?v=20261226b';
+import './van-hoa.js?v=20261226b';
+import { dungCay, anhLa } from './van-cay.js?v=20261226b';
+import { taoDat, taoCo, taoNuoc, matNa, GLSL_NHIEU } from './van-nen.js?v=20261226b';
+import { taoDo } from './van-do.js?v=20261226b';
+import { taoThu } from './van-thu.js?v=20261226b';
+import { MAP, TAU, clamp, lerp, sm, rng, aoD, loiD, bonD, cao, nen, vanCau, rungCanh } from './van-dat.js?v=20261226b';
 export { MAP, aoD, loiD, bonD, cao, nen };
 
 // ---------- chèn shader cho cây cỏ ----------
@@ -134,20 +135,30 @@ export async function taoCanh(canvas, Q, tienDo) {
   // ---------- trời ----------
   const skyU = {
     uSun: { value: new THREE.Vector3(0, 1, 0) }, uMoon: { value: new THREE.Vector3(0, 1, 0) }, uTime: U.uTime, uCloud: { value: 0.3 },
-    uNight: U.uNight, uZen: { value: new THREE.Color('#4f86d8') }, uHor: { value: new THREE.Color('#cfe0ee') }, uSunCol: { value: new THREE.Color('#fff2dc') }
+    uNight: U.uNight, uZen: { value: new THREE.Color('#4f86d8') }, uHor: { value: new THREE.Color('#cfe0ee') }, uSunCol: { value: new THREE.Color('#fff2dc') }, uPxA: { value: 0.0015 }
   };
   const skyMat = new THREE.ShaderMaterial({
     uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
     vertexShader: `varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = p.xyww; }`,
     fragmentShader: `
-      uniform vec3 uSun; uniform vec3 uMoon; uniform float uTime; uniform float uCloud; uniform float uNight; uniform vec3 uZen; uniform vec3 uHor; uniform vec3 uSunCol;
+      uniform vec3 uSun; uniform vec3 uMoon; uniform float uTime; uniform float uCloud; uniform float uNight; uniform vec3 uZen; uniform vec3 uHor; uniform vec3 uSunCol; uniform float uPxA;
       varying vec3 vDir;
-      float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-      float h31(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
-      float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++){ s += a * vn(p); p = p * 2.03 + 17.1; a *= .5; } return s; }
+      float h21(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+      // mỗi lớp nhiễu xoay một góc khác nhau để mây không lộ ô lưới; ct: bớt chi tiết ở gần chân trời
+      const mat2 XO = mat2(1.62, 1.18, -1.18, 1.62);
+      float fbm(vec2 p, float ct){ float a = .5, s = 0.; for (int i = 0; i < 5; i++){ float k = i > 1 ? ct : 1.; s += a * mix(.5, vn(p), k); p = XO * p + 17.1; a *= .5; } return s; }
+      float fbm(vec2 p){ return fbm(p, 1.); }
+      // sao: chấm tròn mịn đặt lệch trong ô, cỡ tính theo điểm ảnh nên máy nào cũng tròn
+      vec3 sao(vec3 d, float N, float ty, float to){
+        vec3 a = abs(d); vec2 u; float m; if (a.x > a.y && a.x > a.z) { u = d.yz / a.x; m = d.x > 0. ? 1. : 2.; } else if (a.y > a.z) { u = d.xz / a.y; m = d.y > 0. ? 3. : 4.; } else { u = d.xy / a.z; m = d.z > 0. ? 5. : 6.; }
+        vec2 q = u * N, c = floor(q); float h = h21(c + m * 71.3); if (h > ty) return vec3(0.);
+        vec2 o = vec2(h21(c + m * 13.7 + 3.1), h21(c + m * 29.1 + 7.7)) * .6 + .2; float sang = h21(c + m * 5.3 + 11.); float r = uPxA * to * (.75 + 1.1 * sang * sang) * N, l = length(q - c - o);
+        float nh = .78 + .22 * sin(uTime * (1.2 + 2.6 * h21(c + 5.)) + h * 300.);
+        return mix(vec3(1., .82, .64), vec3(.72, .84, 1.), h21(c + m + 19.)) * exp(-l * l / (r * r)) * (.18 + 1.5 * sang * sang * sang) * nh;
+      }
       void main(){
-        vec3 d = normalize(vDir); float y = d.y;
+        vec3 d = normalize(vDir); float y = d.y; vec3 ss = vec3(0.);
         vec3 col = mix(uHor, uZen, pow(clamp(y, 0., 1.), .5));
         if (y < 0.) col = uHor * mix(1., .6, clamp(-y * 5., 0., 1.));
         float sd = max(dot(d, uSun), 0.);
@@ -155,23 +166,28 @@ export async function taoCanh(canvas, Q, tienDo) {
         col += uSunCol * (pow(sd, 6.) * .28 + pow(sd, 80.) * .6) * day * (1. - uCloud * .6);
         col += uSunCol * smoothstep(.99935, .9997, sd) * 14. * (1. - uCloud * .85) * day;
         if (uNight > .01) {
-          vec3 sp = floor(d * 380.); float h = h31(sp);
-          col += vec3(.85, .9, 1.) * smoothstep(.9965, 1., h) * uNight * 2.2 * (1. - uCloud) * smoothstep(0., .25, y);
+          float troi = uNight * (1. - uCloud * .9) * smoothstep(0., .22, y);
+          vec3 truc = normalize(vec3(.42, .5, -.76)); float ng = dot(d, truc); float dai = exp(-ng * ng * 30.);
+          if (dai > .02) { vec3 e1 = normalize(cross(truc, vec3(0., 1., 0.))), e2 = cross(truc, e1); vec2 g2 = vec2(atan(dot(d, e2), dot(d, e1)) * 2.4 + 9., ng * 2.6 + 4.); float b1 = fbm(g2 * 1.7), b2 = fbm(g2 * 2.6 + 31.); col += mix(vec3(.10, .12, .22), vec3(.24, .19, .24), b2) * dai * smoothstep(.3, .75, b1) * troi * .42; }
+          ss = (sao(d, 17., .3, 1.15) * 1.7 + sao(d, 41., .26, .85) * .8 + sao(d, 83., .14 + dai * .45, .7) * .45) * troi;
           float md = dot(d, uMoon);
-          col += vec3(.92, .94, 1.) * smoothstep(.99945, .9997, md) * uNight * 2.5 + vec3(.15, .2, .35) * pow(max(md, 0.), 30.) * uNight * .4;
+          { vec3 mx = normalize(cross(uMoon, vec3(0., 1., 0.))), my = cross(mx, uMoon); vec2 mp = vec2(dot(d, mx), dot(d, my)) * 42.; float dia = smoothstep(1.02, .96, length(mp)) * step(0., md); float bien = smoothstep(.42, .62, fbm(mp * 1.7 + 3.)); col = mix(col, vec3(1., .98, .92) * mix(1.5, .95, bien) * (.72 + .28 * sqrt(max(0., 1. - dot(mp, mp)))), dia * uNight * (1. - uCloud * .7)); }
+          col += vec3(.15, .2, .35) * pow(max(md, 0.), 30.) * uNight * .4;
         }
         if (y > .005) {
-          vec2 cp = d.xz / (y + .1) * 1.15 + vec2(uTime * .004, uTime * .0015);
-          float c = fbm(cp * 1.25);
-          float cov = mix(.62, .28, uCloud);
-          float a = smoothstep(cov, cov + .22, c) * smoothstep(.005, .18, y);
-          float th = smoothstep(cov, cov + .5, fbm(cp * 1.25 + uSun.xz * .05));
+          vec2 cp = d.xz / (y + .14) * 1.05 + vec2(uTime * .004, uTime * .0015); float ct = smoothstep(.02, .3, y);
+          vec2 vo = vec2(vn(cp * .9 + 5.), vn(cp * .9 + 23.)) - .5; cp += vo * .55;
+          float c = fbm(cp * 1.15, ct);
+          float cov = mix(.6, .28, uCloud);
+          float a = smoothstep(cov, cov + .2, c) * smoothstep(.01, .2, y);
+          float th = smoothstep(cov - .02, cov + .42, fbm(cp * 1.15 + uSun.xz * .1, ct));
           vec3 cc = mix(vec3(1.), uHor, .25) * mix(1.12, .62, th);
           cc = mix(cc, vec3(.55, .58, .62), uCloud * .55);
           cc += uSunCol * pow(sd, 5.) * .55 * day;
           cc *= mix(vec3(1.), uSunCol, .8 * day); cc = mix(cc, uZen * 1.5 + vec3(.004), uNight * .97);
-          col = mix(col, cc, a * .95);
+          col = mix(col, cc, a * .95); ss *= 1. - a;
         }
+        col += ss;
         float az = atan(d.z, d.x); vec2 ac = vec2(cos(az), sin(az));
         float m0 = .045 + .15 * fbm(ac * 1.7 + 7.); float m1 = .035 + .095 * fbm(ac * 2.6 + 3.); float m2 = .015 + .05 * fbm(ac * 4.2 + 9.);
         vec3 haze = uHor * .78 + vec3(.0, .015, .03) * day;
@@ -180,6 +196,7 @@ export async function taoCanh(canvas, Q, tienDo) {
         gl_FragColor = vec4(col, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
+        gl_FragColor.rgb += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) / 160.;   // xoá vệt màu
       }`
   });
   const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 48, 24), skyMat);
@@ -438,31 +455,11 @@ export async function taoCanh(canvas, Q, tienDo) {
       drops.push({ x: from.x, y: from.y, z: from.z, vx, vy, vz, life: 0 });
     }
   }
-  // Bướm
-  const buomTex = atlasTexture('buom');
-  const BUOM_N = Q.buom;
-  const bg2 = new THREE.BufferGeometry();
-  bg2.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.5, 1, 0, -0.5, 1, 0, 0.5, 0, 0, 0.5, 0, 0, -0.5, -1, 0, -0.5, -1, 0, 0.5, 0, 0, 0.5], 3));
-  bg2.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1], 2));
-  bg2.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(24).fill(0).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-  bg2.setIndex([0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6]);
-  const buomCell = new THREE.InstancedBufferAttribute(new Float32Array(BUOM_N * 2), 2);
-  bg2.setAttribute('aB', buomCell);
-  const buomMat = new THREE.MeshStandardMaterial({ map: buomTex, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.6 });
-  buomMat.onBeforeCompile = (s) => {
-    s.uniforms.uTime = U.uTime;
-    s.vertexShader = 'attribute vec2 aB; uniform float uTime;\n' + s.vertexShader
-      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv = vec2((uv.x * .97 + aB.x) / 4., uv.y);')
-      .replace('#include <begin_vertex>', 'vec3 transformed = position; float fa = (sin(uTime * aB.y) * .55 + .35) * sign(position.x); float cs = cos(fa), sn = sin(fa); transformed.xy = vec2(position.x * cs, abs(position.x) * sn);');
-  };
-  const buomIM = new THREE.InstancedMesh(bg2, buomMat, BUOM_N); buomIM.frustumCulled = false; buomIM.castShadow = true; scene.add(buomIM);
-  const buom = [];
-  for (let i = 0; i < BUOM_N; i++) { buomCell.array[i * 2] = i % 4; buomCell.array[i * 2 + 1] = 16 + Math.random() * 8; buom.push({ x: (Math.random() - 0.5) * 30, y: 1 + Math.random(), z: (Math.random() - 0.5) * 30, tx: 0, ty: 1, tz: 0, vx: 0, vy: 0, vz: 0, nghi: 0, t: Math.random() * 5, yaw: 0, s: 0.045 + Math.random() * 0.02, dau: null }); }
-  buomCell.needsUpdate = true;
   // Ong (chấm vàng sẫm nhỏ, vo ve quanh hoa)
   const ongG = new THREE.SphereGeometry(0.008, 6, 4); ongG.scale(1, 0.8, 1.6);
   const ongIM = new THREE.InstancedMesh(ongG, new THREE.MeshStandardMaterial({ color: '#c89a2a', roughness: 0.5 }), Q.ong); ongIM.frustumCulled = false; scene.add(ongIM);
   const ong = []; for (let i = 0; i < Q.ong; i++) ong.push({ x: 0, y: -5, z: 0, dau: null, t: Math.random() * 10, ph: Math.random() * 6 });
+  const thu = taoThu({ scene, U, Q, den: doVat.den, giotNuoc: (x, z, w) => waterU.uDrop.value.set(x, z, U.uTime.value, w) });
   // Đom đóm
   const FF_N = 90, ffP = new Float32Array(FF_N * 3), ffS = new Float32Array(FF_N * 4);
   for (let i = 0; i < FF_N; i++) { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * 20; ffP[i * 3] = Math.cos(a) * r; ffP[i * 3 + 2] = Math.sin(a) * r; ffP[i * 3 + 1] = cao(ffP[i * 3], ffP[i * 3 + 2]) + 0.3 + Math.random() * 1.2; ffS[i * 4] = Math.random() * 100; ffS[i * 4 + 1] = Math.random() * 100; ffS[i * 4 + 2] = 0.3 + Math.random() * 0.7; ffS[i * 4 + 3] = Math.random(); }
@@ -538,7 +535,7 @@ export async function taoCanh(canvas, Q, tienDo) {
     scene.fog.color.copy(hor).lerp(tmpC2.set('#9aa4ac').multiplyScalar(0.2 + day * 0.8), mua * 0.6);
     scene.fog.near = lerp(lerp(26, 18, dusk), 6, mua); scene.fog.far = lerp(lerp(330, 260, may), 85, mua);
     waterU.uFogC.value.copy(scene.fog.color); waterU.uFogN.value = scene.fog.near; waterU.uFogF.value = scene.fog.far;
-    renderer.toneMappingExposure = lerp(1.25, 1.9, dem) * (1 + may * 0.12);
+    renderer.toneMappingExposure = lerp(1.25, 2.25, dem) * (1 + may * 0.12);
     U.uRain.value = mua;
     U.uWind.value.z = gioManh;
     scene.environmentIntensity = 1;
@@ -584,34 +581,7 @@ export async function taoCanh(canvas, Q, tienDo) {
     dropA.fill(0);
     drops.forEach((d, i) => { dropPos[i * 3] = d.x; dropPos[i * 3 + 1] = d.y; dropPos[i * 3 + 2] = d.z; dropA[i] = 1; });
     dropG.attributes.position.needsUpdate = true; dropG.attributes.aA.needsUpdate = true;
-    // bướm: bay lượn giữa các đầu hoa đang nở, ban ngày
     const ngay = env.dem < 0.5 && env.sunEl > 0.08 && U.uRain.value < 0.4;
-    buom.forEach((b, i) => {
-      b.t -= dt;
-      if (b.t < 0 || !b.dau) {
-        if (b.nghi > 0) b.nghi = 0;
-        const cands = plants.filter((p) => p.heads.length && p.st[0] > 0.7 && p.st[3] > 0.8 && p.g > 0.9 && Math.hypot(p.x - camPos.x, p.z - camPos.z) < 24);
-        const p = cands.length ? cands[Math.floor(Math.random() * cands.length)] : null;
-        if (p) { const h = p.heads[Math.floor(Math.random() * p.heads.length)], c = Math.cos(p.yaw), s = Math.sin(p.yaw), sc2 = p.s; b.dau = [p.x + (h[0] * c + h[2] * s) * sc2, p.y + h[1] * sc2 + 0.02, p.z + (-h[0] * s + h[2] * c) * sc2]; }
-        else b.dau = [camPos.x + (Math.random() - 0.5) * 16, 1 + Math.random() * 1.5, camPos.z + (Math.random() - 0.5) * 16];
-        b.t = 6 + Math.random() * 8;
-      }
-      const tgt = ngay ? b.dau : [b.x, -3, b.z];
-      const dx = tgt[0] - b.x, dy = tgt[1] - b.y, dz = tgt[2] - b.z, d = Math.hypot(dx, dy, dz);
-      if (d < 0.05 && ngay) { b.nghi = Math.min(1, b.nghi + dt * 2); b.vx *= 0.8; b.vy *= 0.8; b.vz *= 0.8; }
-      else {
-        b.nghi = Math.max(0, b.nghi - dt * 3);
-        const sp = d > 1 ? 1.4 : 0.6;
-        b.vx += (dx / (d + 0.01) * sp - b.vx) * dt * 2 + Math.sin(t * 5 + i) * dt * 2.5;
-        b.vy += (dy / (d + 0.01) * sp - b.vy) * dt * 2 + Math.sin(t * 7.3 + i * 2) * dt * 3;
-        b.vz += (dz / (d + 0.01) * sp - b.vz) * dt * 2 + Math.cos(t * 4.6 + i) * dt * 2.5;
-      }
-      b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
-      if (Math.hypot(b.vx, b.vz) > 0.1) b.yaw = Math.atan2(b.vx, b.vz);
-      dummy.position.set(b.x, b.y, b.z); dummy.rotation.set(0, b.yaw, 0); dummy.scale.setScalar(b.s); dummy.updateMatrix(); buomIM.setMatrixAt(i, dummy.matrix);
-      buomCell.array[i * 2 + 1] = b.nghi > 0.5 ? 3 : 18 + (i % 5);
-    });
-    buomIM.instanceMatrix.needsUpdate = true; buomCell.needsUpdate = true;
     // ong
     ong.forEach((o, i) => {
       o.t -= dt;
@@ -626,6 +596,7 @@ export async function taoCanh(canvas, Q, tienDo) {
       dummy.position.set(o.x, o.y, o.z); dummy.rotation.set(0, t * 2 + o.ph, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); ongIM.setMatrixAt(i, dummy.matrix);
     });
     ongIM.instanceMatrix.needsUpdate = true;
+    return thu.capNhat(dt, t, camPos, plants, env, U.uRain.value, huong);
   }
 
   // ---------- trạng thái từng cây vào kết cấu ----------
@@ -732,8 +703,9 @@ export async function taoCanh(canvas, Q, tienDo) {
     themCay, boCay, capNhatMa, dayTrangThai, moiTruong, capNhatVat, chonCay, chonDat, diDuoc, trongDuoc, datMoi, locCay, dungDan, ve, anhSo, diemLa,
     thaRoi, thaHat, phunNuoc,
     ngamCay(p) { chamCay = p && !p.tree ? p : null; canLoc = true; },
+    thu, goiCa: thu.goiCa,
     giotNuoc(x, z, w) { waterU.uDrop.value.set(x, z, U.uTime.value, w); },
-    datPx(px) { dropMat.uniforms.uPx.value = px; doVat.px.value = px; },
+    datPx(px) { dropMat.uniforms.uPx.value = px; skyU.uPxA.value = 1.05 / px; doVat.px.value = px; },
     camMua(pos) { rainU.uCam.value.copy(pos); },
     capNhatSun(cam) { U.uSunV.value.copy(sun.position).sub(sun.target.position).normalize().transformDirection(cam.matrixWorldInverse); },
     // Giảm tải khi máy chậm: k từ 1 xuống 0,35
