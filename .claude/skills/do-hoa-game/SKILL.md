@@ -28,6 +28,7 @@ Kho có nhiều cách làm hình đã chạy thật. Đọc bảng chọn trư�
 | Tranh vẽ trên chất liệu bóng (gốm sứ), một nét vẽ đổi được nhiều kiểu men | 11. Mặt men WebGL2 | Bộ dựng riêng của Hồn Gốm |
 | Nhân vật 3D tròn trịa có thể nứt, vỡ; bối cảnh như ảnh dựng phim mà vẫn nhẹ | 12. Tạc hình khoảng cách + phòng nướng sẵn | Heo đại chiến |
 | Đồ vật 3D rơi, chồng, đổ theo vật lý thật | 13. Rapier + gỗ tính trong shader | Rút khối |
+| Cả game là một khung kính ghép, mọi thứ sáng tối đều bằng ánh đèn sau kính, 2D thuần | 15. Kính màu WebGL2 | Bộ dựng riêng của Người giữ cửa |
 | Điều khiển bằng bàn tay trước camera; nhân vật Blender chụp sẵn thành dải hình trên canvas 2D | 14. MediaPipe + dải hình Blender | Pháp sư phép |
 | Cảnh/vật vector, vật lý, hạt | 5. Canvas 2D bằng mã | Phải đạt chuẩn "không thô" bên dưới |
 | Cảnh êm, nhiều lớp có chiều sâu mà vẫn 2D | 9. Giấy cắt lớp | Vẽ sẵn từng tờ rồi trượt |
@@ -175,3 +176,14 @@ Dùng ở `game/phapsuphep/` (`ps-tay.js`, `ps-worker.js`, `ps-nhan.js` camera v
 - **Độ nhạy:** hạ ngưỡng nhận tay không giúp gì. Có tác dụng là soi phần giữa khung khi mất tay và làm sáng khung khi phòng tối.
 - **Hình:** quái và pháp sư mỗi con 8 khung (`tool/blender/ps_quai.py`), nền là một ảnh (`ps_nen.py`), `ps_goi.py` ghép lại; hiệu ứng phép vẽ bằng hạt sáng trên canvas. Cả bộ hình chưa tới 700 KB.
 - **Lưu ý:** cần tải khoảng 23 MB và phải có https. Game camera khác nên dùng chung thư mục `mp/`.
+
+## 15. Kính màu WebGL2 (2D, sáng từ phía sau)
+
+Dùng ở `game/nguoigiucua/` (`ngc-kinh.js` bộ dựng và "thợ cắt kính", `ngc-hinh.js` cắt phòng, nhân vật, cửa sổ hoa hồng, `ngc-choi.js` vòng chơi).
+
+- **Cách:** cắt kính một lần bằng canvas 2D thành hai tấm: tấm màu (màu kính) và tấm nét (kênh riêng cho độ dày thanh chì, số hiệu mảnh, độ gồ). Mỗi khung chỉ một lượt vẽ toàn màn: shader tra số hiệu mảnh trong bảng 256 ô độ sáng rồi nhân ánh sáng, bọt khí, vân kéo, viền chì có gờ. Muốn một ô sáng lên chỉ đổi một con số trong bảng, không vẽ lại gì.
+- **Nhân vật:** dải hình cắt sẵn cũng bằng mảnh kính và chì, vẽ đè lên với số hiệu 0.
+- **Số hiệu mảnh là tài nguyên chung:** chia khoảng cố định cho tường, sàn, đồ vật, nút, dải chữ; hai thứ trùng số thì sáng tối theo nhau (đã gặp: cửa bị tối theo nút).
+- **Giao diện cũng là kính:** nút đóng mở, dồn chỗ cho nhau bằng cách cắt lại đường chì, chữ là HTML đặt lên trên cho rõ nét.
+- **Logo và chuyển cảnh:** `tool/nguoigiucua-logo.js` chụp thẳng bộ dựng này thành ảnh động; `shared/js/canh/nguoigiucua.js` vẽ lại cửa sổ hoa hồng bằng canvas 2D.
+- Ưu: đẹp và rất riêng mà không cần ảnh hay mô hình nào, cả game chưa tới 200 KB mã. Nhược: cần WebGL2, viết shader và cách cắt mảnh khá lâu; máy chủ thử không có card đồ hoạ nên chụp rất chậm.
