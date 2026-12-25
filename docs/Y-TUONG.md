@@ -53,6 +53,7 @@ Agent `phat-trien-noi-dung` ghi vào đây. Trạng thái: **Mới**, **Đã ch�
 
 ### Cắt bánh (tên cũ: Miếng cuối) · Đang làm thử · 26/12/2026
 - **Đã chọn:** chủ dự án cho làm thử, đổi tên thành Cắt bánh. Bản thử 20 bánh ở `game/catbanh.html`, chưa đưa lên trang chủ.
+- **Bản thử 2 (26/12):** chủ dự án chê chưa hóc búa. Đổi luật: mỗi bánh có số dâu phải đạt, mỗi khách chỉ nhìn một thứ và đoán trước được, dao không được chạm món, có thêm Chuột (bé nhất) và Rùa (kề bên), tới 4 khách. Đề do máy tìm sao cho cắt bừa gần như không trúng.
 - **Một câu:** bạn được cắt bánh nhưng phải lấy miếng cuối cùng; làm sao để miếng ngon nhất không ai thèm đụng?
 - **30 giây đầu:** bánh có dâu (món bạn mê), bác gấu chỉ thích miếng to. Cắt đôi, bấm Mời, gấu bưng miếng to có cả dâu. Bánh sau: để phần nhiều dâu hơi bé hơn, dâu về tay bạn.
 - **Luật:** mấy khách thì mấy nhát, chỉ cắt thẳng, không được cắt miếng bé tí; khách chọn lần lượt, bạn lấy miếng còn lại. Khách lấy phải miếng quá tệ thì dỗi, dỗi ba lần thì bỏ về.
