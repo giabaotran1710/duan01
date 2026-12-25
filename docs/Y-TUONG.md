@@ -4,7 +4,7 @@ Agent `phat-trien-noi-dung` ghi vào đây. Trạng thái: **Mới**, **Đã ch�
 
 ## Game mới
 
-### Ngọn hải đăng · Mới · 24/12/2026
+### Ngọn hải đăng · Cất dành · 24/12/2026
 - **Một câu:** bạn xoay chùm sáng duy nhất giữa biển đêm; thuyền chỉ dám đi trong vùng sáng, còn thuỷ quái chỉ dám bò trong bóng tối.
 - **30 giây đầu:** kéo ngón tay để quét đèn, dắt một con thuyền vào bến. Rồi thuyền thứ hai xuất hiện ở phía bên kia, và có thứ gì đó động đậy ngoài vùng sáng.
 - **Mâu thuẫn:** một chùm sáng, hai nơi cần. Soi thuyền thì quái tiến lại, soi quái thì thuyền đứng yên.
@@ -13,7 +13,7 @@ Agent `phat-trien-noi-dung` ghi vào đây. Trạng thái: **Mới**, **Đã ch�
 - **Gần giống:** Mèo đêm đột nhập (ở đó mình trốn ánh sáng, ở đây mình là ánh sáng).
 - **Công sức:** vừa. **Rủi ro:** màn hình tối khó nhìn ngoài nắng.
 
-### Thủ môn phút 90 · Mới · 24/12/2026
+### Thủ môn phút 90 · Cất dành · 24/12/2026
 - **Một câu:** mỗi cầu thủ sút phạt đền đều có một tật nhỏ lộ hướng sút; bạn là thủ môn phải nhớ ra tật đó.
 - **30 giây đầu:** cầu thủ chạy đà, vai hơi nghiêng trái, bóng bay trái. Vuốt để bay người. Lần sau gặp lại đúng người đó, bạn đã biết.
 - **Mâu thuẫn:** bay sớm thì chắc tới bóng nhưng dễ bị lừa; chờ đọc dáng thì có thể không kịp.
@@ -22,7 +22,7 @@ Agent `phat-trien-noi-dung` ghi vào đây. Trạng thái: **Mới**, **Đã ch�
 - **Gần giống:** Thấp hay cao (đoán), Bida và Bowling (thể thao, nhưng không có đối thủ để đọc).
 - **Công sức:** vừa. **Rủi ro:** hoạt ảnh chạy đà phải rất rõ, nếu không thành đoán mò.
 
-### Giọt mực · Mới · 24/12/2026
+### Giọt mực · Cất dành · 24/12/2026
 - **Một câu:** nhỏ một giọt mực lên giấy ướt, mực tự loang; lấp vừa đủ dáng con vật thì nó sống dậy và bơi đi.
 - **30 giây đầu:** vuốt nước lên giấy, nhỏ mực, mực chảy theo chỗ ướt. Đầy dáng con cá, cá quẫy đuôi rời khỏi giấy.
 - **Mâu thuẫn:** giấy ướt thì mực đi xa nhưng khó giữ trong nét; giấy khô thì giữ được nhưng không lan tới.
@@ -31,7 +31,7 @@ Agent `phat-trien-noi-dung` ghi vào đây. Trạng thái: **Mới**, **Đã ch�
 - **Gần giống:** Color Sweeper (tô vùng màu theo ô), khác vì mực chảy liên tục và không điều khiển trực tiếp được.
 - **Công sức:** vừa đến lớn. **Rủi ro:** mô phỏng loang có thể nặng với máy yếu.
 
-### Ý liều: Hàng xóm · Mới · 24/12/2026
+### Ý liều: Hàng xóm · Cất dành · 24/12/2026
 - **Một câu:** một khu nhà ban đêm, mỗi cửa sổ là một người chơi một câu nhạc lặp; bạn đổi phòng cho họ tới khi cả khu nhà thành một bài hát mà không ai mất ngủ.
 - **Mâu thuẫn:** nhạc hay nhất khi các nhà ồn ở cạnh nhau, nhưng ai cũng có người không chịu nổi.
 - **Chơi lại:** cư dân mới dọn tới mỗi tối; bài hát ghép được có thể lưu và nghe lại.
@@ -39,7 +39,7 @@ Agent `phat-trien-noi-dung` ghi vào đây. Trạng thái: **Mới**, **Đã ch�
 - **Gần giống:** Nhạc công, Nhịp điệu âm nhạc (chơi theo nhạc có sẵn, còn ở đây tự dựng bản nhạc).
 - **Công sức:** lớn. **Rủi ro:** các câu nhạc phải hợp nhau dù ghép kiểu nào.
 
-### Đũa nhịp · Mới · 25/12/2026
+### Đũa nhịp · Cất dành · 25/12/2026
 - **Một câu:** bạn là nhạc trưởng; cả dàn nhạc thú chơi nhanh chậm, to nhỏ đúng theo ngón tay bạn vẫy.
 - **30 giây đầu:** bốn nhạc công nhìn bạn chờ. Vẩy ngón xuống là nốt đầu vang lên, vẩy nhanh thì cả dàn chạy theo, vẩy rộng thì chơi to. Chú khỉ đánh trống bắt đầu chạy trước nhịp: nhấc tay chạm chú một cái rồi vẩy tiếp.
 - **Luật:** ngón tay chạm đáy rồi bật lên là một phách; cú vẩy rộng là to; giữ yên trên màn là ngân dài; nhấc tay thì dàn nhạc giữ đà hai phách rồi chậm dần. Cuối bài có hai lời khen riêng: Thầy (đúng bản nhạc) và Khán giả (có hứng).
@@ -51,7 +51,8 @@ Agent `phat-trien-noi-dung` ghi vào đây. Trạng thái: **Mới**, **Đã ch�
 - **Các bước:** (1) trang thử một bài, chỉ có nhanh chậm to nhỏ, không thấy sướng trong 10 giây thì dừng; (2) một đêm diễn đủ luật, 3 bài; (3) đủ hình, 12 bài, 3 nơi diễn, bảng xếp hạng.
 - **Công sức:** vừa. **Rủi ro:** tay vẫy mà nhạc không ăn theo thì hỏng cả game; máy tắt tiếng thì không chơi được.
 
-### Miếng cuối · Mới · 25/12/2026
+### Cắt bánh (tên cũ: Miếng cuối) · Đang làm thử · 26/12/2026
+- **Đã chọn:** chủ dự án cho làm thử, đổi tên thành Cắt bánh. Bản thử 20 bánh ở `game/catbanh.html`, chưa đưa lên trang chủ.
 - **Một câu:** bạn được cắt bánh nhưng phải lấy miếng cuối cùng; làm sao để miếng ngon nhất không ai thèm đụng?
 - **30 giây đầu:** bánh có dâu (món bạn mê), bác gấu chỉ thích miếng to. Cắt đôi, bấm Mời, gấu bưng miếng to có cả dâu. Bánh sau: để phần nhiều dâu hơi bé hơn, dâu về tay bạn.
 - **Luật:** mấy khách thì mấy nhát, chỉ cắt thẳng, không được cắt miếng bé tí; khách chọn lần lượt, bạn lấy miếng còn lại. Khách lấy phải miếng quá tệ thì dỗi, dỗi ba lần thì bỏ về.
@@ -65,7 +66,7 @@ Agent `phat-trien-noi-dung` ghi vào đây. Trạng thái: **Mới**, **Đã ch�
 - **Các bước:** (1) bản thử 20 bánh, 1 rồi 2 khách, hình tạm; (2) máy chấm sao, tật khách, hình thật; (3) tiệc nhiều bánh, Bánh hôm nay, hai người.
 - **Công sức:** nhỏ đến vừa. **Rủi ro:** ít tật khách thì vài chục bánh là hết bất ngờ; bỏ hình bánh đi luật vẫn chạy.
 
-### Mạng sương · Mới · 25/12/2026
+### Mạng sương · Cất dành · 25/12/2026
 - **Một câu:** bạn là con nhện chỉ có một bụng tơ; giăng dày thì chắc mà mồi thấy rồi né, giăng mảnh thì mồi không thấy mà dễ thủng.
 - **30 giây đầu:** kéo từ cành này sang cành kia, nhện chạy theo nhả tơ, bụng xẹp dần. Con ruồi đầu tiên dính, mạng võng xuống rung; chạm nó để nhện bò tới gói. Rồi một con bọ cứng xé toạc một góc.
 - **Luật:** vuốt nhanh ra tơ mảnh, kéo chậm ra tơ dày (tốn gấp đôi); ăn mồi thì có thêm tơ; bọ nặng xé tơ mảnh, bướm tinh mắt né tơ dày; mỗi đêm phải ăn đủ.
@@ -76,7 +77,7 @@ Agent `phat-trien-noi-dung` ghi vào đây. Trạng thái: **Mới**, **Đã ch�
 - **Các bước:** (1) chỉ mạng và ruồi, xem giăng, rung, đứt có sướng tay không; (2) hai loại tơ, ba loại mồi, máy chơi thử để tìm cách chơi lười; (3) vườn, thời tiết, hình.
 - **Công sức:** lớn. **Rủi ro:** mạng phải đung đưa thật tay; chưa kiểm được có kiểu mạng nào luôn thắng không; có người sợ nhện.
 
-### Ý liều: Vo ve · Mới · 25/12/2026
+### Ý liều: Vo ve · Cất dành · 25/12/2026
 - **Một câu:** bạn là con muỗi; hút càng no thì càng nặng, bay càng ì, và chỉ dám bay mạnh lúc người ta ngáy.
 - **30 giây đầu:** kéo chậm là bò êm, kéo nhanh là vo ve và bàn tay mò tới. Nghe tiếng "khò" thì phóng một mạch tới má, giữ để hút, buông trước khi người ta gãi, rồi ì ạch bay về khe cửa.
 - **Luật:** tốc độ ngón tay là tiếng ồn; tay đập vào chỗ ồn cuối cùng, trừ lúc đang ngáy; máu chỉ tính khi mang được về, một chuyến càng no càng nhân điểm; trời sáng là hết.
