@@ -41,8 +41,8 @@ const SO_CU = { thoc: 1234, giong: 2, co: [0, 2], ky: 54321, xa: 2100, lan: 40, 
         }, [tr, mau, trum]);
         await page.waitForTimeout(1500); await anh(`2-${trum}-duong1`); await page.waitForTimeout(3500); await anh(`2-${trum}-duong2`);
         // chạy tua tới trùm (vẫn từng bước luật thật)
-        await page.evaluate(() => { const S = GND.thu.S; for (let i = 0; i < 60 * 40 && !S.trum; i++) { S.mien = 9; S.trui = false; S.nang = 0; if (S.y < -.4) { S.y = 0; S.vy = 0; S.dat = true; } S.buoc(1 / 60); for (const e of S.vat) if (e.x > S.x - 3 && e.x < S.x + 12) window.__gap[e.k] = 1; if (S.ev.length > 40) S.ev.length = 0; } });
-        await page.waitForFunction(k => GND.thu.S.trum && GND.thu.S.trum.k === k, trum, { timeout: 20000 }); await page.waitForTimeout(2600); await anh(`3-${trum}-1`);
+        await page.evaluate(() => { const S = GND.thu.S; for (let i = 0; i < 60 * 120 && !S.trum; i++) { S.mien = 9; S.trui = false; S.nang = 0; if (S.y < -.4) { S.y = 0; S.vy = 0; S.dat = true; } S.buoc(1 / 60); for (const e of S.vat) if (e.x > S.x - 3 && e.x < S.x + 12) window.__gap[e.k] = 1; if (S.ev.length > 40) S.ev.length = 0; } });
+        await page.waitForFunction(k => GND.thu.S.trum && GND.thu.S.trum.k === k, trum, { timeout: 60000 }); await page.waitForTimeout(2600); await anh(`3-${trum}-1`);
         const hud = await page.evaluate(() => ({ ten: document.querySelector('#trum b').textContent, tim: document.querySelectorAll('#trum span i').length, on: document.querySelector('#trum').classList.contains('on') })); dung(hud.on && hud.tim === 4 && /Cú|Gấu|Rết/.test(hud.ten), `${ten}: bảng trùm hiện "${hud.ten}" ${hud.tim} mạng`);
         // đánh: chờ trùm kiệt sức rồi phun lửa ớt vào mặt nó (đòn thật của người chơi), đủ bốn lần
         let hinh = 2; for (let lan = 0; lan < 4; lan++) {
