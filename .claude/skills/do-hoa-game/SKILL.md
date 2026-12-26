@@ -48,7 +48,7 @@ Có thể trộn: nền canvas + nhân vật sprite + HUD DOM/SVG là mẫu ph�
 
 ## 2. Blender dựng mô hình → ảnh sprite hoặc lưới nén
 
-- **Dùng ở:** Bowling (`bowling/pin.webp`, `ball.webp` 16 khung lăn), Đập quái (`dapquai/chars.webp`), Dế mèn (`demech/frog.webp`), Bida (bàn), Block jump và Trượt tuyết 3D (lưới nén `meshpack`), Dũng sĩ diệt yêu (`tool/blender/dsdy_models.py` sinh `game/dungsidietyeu/dsdy-models.js`, nhân vật ghép từng khớp để tự hoạt ảnh).
+- **Dùng ở:** Bowling (`bowling/pin.webp`, `ball.webp` 16 khung lăn), Đập quái (`dapquai/chars.webp`), Dế mèn (`demech/frog.webp`), Bida (bàn), Block jump và Trượt tuyết 3D (lưới nén `meshpack`), Dũng sĩ diệt yêu (`tool/blender/dsdy_models.py` sinh `game/dungsidietyeu/dsdy-models.js`, nhân vật ghép từng khớp để tự hoạt ảnh), Trượt băng (`tool/blender/tb_vat.py` đá, thông, cờ, người trượt; `tb_bang.py` vẽ mặt băng và ba tình trạng băng mỏng bằng numpy; `tb_goi.py` gói thành `game/truotbang/vat.webp`).
 - **Công cụ:** `tool/blender/` (`lib.py` hàm dựng chung, mỗi game một script, `pack.py` nén lưới). Máy ảo không có sẵn Blender: `pip install bpy` rồi `python3 tool/blender/<script>.py <thư mục ra>`.
 - **Hai đầu ra:** (a) render ra ảnh webp/atlas cho game 2D canvas; (b) nén lưới (Int16 vị trí, Int8 pháp tuyến, bảng màu) để `shared/js/meshpack.js` dựng thành `THREE.Mesh`.
 - **Ưu:** khối, bóng, ánh sáng thật; nhiều góc/khung từ một mô hình.
