@@ -16,11 +16,11 @@ const SO_CU = { thoc: 1234, giong: 2, co: [0, 2], ky: 54321, xa: 2100, lan: 40, 
   const { chromium } = require('playwright'), s = await may(), goc = `http://127.0.0.1:${s.address().port}/game/ganangdong.html`;
   const br = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] });
   for (const [ten, W, H, cham] of KHO) {
-    const ctx = await br.newContext({ viewport: { width: W, height: H }, hasTouch: !!cham, isMobile: !!cham }), page = await ctx.newPage(), js = [];
+    const ctx = await br.newContext({ viewport: { width: W, height: H }, hasTouch: !!cham, isMobile: !!cham }), page = await ctx.newPage(), js = []; page.setDefaultTimeout(120000); // máy vẽ phần mềm chậm, nhất là cỡ máy tính
     page.on('pageerror', e => js.push(e.message)); page.on('console', m => { const t = m.text(); if (m.type() === 'error' && !/Failed to load resource|ERR_|net::|CORS|fetch/i.test(t)) js.push(t); if (m.type() === 'warning' && /Gà năng động/.test(t) && !/gửi được điểm/.test(t)) js.push(t); });
     await page.route(u => !u.href.startsWith('http://127.0.0.1'), r => r.abort());
     await page.addInitScript(o => { if (!localStorage.getItem('gnd_luu')) localStorage.setItem('gnd_luu', o); localStorage.setItem('player_name', 'maythu01'); /* trang hỏi tên người chơi lần đầu */ }, JSON.stringify(SO_CU));
-    const anh = n => page.screenshot({ path: path.join(OUT, `${ten}-${n}.png`) });
+    const anh = n => page.screenshot({ path: path.join(OUT, `${ten}-${n}.png`), timeout: 120000 });
     try {
       await page.goto(goc); await page.waitForFunction(() => window.GND && GND.thu && GND.thu.tt === 'cho', null, { timeout: 90000 });
       const L = await page.evaluate(() => ({ ky: GND.LUU.ky, thoc: GND.LUU.thoc, co: GND.LUU.co, giong: GND.LUU.giong, da: GND.LUU.da, tong: GND.LUU.tong.cao, soViec: GND.LUU.soViec }));
