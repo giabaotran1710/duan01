@@ -1,7 +1,7 @@
 // Chơi thử Gà năng động trong Chromium của Playwright ở điện thoại dọc, điện thoại nhỏ, điện thoại ngang và máy tính:
 // sổ lưu cũ còn nguyên, đủ mười bức tranh, gặp mọi loại quái, đánh hạ ba trùm mới bằng luật thật, ngã rồi chạy lại, đo thời gian một khung hình.
 //
-// Chạy:  node tool/ganangdong-xem.js          (ảnh lưu ở tool-out/ganangdong/)
+// Chạy:  node tool/ganangdong-xem.js [doc|nho|ngang|maytinh]      (ảnh lưu ở tool-out/ganangdong/; không ghi cỡ thì thử cả bốn)
 // Thoát mã 1 nếu có lỗi JavaScript hoặc một bước không ra đúng kết quả.
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, 'tool-out', 'g
 const loi = [], bao = [], dung = (dk, chu) => { (dk ? bao : loi).push(chu); console.log((dk ? 'đạt  ' : 'HỎNG ') + chu); };
 const LOAI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 const may = () => new Promise(xong => { const s = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); fs.readFile(p, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': LOAI[path.extname(p).toLowerCase()] || 'application/octet-stream' }); r.end(e ? '' : d); }); }).listen(0, '127.0.0.1', () => xong(s)); });
-const KHO = [['doc', 390, 844, 1], ['nho', 360, 640, 1], ['ngang', 844, 390, 1], ['maytinh', 1280, 720, 0]];
+const KHO = [['doc', 390, 844, 1], ['nho', 360, 640, 1], ['ngang', 844, 390, 1], ['maytinh', 1280, 720, 0]].filter(k => !process.argv[2] || k[0] === process.argv[2]);
 const SO_CU = { thoc: 1234, giong: 2, co: [0, 2], ky: 54321, xa: 2100, lan: 40, mo: 4, da: [0, 1, 2, 3, 4, 5, 6], hoc: { nhay: 1, trung: 1, dap: 1, truot: 1, luon: 1, bo: 1, lao: 1, trum: 1 }, viec: [], xong: { cao: 1 }, soViec: 6, viecMoi: 0, tong: { cao: 2, dap: 90 } };
 
 (async () => {
@@ -19,7 +19,7 @@ const SO_CU = { thoc: 1234, giong: 2, co: [0, 2], ky: 54321, xa: 2100, lan: 40, 
     const ctx = await br.newContext({ viewport: { width: W, height: H }, hasTouch: !!cham, isMobile: !!cham }), page = await ctx.newPage(), js = [];
     page.on('pageerror', e => js.push(e.message)); page.on('console', m => { const t = m.text(); if (m.type() === 'error' && !/Failed to load resource|ERR_|net::|CORS|fetch/i.test(t)) js.push(t); if (m.type() === 'warning' && /Gà năng động/.test(t) && !/gửi được điểm/.test(t)) js.push(t); });
     await page.route(u => !u.href.startsWith('http://127.0.0.1'), r => r.abort());
-    await page.addInitScript(o => { if (!localStorage.getItem('gnd_luu')) localStorage.setItem('gnd_luu', o); }, JSON.stringify(SO_CU));
+    await page.addInitScript(o => { if (!localStorage.getItem('gnd_luu')) localStorage.setItem('gnd_luu', o); localStorage.setItem('player_name', 'maythu01'); /* trang hỏi tên người chơi lần đầu */ }, JSON.stringify(SO_CU));
     const anh = n => page.screenshot({ path: path.join(OUT, `${ten}-${n}.png`) });
     try {
       await page.goto(goc); await page.waitForFunction(() => window.GND && GND.thu && GND.thu.tt === 'cho', null, { timeout: 90000 });
@@ -65,6 +65,7 @@ const SO_CU = { thoc: 1234, giong: 2, co: [0, 2], ky: 54321, xa: 2100, lan: 40, 
     } catch (e) { dung(false, `${ten}: ${e.message.split('\n')[0]}`); await anh('loi').catch(() => { }); }
     dung(!js.length, `${ten}: không có lỗi JavaScript${js.length ? ': ' + [...new Set(js)].slice(0, 5).join(' | ') : ''}`); await ctx.close();
   }
-  const can = 'BWyibstmPzfu', thieu = [...can].filter(c => !(globalThis.gap || new Set()).has(c)); dung(!thieu.filter(c => c !== 'm').length, `gặp đủ quái và bẫy mới${thieu.length ? ', thiếu ' + thieu.join('') : ''}`);
-  await br.close(); s.close(); fs.writeFileSync(path.join(OUT, 'ket-qua.txt'), (loi.length ? 'HỎNG:\n' + loi.join('\n') + '\n\n' : '') + 'ĐẠT:\n' + bao.join('\n') + '\n'); console.log(loi.length ? `\n${loi.length} chỗ hỏng` : '\nTất cả đạt'); process.exit(loi.length ? 1 : 0);
+  // m (mai rùa văng) chỉ có khi đạp trúng rùa; cỡ "nho" bỏ qua Đèo tuyết cho nhanh nên không đếm
+  if (KHO.some(k => k[0] !== 'nho')) { const thieu = [...'BWyibstmPzfu'].filter(c => !(globalThis.gap || new Set()).has(c)); dung(!thieu.filter(c => c !== 'm').length, `gặp đủ quái và bẫy mới${thieu.length ? ', thiếu ' + thieu.join('') : ''}`); }
+  await br.close(); s.close(); fs.writeFileSync(path.join(OUT, `ket-qua${process.argv[2] ? '-' + process.argv[2] : ''}.txt`), (loi.length ? 'HỎNG:\n' + loi.join('\n') + '\n\n' : '') + 'ĐẠT:\n' + bao.join('\n') + '\n'); console.log(loi.length ? `\n${loi.length} chỗ hỏng` : '\nTất cả đạt'); process.exit(loi.length ? 1 : 0);
 })();

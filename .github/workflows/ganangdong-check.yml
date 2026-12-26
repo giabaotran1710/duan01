@@ -12,9 +12,26 @@ on:
 permissions:
   contents: write
 jobs:
-  ganangdong:
+  mau:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Máy tự chơi qua mọi mẫu màn (bốn phần chạy song song)
+        run: |
+          for i in 0 1 2 3; do node tool/ganangdong-check.js mau $i/4 > mau$i.txt & p[$i]=$!; done; r=0; for i in 0 1 2 3; do wait ${p[$i]} || r=1; done; cat mau?.txt; exit $r
+  xem:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        kho: [doc, nho, ngang, maytinh]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,18 +41,28 @@ jobs:
           node-version: 20
       - run: npm install --no-save playwright@1.48.2
       - run: npx playwright install --with-deps chromium
-      - name: Máy tự chơi qua mọi mẫu màn (bốn phần chạy song song)
-        run: |
-          mkdir -p tool-out/ganangdong; for i in 0 1 2 3; do node tool/ganangdong-check.js mau $i/4 > tool-out/ganangdong/mau$i.txt & p[$i]=$!; done; r=0; for i in 0 1 2 3; do wait ${p[$i]} || r=1; done; cat tool-out/ganangdong/mau*.txt; exit $r
-      - run: node tool/ganangdong-xem.js
+      - run: node tool/ganangdong-xem.js ${{ matrix.kho }}
         timeout-minutes: 18
-      # ảnh chụp được đẩy lên nhánh riêng ganangdong-ket-qua (xem không cần tải file zip); xoá nhánh khi xong việc
-      - name: Đẩy ảnh lên nhánh kết quả
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: anh-${{ matrix.kho }}
+          path: tool-out/ganangdong
+  # ảnh chụp được đẩy lên nhánh riêng ganangdong-ket-qua (xem không cần tải file zip); xoá nhánh khi xong việc
+  ket-qua:
+    needs: xem
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: kq
+          merge-multiple: true
+      - name: Đẩy ảnh lên nhánh kết quả
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cd tool-out/ganangdong
+          cd kq
           git init -q && git checkout -q -b kq && git add -A
           git -c user.name=ganangdong-check -c user.email=ganangdong-check@users.noreply.github.com commit -qm "Kết quả kiểm tra Gà năng động"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" kq:ganangdong-ket-qua
