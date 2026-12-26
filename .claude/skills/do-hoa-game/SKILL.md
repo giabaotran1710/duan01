@@ -30,6 +30,7 @@ Kho có nhiều cách làm hình đã chạy thật. Đọc bảng chọn trư�
 | Đồ vật 3D rơi, chồng, đổ theo vật lý thật | 13. Rapier + gỗ tính trong shader | Rút khối |
 | Cả game là một khung kính ghép, mọi thứ sáng tối đều bằng ánh đèn sau kính, 2D thuần | 15. Kính màu WebGL2 | Bộ dựng riêng của Người giữ cửa |
 | Điều khiển bằng bàn tay trước camera; nhân vật Blender chụp sẵn thành dải hình trên canvas 2D | 14. MediaPipe + dải hình Blender | Pháp sư phép |
+| Hành tinh, hố đen, tinh vân nhìn như thật dưới một game 2D | 16. Bầu trời WebGL dưới canvas 2D | Đại bác vũ trụ |
 | Cảnh/vật vector, vật lý, hạt | 5. Canvas 2D bằng mã | Phải đạt chuẩn "không thô" bên dưới |
 | Cảnh êm, nhiều lớp có chiều sâu mà vẫn 2D | 9. Giấy cắt lớp | Vẽ sẵn từng tờ rồi trượt |
 | Nút, icon HUD, biểu tượng | 6. SVG / kho icon GI | Không dùng emoji |
@@ -187,3 +188,13 @@ Dùng ở `game/nguoigiucua/` (`ngc-kinh.js` bộ dựng và "thợ cắt kính"
 - **Giao diện cũng là kính:** nút đóng mở, dồn chỗ cho nhau bằng cách cắt lại đường chì, chữ là HTML đặt lên trên cho rõ nét.
 - **Logo và chuyển cảnh:** `tool/nguoigiucua-logo.js` chụp thẳng bộ dựng này thành ảnh động; `shared/js/canh/nguoigiucua.js` vẽ lại cửa sổ hoa hồng bằng canvas 2D.
 - Ưu: đẹp và rất riêng mà không cần ảnh hay mô hình nào, cả game chưa tới 200 KB mã. Nhược: cần WebGL2, viết shader và cách cắt mảnh khá lâu; máy chủ thử không có card đồ hoạ nên chụp rất chậm.
+
+## 16. Bầu trời WebGL nằm dưới canvas 2D
+
+Dùng ở `game/daibacvutru/` (`dbv-ve.js` hình, `dbv-luat.js` luật và lực hút chạy được trong node, `dbv-choi.js` vòng chơi, `dbv-tho.js` sinh sẵn màn kế ở luồng riêng).
+
+- **Cách:** hai khung chồng nhau. Khung dưới là WebGL: tinh vân, mỗi hành tinh một ô vuông tính mặt cầu trong shader, hố đen dò tia bẻ cong ánh sáng. Khung trên là canvas 2D trong suốt: bia, tường, pháo, mặt đất, đường ngắm.
+- **Hành tinh:** ảnh 1024×1024, nửa trên là màu trải phẳng, nửa dưới là pháp tuyến kèm độ loá hoặc phát sáng. Ảnh sinh bằng numpy. Vẽ nhỏ thì phải thu ảnh từng nấc trước khi đưa lên, nếu không sẽ lấm tấm.
+- **Pháo và mặt đất:** Blender kết xuất rồi nén webp.
+- **Ưu:** hành tinh tự quay, nhìn thật, cả bộ hình khoảng 1,5 MB. Máy yếu thì hạ độ nét khung dưới, máy không có WebGL thì nướng hành tinh một lần bằng canvas.
+- **Kiểm:** `node tool/daibacvutru-check.js` cho máy tự bắn hạ hết bia của từng màn.
