@@ -2,8 +2,8 @@
 // cổng đá cổ, cổng vườn, vòm hồng leo, xích đu, lửa trại, thuyền, biển chỉ đường và các món lặt vặt.
 // Vị trí nằm ở MAP.ct (van-dat.js) để cỏ, cây và mặt đất biết đường tránh.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { MAP, TAU, lerp, clamp, rng, cao, CT } from './van-dat.js?v=20261226d';
-import { GLSL_NHIEU } from './van-nen.js?v=20261226d';
+import { MAP, TAU, lerp, clamp, rng, cao, CT } from './van-dat.js?v=20261226e';
+import { GLSL_NHIEU } from './van-nen.js?v=20261226e';
 
 const g1 = '#9a7350', g2 = '#7d5a3e', g3 = '#6a4a32', da1 = '#a39d90', da2 = '#8f897d', voi = '#e4dccb', sat = '#2e3133';
 

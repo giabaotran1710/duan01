@@ -3,13 +3,14 @@
 // Để vườn rộng mà điện thoại vẫn chạy được, mỗi cây có ba mức: đủ nét khi đứng gần, rút gọn ở tầm vừa,
 // và một thẻ ảnh chụp sẵn khi ở xa. Cây sau lưng thì không vẽ.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { buildSpecies, atlasTexture, HM } from './van-hinh.js?v=20261226d';
-import './van-hoa.js?v=20261226d';
-import { dungCay, anhLa } from './van-cay.js?v=20261226d';
-import { taoDat, taoCo, taoNuoc, matNa, GLSL_NHIEU } from './van-nen.js?v=20261226d';
-import { taoDo } from './van-do.js?v=20261226d';
-import { taoThu } from './van-thu.js?v=20261226d';
-import { MAP, TAU, clamp, lerp, sm, rng, aoD, loiD, bonD, cao, nen, vanCau, rungCanh, ctD, CT } from './van-dat.js?v=20261226d';
+import { buildSpecies, atlasTexture, HM } from './van-hinh.js?v=20261226e';
+import './van-hoa.js?v=20261226e';
+import { dungCay, anhLa } from './van-cay.js?v=20261226e';
+import { taoDat, taoCo, taoNuoc, matNa, GLSL_NHIEU } from './van-nen.js?v=20261226e';
+import { taoDo } from './van-do.js?v=20261226e';
+import { taoThu } from './van-thu.js?v=20261226e';
+import { taoCho } from './van-trong.js?v=20261226e';
+import { MAP, TAU, clamp, lerp, sm, rng, aoD, loiD, bonD, cao, nen, vanCau, rungCanh, ctD, CT } from './van-dat.js?v=20261226e';
 export { MAP, aoD, loiD, bonD, cao, nen };
 
 // ---------- chèn shader cho cây cỏ ----------
@@ -251,7 +252,7 @@ export async function taoCanh(canvas, Q, tienDo) {
   const co = taoCo({ scene, U, Q }, mk, tamCo);
   const { u: waterU, o: nuoc } = taoNuoc({ scene, U, skyU });
   tienDo(0.27); await nhuong();
-  const doVat = taoDo({ scene, U, Q }), vatCan = doVat.vat.slice(), chan = doVat.chan;
+  const truocDo = scene.children.length, doVat = taoDo({ scene, U, Q }), doGoc = scene.children.slice(truocDo), vatCan = doVat.vat.slice(), chan = doVat.chan;
   tienDo(0.33); await nhuong();
 
   // ---------- chụp cây thành thẻ ảnh cho tầm xa ----------
@@ -373,7 +374,7 @@ export async function taoCanh(canvas, Q, tienDo) {
     const ds = MAU.get(id), q = ds[i % ds.length], y = cao(x, z) - 0.05, ma = new Float32Array(16), sy = s * (0.94 + ((i * 37) % 13) / 100);
     m4.compose(vv.set(x, y, z), qq.setFromAxisAngle(yAx, yaw), ss.set(s, sy, s)); m4.toArray(ma);
     const t = { id, x, z, y, q, ma, s, ton: (0.86 + ((i * 53) % 29) / 100) * (i % 2 ? 1 : -1), pid: 0, H: q.H * sy, R: q.R * s, tree: true, sw: [0, 0, 0, 0], st: [1, 0, 1, 1], xa: 99 };
-    if (gan) { t.pid = freePid.pop(); t.cards = null; trees.push(t); if (id === 'tudang') { for (const u of [-2.7, 0, 2.7]) for (const w of [-1.45, 1.45]) vatCan.push([x + u * Math.cos(yaw) + w * Math.sin(yaw), z - u * Math.sin(yaw) + w * Math.cos(yaw), 0.24]); } else vatCan.push([x, z, { tre: 1.2, soi: 0.55, lieu: 0.5 }[id] ?? 0.36]); }
+    if (gan) { t.pid = freePid.pop(); t.cards = null; trees.push(t); if (id === 'tudang') { for (const u of [-2.7, 0, 2.7]) for (const w of [-1.45, 1.45]) vatCan.push([x + u * Math.cos(yaw) + w * Math.sin(yaw), z - u * Math.sin(yaw) + w * Math.cos(yaw), 0.24, 'goc']); } else vatCan.push([x, z, { tre: 1.2, soi: 0.55, lieu: 0.5 }[id] ?? 0.36, 'goc']); }
     goTat.push(t);
   });
   const diemLa = (t) => { const c = t.q.tam[Math.floor(Math.random() * t.q.tam.length)]; vv.set(c[0], c[1], c[2]).applyMatrix4(m4.fromArray(t.ma)); return [vv.x, vv.y, vv.z]; };
@@ -680,19 +681,30 @@ export async function taoCanh(canvas, Q, tienDo) {
     const c = vanCau(x, z); if (c != null) return true;
     return aoD(x, z) >= 1.06;
   }
-  function trongDuoc(x, z, noi) {
-    if (vanCau(x, z) != null || Math.hypot(x - MAP.chong.x, z - MAP.chong.z) < 3.2) return false;
-    if (noi === 'ao') return aoD(x, z) < 0.9;
-    if (aoD(x, z) < 1.12 || loiD(x, z) < 0.55 || Math.hypot(x, z) > MAP.bienR - 0.5) return false;
-    for (const v of vatCan) if (Math.hypot(x - v[0], z - v[1]) < v[2] + 0.3) return false;
-    if (ctD(x, z) < 0 && Math.hypot(x - CT.nhakinh.x, z - CT.nhakinh.z) > CT.nhakinh.r) return false;
-    return !chan.some((c) => { const dx = x - c[0], dz = z - c[1]; return Math.abs(dx * c[2] - dz * c[3]) < c[4] + 0.2 && Math.abs(dx * c[3] + dz * c[2]) < c[5] + 0.2; });
+  // Chỗ trồng: null nếu được, ngược lại là mã lý do. Cây to cần chỗ rộng, cây nhỏ trồng sát nhau hơn.
+  const xetDat = taoCho({ goc: doGoc, vatCan, chan });
+  const banKinh = (id, vi = 0) => bienThe(id, vi).meta.r;
+  function xetCho(x, z, id, noi, bo) {
+    const R = banKinh(id), k = xetDat(x, z, noi, R); if (k) return k;
+    return plants.some((p) => p !== bo && Math.abs(p.x - x) < 1.3 && Math.abs(p.z - z) < 1.3 && Math.hypot(p.x - x, p.z - z) < clamp((R + p.R * p.s) * 0.8, 0.4, 1.2)) ? 'gan' : null;
+  }
+  // Vòng báo chỗ trồng: xanh là trồng được, đỏ là không
+  const vongG = new THREE.RingGeometry(0.8, 1, 40); vongG.rotateX(-Math.PI / 2);
+  const vong = new THREE.Mesh(vongG, new THREE.MeshBasicMaterial({ color: '#8fe06a', transparent: true, opacity: 0.9, depthWrite: false, depthTest: false, fog: false, toneMapped: false }));
+  vong.visible = false; vong.renderOrder = 20; vong.layers.set(1); scene.add(vong);
+  const huongDat = new THREE.Vector3(), LEN = new THREE.Vector3(0, 1, 0);
+  function datVong(q, id, duoc) {
+    vong.visible = !!q; if (!q) return;
+    const nuoc = aoD(q.x, q.z) < 1, e = 0.3; vong.position.set(q.x, nuoc ? MAP.nuoc + 0.03 : cao(q.x, q.z) + 0.05, q.z); vong.scale.setScalar(clamp(banKinh(id) + 0.06, 0.2, 0.7));
+    if (nuoc) huongDat.copy(LEN); else huongDat.set(cao(q.x - e, q.z) - cao(q.x + e, q.z), 2 * e, cao(q.x, q.z - e) - cao(q.x, q.z + e)).normalize();
+    vong.quaternion.setFromUnitVectors(LEN, huongDat); vong.material.color.set(duoc ? '#8fe06a' : '#ff5a3c');
   }
 
   // ---------- vòng đất mới gieo ----------
   const datMoiMat = new THREE.MeshStandardMaterial({ color: '#3a2a1e', roughness: 1, transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   const datMoiG = new THREE.CircleGeometry(1, 14); datMoiG.rotateX(-Math.PI / 2);
   function datMoi(x, z, r) { const m = new THREE.Mesh(datMoiG, datMoiMat); m.position.set(x, cao(x, z) + 0.012, z); m.scale.setScalar(r); m.receiveShadow = true; m.layers.set(1); scene.add(m); return m; }
+  function boDatMoi(m) { if (m) scene.remove(m); }
 
   // Ảnh một loài cho Sổ thực vật (nền giấy, vẽ ra canvas)
   let rtSo = null;
@@ -712,7 +724,7 @@ export async function taoCanh(canvas, Q, tienDo) {
   capNhatEnv(true);
   return {
     renderer, scene, camera, U, plants, trees, env,
-    themCay, boCay, capNhatMa, dayTrangThai, moiTruong, capNhatVat, chonCay, chonDat, diDuoc, trongDuoc, datMoi, locCay, dungDan, ve, anhSo, diemLa,
+    themCay, boCay, capNhatMa, dayTrangThai, moiTruong, capNhatVat, chonCay, chonDat, diDuoc, xetCho, datVong, datMoi, boDatMoi, conCho: () => freePid.length > 0, locCay, dungDan, ve, anhSo, diemLa,
     thaRoi, thaHat, phunNuoc,
     ngamCay(p) { chamCay = p && !p.tree ? p : null; canLoc = true; },
     thu, ct: doVat.ct, goiCa: thu.goiCa,

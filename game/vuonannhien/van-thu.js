@@ -1,7 +1,7 @@
 // Vườn an nhiên - muông thú: bướm (ban đêm là ngài quanh đèn), chim sẻ vườn, đàn chim bay, vịt trên hồ, cá chép trong ao hồ suối.
 // Mỗi loài một lưới InstancedMesh; vỗ cánh, uốn mình, gập cánh đều làm trong phần tô đỉnh nên gần như không tốn máy.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { MAP, TAU, clamp, lerp, sm, aoD, loiD, bonD, cao, nen, vanCau, SUOI } from './van-dat.js?v=20261226d';
+import { MAP, TAU, clamp, lerp, sm, aoD, loiD, bonD, cao, nen, vanCau, SUOI } from './van-dat.js?v=20261226e';
 const R = Math.random, chon = (a) => a[Math.floor(R() * a.length)], gocNgan = (a) => ((a + Math.PI * 3) % TAU + TAU) % TAU - Math.PI;
 
 // ---------- khối trơn: các vòng elip nối dọc trục z ----------

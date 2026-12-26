@@ -1,7 +1,7 @@
 // Vườn an nhiên - củi mục, thân cây đổ, gốc cụt, cành khô rụng và lá khô thành đống. Lá khô lác đác do vòng lá trong van-nen.js lo.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { MAP, TAU, lerp, sm, n2, rng, aoD, cao, loiD, vanCau, khuK, ctD, CUI, trongCui, rungCanh } from './van-dat.js?v=20261226d';
-import { GLSL_NHIEU } from './van-nen.js?v=20261226d';
+import { MAP, TAU, lerp, sm, n2, rng, aoD, cao, loiD, vanCau, khuK, ctD, CUI, trongCui, rungCanh } from './van-dat.js?v=20261226e';
+import { GLSL_NHIEU } from './van-nen.js?v=20261226e';
 
 export function taoKho({ scene, U, Q }) {
   const vat = [], r = rng(4711), nho = Q.gn < 180, cum = [];
@@ -35,7 +35,7 @@ export function taoKho({ scene, U, Q }) {
     q4.setFromEuler(new THREE.Euler(0, y, Math.atan2(ya - yb, l), 'YXZ')); lon[k].push(m4.compose(v3.set(x, (ya + yb) / 2 + R * 0.72, z), q4, s3.set(l, R, R)).clone());
     const n = Math.max(2, Math.round(l / 0.5)); for (let i = 0; i < n; i++) { const e = (i + 0.5) / n - 0.5; vat.push([x + co * l * e, z - si * l * e, R + 0.12]); }
   });
-  lon.forEach((ds, k) => { if (!ds.length) return; const im = new THREE.InstancedMesh(hinhCui(k, 31 + k * 7), vo, ds.length); ds.forEach((m, i) => im.setMatrixAt(i, m)); im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); });
+  lon.forEach((ds, k) => { if (!ds.length) return; const im = new THREE.InstancedMesh(hinhCui(k, 31 + k * 7), vo, ds.length); ds.forEach((m, i) => im.setMatrixAt(i, m)); im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); im.userData.ten = 'cui'; scene.add(im); });
 
   // Vật nhỏ chia theo ô đất 28 m để ô khuất hoặc ở xa khỏi phải vẽ
   const chiaO = (ds, geo, mat, tam) => { const o = new Map(); ds.forEach((d) => { const k = Math.floor(d.x / 28) + ',' + Math.floor(d.z / 28); if (!o.has(k)) o.set(k, []); o.get(k).push(d); }); o.forEach((L) => { const im = new THREE.InstancedMesh(geo, mat, L.length); L.forEach((d, i) => { im.setMatrixAt(i, d.m); if (d.c) im.setColorAt(i, d.c); }); im.receiveShadow = true; im.layers.set(1); im.computeBoundingSphere(); scene.add(im); cum.push([im, im.boundingSphere.center, im.boundingSphere.radius + tam]); }); };
