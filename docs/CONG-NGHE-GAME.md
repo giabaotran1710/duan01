@@ -16,7 +16,7 @@ Cập nhật ngày 25/12/2026, dựa trên trang chủ: 98 trò chơi (gồm c�
 | Công nghệ bổ sung | Đã có | Chưa có |
 |---|---|---|
 | 3D (Three.js) | 13 | 85 |
-| Hình/mô hình Blender | 9 | 89 |
+| Hình/mô hình Blender | 10 | 88 |
 | Âm thanh | 98 | 0 |
 
 ## 3D thời gian thực (Three.js) (13)
@@ -89,7 +89,7 @@ Vẽ hình 2D bằng mã lên khung vẽ, nhiều game kèm SVG cho nút và bi�
 | Siêu đuổi bắt | · | Có |
 | Thông thái trắc nghiệm | · | Có |
 | Thả diều | · | Có |
-| Trượt băng | · | Có |
+| Trượt băng | Có | Có |
 | Trốn khỏi thiên thạch | · | Có |
 | Tìm bóng | · | Có |
 | Tìm điểm khác biệt | · | Có |
