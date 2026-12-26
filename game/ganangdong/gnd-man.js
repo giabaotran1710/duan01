@@ -3,6 +3,7 @@
  *   v  dưới đất:  C đồ vỡ được   K đá   R chồng cao   M chuột   H nhím   O cóc   S đụn rơm   T trống   X vật treo (phải trượt)
  *                 G chiêng   F cá/pháo vọt lên từ hố   A cá chép lớn   V vuốt mèo   L lợn âm dương   ? vật giúp
  *                 D dừa rơi (có bóng báo trước)
+ *                 B cánh cụt trượt tới   W người tuyết   y bóng tuyết ngang đầu (trượt)   i nhũ băng rơi   b dơi sà xuống   s sói rượt từ sau lưng   t rùa mai đá (đạp thì mai văng đi rồi dội lại)   P cột lửa cao
  *                 Trùm vồ: V giáng xuống   Z quét sát đất (nhảy)   Y quét ngang đầu (trượt)   U cuộn len nảy chạm đất (nhảy)   I cuộn len nảy cao (chui)   E trùm cúi đầu: lúc duy nhất đánh được
  *   a  trên không: w quạ thấp   q quạ ngang đầu   Q quạ cao   h hạc (đạp được)   ? vật giúp
  *   p  bệ thấp (=)   P bệ cao (=)   o  vật trên bệ thấp   u vật trên bệ cao
@@ -12,7 +13,7 @@
 (function () {
   'use strict';
   const G = (typeof window !== 'undefined' ? window : globalThis).GND = (typeof window !== 'undefined' ? window : globalThis).GND || {};
-  // [mã, tranh cho phép, khó từ, khó đến, mẫu]
+  // [mã, tranh cho phép, khó từ, khó đến, mẫu]. Tranh ghi bằng một chữ số: 1..9 rồi 0 là bức thứ mười
   const D = [
     // ---- nhịp cơ bản
     ['di', '12345', 0, 9, { n: '######', t: [['r', 1, 5]] }],
@@ -126,6 +127,43 @@
     ['p7', '7', 1, 9, { n: '######################', p: '....===============', o: '......M..C..M..M', v: '.....K..K..K..K..K', t: [['r', 4.4, 18, 2.4]] }],
     ['u7', '7', 1, 9, { n: '############', v: '....U..U', t: [['n', 4.5], ['n', 7.5]] }],
     ['i7', '7', 2, 9, { n: '################', v: '....I..U...I', t: [['r', 3.5, 5.5], ['n', 7.5], ['r', 10.5, 12.5]] }],
+    // ---- tranh 8: đèo tuyết
+    ['b8', '8', 0, 9, { n: '##########', v: '....B', t: [['n', 4.5]] }],
+    ['b8b', '8', 0, 9, { n: '################', v: '....B.B.B.B', t: [['d', 4.5, 4, .7]] }],
+    ['b8c', '8', 1, 9, { n: '################', v: '....B..K..B', t: [['n', 4.5], ['n', 7.5], ['n', 10.5]] }],
+    ['b8g', '8', 1, 9, { n: '####__######__####', v: '.......B.B', t: [['N', 5], ['d', 7.5, 2, .7], ['N', 13]] }],
+    ['w8', '8', 0, 9, { n: '################', v: '....y....W', t: [['s', 4.5], ['N', 9.5]] }],
+    ['w8b', '8', 2, 9, { n: '##################', v: '....y..B...W', t: [['s', 4.5], ['n', 7.5], ['N', 11.5]] }],
+    ['w8y', '8', 2, 9, { n: '####################', v: '....y...y....W.C', t: [['s', 4.5], ['s', 8.5], ['N', 13.5]] }],
+    ['i8', '8', 0, 9, { n: '##############', v: '....i...i', t: [['N', 4.5], ['N', 8.5]] }],
+    ['i8x', '8', 1, 9, { n: '################', v: '....i....X..i', t: [['N', 4.5], ['s', 9.5], ['N', 12.5]] }],
+    ['l8', '8', 0, 9, { n: '###_l_l_l_####', t: [['n', 3.5], ['n', 5.5], ['n', 7.5], ['n', 9.5]] }],
+    ['l8b', '8', 1, 9, { n: '####__bbbb__bbbb__####', v: '........B.....i', t: [['N', 5], ['n', 8.5], ['N', 11], ['N', 14.5], ['N', 17]] }],
+    ['p8', '8', 1, 9, { n: '####________######', p: '....===..===', o: '..........B', t: [['r', 4.3, 6.6, 2.4], ['r', 9.3, 11.6, 2.4]] }],
+    // ---- tranh 9: núi lửa
+    ['o9', '9', 0, 9, { n: '##############', v: '.....P', t: [['N', 4.2], ['v', 5.5, 4.4]] }],
+    ['o9o', '9', 1, 9, { n: '####################', v: '.....P.....P', t: [['N', 4.2], ['v', 5.5, 4.4], ['N', 10.2], ['v', 11.5, 4.4]] }],
+    ['o9x', '9', 1, 9, { n: '##################', v: '....X......P', t: [['s', 4.5], ['N', 10.2], ['v', 11.5, 4.4]] }],
+    ['o9g', '9', 2, 9, { n: '####__######__####', v: '.........P', t: [['N', 5], ['v', 9.5, 4.4], ['N', 13]] }],
+    ['r9', '9', 0, 9, { n: '##################', v: '....t', t: [['d', 4.5, 1, .8], ['n', 10.5]] }],
+    ['r9r', '9', 1, 9, { n: '######################', v: '....t.t......K', t: [['d', 4.5, 2, .8]] }],
+    ['r9d', '9', 2, 9, { n: '######################', v: '....t......b..b', t: [['d', 4.5, 1, .8], ['n', 11.5], ['n', 14.5]] }],
+    ['b9', '90', 0, 9, { n: '##############', v: '....b...b', t: [['n', 4.5], ['n', 8.5]] }],
+    ['b9f', '9', 1, 9, { n: '####__##__######', v: '....F....F...b', t: [['N', 5], ['N', 9], ['n', 13.5]] }],
+    ['f9', '9', 0, 9, { n: '####_####_####', v: '....F....F', t: [['N', 4.5], ['N', 9.5]] }],
+    ['l9', '9', 1, 9, { n: '###_l_l_l_l_####', v: '...........', a: '......b', t: [['n', 3.5], ['n', 5.5], ['n', 7.5], ['n', 9.5]] }],
+    ['p9', '9', 1, 9, { n: '####____________####', p: '....===', P: '........===', o: '......t', t: [['r', 4.3, 6.6, 2.4], ['r', 8.3, 10.6, 4.1], ['l', 11.4, 16.5, 4.0]] }],
+    // ---- tranh 10: rừng đêm
+    ['d0', '0', 0, 9, { n: '################', v: '....b..b..b', t: [['n', 4.5], ['n', 7.5], ['n', 10.5]] }],
+    ['d0d', '0', 1, 9, { n: '################', v: '....b.b.b.b', t: [['d', 4.5, 4, .8]] }],
+    ['s0', '0', 0, 9, { n: '##############', v: '......s', t: [['N', 6.5]] }],
+    ['s0s', '0', 1, 9, { n: '##################', v: '.....s....s', t: [['N', 5.5], ['N', 10.5]] }],
+    ['s0h', '0', 1, 9, { n: '####################', v: '....H...s....H', t: [['N', 4.5], ['N', 8.5], ['N', 13.5]] }],
+    ['s0b', '0', 2, 9, { n: '####################', v: '.....s...b..s', t: [['N', 5.5], ['n', 9.5], ['N', 12.5]] }],
+    ['s0x', '0', 2, 9, { n: '####################', v: '....X.....s...X', t: [['s', 4.5], ['N', 10.5], ['s', 14.5]] }],
+    ['d0g', '0', 1, 9, { n: '####__######__####', v: '........b..', t: [['N', 5], ['n', 8.5], ['N', 13]] }],
+    ['o0', '0', 0, 9, { n: '####____####____####', v: '...O.......O', t: [['D', 3.5], ['D', 11.5]] }],
+    ['p0', '0', 1, 9, { n: '##################', p: '....=======', v: '.....HH.KK', o: '......b..b', t: [['r', 4.3, 10.6, 2.4]] }],
     // ---- trùm: chỉ gọi đích danh
     ['tV', '', 0, 9, { n: '##########', v: '....V', t: [['N', 4.5]] }],
     ['tVV', '', 0, 9, { n: '##############', v: '....V...V', t: [['D', 4.5, 1.1], ['d', 8.5, 1, 1.1]] }],
@@ -140,19 +178,27 @@
     ['tZZ', '', 0, 9, { n: '##############', v: '....Z...Z', t: [['n', 4.5], ['n', 8.5]] }],
     ['tUY', '', 0, 9, { n: '################', v: '....U..I...Y', t: [['n', 4.5], ['s', 11.5]] }],
     ['tYVZ', '', 0, 9, { n: '####################', v: '....Y....V....Z', t: [['s', 4.5], ['N', 9.5], ['n', 14.5]] }],
+    ['tZYZ', '', 0, 9, { n: '################', v: '....Z...Y...Z', t: [['n', 4.5], ['s', 8.5], ['n', 12.5]] }],
+    ['tYYZ', '', 0, 9, { n: '################', v: '....Y..Y...Z', t: [['s', 4.5], ['s', 7.5], ['n', 11.5]] }],
+    ['tVZV', '', 0, 9, { n: '##################', v: '....V....Z....V', t: [['N', 4.5], ['n', 9.5], ['N', 14.5]] }],
+    ['tUYZ', '', 0, 9, { n: '##################', v: '....U..I...Y...Z', t: [['n', 4.5], ['s', 11.5], ['n', 15.5]] }],
+    ['tZUV', '', 0, 9, { n: '##################', v: '....Z..U..U...V', t: [['n', 4.5], ['n', 7.5], ['n', 10.5], ['N', 14.5]] }],
     ['tE', '', 0, 9, { n: '##############', v: '......E', t: [['N', 6.5]] }],
     ['dm', '', 0, 9, { n: '################', v: '....D..D..D..D', t: [['n', 4.5], ['n', 7.5], ['n', 10.5], ['n', 13.5]] }],
     ['dm2', '', 0, 9, { n: '################', v: '....D.D.D.D', t: [['d', 4.5, 4]] }],
     ['dm3', '', 0, 9, { n: '##################', v: '....T...D.D...D', t: [['D', 4.5], ['d', 8.5, 2], ['n', 14.5]] }],
+    ['dm4', '', 0, 9, { n: '################', v: '....D..D.D..D.D', t: [['n', 4.5], ['d', 7.5, 2], ['d', 12.5, 2]] }],
+    ['qb', '', 0, 9, { n: '################', v: '....b..b..b', a: '...........w', t: [['n', 4.5], ['n', 7.5], ['n', 10.5]] }],
+    ['qb2', '', 0, 9, { n: '####__######__####', v: '.......b.b', a: '.....Q', t: [['N', 5], ['d', 7.5, 2], ['N', 13]] }],
     ['a5', '', 0, 9, { n: '#####____________________#####', v: '......A...A...A...A...A', t: [['n', 5], ['D', 6.5, 1.2], ['D', 10.5, 1.2], ['D', 14.5, 1.2], ['D', 18.5, 1.2], ['D', 22.5, 1.2]] }],
     ['phao', '', 0, 9, { n: '################################', t: [['r', 0, 32, .7], ['r', 1, 31, 1.9], ['v', 6, 3], ['v', 12, 3], ['v', 18, 3], ['v', 24, 3]] }],
     ['nghi', '', 0, 9, { n: '############', t: [['r', 2, 10]] }],
     ['cho', '', 0, 9, { n: '########', t: [] }],
   ];
-  // mẫu cũ dùng lại cho hai bức mới
-  const THEM = { 6: 'c1 c2 cc c3 k1 kc r1 m3 m5 mcm mkm mt tt g2 gg gm gk g3 x1 xc cx w1 cq p1 p2 pg q1 q2 l1', 7: 'c1 cc c3 k1 kc ck r1 rc m3 m5 mcm mkm g2 gg gm gk gc g3 x1 xc cx xg w1 w2 cq p1 pg pm q1 q2 l2' };
+  // mẫu cũ dùng lại cho các bức thêm sau
+  const THEM = { 6: 'c1 c2 cc c3 k1 kc r1 m3 m5 mcm mkm mt tt g2 gg gm gk g3 x1 xc cx w1 cq p1 p2 pg q1 q2 l1', 7: 'c1 cc c3 k1 kc ck r1 rc m3 m5 mcm mkm g2 gg gm gk gc g3 x1 xc cx xg w1 w2 cq p1 pg pm q1 q2 l2', 8: 'cc c3 k1 kc ck r1 rc g2 gg gk gc g3 x1 xc cx xg w1 w2 cq p1 pg q1 q2 l2', 9: 'cc c3 k1 kc ck rc g2 gg gk gc da g3 xc cx x3 xg w1 cq p1 pg q1 q2 f1 f2 l1', 0: 'c1 cc c3 k1 kc r1 h1 h2 hh hc g2 gg gk g3 o1 og x1 xc cx x3 xg cq p1 pg p3 q1 q2 l1' };
   for (const k in THEM) for (const ma of THEM[k].split(' ')) { const d = D.find(q => q[0] === ma); if (d) d[1] += k; }
-  for (const d of D) if (d[0] === 'di') d[1] += '67';
+  for (const d of D) if (d[0] === 'di') d[1] += '67890';
   const M = G.MAU = {}; for (const [ma, tr, d0, d1, m] of D) { m.ma = ma; m.tranh = tr; m.d0 = d0; m.d1 = d1; if (m.n.length % 2) m.n += m.n.slice(-1); m.dai = m.n.length; M[ma] = m; }
 
   // Kịch bản từng tranh: thứ tự dạy ở vòng đầu, rồi bốc ngẫu nhiên theo độ khó, rồi cao trào
@@ -160,14 +206,17 @@
     { id: 'gadan', ten: 'Gà đàn', phu: 'Sân làng', mo: ['nghi', 'c1', 'c2', 'm1', 'm3', 'g1', 'h1'], so: 5, trum: 'cao', bac: ['nghi'] },
     { id: 'chuot', ten: 'Đám cưới chuột', phu: 'Đường làng', mo: ['nghi', 'm3', 'x1', 'mt'], so: 7, trum: 'meo', bac: ['nghi', '@vo'] },
     { id: 'ca', ten: 'Cá chép trông trăng', phu: 'Đầm sen', mo: ['nghi', 'l3', 'bt', 'o1', 'lu'], so: 7, trum: 'ca', bac: ['nghi', 'a5'] },
-    { id: 'rong', ten: 'Rồng mây', phu: 'Lưng trời', mo: ['nghi', 'b4', 'h4', 'w1'], so: 8, trum: 'qua', bac: ['nghi', 'w4', 'w6', 'w4'] },
+    { id: 'rong', ten: 'Rồng mây', phu: 'Lưng trời', mo: ['nghi', 'b4', 'h4', 'w1'], so: 8, trum: 'qua', bac: ['nghi', 'w4', 'qb', 'w6', 'qb2', 'w4'] },
     { id: 'hoi', ten: 'Hội làng', phu: 'Ngày Tết', mo: ['nghi', 'r5', 't5'], so: 9, trum: 'phao', bac: ['nghi', 'phao'] },
-    { id: 'dua', ten: 'Hứng dừa', phu: 'Bến sông', mo: ['nghi', 'd1', 'd2', 'dv'], so: 7, trum: 'dua', bac: ['nghi', 'dm', 'dm2', 'dm3', 'dm'] },
+    { id: 'dua', ten: 'Hứng dừa', phu: 'Bến sông', mo: ['nghi', 'd1', 'd2', 'dv'], so: 7, trum: 'dua', bac: ['nghi', 'dm', 'dm2', 'dm4', 'dm3', 'dm4'] },
     { id: 'coc', ten: 'Thầy đồ Cóc', phu: 'Lớp học rừng trúc', mo: ['nghi', 'x7', 'm7', 's7'], so: 8, trum: 'coc', bac: ['nghi', '@vo'] },
+    { id: 'tuyet', ten: 'Đèo tuyết', phu: 'Núi băng', mo: ['nghi', 'b8', 'i8', 'w8', 'l8'], so: 8, trum: 'gau', bac: ['nghi', '@trum'] },
+    { id: 'lua', ten: 'Núi lửa', phu: 'Miệng núi', mo: ['nghi', 'b9', 'r9', 'o9', 'f9'], so: 8, trum: 'ret', bac: ['nghi', '@trum'] },
+    { id: 'rung', ten: 'Rừng đêm', phu: 'Rừng nấm', mo: ['nghi', 'd0', 's0', 'o0'], so: 7, trum: 'cu', bac: ['nghi', '@trum'] },
   ];
-  // thứ tự treo tranh: hai bức mới chen vào giữa nên người chơi gặp sớm. Mã tranh không đổi vì bảng màu, nhạc và sổ lưu bám theo mã
-  G.THU = [0, 1, 5, 2, 3, 6, 4]; G.SO = G.TRANH.length; G.VI = i => G.THU.indexOf(i);
+  // thứ tự treo tranh: các bức thêm sau chen vào giữa nên người chơi gặp sớm. Mã tranh không đổi vì bảng màu, nhạc và sổ lưu bám theo mã
+  G.THU = [0, 1, 9, 5, 7, 2, 3, 8, 6, 4]; G.CHU_SO = i => String((i + 1) % 10); G.SO = G.TRANH.length; G.VI = i => G.THU.indexOf(i);
   // chiêu của trùm vồ (mèo, thầy đồ cóc), khó dần theo từng hiệp
-  G.CHIEU = [['tV', 'tZ', 'tY', 'tU'], ['tVV', 'tZ', 'tY', 'tU', 'tI'], ['tZY', 'tYZ', 'tVV', 'tI'], ['tVY', 'tZZ', 'tUY', 'tV3', 'tYZ'], ['tYVZ', 'tUY', 'tV3', 'tZZ', 'tVY']];
+  G.CHIEU = [['tVV', 'tZ', 'tY', 'tU', 'tI'], ['tZY', 'tYZ', 'tVV', 'tI', 'tZZ'], ['tVY', 'tZZ', 'tUY', 'tV3', 'tYZ', 'tYYZ'], ['tYVZ', 'tUY', 'tV3', 'tZYZ', 'tVY', 'tYYZ'], ['tYVZ', 'tZYZ', 'tV3', 'tVZV', 'tUYZ', 'tZUV', 'tYYZ']];
   if (typeof module !== 'undefined') module.exports = G;
 })();

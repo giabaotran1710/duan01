@@ -6,7 +6,7 @@
 'use strict';
 const path = require('path'); globalThis.window = globalThis;
 const D = path.join(__dirname, '..', 'game', 'ganangdong');
-for (const f of ['gnd-engine.js', 'gnd-man.js', 'gnd-choi.js']) require(path.join(D, f));
+for (const f of ['gnd-engine.js', 'gnd-man.js', 'gnd-trum.js', 'gnd-choi.js']) require(path.join(D, f));
 const G = globalThis.GND, DT = 1 / 60, NHIP = 6, TAM = 15;
 
 const mo = G.taoVan({ mau: ['cho'], hat: 1 }); mo.sao = true; // ván nháp để máy nghĩ trước
@@ -52,7 +52,7 @@ if (require.main === module) {
   } else if (kieu === 'mau') {
     const [a, b] = (process.argv[3] || '0/1').split('/').map(Number), hong = [], can = [];
     Object.keys(G.MAU).forEach((ma, i) => {
-      if (i % b !== a) return; const m = G.MAU[ma]; const thu = cam => { const S = G.taoVan({ mau: ['di', ma, 'di', 'cho', 'cho', 'cho', 'cho', 'cho'], hat: 3, tranh: m.tranh ? +m.tranh[0] - 1 : 0 }); S.nang = -1e6; S.trumCho = null; const l = chay(S, (12 + m.dai * 2 + 10) / 8, cam); return l.length || S.trui || S.het ? (l[0] || { gan: 'dính' }) : null; };
+      if (i % b !== a) return; const m = G.MAU[ma]; const thu = cam => { const S = G.taoVan({ mau: ['di', ma, 'di', 'cho', 'cho', 'cho', 'cho', 'cho'], hat: 3, tranh: m.tranh ? (+m.tranh[0] + 9) % 10 : 0 }); S.nang = -1e6; S.trumCho = null; const l = chay(S, (12 + m.dai * 2 + 10) / 8, cam); return l.length || S.trui || S.het ? (l[0] || { gan: 'dính' }) : null; };
       const q = thu({}); if (q) hong.push(ma + '  ' + q.gan); else if (thu({ trung: 1 })) can.push(ma);
     });
     console.log(`[mẫu ${a + 1}/${b}] không có đường qua:`, hong.length ? '\n  ' + hong.join('\n  ') : 'không có', '| cần đến trứng:', can.join(' ') || 'không có'); process.exit(hong.length ? 1 : 0);

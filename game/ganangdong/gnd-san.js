@@ -1,4 +1,4 @@
-/* Gà năng động - sân khấu: máy quay, nền, cảnh hai bên đường của bảy bức tranh, vật và quái, chuyển tranh bằng vết xé giấy. */
+/* Gà năng động - sân khấu: máy quay, nền, cảnh hai bên đường của bảy bức tranh đầu (ba bức sau ở gnd-san2.js), vật và quái, chuyển tranh bằng vết xé giấy. */
 (function () {
   'use strict';
   const G = window.GND, T = G.T, C = G.C, V = G.ve, sin = Math.sin, cos = Math.cos, PI = Math.PI, abs = Math.abs, min = Math.min, max = Math.max;
@@ -64,20 +64,23 @@
     { troi: [.27, .110, .052, 2, .00, .30, .10, 4], fog: [32, 100, .72, 5], thap: 'p_gach', yThap: -6.4 },
     { troi: [.28, .120, .070, 1, .00, .30, .10, 4], fog: [32, 98, .82, 5], mat: 'p_co', bo: -10, thap: 'p_nuoc', yThap: -1.15 },
     { troi: [.27, .125, .078, 2, .00, .30, .10, 4], fog: [22, 74, .88, 5], mat: 'p_co', thap: 'p_nuoc', yThap: -1.15 },
+    { troi: [.28, .115, .062, 1, .00, .32, .10, 4], fog: [26, 88, .84, 5], mat: 'p_tuyet', thap: 'p_nuoc', yThap: -1.15 },
+    { troi: [.25, .150, .074, 1, -.04, .42, .14, 4], fog: [30, 96, .74, 5], mat: 'p_da', thap: 'p_nuoc', yThap: -1.15 },
+    { troi: [.27, .120, .080, 2, .00, .30, .10, 4], fog: [24, 80, .80, 5], mat: 'p_co', thap: 'p_nuoc', yThap: -1.15 },
   ];
-  const NEN = ['nen1', 'nen2', 'nen3', 'nen1', 'nen5', 'nen1', 'nen7'];
+  const NEN = ['nen1', 'nen2', 'nen3', 'nen1', 'nen5', 'nen1', 'nen7', 'nen8', 'nen9', 'nen10'];
 
   G.taoSan = function (R, E) {
     const M = R.ten, D = { nho: new Map(), t: 0, tMo: -9, lac: 0, rung: 0, cy: 0, zoom: 0, kieu: 'chay', tron: 0, nhin: 13.5, gan: 1, tMeo: 0, nenTr: 0, rinh: 0, chom: 0, rongBay: null, dauRong: null };
     let S_x0 = -1e9, S_x1 = 1e9, S = null, now = 0, ga = null, hangCu = 0, cat = null, ma = 0, q0 = null; // cat: vết xé đang mở {x, a (đoạn cũ), b (đoạn mới)}
 
     // ---------------------------------------------------------------- máy quay: gà đứng cố định trên khung, tự lùi đủ xa để thấy trước ~13 m
-    const CAM = D.CAM = {};
+    const CAM = D.CAM = {}, SAU = { cubo: .7, cusa: .7, cuvongsau: 1.5, cusau0: 1.5, cusau: 1.2, gaulan: 1.3, gaulan1: 1.5, gaulan2: 1.2, soi: 1 }; // lúc có đòn từ sau lưng thì nhích khung cho thấy phía sau
     D.mayQuay = function (dt, q) {
       const a = R.cssW / R.cssH, t = kep((1.55 - a) / (1.55 - .60), 0, 1), k = t * t * (3 - 2 * t);
       const tron = (x, y) => x + (y - x) * k, fov = tron(29, 41), ty = Math.tan(fov * PI / 360);
       let yaw = tron(.30, 1.02), pitch = tron(.155, .262), nx = tron(-.55, -.52), ny = tron(-.50, -.37);
-      const cc = S.trum && S.trum.k === 'cao' ? S.trum.tt : ''; D.rinh += ((cc === 'duoi' || cc === 'lay' || cc === 'rap' ? 1 : 0) - D.rinh) * min(1, dt * (cc === 'vo' ? 2.2 : 3.4)); D.chom += ((cc === 'vo' ? 1 : cc === 'luot' ? .55 : 0) - D.chom) * min(1, dt * (cc === 'vo' ? 5 : 2.6));
+      let cc = S.trum && S.trum.k === 'cao' ? S.trum.tt : S.trum && G.LA_TRUM_MOI[S.trum.k] ? S.trum.k + S.trum.tt : ''; if (!cc) for (const e of S.vat) if (e.k === 's' && !e.c && e.x < S.x && e.x > S.x - 17) { cc = 'soi'; break; } D.rinh += ((cc === 'duoi' || cc === 'lay' || cc === 'rap' ? 1 : SAU[cc] || 0) - D.rinh) * min(1, dt * (cc === 'vo' ? 2.2 : 3.4)); D.chom += ((cc === 'vo' ? 1 : cc === 'luot' ? .55 : 0) - D.chom) * min(1, dt * (cc === 'vo' ? 5 : 2.6));
       const K = (1 - nx) * ty * a, sn = tron(15.5, 14.2); let d = sn * (cos(yaw) - sin(yaw) * cos(pitch) * K) / K; d = kep(d, 12.4, 27);
       // theo gà lên cao
       const y = S.y, muon = max(0, y - 1.7) * .72 + (S.dat && y > .5 ? .3 : 0); D.cy += (muon - D.cy) * min(1, dt * (muon > D.cy ? 7 : 3.2)); const mm = D.meo || 0; d *= 1 + D.cy * .055 + D.zoom + mm * (1 - k) * .17 + D.chom * tron(.20, .05); nx += D.rinh * tron(.30, .50);
@@ -119,7 +122,7 @@
     const caoNha = (l, m, x, y, z, s, o) => dd(l, m, x, y, z, s, Object.assign({ pop: .5 }, o || {}));
 
     // Mỗi hàm rải một đoạn 16 m. b: 0 gần, 1 giữa, 2 xa. X0: mép trái đoạn, rn: số ngẫu nhiên cố định theo đoạn.
-    const RAI = [
+    let MOI = null; const RAI = [
       // ---- 1. Gà đàn: sân làng buổi sớm
       function (b, X, rn, l, c) {
         if (b === 0) {
@@ -221,6 +224,8 @@
     function lanMua(l, x, z) { dd(l, '', x, -1.35, z, 1, { r: 5, pop: 0, f: d => { T.reset(); V.lan(R, d.x + sin(now * .7) * 1.6, d.y, d.z, { t: now, ma: R.ma, ty: 1.15 }); } }); dd(l, 'p_gach', x, -1.4, z, 1, { sx: 13, sz: 4, r: 9, pop: 0 }); }
     function phaoBong(d) { const ck = d.ck, u = ((now + d.k) % ck) / ck; if (u < .22) { const h = u / .22; T.reset().tr(d.x, d.y - (1 - h) * 14, d.z).sc(.5, 1.6, .5); R.thay = C.den; R.put(M.longdo); } else if (u < .75) { const h = (u - .22) / .53, s = d.to * (1 - Math.pow(1 - h, 3)); T.reset().tr(d.x, d.y - h * h * 2, d.z).rz(d.k).sc(s, s, s); R.thay = h > .6 ? C.quang : d.mau; if (h > .8) T.sc(1, 1, 1); R.put(M.phaohoa); } R.thay = -1; }
 
+    MOI = G.sanMoi({ R, D, CAM, dd, caoNha, troiMay, muiTen: (...a) => muiTen(...a), moDat: (...a) => moDat(...a) }); RAI.push(...MOI.rai);
+
     function doan16(sec, b, c) { const key = sec.ma + '|' + b + '|' + c; let l = D.nho.get(key); if (!l) { l = []; RAI[sec.tranh](b, c * 16, G.rng((c * 7919 + b * 104729 + sec.hat * 31) >>> 0), l, c); D.nho.set(key, l); if (D.nho.size > 260) { let i = 0; for (const k of D.nho.keys()) { if (i++ > 90) break; D.nho.delete(k); } } } return l; }
     function secCua(i) { const m = S.moc[i]; if (!m.sec) m.sec = { ma: m.tranh + '_' + m.vong + '_' + Math.round(m.x), tranh: m.tranh, vong: m.vong, hang: G.hangCua(m.tranh, m.vong), hat: Math.round(m.x) + 50 + m.tranh * 977, x0: i ? m.x : -1e4 }; m.sec.x1 = S.moc[i + 1] ? S.moc[i + 1].x : 1e9; return m.sec; }
 
@@ -248,9 +253,9 @@
       for (let i = 0; i < S.doan.length; i++) {
         const d = S.doan[i]; if (d.x1 < a - 6 || d.x0 > b) continue; let x0 = d.x0, x1 = d.x1; const mocX = cat ? cat.x : 1e9; R.nhan = 0; if (cat) { R.nhan = (d.tr === cat.a.tranh && d.x0 < cat.x ? cat.a.hang : cat.b.hang) + 1; if (abs(x1 - mocX) < .1) x1 += 6; if (abs(x0 - mocX) < .1) x0 -= 6; }
         R.ma = d.k === '#' ? 100 + d.tr : 110 + (i % 40) * 3; const L = x1 - x0, xm = (x0 + x1) / 2, tr = d.tr;
-        if (d.k === 'l') { let y = 0; if (d.chim) { const u = S.t - d.chim; y = -Math.pow(max(0, u - .06), 1.5) * 3.4; if (u < .06) y = -u; } else y = sin(now * 1.6 + d.x0) * .03; T.reset().tr(xm, y - .13, 0).sc(1.06, 1, 1.35); R.put(M.lasen); continue; }
+        if (d.k === 'l') { let y = 0; if (d.chim) { const u = S.t - d.chim; y = -Math.pow(max(0, u - .06), 1.5) * 3.4; if (u < .06) y = -u; } else y = sin(now * 1.6 + d.x0) * .03; T.reset().tr(xm, y - .13, 0).sc(1.06, 1, 1.35); R.put(MOI.noi(tr)); continue; }
         if (d.cuu !== undefined) { const u = kep((S.t - d.cuu - .12) / .3, 0, 1); if (u <= 0) continue; T.reset().tr(xm, -1.4 * (1 - nay(u)), 0).sc(L, 1, 1); if (tr === 3) veMayBe(x0, x1, -1.4 * (1 - nay(u))); else R.put(M.be); continue; }
-        if (d.k === 'b') { const y = sin(now * 1.3 + x0) * .03; if (tr === 2) { T.reset().tr(xm, y, 0).sc(L * 1.02, 1, 1); R.put(M.thuyen); } else if (tr === 3) veMayBe(x0, x1, y); else { T.reset().tr(xm, y, 0).sc(L, 1, 1); R.put(M.be); } continue; }
+        if (d.k === 'b') { const y = sin(now * 1.3 + x0) * .03; if (tr === 2) { T.reset().tr(xm, y, 0).sc(L * 1.02, 1, 1); R.put(M.thuyen); } else if (tr === 3) veMayBe(x0, x1, y); else if (tr === 7 || tr === 8) { const n = max(1, Math.round(L / 2)); for (let k = 0; k < n; k++) { T.reset().tr(x0 + (k + .5) * L / n, y - .13, 0).sc(L / n * .52, 1, 1.35); R.put(MOI.noi(tr)); } } else { T.reset().tr(xm, y, 0).sc(L, 1, 1); R.put(M.be); } continue; }
         if (tr < 2 || tr > 4) { for (let s = x0; s < x1 - .01; s += 8) { const e = min(8, x1 - s); if (s + e < a || s > b) continue; T.reset().tr(s + e / 2, 0, 0).sc(e, 1, 1); R.put(M[NEN[tr]]); } }
         else if (tr === 2) { const n = max(1, Math.round(L / 2)); R.net = .62; for (let k = 0; k < n; k++) { const xx = x0 + (k + .5) * L / n; if (xx < a - 1 || xx > b) continue; T.reset().tr(xx, 0, 0).sc(L / n, 1, 1.42); R.put(M.nen3); } R.net = 1; for (let s = x0 + .6; s < x1; s += 4) for (const z of [2.05, -2.05]) { T.reset().tr(min(s, x1 - .5), -3.0, z).sc(1.25, 1.18, 1.25); R.put(M.cocgo); } }
         else if (tr === 3) veLungRong(x0, x1, a, b);
@@ -273,20 +278,20 @@
     D.veLungRong = veLungRong;
 
     // ---------------------------------------------------------------- vật và quái
-    const AO_LINH = [[C.son, C.cham], [C.cham, C.luc], [C.cam, C.son], [C.son, C.tim], [C.diep, C.cham], [C.son, C.tim], [C.vang, C.son]]; // áo chuột lính luôn khác màu mặt đường của bức tranh
+    const AO_LINH = [[C.son, C.cham], [C.cham, C.luc], [C.cam, C.son], [C.son, C.tim], [C.diep, C.cham], [C.son, C.tim], [C.vang, C.son], [C.son, C.luc], [C.cham, C.luc], [C.son, C.vang]]; // áo chuột lính luôn khác màu mặt đường của bức tranh
     function veVat() {
       const x = S.x, a = x - 13, b = x + 34 + CAM.k * 10, ph = S.phach(); let i = 0;
       for (const e of S.vat) {
         i++; if (e.xm < a - 16 || e.xm > b + 14) continue; if (!e.c) S.vitri(e); if (e.x < a || e.x > b) continue;
-        const L = G.LOAI[e.k], tu = e.c ? S.t - e.tC : 0; let ex = e.x, ey = e.y, lon = 0, bep = 0; if (e.c && e.k !== 'V' && e.k !== 'G' && e.k !== 'A') { if (L.tru || L.ho) continue;
+        const L = G.LOAI[e.k], tu = e.c ? S.t - e.tC : 0; let ex = e.x, ey = e.y, lon = 0, bep = 0; if (e.c && e.k !== 'V' && e.k !== 'G' && e.k !== 'A') { if (e.an || L.tru || L.ho || e.k === 'z' || e.k === 'u') continue;
           if (tu > 1.1 || e.k === 'C' || e.k === '?' || e.k === 'L') continue; const c = e.cach; if (c === 'dap') { bep = tu < .12 ? 1 : max(0, 1 - (tu - .12) * 9); const u = max(0, tu - .10); ey += 5 * u - 15 * u * u; ex += u * 3; lon = -u * 9; } else if (c === 'lua') { if (tu > .55) continue; ex += tu * 5; ey += tu * 2; } else { const u = tu; ex += u * (c === 'huc' ? 19 : 11); ey += (c === 'chieng' ? 12 : 9) * u - 17 * u * u; lon = -u * 12; }
         }
         if (e.tp === undefined) { const n = ndcx(e.x, e.y, 0); if (n > 1.12) continue; e.tp = n > .6 ? now : now - 9; } const mo = kep((now - e.tp) / .26, 0, 1), k = mo < 1 ? nay(mo) : 1;
-        R.nhan = 0; R.xa = 0; R.net = 1; R.thay = -1; R.bong = true; R.chop = e.c && tu < .07 ? .9 : 0; const ma = 400 + (i % 180) * 8; R.ma = ma; T.reset(); if (mo < 1 && !L.di && !L.ho && !L.tru && e.k !== 'D') { T.tr(ex, ey, 0).rx(-(1 - k) * 1.4).sc(1, max(.1, k), 1).tr(-ex, -ey, 0); }
-        switch (e.k) {
-          case 'C': T.tr(ex, ey, 0).ry(e.kieu * .9).sc(.92); if (e.kieu === 5 && e.tr === 0) { T.reset().tr(ex, ey + .02, 0).sc(1.32); T.tr(0, .33, 0).ry(-.35); R.put(M.banhchung); } else R.put(M[['chum', 'binh', 'binh', 'trap', 'quat', 'thungdua', 'sach'][e.tr]]); break;
-          case 'K': T.tr(ex, ey, 0); if (e.tr === 3) { T.sc(.62, .43, .8); R.put(M.nuida); } else if (e.tr === 4) { T.ry(PI + .10).sc(.94); R.put(M.nghe); } else { T.sc(1.05, 1.1, 1.05); R.put(M[['coi', 'lu', 'cocben', '', '', 'cocben', 'bia'][e.tr]]); } break;
-          case 'R': T.tr(ex, ey, .05).sc(.86, .98, .92); R.put(M.chongtre); break;
+        R.nhan = 0; R.xa = 0; R.net = 1; R.thay = -1; R.bong = true; R.chop = e.c && tu < .07 ? .9 : 0; const ma = 400 + (i % 180) * 8; R.ma = ma; T.reset(); if (mo < 1 && !L.di && !L.ho && !L.tru && 'DifPm'.indexOf(e.k) < 0) { T.tr(ex, ey, 0).rx(-(1 - k) * 1.4).sc(1, max(.1, k), 1).tr(-ex, -ey, 0); }
+        if (!MOI.vat(e, ex, ey, ma, lon, bep, tu)) switch (e.k) {
+          case 'C': T.tr(ex, ey, 0).ry(e.kieu * .9).sc(.92); if (e.kieu === 5 && e.tr === 0) { T.reset().tr(ex, ey + .02, 0).sc(1.32); T.tr(0, .33, 0).ry(-.35); R.put(M.banhchung); } else R.put(M[['chum', 'binh', 'binh', 'trap', 'quat', 'thungdua', 'sach', 'thunggo', 'binhda', 'bingo'][e.tr]]); break;
+          case 'K': T.tr(ex, ey, 0); if (e.tr === 3) { T.sc(.62, .43, .8); R.put(M.nuida); } else if (e.tr === 4) { T.ry(PI + .10).sc(.94); R.put(M.nghe); } else { T.sc(1.05, 1.1, 1.05); R.put(M[['coi', 'lu', 'cocben', '', '', 'cocben', 'bia', 'khoibang', 'dalua', 'goccay'][e.tr]]); } break;
+          case 'R': T.tr(ex, ey, .05); if (e.tr > 6) { T.sc(.84, 1, .92); R.put(M.chonggo); } else { T.sc(.86, .98, .92); R.put(M.chongtre); } break;
           case 'M': V.chuot(R, ex, ey, 0, { ma, pha: ph * .5 + e.kieu * .1, ao: AO_LINH[e.tr][e.kieu % 2], linh: 1, bep, lon, ty: 1.16, so: e.x - x < 2.4 && !e.c && S.y > .6 }); break;
           case 'H': V.nhim(R, ex, ey, 0, { ma, pha: ph, lon, ty: .92 }); break;
           case 'O': { const n = e.nhun !== undefined ? S.t - e.nhun : 9; V.coc(R, ex, ey, 0, { ma, t: now, tia: e.tr === 3, nen: n < .5 ? .42 * Math.exp(-n * 9) * cos(n * 34) : sin(now * 2.4) * .02 }); if (e.tr === 2 || e.tr === 3) { T.reset().tr(ex, ey - .12, 0).sc(1.05); R.ma = ma + 3; R.put(M.lasen); } break; }
@@ -294,14 +299,14 @@
           case 'T': { const n = e.nhun !== undefined ? S.t - e.nhun : 9, q = n < .5 ? .30 * Math.exp(-n * 9) * cos(n * 38) : 0; T.tr(ex, ey, 0).sc(1 + q * .4, 1 - q, 1 + q * .4); R.put(M.trong); break; }
           case 'h': { const n = e.nhun !== undefined ? S.t - e.nhun : 9, q = n < .5 ? -.45 * Math.exp(-n * 7) : 0; V.hac(R, ex, ey + 1.12 + q + sin(now * 2 + e.xm) * .05, 0, { ma, pha: now * 1.2 + e.xm * .1, ty: 1.05 }); break; }
           case 'A': if (ey > -3.2 && tu < .9) V.ca(R, ex + (e.c ? tu * 2 : 0), ey + .1 - (e.c ? tu * tu * 9 : 0), 0, { ma, pha: now * 2.2, ty: 1.12, nghieng: kep((e.vy || 0) * .09, -1, .95) }); break;
-          case 'X': T.tr(ex, ey, 0); R.put(e.tr === 1 || e.tr === 4 || e.tr === 5 ? M.manhcham : M.manhtreo); break;
+          case 'X': T.tr(ex, ey, 0); R.put(e.tr > 6 ? M[['manhbang', 'manhxich', 'manhday'][e.tr - 7]] : e.tr === 1 || e.tr === 4 || e.tr === 5 ? M.manhcham : M.manhtreo); break;
           case 'G': { const q = e.c ? sin(tu * 26) * Math.exp(-tu * 1.6) * .6 : 0; T.tr(ex, ey, 0).ry(PI / 2).sc(1.22, 1.06, 1); R.put(M.khungchieng); T.push().tr(0, 1.98, 0).rx(q).tr(0, -.86, 0).ry(PI).sc(1.02); R.ma = ma + 1; R.chop = e.c && tu < .1 ? .8 : 0; R.put(M.chieng); T.pop(); break; }
           case 'w': case 'q': case 'Q': V.qua(R, ex, ey + (e.k === 'w' ? 1.24 : e.k === 'q' ? 2.0 : 3.0), 0, { ma, pha: now * 2.4 + e.kieu * .3, lon, ty: .95 }); break;
-          case 'F': if (e.tr === 4) { T.tr(ex, ey - .1, 0).rz(sin(now * 30) * .06).sc(1.05); R.put(M.phaothang); T.tr(0, -.02, 0).rz(-PI / 2).sc(.62 + sin(now * 60) * .1); R.put(M.nguon_lua); } else V.ca(R, ex, ey + .42, 0, { ma, pha: now * 3, ty: .44, nghieng: kep(-(e.vy || 0) * .12, -1.2, 1.2), huong: PI }); break;
+          case 'F': if (e.tr === 4) { T.tr(ex, ey - .1, 0).rz(sin(now * 30) * .06).sc(1.05); R.put(M.phaothang); T.tr(0, -.02, 0).rz(-PI / 2).sc(.62 + sin(now * 60) * .1); R.put(M.nguon_lua); } else if (e.tr === 8) { T.tr(ex, ey + .42, 0).rz(now * 6).sc(.82); R.put(M.caulua); } else V.ca(R, ex, ey + .42, 0, { ma, pha: now * 3, ty: .44, nghieng: kep(-(e.vy || 0) * .12, -1.2, 1.2), huong: PI }); break;
           case 'Z': case 'Y': veQuet(e, ex, ma); break;
           case 'E': break; /* cái đầu do veTrum vẽ */
           case 'U': case 'I': if (e.tr === 6) R.thay = C.diep; T.tr(ex, ey + .47, 0).rz(-now * 7 - e.xm).sc(1.06); R.put(M.len); R.thay = -1; break;
-          case 'N': case 'J': T.tr(ex, ey + (e.k === 'N' ? .46 : 1.42), 0).rz(now * 8 + e.xm).sc(.86).tr(0, -.46, 0); R.put(M.chum); break;
+          case 'N': case 'J': if (MOI.nem(e, ex, ey, ma)) break; T.tr(ex, ey + (e.k === 'N' ? .46 : 1.42), 0).rz(now * 8 + e.xm).sc(.86).tr(0, -.46, 0); R.put(M.chum); break;
           case 'D': { if (ey > .06) { const g = kep(1 - ey / 11, .15, 1); R.bong = false; R.ma = ma + 5; R.thay = C.son; T.push().tr(ex, .065, 0).sc(.62 * g, 1, .62 * g); R.put(M.dia); T.pop(); R.thay = -1; R.bong = true; R.ma = ma; } if (ey < 10.9) { T.tr(ex, ey, 0).rz(ey > .06 ? ey * .5 : sin(e.xm) * .2).sc(1.08); R.put(M.traidua); } break; }
           case 'V': { if (e.an) break; R.chop = e.gat && S.t - e.gat < .07 ? .8 : 0; const q = e.c ? min(1, tu * 3.4) : 0, ha = e.c ? 1 - q : (e.ha || 0), y = (1 - ha * ha) * 7.5, zz = -(1 - ha) * 3, b2 = e.c ? max(0, 1 - tu * 6) * .7 : ha >= 1 ? max(0, .4 - (S.t - e.xm / 8 + .72) * 2.4) : 0; if (ha < 1 && !e.c && S.t - e.xm / 8 > -2.3) { const g = kep((S.t - e.xm / 8 + 2.3) / 1.1, .15, 1); R.bong = false; R.ma = ma + 5; R.thay = C.son; T.push().tr(ex, .03, 0).sc(1.05 * g, 1, 1.05 * g); R.put(M.dia); T.pop(); R.thay = C.vang; T.push().tr(ex, .045, 0).sc(.62 * g, 1, .62 * g); R.put(M.dia); T.pop(); R.thay = -1; R.bong = true; } if (ha > 0 || y < 7) { const vai = D.vaiMeo || [ex + 2, 5, -9]; if (e.tr === 6) V.luoi(R, ex, y, zz, D.mieng || vai, { ma, ty: 1.35, bep: b2 }); else V.vuot(R, ex, y, zz, 1, vai, { ma, bep: b2, mau: e.kieu % 2 ? C.cam : C.diep }); } break; }
           case 'L': V.lon(R, ex, ey, 0, { ma, pha: .25 + sin(now * 2) * .02, ty: .95 }); break;
@@ -313,7 +318,7 @@
       R.nhan = 0; R.thay = -1; R.net = 1; for (const h of S.hat) { if (h.an || h.x > b || h.x < x - 9) continue; const n = h.n || (h.n = 1700 + Math.floor(h.x * 3) % 700); if (h.tp === undefined) { if (ndcx(h.x, h.y, 0) > 1.06) continue; h.tp = h.vang ? now : now - 1; } const k = min(1, (now - h.tp) * 5 + .1); R.ma = n; R.bong = h.y < 2; T.reset().tr(h.x, h.y + sin(now * 4 + h.x * 1.2) * .045, 0).ry(now * 2.4 + h.x * .7).rz(.32).sc(.47 * k); R.put(M.thoc); } R.bong = true;
       for (const q of S.trungRoi) if (!q.c) { R.ma = 2500; T.reset().tr(q.x, q.y + .2, 0).sc(q.to ? .82 : .5, (q.to ? .82 : .5) * 1.15, q.to ? .82 : .5); if (q.to) { T.sc(1.4); R.put(M.banhchung); } else R.put(M.trung); }
       // trùm
-      veCao();
+      veCao(); MOI.trum();
     }
     // cáo già: mỗi chiêu một dáng riêng để người chơi đọc được trước khi nó ra đòn
     const muiTen = (x, y, z, ty) => { R.bong = false; R.ma = 2590; T.reset().tr(x, y + abs(sin(now * 6)) * .45, z).ry(-CAM.yaw + sin(now * 3) * .5).sc(ty); R.put(M.muiten); R.bong = true; };
@@ -398,7 +403,7 @@
 
     // ---------------------------------------------------------------- một khung hình
     D.ve = function (van, conGa, dt, gio, q) {
-      S = van; ga = conGa; now = gio; D.dt = dt; ma = 1000; D.mayQuay(dt, q);
+      S = van; ga = conGa; now = gio; D.dt = dt; MOI.dat(S, now); ma = 1000; D.mayQuay(dt, q);
       // tìm vết xé
       let k = 0; for (let i = 0; i < S.moc.length; i++) if (S.moc[i].x <= S.x) k = i; cat = null; let cur = secCua(k);
       for (let i = max(1, k); i < S.moc.length && i <= k + 1; i++) { const X = S.moc[i].x, y = D.cy; const p = E.chieu(R, X, y, 0), sl = .14, ngang = p[0] + (R.cssH * .5 - p[1]) * 0; if (p[2] > .5 && ngang > -R.cssH * sl - 60 && ngang < R.cssW + R.cssH * sl + 60) { const l = Math.hypot(1, sl), nx = 1 / l, ny = sl / l, yb = R.cssH - p[1]; cat = { x: X, a: secCua(i - 1), b: secCua(i), g: [nx, ny, nx * p[0] + ny * yb, R.tyLe] }; } else if (i === k && p[2] > .5 && ngang >= R.cssW) cur = secCua(i - 1); }
@@ -411,7 +416,7 @@
       if (cat) { veCanh(s0, s0.hang + 1); veCanh(s1, s1.hang + 1); } else veCanh(cur, 0);
       veNen(); veVat(); const coTrum = q => q.tranh === 1 || q.tranh === 6, m2 = cat ? (coTrum(cat.a) ? cat.a : cat.b) : cur; if (coTrum(m2)) veTrum(cat ? m2.hang + 1 : 0, m2); const m4 = cat ? (cat.a.tranh === 3 ? cat.a : cat.b) : cur; if (m4.tranh === 3) veRong(cat ? m4.hang + 1 : 0, m4); veHoaRong();
       // đèn: tối đa bốn chùm sáng gần gà
-      E.den.fill(0); const toi = s1.tranh === 2 || s1.tranh === 4 || s0.tranh === 2 || s0.tranh === 4; if (toi) { E.den[0] = S.x + .4; E.den[1] = S.y + 1; E.den[2] = .3; E.den[3] = 2.6 + sin(now * 7) * .06; }
+      E.den.fill(0); const toi = s1.tranh === 2 || s1.tranh === 4 || s0.tranh === 2 || s0.tranh === 4 || s0.tranh > 7 || s1.tranh > 7; if (toi) { E.den[0] = S.x + .4; E.den[1] = S.y + 1; E.den[2] = .3; E.den[3] = 2.6 + sin(now * 7) * .06; }
       R.nhan = 0; R.thay = -1; R.bong = true; return cat;
     };
     D.lamMoi = function () { D.nho.clear(); D.cy = 0; D.meo = 0; D.tMo = now; D.lac = 0; D.rinh = D.chom = 0; D.rongBay = D.dauRong = null; };
