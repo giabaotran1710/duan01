@@ -1,6 +1,6 @@
 /* Gà năng động - bảng màu in và môi trường (nắng, máy quay).
  * Mỗi bức tranh là một hàng trong tấm bảng màu; vật chỉ giữ SỐ màu nên đổi tranh là đổi cả thế giới.
- * Hàng 0-14: 5 tranh đầu x 3 lần in; hàng 15: mạ vàng (Đại cát); hàng 16-23: bộ lông của từng giống gà (cột 64+); hàng 24 trở đi: tranh thứ sáu, thứ bảy x 3 lần in.
+ * Hàng 0-14: 5 tranh đầu x 3 lần in; hàng 15: mạ vàng (Đại cát); hàng 16-23: bộ lông của từng giống gà (cột 64+); hàng 24 trở đi: tranh thứ sáu tới thứ mười x 3 lần in.
  */
 (function () {
   'use strict';
@@ -34,6 +34,12 @@
     { giay: 'DCEBD0', troi: '79BDB4', nhat: 'EE6A38', quang: 'F8DE96', dat: 'E3B071', dat2: 'C78D50', co: '86B05A', co2: '5F9149', nuoc: '3F9C99', nuoc2: '9ED8C9', go: 'A5713F', go2: '7E4F2E', la: '3F9160', la2: '2A7049', may: 'FCFAEC', may2: 'C6E3D3', nuiA: '7DB49C', nuiA2: '639E88', nuiB: 'A9CFB6', nuiB2: '92BFA6', ngoi: 'B4552F', ngoi2: '8E3D24', bong: 'A9A48C', tuong: 'F6E6BC', tuong2: 'E0C48C', tre: '9BB552', tre2: '738F3B' },
     // Thầy đồ Cóc: rừng trúc trong sương tím, đá ong ướt mưa
     { giay: 'E6DAE4', troi: '9C86B4', nhat: 'F8E9BE', quang: 'E8B9B4', dat: 'B9AFC4', dat2: '978BA6', co: '6FA07C', co2: '4F8265', nuoc: '6C8BA6', nuoc2: 'B3C8D4', go: '8E5F45', go2: '6A4335', la: '3E8A67', la2: '296B50', may: 'F5EDF1', may2: 'CDBBD6', nuiA: '9C90B8', nuiA2: '8579A4', nuiB: 'C0B2CF', nuiB2: 'AEA0C2', tre: '5C9A6B', tre2: '3F7A55', da: 'A59CB4', da2: '7D738F', tuong: 'EFE4DC', tuong2: 'CDBCC4', bong: '9C8AA8', rom: 'DDB95F', rom2: 'B98F3E', cham: '34507F', cham2: '263C62' },
+    // Đèo tuyết: trời lam lạnh, tuyết trắng xanh, băng trong
+    { giay: 'D3E5EC', troi: '6F9DC2', nhat: 'EF7B4A', quang: 'F7D3A2', dat: 'F3F6F4', dat2: 'BCD2DF', co: 'CFE1EC', co2: 'A5C1D4', nuoc: '4F90B5', nuoc2: 'BEE1EA', go: '94603F', go2: '6B422F', la: '3C7A70', la2: '28595A', may: 'FBFDFB', may2: 'BFD5E2', nuiA: 'A6C3D7', nuiA2: '86A9C4', nuiB: 'BFD5E2', nuiB2: 'A9C4D6', da: 'A5CADC', da2: '6E9DBC', tre: '9C6B45', tre2: '744B33', tuong: 'F3E4C8', tuong2: 'D8BC94', bong: '93A6C6', rom: 'DDB465', rom2: 'B48A42', ac: '33384A', ac2: '5A6280', cham: '2E5B8A', cham2: '20426A' },
+    // Núi lửa: trời tro tím, đá bazan, dung nham cam rực
+    { giay: '9A4A3C', troi: '35202F', nhat: 'FFB24A', quang: 'E2602C', dat: '77616C', dat2: '574450', co: '624E5A', co2: '46363F', nuoc: 'F2701F', nuoc2: 'FFD05A', go: '6E4A44', go2: '4C3130', la: '7A5B4A', la2: '5A4038', may: '6B4650', may2: '8F5650', nuiA: '6C3538', nuiA2: '55282F', nuiB: '853F39', nuiB2: '6F3433', da: '85707C', da2: '5C4A56', tre: '7E5A4C', tre2: '5B3E38', tuong: 'C9A892', tuong2: '9C7A6A', bong: '8E6C8C', diep: 'F6E6CC', diep2: 'CDAA8C', ngoi: '6A3A3C', ngoi2: '4C282D', chuot: '8C7884', chuot2: '64525E', ac: '4B3350', ac2: '7A4A5C', luc: '5E8A5A', luc2: '436844', rom: 'D59A4C', rom2: 'A8702E', muc: '2A1B22', muc2: '1A1015' },
+    // Rừng đêm: xanh ngọc thẫm, trăng vàng nhạt, nấm phát sáng
+    { giay: '3D756A', troi: '143A3E', nhat: 'F6F0C0', quang: '93D2AC', dat: '8A7656', dat2: '67563F', co: '4B8A58', co2: '316444', nuoc: '1F565F', nuoc2: '66B8A6', go: '7E5642', go2: '583B31', la: '35784F', la2: '225940', may: '5B9486', may2: '7FB3A0', nuiA: '2F645C', nuiA2: '27564F', nuiB: '357068', nuiB2: '2D635B', da: '75877F', da2: '566962', tre: '7E6247', tre2: '5C4734', tuong: 'E2DBBC', tuong2: 'B3AC8C', hong: 'EF85A6', hong2: 'C4517F', tim: '9566BC', tim2: '6C4594', chuot: '8E98B0', chuot2: '67718C', bong: '7F9CA8', ac: '5A4A7A', ac2: '8A6FA8', ngoi: '7A4038', ngoi2: '592C2A', diep: 'F2EFDC', diep2: 'BFC9B4', cam: 'E5842F', cam2: 'B95F1C' },
   ];
   // hai lần in sau: đổi sắc nhẹ cho cả bức, cùng bản gỗ mà khác mực
   const IN_LAI = [null, { t: '3E7F86', k: .20 }, { t: '7A2E6B', k: .20 }];
@@ -69,7 +75,7 @@
   G.hangCua = (tranh, vong) => tranh < 5 ? tranh + 5 * (vong % 3) : 24 + (tranh - 5) * 3 + vong % 3;
   G.bangMau = function () {
     const o = new Uint8Array(128 * 64 * 4), dat = (h, c, m, g) => { const i = (h * 128 + c) * 4; o[i] = m[0]; o[i + 1] = m[1]; o[i + 2] = m[2]; o[i + 3] = g || 0; };
-    for (let h = 0; h < 30; h++) { if (h > 15 && h < 24) continue; TEN.forEach((t, i) => dat(h, i, G.mauTranh(h, t), NHOM[t])); dat(h, 63, G.mauTranh(h, 'bong'), 0); }
+    for (let h = 0; h < 24 + (TRANH.length - 5) * 3; h++) { if (h > 15 && h < 24) continue; TEN.forEach((t, i) => dat(h, i, G.mauTranh(h, t), NHOM[t])); dat(h, 63, G.mauTranh(h, 'bong'), 0); }
     GA.forEach((g, k) => LONG.forEach((t, i) => dat(16 + k, 64 + i, rgb(g[t] || CHUNG[t] || 'FF00FF'), NHOM_L[t.replace(/2$/, '')] || 0)));
     return o;
   };

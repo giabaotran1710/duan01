@@ -68,6 +68,6 @@
       let v = 0; for (const [x, y, r] of L) { const nv = m.pos.length / 3 / L.length; for (let i = 0; i < nv; i++, v++) { m.uv[v * 2] = (m.pos[v * 3] - x) / r * 1.02; m.uv[v * 2 + 1] = (m.pos[v * 3 + 1] - y) / r * 1.02; } } R.themMesh(n, m); };
     mayCuon('may1', [[0, .1, 1, 0], [1.25, -.1, .78, .12], [-1.2, -.12, .74, .1], [2.15, -.32, .5, .2], [-2.05, -.34, .48, .18], [.6, -.42, .55, .3], [-.55, -.45, .52, .32]]); mayCuon('may2', [[0, 0, .8, 0], [.95, -.18, .56, .1], [-.85, -.2, .5, .12], [1.65, -.34, .34, .16]]);
     t = moi(); p = 1; for (let i = 0; i < 3; i++) { t.mau(i % 2 ? C.may2 : C.may, 0, 1.1).phan(p++).ong([[-2.6 + i * .7, -.18 * i, i * .05], [-1 + i * .2, .10 - i * .2, i * .05], [1 + i * .4, -.05 - i * .2, i * .05], [2.6 - i * .5, .06 - i * .18, i * .05]], u => .16 * Math.pow(sin(PI * (u * .92 + .04)), .6), 8, { det: .5 }); } them('maydai');
-    if (G.tacCanh2) G.tacCanh2(R); if (G.tacCanh3) G.tacCanh3(R);
+    if (G.tacCanh2) G.tacCanh2(R); if (G.tacCanh3) G.tacCanh3(R); if (G.tacCanh4) G.tacCanh4(R);
   };
 })();

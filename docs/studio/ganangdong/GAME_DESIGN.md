@@ -33,33 +33,43 @@
 - Thanh **Năng động** đầy → **Đại cát** 7 giây: gà vàng, nét mực hoá nhũ vàng, húc tung mọi thứ, hút thóc.
 - Vật giúp: nón lá (đỡ đòn), quả ớt (phun lửa), bánh chưng (trứng to không giới hạn), lợn âm dương (cưỡi húc 7,4 giây; hay gặp ở các bức có đất liền: khoảng một nửa số ván ở tranh 2, bốn phần năm ở tranh 5).
 
-## 4. Bảy bức tranh
+## 4. Mười bức tranh
 | # | Tranh | Nền giấy | Ý mới | Cao trào |
 |---|---|---|---|---|
 | 1 | Gà đàn (sân làng) | vàng kem | nhảy, đẻ trứng, đạp, ao nhỏ | con cáo |
 | 2 | Đám cưới chuột | hồng điều | đạp liên hoàn theo trống, nhím, trượt | mèo già khổng lồ |
-| 3 | Hứng dừa (bến sông) | xanh ngọc | dừa rụng có bóng báo trước, rơi xong thành vật cản | mưa dừa: đập 9 trong 15 quả |
-| 4 | Cá chép trông trăng | chàm đêm | thuyền, lá sen, lượn qua nước | cá chép vượt Vũ Môn hoá rồng |
-| 5 | Rồng mây | vàng nghệ | chạy trên lưng rồng, diều sáo, trống đồng | đàn quạ: hạ chín con |
-| 6 | Thầy đồ Cóc (lớp học rừng trúc) | tím sương | bia đá, chồng sách, cuộn len nảy cao thấp | thầy đồ cóc: lưỡi, thước, cúi đầu |
-| 7 | Hội làng ngày Tết | đỏ son | mái đình, pháo, tất cả cùng lúc | pháo hoa, sang vòng mới |
+| 3 | Rừng đêm (rừng nấm) | xanh ngọc thẫm | dơi sà hình chữ V, sói đuổi từ sau lưng | Cú chúa |
+| 4 | Hứng dừa (bến sông) | xanh ngọc | dừa rụng có bóng báo trước, rơi xong thành vật cản | mưa dừa: đập 12 quả |
+| 5 | Đèo tuyết (núi băng) | lam lạnh | cánh cụt trượt nhanh, người tuyết ném tuyết ngang đầu, nhũ băng rụng | Gấu trắng |
+| 6 | Cá chép trông trăng | chàm đêm | thuyền, lá sen, lượn qua nước | cá chép vượt Vũ Môn hoá rồng |
+| 7 | Rồng mây | vàng nghệ | chạy trên lưng rồng, diều sáo, trống đồng | đàn quạ và dơi: hạ mười hai con |
+| 8 | Núi lửa (miệng núi) | tro tím, dung nham cam | rùa mai đá (đạp thì mai văng rồi dội lại), cột lửa phải nhảy hai lần | Rết lửa |
+| 9 | Thầy đồ Cóc (lớp học rừng trúc) | tím sương | bia đá, chồng sách, cuộn len nảy cao thấp | thầy đồ cóc: lưỡi, thước, cúi đầu |
+| 10 | Hội làng ngày Tết | đỏ son | mái đình, pháo, tất cả cùng lúc | pháo hoa, sang vòng mới |
 
-Mã tranh trong `G.TRANH` giữ nguyên thứ tự cũ (hai bức mới ở cuối, số 5 và 6); thứ tự chạy nằm ở `G.THU`. Hết tranh 7 quay lại tranh 1 nhanh hơn, bảng màu "bản in lần hai". Giữa hai tranh là **mép giấy rách** quét qua màn hình trong lúc vẫn chạy.
+Mã tranh trong `G.TRANH` giữ nguyên thứ tự cũ (tranh mới luôn thêm ở cuối: 5, 6 rồi 7 Đèo tuyết, 8 Núi lửa, 9 Rừng đêm) vì bảng màu, nhạc và sổ lưu bám theo mã; thứ tự chạy nằm ở `G.THU`. Trong `gnd-man.js` mỗi mẫu màn ghi các tranh dùng được bằng chữ số mã + 1, riêng tranh mã 9 là chữ số 0. Hết tranh 10 quay lại tranh 1 nhanh hơn, bảng màu "bản in lần hai". Giữa hai tranh là **mép giấy rách** quét qua màn hình trong lúc vẫn chạy.
+
+**Ba trùm mới (26/12/2026, luật ở `gnd-trum.js`, hình ở `gnd-san2.js`, lưới ở `gnd-canh4.js`).** Mỗi con bốn mạng, chỉ đánh được lúc kiệt sức (mũi tên vàng). Trước mỗi đòn có dáng báo và dải đĩa trên mặt đường: **đỏ = sát đất, phải nhảy; vàng = ngang đầu, phải chui**. Mất mạng nào thì tràng đòn dài thêm một và gấp hơn.
+- **Cú chúa:** bổ nhào quét móng, sà ngang đầu, vòng ra sau quét tiếp, rải lông cắm đường. Từ mạng thứ hai: hụt đòn thì có thể quay phắt lại đánh từ sau.
+- **Gấu trắng:** dậm đất thành sóng, ném tuyết cao thấp, giậm cho nhũ băng rụng, cuộn tròn lăn tới rồi lăn ngược từ sau lưng.
+- **Rết lửa:** vắt cả thân qua đầu (nhảy cao là đụng bụng), luồn dưới đất nhô từng khúc, phun cầu lửa cao thấp, gọi cột lửa.
+
+**Trùm cũ hung hơn (26/12/2026):** Cáo già ra tràng dài hơn một chiêu ở mọi mạng, hù giả từ đầu trận, lao xong có thể rạp mình lướt tiếp; Mèo già và Thầy đồ Cóc bốn chiêu mỗi hiệp (hiệp đầu ba) và có tổ hợp ba đòn liền; quạ và dừa phải hạ mười hai. Đo bằng máy, số đòn mỗi phút: cáo 17-28 lên 25-39, mèo và cóc 18-25 lên 25-42; trùm mới 23-54.
 
 **Cao trào của từng tranh**
 - **Cáo già (bốn mạng):** rình sau đuôi rồi đổi chiêu: chồm qua đầu, luồn dưới chân, ném chum, húc thẳng, đào hang trồi lên. Phần lớn thời gian đuôi cáo gạt bay trứng; chỉ đánh được lúc cáo **đứng thở dốc** (mũi tên vàng); húc đối đầu bằng cú lao lúc cáo húc tới thì cáo hụt hơi sớm. Mất mạng nào chiêu dày thêm mạng đó.
 - **Kiểm bằng máy (tool/ganangdong-check.js và bot bấm bừa):** nhảy và thả trứng liên tục không nhìn thắng cáo 0/40 ván, mèo 0/40; bản trước là 39/40 và 40/40.
 - **Mèo già đòi lễ, Thầy đồ Cóc:** đòn đập, quét thấp (nhảy), quét cao (trượt), cuộn len nảy. Tay và lưỡi không phá được, trứng ném vào bị bật ra. Chỉ đánh được lúc trùm **cúi đầu xuống đường** (mũi tên vàng), đủ bốn lần mới thắng. Đòn dày dần theo số lần đã trúng (`G.CHIEU`).
-- **Mưa dừa:** 15 quả rơi theo phách, bóng đỏ báo chỗ rơi; đập vỡ 9 quả là thắng.
+- **Mưa dừa:** quả rơi theo phách, bóng đỏ báo chỗ rơi; đập vỡ 12 quả là thắng.
 - **Cá chép:** đi trọn chặng Vũ Môn thì cá hoá rồng, sang thẳng tranh Rồng mây.
-- **Đàn quạ:** hạ chín con (đạp hoặc thả trứng).
+- **Đàn quạ:** hạ mười hai con (đạp hoặc thả trứng).
 - **Pháo hoa Tết:** chặng thưởng, vòng thóc nối nhau trong tiếng pháo.
 
 ## 5. Kết ván
 Khung hình lúc ngã được in thành một bức tranh có khung, lời đề bằng tục ngữ về gà hợp với lý do ngã, dấu triện và điểm; lưu được về máy.
 
 ## 6. Lý do chơi lại
-Ba "việc làng" (nhiệm vụ) mỗi lúc và bảy bậc trong làng (mỗi bậc thêm 10% thóc mang về), bảy giống gà có lối chơi riêng (mua bằng thóc), album 7 tranh được tô màu dần khi qua.
+Ba "việc làng" (nhiệm vụ) mỗi lúc và bảy bậc trong làng (mỗi bậc thêm 10% thóc mang về), bảy giống gà có lối chơi riêng (mua bằng thóc), album 10 tranh được tô màu dần khi qua.
 
 ## 7. Điểm và bảng xếp hạng
 Giữ id `ganangdong`. Điểm cao nhất trên bảng lúc làm lại là 1.750 (7 người), thang điểm mới lớn hơn nên bảng tự chuyển sang điểm mới, không xoá điểm của ai.
