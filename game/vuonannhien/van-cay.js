@@ -2,8 +2,8 @@
 // Mỗi loài dựng vài dáng mẫu rồi dùng lại cho cả rừng (InstancedMesh). Pháp tuyến của thẻ lá hướng theo hình đám
 // chứ không theo mặt thẻ, nên tán bắt sáng như một khối tròn thay vì từng tờ giấy.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { Geo, HM, C, tube, blade, leafPath } from './van-hinh.js?v=20261226d';
-import { rng, TAU, clamp, lerp, sm } from './van-dat.js?v=20261226d';
+import { Geo, HM, C, tube, blade, leafPath } from './van-hinh.js?v=20261226e';
+import { rng, TAU, clamp, lerp, sm } from './van-dat.js?v=20261226e';
 const { mix, mul, add, sub, sc, madd, cross, norm, bez, bez3, leafAt } = HM;
 const UP = [0, 1, 0];
 

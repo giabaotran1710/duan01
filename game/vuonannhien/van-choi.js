@@ -1,10 +1,11 @@
 // Vườn an nhiên - vòng chơi: đi dạo, ngắm cận, chạm, tưới, hái, gieo hạt, chụp ảnh, sổ thực vật, bản đồ, lưu vườn.
 // Điều khiển làm cho ngón cái: cần gạt bên trái để đi, nút tròn bên phải làm việc với cây trước mặt, dụng cụ nằm dưới đáy.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { taoCanh, MAP, aoD, loiD, bonD, cao, nen } from './van-canh.js?v=20261226d';
-import { LOAI, LOAI_ID, doMo, nhipChu } from './van-loai.js?v=20261226d';
-import { taoAm } from './van-am.js?v=20261226d';
-import { rng, nuocM, cayMoc, khuO, DUONG, CT } from './van-dat.js?v=20261226d';
+import { taoCanh, MAP, aoD, loiD, bonD, cao, nen } from './van-canh.js?v=20261226e';
+import { LOAI, LOAI_ID, doMo, nhipChu } from './van-loai.js?v=20261226e';
+import { lyDo } from './van-trong.js?v=20261226e';
+import { taoAm } from './van-am.js?v=20261226e';
+import { rng, nuocM, cayMoc, khuO, DUONG, CT } from './van-dat.js?v=20261226e';
 
 const $ = (id) => document.getElementById(id);
 const TAU = Math.PI * 2;
@@ -60,6 +61,7 @@ function vuonDau() {
 }
 if (!S.cay) S.cay = vuonDau();
 if (!S.vung) S.vung = { vuon: 1 };
+if (!Array.isArray(S.chau)) S.chau = [];   // cây đã bứng, đang nằm trong chậu chờ trồng lại
 // "hái" và "thổi" tính theo đồng hồ của lần mở trang trước, nên bỏ khi mở lại
 S.cay.forEach((r) => { delete r.hai; delete r.thoi; });
 
@@ -362,24 +364,50 @@ function hai(p) {
   bao('Hái ' + n + (L.nam ? ' cây ' : ' bông ') + L.ten.toLowerCase() + ' vào giỏ' + them);
   ghi();
 }
-const quaGan = (pt) => W.plants.some((p) => Math.hypot(p.x - pt.x, p.z - pt.z) < Math.max(0.3, p.R * p.s * 0.55));
-function gieo(pt) {
-  const id = S.chon; const L = LOAI_ID[id];
-  if (!id || !(S.hat[id] > 0)) { moTuiHat(); bao('Chọn một gói hạt trước đã'); return; }
-  if (!W.trongDuoc(pt.x, pt.z, L.noi)) { bao(L.noi === 'ao' ? L.ten + ' cần trồng dưới nước ao' : pt.nuoc ? 'Chỗ này là ao nước, hãy gieo lên đất' : 'Chỗ này không gieo được'); return; }
-  if (quaGan(pt)) { bao('Gần cây khác quá, gieo cách ra một chút'); return; }
-  if (S.cay.length >= 800) { bao('Vườn đã kín chỗ'); return; }
-  const rec = { id, v: Math.floor(Math.random() * (L.nv || 1)), x: +pt.x.toFixed(2), z: +pt.z.toFixed(2), yaw: +(Math.random() * TAU).toFixed(2), s: +(0.85 + Math.random() * 0.3).toFixed(2), g: 0.02, nuoc: 0, moi: 1 };
-  S.cay.push(rec);
-  const p = W.themCay(rec);
-  if (!p) return;
-  p.st[0] = 0; p.st[3] = 0.3;
-  if (L.noi !== 'ao') p.datMoi = W.datMoi(p.x, p.z, 0.22 * p.s);
-  S.hat[id]--;
-  Am.phat('gieo'); rung(12);
-  bao('Đã gieo ' + L.ten.toLowerCase() + '. Tưới nước để cây lớn nhanh hơn');
-  veTuiHat(); ghi();
+// Trồng: hạt giống đang chọn (S.chon) hoặc cây đã bứng (chauChon). Chỗ nào không trồng được thì nói rõ vì sao.
+let chauChon = null;
+const dangTrong = () => (chauChon ? chauChon.id : S.chon && S.hat[S.chon] > 0 ? S.chon : null);
+function xetCho(pt, id) { return Math.hypot(pt.x - C.x, pt.z - C.z) > 8 ? 'xa' : W.xetCho(pt.x, pt.z, id, LOAI_ID[id].noi); }
+// chỗ trống ngay trước mặt, gần tâm nhìn nhất; không có thì trả chỗ đầu tiên kèm lý do
+function timCho(id) {
+  let dau = null;
+  for (const [x, y] of [[0, -0.25], [0, -0.42], [0.2, -0.3], [-0.2, -0.3], [0, -0.1], [0.3, -0.45], [-0.3, -0.45], [0, -0.6]]) { const q = W.chonDat(new THREE.Vector2(x, y), 9); if (!q) continue; const k = xetCho(q, id); if (!k) return { q, k }; dau = dau || { q, k }; }
+  return dau;
 }
+let vongT = 0;
+function gieo(pt) {
+  const id = dangTrong(); if (!id) { moTuiHat(); bao('Chọn một gói hạt trước đã'); return; }
+  const L = LOAI_ID[id], k = xetCho(pt, id);
+  if (k) { bao(k === 'can' ? L.ten + ' phải trồng dưới nước' : lyDo(k, 1)); rung(20); W.datVong(pt, id, false); vongT = 1.1; return; }
+  if (S.cay.length >= 800 || !W.conCho()) { bao('Vườn đã kín chỗ'); return; }
+  const x = +pt.x.toFixed(2), z = +pt.z.toFixed(2), doi = chauChon;
+  const rec = doi ? Object.assign(doi, { x, z }) : { id, v: Math.floor(Math.random() * (L.nv || 1)), x, z, yaw: +(Math.random() * TAU).toFixed(2), s: +(0.85 + Math.random() * 0.3).toFixed(2), g: 0.02, nuoc: 0, moi: 1 };
+  const p = W.themCay(rec); if (!p) return;
+  S.cay.push(rec);
+  if (!doi) { p.st[0] = 0; p.st[3] = 0.3; S.hat[id]--; } else { S.chau = S.chau.filter((c) => c !== doi); chauChon = S.chau[S.chau.length - 1] || null; }
+  if (L.noi !== 'ao') p.datMoi = W.datMoi(p.x, p.z, 0.22 * p.s);
+  Am.phat('gieo'); rung(12);
+  bao(doi ? 'Đã trồng lại ' + L.ten.toLowerCase() : 'Đã gieo ' + L.ten.toLowerCase() + '. Tưới nước để cây lớn nhanh hơn');
+  veTuiHat(); ghi(); nham.t = 0;
+}
+// Bứng: nhấc cây do người chơi trồng ra khỏi đất. Cây có sẵn của vườn thì ở yên.
+const bungDuoc = (p) => !p.tree && !p.moc && !!p.rec.moi && S.cay.includes(p.rec);
+function nhacCay(p) { W.boCay(p); W.boDatMoi(p.datMoi); S.cay = S.cay.filter((c) => c !== p.rec); if (nham.p === p) nham.p = null; if (tuoi.theo === p) { tuoi.on = false; tuoi.theo = null; } nham.t = 0; }
+function vaoChau(p) { const c = p.rec; nhacCay(p); delete c.hai; delete c.thoi; S.chau.push(c); return c; }
+function doiCay(p) {
+  const L = LOAI_ID[p.id]; roiNgam(); const c = vaoChau(p); ghi();
+  if (dung !== 'gieo') chonDung('gieo'); chauChon = c; S.chon = null; veTuiHat(); Am.phat('hai'); rung(14);
+  bao('Đã bứng ' + L.ten.toLowerCase() + '. Chạm lên ' + (L.noi === 'ao' ? 'mặt nước' : 'đất') + ' để trồng lại');
+}
+function boHan(p) {
+  const L = LOAI_ID[p.id], lon = p.g > 0.95; roiNgam(); nhacCay(p); if (lon) S.hat[L.id] = (S.hat[L.id] || 0) + 1;
+  Am.phat('hai'); rung(14); bao('Đã bứng bỏ ' + L.ten.toLowerCase() + (lon ? '. Nhận lại 1 ' + (L.nam ? 'gói bào tử' : 'hạt giống') : '')); ghi();
+}
+// Cây trồng từ trước đang đứng nhầm trên lối đi, đá, công trình: giữ nguyên, chỉ nhắc và cho bứng
+let saiCho = null;
+const laSai = (p) => { const k = bungDuoc(p) ? W.xetCho(p.x, p.z, p.id, LOAI_ID[p.id].noi, p) : null; return k && k !== 'gan' ? k : null; };
+function demSai() { saiCho = W.plants.filter(laSai); return saiCho.length; }
+function bungSai() { demSai(); const n = saiCho.length; saiCho.forEach(vaoChau); saiCho = []; ghi(); chauChon = S.chau[S.chau.length - 1] || null; if (chauChon) S.chon = null; veTuiHat(); Am.phat('hai'); rung(14); bao('Đã bứng ' + n + ' cây vào chậu, chọn từng cây để trồng lại'); }
 // tưới
 const tuoi = { on: false, ndc: new THREE.Vector2(), muc: null, giot: 0 };
 function capNhatTuoi(dt) {
@@ -421,7 +449,7 @@ function moThe(p) {
   $('theMeo').textContent = L.meo;
   $('theGoc').textContent = L.goc;
   $('theNhip').textContent = L.nam ? (L.id === 'namda' ? 'Phát sáng về đêm' : 'Mọc quanh năm') : { luon: 'Nở quanh năm', ngay: 'Nở ngày, khép đêm', trua: 'Nở khi nắng lên', dem: 'Chỉ nở về đêm', sang: 'Nở sáng sớm, khép chiều' }[L.nhip];
-  const viec = $('theViec'); viec.innerHTML = '';
+  const viec = $('theViec'); viec.innerHTML = ''; viec.classList.remove('bung');
   const nut = (t, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (cls) b.className = cls; b.dataset.noScene = ''; b.onclick = fn; viec.appendChild(b); };
   if (p.tree) nut('Rung cành', () => t_rung(p), 'chinh');
   else if (p.id === 'bocongan' && p.puff) nut('Thổi', () => thoi(p), 'chinh');
@@ -429,6 +457,7 @@ function moThe(p) {
   else nut('Chạm', () => cham(p), 'chinh');
   nut('Tưới', () => { tuoi.on = true; tuoi.theo = p; tuoi.theoT = 2.2; });
   if (!p.tree && p.heads.length && !LOAI_ID[p.id].khong && !(p.id === 'bocongan' && p.puff)) nut(L.nam ? 'Hái nấm' : 'Hái hoa', () => hai(p));
+  if (bungDuoc(p)) nut('Bứng cây', () => { viec.innerHTML = ''; viec.classList.add('bung'); nut('Dời chỗ khác', () => doiCay(p), 'chinh'); nut('Bỏ cây', () => boHan(p), 'bo'); nut('Thôi', () => moThe(p)); $('theTrang').textContent = 'Dời sang chỗ khác hay bỏ hẳn cây này?'; });
   if (p.id === 'camtucau') { nut('Bón đất chua', () => { p.rec.ph = 0; Am.phat('gieo'); bao('Đất chua giúp cây hút nhôm, hoa sẽ ngả dần sang xanh lam'); ghi(); }); nut('Rắc vôi', () => { p.rec.ph = 1; Am.phat('gieo'); bao('Đất kiềm giữ nhôm lại trong đất, hoa sẽ ngả dần sang hồng'); ghi(); }); }
   capNhatThe();
   ui.the.scrollTop = 0; ui.the.classList.toggle('rong', innerWidth > innerHeight);
@@ -437,7 +466,7 @@ function moThe(p) {
   document.body.classList.add('dang-ngam');
 }
 function capNhatThe() {
-  if (!theP) return;
+  if (!theP || $('theViec').classList.contains('bung')) return;
   const p = theP, L = LOAI_ID[p.id], r = p.rec || {};
   let t = nhipChu(L, T.gio, T.mua);
   if (!p.tree) {
@@ -450,6 +479,7 @@ function capNhatThe() {
     const n = r.nuoc || 0;
     t += n > 0.6 ? ' · Đủ nước' : n > 0.2 ? ' · Đất còn ẩm' : '';
     if (p.g < 1) t += ' · Lớn được ' + Math.floor(p.g * 100) + '%';
+    if (saiCho && saiCho.includes(p)) t += ' · Đang trồng sai chỗ';
   }
   $('theTrang').textContent = t;
   const o = S.so[L.id];
@@ -462,12 +492,19 @@ function moTuiHat() { veTuiHat(); ui.tuiHat.hidden = false; }
 function veTuiHat() {
   const box = $('tuiDs'); box.innerHTML = '';
   const co = LOAI.filter((l) => l.gieo && S.hat[l.id] > 0);
-  $('tuiTrong').hidden = co.length > 0;
+  const sai = demSai(); $('tuiTrong').hidden = co.length + S.chau.length + sai > 0;
+  if (sai) { const b = document.createElement('button'); b.type = 'button'; b.className = 'goi sai'; b.dataset.noScene = ''; b.innerHTML = '<b></b><small>Bứng vào chậu</small>'; b.querySelector('b').textContent = sai + ' cây sai chỗ'; b.onclick = bungSai; box.appendChild(b); }
+  S.chau.forEach((c) => {
+    const l = LOAI_ID[c.id], b = document.createElement('button'); b.type = 'button'; b.className = 'goi chau' + (chauChon === c ? ' chon' : ''); b.dataset.noScene = '';
+    b.innerHTML = '<span class="ve" style="--h:' + (l.i * 137.5 % 360) + '"></span><b></b><small></small>'; b.querySelector('b').textContent = l.ten; b.querySelector('small').textContent = 'Đã bứng' + (l.noi === 'ao' ? ' · trồng dưới nước' : '');
+    b.onclick = () => { chauChon = c; S.chon = null; veTuiHat(); nham.t = 0; bao('Chạm lên ' + (l.noi === 'ao' ? 'mặt nước' : 'đất') + ' để trồng lại ' + l.ten.toLowerCase()); };
+    box.appendChild(b);
+  });
   co.forEach((l) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'goi' + (S.chon === l.id ? ' chon' : ''); b.dataset.noScene = '';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'goi' + (S.chon === l.id && !chauChon ? ' chon' : ''); b.dataset.noScene = '';
     b.innerHTML = '<span class="ve" style="--h:' + (l.i * 137.5 % 360) + '"></span><b></b><small></small>';
     b.querySelector('b').textContent = l.ten; b.querySelector('small').textContent = '× ' + S.hat[l.id] + (l.noi === 'ao' ? ' · trồng dưới ao' : '');
-    b.onclick = () => { S.chon = l.id; veTuiHat(); bao('Chạm lên ' + (l.noi === 'ao' ? 'mặt ao' : 'đất') + ' để gieo ' + l.ten.toLowerCase()); };
+    b.onclick = () => { S.chon = l.id; chauChon = null; nham.t = 0; veTuiHat(); bao('Chạm lên ' + (l.noi === 'ao' ? 'mặt ao' : 'đất') + ' để gieo ' + l.ten.toLowerCase()); };
     box.appendChild(b);
   });
   if (S.chon && !(S.hat[S.chon] > 0)) S.chon = null;
@@ -552,7 +589,8 @@ function moBan() {
     const t = document.createElement('b'), s2 = document.createElement('small'); t.textContent = co ? k.ten : '?'; s2.textContent = !co ? 'Chưa ghé' : n ? a + '/' + n + ' loài' : 'Đã ghé'; b.append(t, s2); b.setAttribute('aria-label', co ? 'Tới ' + k.ten : 'Khu chưa ghé');
     b.onclick = () => denKhu(k); nhan.appendChild(b);
   });
-  $('banTong').textContent = 'Đã ghé ' + da + ' trên ' + MAP.khu.length + ' khu';
+  demSai(); saiCho.forEach((p) => { c.fillStyle = '#d9472b'; c.strokeStyle = '#fffaf0'; c.lineWidth = 2.5; c.beginPath(); c.arc(P(p.x), P(p.z), 7, 0, TAU); c.fill(); c.stroke(); });
+  $('banTong').textContent = (saiCho.length ? saiCho.length + ' cây sai chỗ (chấm đỏ) · ' : '') + 'Đã ghé ' + da + ' trên ' + MAP.khu.length + ' khu';
   capNhatToi(); dongBang(); ui.banDo.hidden = false; Am.phat('sach');
 }
 function capNhatToi() { const e = $('banToi'); e.style.left = clamp(banX(C.x), 0.02, 0.98) * 100 + '%'; e.style.top = clamp(banX(C.z), 0.02, 0.98) * 100 + '%'; e.style.transform = 'translate(-50%,-50%) rotate(' + (C.yaw * 180 / Math.PI) + 'deg)'; }
@@ -619,6 +657,7 @@ ICO.tay = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.500 16S8 8 16
 const nham = { p: null, t: 0 };
 let lamCu = '';
 function timNham(dt) {
+  if (vongT > 0) vongT -= dt;
   nham.t -= dt; if (nham.t > 0) return; nham.t = 0.14;
   let best = null, bs = 1e9;
   if (C.mode === 'di') {
@@ -628,22 +667,20 @@ function timNham(dt) {
     if (!best || bs > 1.6) for (const t of W.trees) if (t.xa < 9) xet(t, 4.2, 0.5);
   }
   nham.p = best;
-  let chu = ''; const dang = C.mode === 'di';
+  let chu = '', cam_ = false; const dang = C.mode === 'di';
   if (dang && dung === 'tay' && best) chu = LOAI_ID[best.id].ten;
   else if (dang && dung === 'tuoi') chu = 'Giữ để tưới';
   else if (dang && dung === 'hai' && best && !best.tree) chu = 'Hái ' + LOAI_ID[best.id].ten.toLowerCase();
-  else if (dang && dung === 'gieo' && S.chon) chu = 'Gieo xuống';
+  else if (dang && dung === 'gieo' && dangTrong()) { const id = dangTrong(), t = timCho(id); if (vongT <= 0) W.datVong(t && t.q, id, t && !t.k); cam_ = !t || !!t.k; chu = !t ? 'Nhìn xuống đất' : t.k ? lyDo(t.k) : chauChon ? 'Trồng xuống' : 'Gieo xuống'; }
+  if (!(dang && dung === 'gieo' && dangTrong())) W.datVong(null);
   const key = dung + chu; if (key === lamCu) return; lamCu = key;
-  ui.lam.classList.toggle('hien', !!chu);
+  ui.lam.classList.toggle('hien', !!chu); ui.lam.classList.toggle('cam', cam_);
   if (chu) { ui.lam.querySelector('.ic').innerHTML = ICO[dung]; ui.lam.querySelector('b').textContent = chu; ui.lam.setAttribute('aria-label', dung === 'tay' ? 'Ngắm ' + chu : chu); }
 }
 function lamViec() {
   if (dung === 'tay') { if (nham.p) { rung(8); vaoNgam(nham.p); } }
   else if (dung === 'hai') { if (nham.p) hai(nham.p); }
-  else if (dung === 'gieo') { // tìm chỗ trống ngay trước mặt, gần tâm nhìn nhất
-    const noi = S.chon && LOAI_ID[S.chon].noi; let g = null, dau = null;
-    for (const [x, y] of [[0, -0.25], [0, -0.42], [0.2, -0.3], [-0.2, -0.3], [0, -0.1], [0.3, -0.45], [-0.3, -0.45], [0, -0.6]]) { const q = W.chonDat(new THREE.Vector2(x, y), 9); if (!q) continue; dau = dau || q; if (W.trongDuoc(q.x, q.z, noi) && !quaGan(q)) { g = q; break; } }
-    g = g || dau; if (g) gieo(g); else bao('Nhìn xuống đất một chút để gieo'); }
+  else if (dung === 'gieo') { const id = dangTrong(), t = id && timCho(id); if (!id) gieo(); else if (t) gieo(t.q); else bao('Nhìn xuống đất một chút để trồng'); }
 }
 let gheGan = null;
 function ganNut() {
@@ -732,6 +769,7 @@ function ganNut() {
     document.body.dataset.pha = 'choi'; demVao = 0;
     setTimeout(() => { $('mo').hidden = true; }, 900);
     chonDung('tay');
+    const sai = demSai(); if (sai) setTimeout(() => bao(sai + ' cây đang trồng sai chỗ. Mở Gieo để bứng lên trồng lại', 5200), S.moi2 ? 600 : 5200);
     if (!moi && !S.moi2) bao('Vườn đã mở rộng ra mười ba khu, xem trên bản đồ nhé', 4600);
     S.moi2 = 1; ghi();
   };
@@ -749,7 +787,7 @@ const GOIY = {
   tay: ['Đẩy cần gạt để đi, kéo màn hình để nhìn quanh', 'WASD để đi, giữ Shift để chạy, kéo chuột để nhìn quanh'],
   tuoi: ['Giữ ngón tay lên chỗ cần tưới', 'Giữ chuột lên chỗ cần tưới'],
   hai: ['Chạm vào khóm hoa đang nở để hái', 'Bấm vào khóm hoa đang nở để hái'],
-  gieo: ['Chọn gói hạt rồi chạm lên đất', 'Chọn gói hạt rồi bấm lên đất'],
+  gieo: ['Chọn gói hạt rồi chạm lên đất, chạm cây đã trồng để bứng', 'Chọn gói hạt rồi bấm lên đất, bấm cây đã trồng để bứng'],
   anh: ['', '']
 };
 let goiT = 0;
@@ -770,7 +808,7 @@ function cham_(ndc) {
   const hit = W.chonCay(ndc, 32), g = W.chonDat(ndc, 60);
   const plantFirst = hit && (!g || hit.t < g.t + 0.3);
   if (dung === 'hai') { if (plantFirst) hai(hit.p); else bao('Chạm trúng một khóm hoa để hái'); return; }
-  if (dung === 'gieo') { if (g) gieo(g); return; }
+  if (dung === 'gieo') { if (plantFirst && bungDuoc(hit.p) && hit.t < 9) { chonDung('tay'); vaoNgam(hit.p); return; } if (g) gieo(g); return; }
   if (dung === 'anh') return;
   // Tay
   if (plantFirst) {

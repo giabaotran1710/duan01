@@ -1,9 +1,9 @@
 // Vườn an nhiên - đồ vật trong vườn: đá, đá lát, ghế, cầu gỗ, bến, chòi, đèn lối đi.
 import * as THREE from '../game-bida/vendor/three.module.min.js';
-import { MAP, TAU, lerp, sm, n2, rng, aoD, cao, loiD, vanCau, DUONG, SUOI, khuK, ctD } from './van-dat.js?v=20261226d';
-import { taoCt } from './van-ct.js?v=20261226d';
-import { taoKho } from './van-kho.js?v=20261226d';
-import { GLSL_NHIEU } from './van-nen.js?v=20261226d';
+import { MAP, TAU, lerp, sm, n2, rng, aoD, cao, loiD, vanCau, DUONG, SUOI, khuK, ctD } from './van-dat.js?v=20261226e';
+import { taoCt } from './van-ct.js?v=20261226e';
+import { taoKho } from './van-kho.js?v=20261226e';
+import { GLSL_NHIEU } from './van-nen.js?v=20261226e';
 
 // Bộ ghép hộp: nhiều thanh gỗ/đá gộp thành một lưới.
 class Hop {
@@ -45,7 +45,7 @@ export function taoDo({ scene, U, Q }) {
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g;
   }
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), V = (x, y, z) => new THREE.Vector3(x, y, z), eu = (x, y, z) => q4.setFromEuler(new THREE.Euler(x, y, z));
-  const rai = (geo, ds) => { const im = new THREE.InstancedMesh(geo, da, ds.length); ds.forEach((d, i) => { eu(d[7] || 0, d[6], d[8] || 0); im.setMatrixAt(i, m4.compose(V(d[0], d[1], d[2]), q4, V(d[3], d[4], d[5]))); }); im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); return im; };
+  const rai = (geo, ds, ten = 'da') => { const im = new THREE.InstancedMesh(geo, da, ds.length); ds.forEach((d, i) => { eu(d[7] || 0, d[6], d[8] || 0); im.setMatrixAt(i, m4.compose(V(d[0], d[1], d[2]), q4, V(d[3], d[4], d[5]))); }); im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); im.userData.ten = ten; scene.add(im); return im; };
   const det = Q.gn > 180 ? 5 : 3, D1 = [], D2 = [], D3 = [];
   // quanh ao: đá to nhỏ xen kẽ, có quãng trống
   for (let i = 0; i < 58; i++) { const a = i / 58 * TAU + r() * 0.12, k = 1.03 + r() * 0.12; if (Math.sin(a * 2 + 1) > 0.86) continue; const x = MAP.ao.x + Math.cos(a) * MAP.ao.rx * k, z = MAP.ao.z + Math.sin(a) * MAP.ao.rz * k, s = 0.14 + Math.pow(r(), 2) * 0.62; [D1, D2][i % 2].push([x, cao(x, z) + s * 0.1, z, s * (1 + r() * 0.5), s * (0.6 + r() * 0.2), s * (1 + r() * 0.4), r() * 6, (r() - 0.5) * 0.4, (r() - 0.5) * 0.4]); }
@@ -63,7 +63,7 @@ export function taoDo({ scene, U, Q }) {
   for (let i = 0; i < gp.count; i++) { const x = gp.getX(i), y = gp.getY(i), z = gp.getZ(i), a = Math.atan2(z, x), k = 1 + 0.13 * Math.sin(a * 2 + 1) + 0.08 * Math.sin(a * 5 + 2) + 0.03 * Math.sin(a * 11), v = 0.3 + 0.05 * n2(x * 4, z * 4); gp.setXYZ(i, x * k * (y > 0.4 ? 0.95 : 1), y - (Math.hypot(x, z) > 0.8 && y > 0.4 ? 0.16 : 0), z * k * (y > 0.4 ? 0.95 : 1)); mc[i * 3] = v * 1.12; mc[i * 3 + 1] = v * 1.02; mc[i * 3 + 2] = v * 0.86; }
   gd.computeVertexNormals(); gd.setAttribute('color', new THREE.BufferAttribute(mc, 3)); const lat = [];
   for (let i = 0; i < MAP.loi.length - 1; i++) { const [ax, az] = MAP.loi[i], [bx, bz] = MAP.loi[i + 1], m = Math.floor(Math.hypot(bx - ax, bz - az) / 0.72); for (let k = 0; k < m; k++) { const t = (k + 0.5) / m, x = lerp(ax, bx, t) + (r() - 0.5) * 0.25, z = lerp(az, bz, t) + (r() - 0.5) * 0.25, s = 0.26 + r() * 0.09; lat.push([x, cao(x, z) + 0.012, z, s * (1 + r() * 0.35), 0.07, s, r() * 6, (r() - 0.5) * 0.05, (r() - 0.5) * 0.05]); } }
-  rai(gd, lat).castShadow = false;
+  rai(gd, lat, 'loi').castShadow = false;
 
   // ---------- đồ gỗ ----------
   const H = new Hop(), g1 = '#9a7350', g2 = '#7d5a3e', g3 = '#6a4a32', xam = '#8f8a80';
