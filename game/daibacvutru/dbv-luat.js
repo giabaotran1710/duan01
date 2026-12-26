@@ -1,16 +1,18 @@
 /* Đại bác vũ trụ: luật chơi, lực hút và sinh màn. Không đụng tới màn hình nên chạy được cả trong node (tool/daibacvutru-check.js).
    - Ngoài không gian không có gì kéo đạn rơi xuống: đạn bay thẳng, chỉ cong khi lọt vào vùng hút của một hành tinh hoặc hố đen (và khi có gió).
+   - Đạn nảy khỏi mép màn, mặt đất, tường và hành tinh; chỉ hố đen là nuốt luôn.
    - Mỗi loại hành tinh luôn hút đúng một lực: GM/d² bên trong nửa vùng hút, rồi giảm êm về 0 ở mép vòng vẽ trên màn.
    - Mọi thứ chạy theo nhịp cố định NHIP, nên đường ngắm, bộ kiểm tra màn và viên đạn thật cùng nằm trên một đường cong, máy nhanh hay chậm cũng vậy. */
 (function (goc) {
 'use strict';
 
 const NHIP = 1 / 240;
-const NAY = 0.68;                 // đạn nảy khỏi tường
-const NAY_TOI_DA = 4;
+const NAY = 0.68;                 // đạn nảy khỏi tường, mép màn, mặt đất và hành tinh
+const NAY_TOI_DA = 6;             // nảy quá số này thì vỡ
+const NAY_NGAM = 2;               // đường ngắm và bộ kiểm tra màn tính tới lần nảy này
 const KHIEN = 0.78;               // nửa góc che của khiên
 const DAN_TOI_DA = 5;
-const HET_GIO = 9;                // đạn bay quá lâu thì tự nổ
+const HET_GIO = 6;                // đạn bay quá lâu thì tự nổ
 const GOC_MIN = -Math.PI * 0.49, GOC_MAX = 0.3;
 const V_MIN = 0.70, V_MAX = 1.55; // tốc độ bắn, tính theo cỡ màn S mỗi giây
 
@@ -71,13 +73,20 @@ function buocBay(w, o) {
   o.vx += (o.ax + G.x) * h / 2;
   o.vy += (o.ay + G.y) * h / 2;
   o.ax = G.x; o.ay = G.y; o.t += h;
+  let nay = false;
   for (const b of w.bodies) {
-    const dx = o.x - b.x, dy = o.y - b.y, q = b.r + (b.bac === 4 ? 0 : w.br * 0.75);
-    if (dx * dx + dy * dy < q * q) { o.dung = b; return b.bac === 4 ? 'nuot' : 'dam'; }
+    const dx = o.x - b.x, dy = o.y - b.y, q = b.r + (b.bac === 4 ? 0 : w.br * 0.85), d2 = dx * dx + dy * dy;
+    if (d2 >= q * q) continue;
+    if (b.bac === 4) { o.dung = b; return 'nuot'; }
+    const d = Math.sqrt(d2) || 1, nx = dx / d, ny = dy / d, vn = o.vx * nx + o.vy * ny;   // nảy trên mặt cầu
+    o.x = b.x + nx * q; o.y = b.y + ny * q;
+    if (vn < 0) { o.vx -= (1 + NAY) * vn * nx; o.vy -= (1 + NAY) * vn * ny; o.dung = b; nay = true; }
   }
-  if (o.y > w.gy - w.br * 0.6) return 'dat';
-  const le = w.S * 0.12;
-  if (o.x < -le || o.x > w.W + le || o.y < -le) return 'xa';
+  const br = w.br;
+  if (o.x < br) { o.x = br; o.vx = Math.abs(o.vx) * NAY; nay = true; }
+  else if (o.x > w.W - br) { o.x = w.W - br; o.vx = -Math.abs(o.vx) * NAY; nay = true; }
+  if (o.y < br) { o.y = br; o.vy = Math.abs(o.vy) * NAY; nay = true; }
+  else if (o.y > w.gy - br) { o.y = w.gy - br; o.vy = -Math.abs(o.vy) * NAY; o.vx *= 0.94; nay = true; }
   for (const q of w.walls) {
     const r = w.br;
     if (o.x + r > q.x && o.x - r < q.x + q.w && o.y + r > q.y && o.y - r < q.y + q.h) {
@@ -87,12 +96,11 @@ function buocBay(w, o) {
       else if (m === Rr) { o.x = q.x - r; o.vx = -Math.abs(o.vx) * NAY; }
       else if (m === T) { o.y = q.y + q.h + r; o.vy = Math.abs(o.vy) * NAY; }
       else { o.y = q.y - r; o.vy = -Math.abs(o.vy) * NAY; }
-      giaToc(w, o.x, o.y); o.ax = G.x; o.ay = G.y;
-      o.vaTuong = true;
-      if (++o.nay > NAY_TOI_DA) return 'vo';
+      nay = true;
       break;
     }
   }
+  if (nay) { giaToc(w, o.x, o.y); o.ax = G.x; o.ay = G.y; if (++o.nay > NAY_TOI_DA) return 'vo'; }
   if (o.t > HET_GIO) return 'het';
   return '';
 }
@@ -149,9 +157,6 @@ function cauHinh(n) {
   c.khuat = n <= 3 ? 1 : n <= 10 ? 2 : 3;   // số bia bắn thẳng không bao giờ tới
   return c;
 }
-/* đường ngắm chỉ hiện đoạn đầu (tính theo S), ngắn dần theo màn */
-function tamNgam(n) { return Math.max(0.42, 0.80 - (n - 1) * 0.05); }
-
 function khung(t) {   // vùng một bia có thể chiếm
   let l = t.x - t.r, r = t.x + t.r, tr = t.y - t.r, d = t.y + t.r;
   if (t.type === 'patrolX') { l = t.leftX - t.r; r = t.rightX + t.r; }
@@ -180,27 +185,33 @@ function mauViTri(t) {
 }
 
 /* quét cả lưới góc và lực: ghi lại mọi điểm đạn đi qua */
-function quet(w, nGoc, nLuc, hut) {
+function quet(w, nGoc, nLuc, hut, nayMax) {
   const cu = w.hut; w.hut = hut;
-  const X = [], Y = [], I = []; let id = 0;
+  const X = [], Y = [], I = [], N = []; let id = 0;
   for (let a = 0; a < nGoc; a++) for (let p = 0; p < nLuc; p++, id++) {
     const o = phongDan(w, GOC_MIN + (GOC_MAX - GOC_MIN) * (a + 0.5) / nGoc, 0.09 + 0.91 * p / (nLuc - 1));
     for (let i = 0; i < 1700; i++) {
       const e = buocBay(w, o);
-      if (e) break;
-      if (i % 3 === 0) { X.push(o.x); Y.push(o.y); I.push(id); }
+      if (e || o.nay > nayMax) break;
+      if (i % 3 === 0) { X.push(o.x); Y.push(o.y); I.push(id); N.push(o.nay); }
     }
   }
   w.hut = cu;
-  return { X: Float32Array.from(X), Y: Float32Array.from(Y), I: Int32Array.from(I), so: id };
+  // chia điểm vào ô vuông để đếm cho nhanh
+  const O = 32, cot = Math.ceil(w.W / O) + 1, hang = Math.ceil(w.H / O) + 1, n = X.length, dau = new Int32Array(cot * hang + 1), o_ = new Int32Array(n);
+  for (let i = 0; i < n; i++) { const c = kep(0, cot - 1, X[i] / O | 0) + kep(0, hang - 1, Y[i] / O | 0) * cot; o_[i] = c; dau[c + 1]++; }
+  for (let i = 0; i < cot * hang; i++) dau[i + 1] += dau[i];
+  const vt = dau.slice(), P = { X: new Float32Array(n), Y: new Float32Array(n), I: new Int32Array(n), N: new Uint8Array(n) };
+  for (let i = 0; i < n; i++) { const k = vt[o_[i]]++; P.X[k] = X[i]; P.Y[k] = Y[i]; P.I[k] = I[i]; P.N[k] = N[i]; }
+  return Object.assign(P, { O, cot, hang, dau, dau_: new Int32Array(id).fill(-1), luot: 0, so: id });
 }
-function dem(q, x, y, r, dung) {   // bao nhiêu phát bắn chạm được một vòng tròn
-  const { X, Y, I } = q, r2 = r * r; let c = 0, cuoi = -1;
-  for (let i = 0; i < X.length; i++) {
-    const dx = X[i] - x;
-    if (dx > r || dx < -r || I[i] === cuoi) continue;
-    const dy = Y[i] - y;
-    if (dx * dx + dy * dy < r2) { c++; cuoi = I[i]; if (dung && c >= dung) return c; }
+function dem(q, x, y, r, dung, thang) {   // bao nhiêu phát bắn chạm được một vòng tròn; thang: chỉ tính đoạn chưa nảy
+  const { X, Y, I, N, O, cot, hang, dau, dau_ } = q, r2 = r * r, L = ++q.luot; let c = 0;
+  const c0 = kep(0, cot - 1, (x - r) / O | 0), c1 = kep(0, cot - 1, (x + r) / O | 0), h0 = kep(0, hang - 1, (y - r) / O | 0), h1 = kep(0, hang - 1, (y + r) / O | 0);
+  for (let h = h0; h <= h1; h++) for (let i = dau[h * cot + c0], e = dau[h * cot + c1 + 1]; i < e; i++) {
+    if (dau_[I[i]] === L || (thang && N[i])) continue;
+    const dx = X[i] - x, dy = Y[i] - y;
+    if (dx * dx + dy * dy < r2) { c++; dau_[I[i]] = L; if (dung && c >= dung) return c; }
   }
   return c;
 }
@@ -278,10 +289,10 @@ function thuMan(n, W, H, rng, bot) {
   }
 
   // 3. quét mọi phát bắn: có lực hút và không có lực hút
-  const co = quet(w, 120, 10, true), kh = quet(w, 200, w.wind ? 6 : 1, false);
+  const co = quet(w, 120, 10, true, NAY_NGAM), kh = quet(w, 200, w.wind ? 6 : 1, false, 0);
 
   // 4. đặt bia ở chỗ bắn tới được; bia khuất nằm nơi bắn thẳng không bao giờ tới
-  const loai = cacLoaiBia(n, c.bia, rng);
+  const loai = cacLoaiBia(n, Math.max(2, c.bia - (bot.bia || 0)), rng);
   const khuat = Math.min(c.khuat, c.bia) - bot.khuat;
   // vài màn đầu rộng tay hơn để kịp quen lực hút
   const tranDe = co.so * Math.max(0.014, 0.045 - n * 0.002, 0.095 - n * 0.02), sanKho = co.so * Math.max(0.0035, 0.032 - n * 0.007);
@@ -302,8 +313,9 @@ function thuMan(n, W, H, rng, bot) {
       if (w.targets.some(o => dam(khung(o), q, 14)) || w.walls.some(o => dam(khungTuong(o), q, 13)) || w.bodies.some(b => damTron(q, b, w.br * 0.9))) continue;
       const mau = mauViTri(t), R = t.r + w.br;
       if (an && mau.some(p => dem(kh, p[0], p[1], R + 5, 1))) continue;   // dư 5 px để phát sượt cũng không lọt
-      const c1 = mau.map(p => dem(co, p[0], p[1], R));
-      if (Math.min(...c1) < sanKho) continue;
+      const c1 = mau.map(p => dem(co, p[0], p[1], R, 0, true));
+      // bia khuất phải tới được bằng đường cong, không cần nhờ nảy; bia thường thì được nhờ nảy
+      if (Math.min(...(an ? c1 : mau.map(p => dem(co, p[0], p[1], R)))) < sanKho) continue;
       const tb = c1.reduce((a, b) => a + b, 0) / c1.length;
       if (tb > tranDe * (an ? 1.5 : 1)) continue;
       t.khuat = an; t.de = tb / co.so;
@@ -326,7 +338,7 @@ function coPhatDoi(w) {
   for (let a = 0; a < 150; a++) for (let p = 0; p < 10; p++) {
     const o = phongDan(w, GOC_MIN + (GOC_MAX - GOC_MIN) * a / 149, 0.09 + 0.91 * p / 9), da = new Set();
     for (let i = 0; i < 2000; i++) {
-      if (buocBay(w, o)) break;
+      if (buocBay(w, o) || o.nay > NAY_NGAM) break;
       for (const t of w.targets) if (!da.has(t) && (t.x - o.x) ** 2 + (t.y - o.y) ** 2 < (t.r + w.br) ** 2) { da.add(t); o.vx *= 0.76; o.vy *= 0.76; }
       if (da.size >= 2) return true;
     }
@@ -345,11 +357,11 @@ function doKho(w) {
 /* luôn trả về một màn đã kiểm tra: không ghép được thì bớt tường, rồi bớt bia khuất, sau cùng mới bớt hành tinh */
 function taoMan(n, W, H, rng) {
   rng = rng || Math.random;
-  const nac = [[0, 0, 0, 40], [1, 0, 0, 25], [1, 1, 0, 25], [2, 1, 0, 25], [3, 1, 1, 40], [3, 2, 2, 60], [3, 3, 3, 200]];
+  const nac = [[0, 0, 0, 40], [1, 0, 0, 25], [1, 1, 0, 25], [2, 1, 0, 25], [3, 1, 1, 40], [3, 2, 2, 60], [3, 3, 3, 60], [3, 3, 3, 60, 1], [3, 3, 4, 400, 3]];
   let lan = 0;
-  for (const [tuong, khuat, troi, so] of nac) for (let i = 0; i < so; i++) {
+  for (const [tuong, khuat, troi, so, bia] of nac) for (let i = 0; i < so; i++) {
     lan++;
-    const w = thuMan(n, W, H, rng, { tuong, khuat, troi });
+    const w = thuMan(n, W, H, rng, { tuong, khuat, troi, bia });
     if (w) { w.lan = lan; w.bot = [tuong, khuat, troi]; return w; }
   }
   return null;
@@ -401,6 +413,6 @@ function buocDan(w, o, bao) {
   return '';
 }
 
-goc.DBV = { NHIP, LOAI, GOC_MIN, GOC_MAX, KHIEN, taoTheGioi, vatThe, giaToc, G, mieng, phongDan, buocBay, buocCanh, buocCho, buocDan, taoMan, cauHinh, tamNgam, quet, dem, mauViTri, khung, khungTuong, doKho, khienChe };
+goc.DBV = { NHIP, LOAI, GOC_MIN, GOC_MAX, KHIEN, taoTheGioi, vatThe, giaToc, G, mieng, phongDan, buocBay, buocCanh, buocCho, buocDan, taoMan, cauHinh,  NAY_NGAM, quet, dem, mauViTri, khung, khungTuong, doKho, khienChe };
 if (typeof module !== 'undefined') module.exports = goc.DBV;
 })(typeof window !== 'undefined' ? window : globalThis);

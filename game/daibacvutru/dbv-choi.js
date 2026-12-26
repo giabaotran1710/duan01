@@ -26,8 +26,8 @@ let state = 'menu', elapsed = 0, stateTimer = 0, shake = 0, overlayShown = false
 let score = 0, best = Number(localStorage.getItem('dbvt_best6') || 0), bestDiff = Number(localStorage.getItem('dbvt_maxdiff6') || 0);
 let level = 1, ammo = 2, maxAmmo = 2, difficulty = 0;
 const cannon = { angle: -0.7, power: 0, giat: 0 };
-let ball = null, vet = [], vetCu = null, nuotAnh = null, nghi = 0;
-let particles = [], shockwaves = [], seo = [], mep = [];
+let ball = null, vet = [], nuotAnh = null, nghi = 0;
+let particles = [], shockwaves = [], seo = [];
 let aiming = false, aimX = 0, aimY = 0, traj = null;
 
 /* ===== chuyển cảnh ===== */
@@ -75,7 +75,7 @@ function updateHUD() {
 
 /* ===== màn ===== */
 let tho = null, sanCo = null;
-try { tho = new Worker('daibacvutru/dbv-tho.js?v=20261226a'); tho.onmessage = e => { sanCo = e.data; }; tho.onerror = () => { tho = null; }; } catch (e) { tho = null; }
+try { tho = new Worker('daibacvutru/dbv-tho.js?v=20261226b'); tho.onmessage = e => { sanCo = e.data; }; tho.onerror = () => { tho = null; }; } catch (e) { tho = null; }
 function layMan(n) {
   const c = sanCo; sanCo = null;
   return c && c.w && c.n === n && c.W === VW && c.H === VH ? c.w : D.taoMan(n, VW, VH);
@@ -99,8 +99,8 @@ function startLevel() {
   w.bodies.forEach((b, i) => { b.dau = (level * .37 + i * .29) % 1; });
   w.targets.forEach((t, i) => { t.nhip = i * 1.7; });
   Object.assign(cannon, { angle: -0.7, power: 0, giat: 0 });
-  state = 'aiming'; stateTimer = 0; overlayShown = false; aiming = false; traj = null; ball = null; vet = []; vetCu = null; nuotAnh = null; nghi = 0;
-  particles = []; shockwaves = []; seo = []; mep = [];
+  state = 'aiming'; stateTimer = 0; overlayShown = false; aiming = false; traj = null; ball = null; vet = []; nuotAnh = null; nghi = 0;
+  particles = []; shockwaves = []; seo = [];
   maxAmmo = ammo = w.maxAmmo; difficulty = w.difficulty;
   if (difficulty > bestDiff) { bestDiff = difficulty; localStorage.setItem('dbvt_maxdiff6', bestDiff); }
   updateHUD();
@@ -128,19 +128,18 @@ function bao(ten, t) {
     burst(t.x, t.y, 50, 560, 30); shockwaves.push({ x: t.x, y: t.y, r: 10, maxR: t.blastRadius, life: 1, hue: 30, blast: true });
     rung(16, 22); beep(80, 0.32, 'sawtooth', 0.12);
   } else if (ten === 'lay') { score += Math.round(80 * mult()); burst(t.x, t.y, 12, 320, t.hue); }
-  else if (ten === 'nay') { burst(t.x, t.y, 6, 160, 200); beep(240, 0.06, 'square', 0.03); }
+  else if (ten === 'nay') {
+    const b = t.dung; t.dung = null;
+    if (b) { const a = Math.atan2(t.y - b.y, t.x - b.x); seo.push({ x: b.x + Math.cos(a) * b.r, y: b.y + Math.sin(a) * b.r, t: .9, r: 6 * w.k }); burst(t.x, t.y, 10, 200, 26, a); rung(3, 10); beep(130, 0.14, 'triangle', 0.08); }
+    else { burst(t.x, t.y, 6, 160, 200); beep(240, 0.06, 'square', 0.03); }
+  }
   else if (ten === 'khien') { burst(t.x, t.y, 10, 280, 210); song(t.x, t.y, 3, 28, 210); beep(520, 0.09, 'square', 0.06); }
   updateHUD();
 }
 function song(x, y, r, maxR, hue) { shockwaves.push({ x, y, r, maxR, life: 1, hue }); }
 function ketThucDan(e) {
-  const o = ball; vetCu = vet; vet = []; ball = null; nghi = 0.32;
+  const o = ball; vet = []; ball = null; nghi = 0.32;
   if (e === 'nuot') { nuotAnh = { b: o.dung, a: Math.atan2(o.y - o.dung.y, o.x - o.dung.x), t: 0 }; nghi = 0.75; beep(420, 0.7, 'sine', 0.1, 32); }
-  else if (e === 'dam') {
-    const b = o.dung, a = Math.atan2(o.y - b.y, o.x - b.x), x = b.x + Math.cos(a) * b.r, y = b.y + Math.sin(a) * b.r;
-    seo.push({ x, y, a, t: 0, r: 9 * w.k }); burst(x, y, 26, 300, 26, a); song(x, y, 4, 46 * w.k, 26); rung(7, 14); beep(95, 0.3, 'sawtooth', 0.1);
-  } else if (e === 'dat') { burst(o.x, w.gy, 20, 260, 280, -Math.PI / 2); song(o.x, w.gy, 3, 34 * w.k, 270); rung(5, 12); beep(110, 0.22, 'triangle', 0.1); }
-  else if (e === 'xa') mep.push({ x: Math.max(12, Math.min(w.W - 12, o.x)), y: Math.max(12, o.y), a: Math.atan2(o.vy, o.vx), t: 0 });
   else { burst(o.x, o.y, 16, 240, 40); beep(180, 0.15, 'triangle', 0.06); }
 }
 function xongPhat() {
@@ -168,16 +167,17 @@ function updateAim() {
   cannon.power = Math.min(Math.hypot(x, y) / keoMax(), 1);
 }
 function keoMax() { return Math.min(300 * Math.max(1, w.k), w.py * .92, Math.hypot(w.W - w.px, w.py) * .8); }
-/* chỉ tính đoạn đầu của đường bay, cùng phép tính với viên đạn thật */
+/* cả đường bay, cùng phép tính với viên đạn thật: tới khi trúng bia, bị hố đen nuốt hoặc nảy tới lần thứ ba */
 function duongNgam() {
-  const o = D.phongDan(w, cannon.angle, cannon.power), dai = D.tamNgam(level) * w.S, pts = []; let L = 0, trung = null, ket = '';
-  for (let i = 0; i < 2000 && L < dai; i++) {
-    const x = o.x, y = o.y; ket = D.buocBay(w, o); L += Math.hypot(o.x - x, o.y - y); pts.push([o.x, o.y, L / dai]);
+  const o = D.phongDan(w, cannon.angle, cannon.power), pts = [], nay = []; let trung = null, ket = '', n = 0;
+  for (let i = 0; i < 1500; i++) {
+    ket = D.buocBay(w, o); pts.push([o.x, o.y]);
+    if (o.nay !== n) { n = o.nay; if (n > D.NAY_NGAM) ket = 'nay'; else nay.push([o.x, o.y]); }
     if (ket) break;
     for (const t of w.targets) if (!t.hit && Math.hypot(o.x - t.x, o.y - t.y) < t.r + w.br) { trung = { t, che: t.type === 'shield' && D.khienChe(t, o.x, o.y) }; break; }
     if (trung) break;
   }
-  return { pts, trung, ket };
+  return { pts, nay, trung, ket };
 }
 canvas.addEventListener('pointerdown', e => {
   giu = true; aimX = e.clientX; aimY = e.clientY;
@@ -211,7 +211,7 @@ function update(dt) {
   if (state === 'menu') { cannon.angle = -0.7 + Math.sin(elapsed * 0.6) * 0.35; cannon.power = 0.45 + Math.sin(elapsed * 1.2) * 0.3; }
   du += dt; while (du >= D.NHIP) { du -= D.NHIP; nhip(); }
   if (nuotAnh && (nuotAnh.t += dt / .7) > 1) nuotAnh = null;
-  for (const s of seo) s.t += dt; seo = seo.filter(s => s.t < 3); for (const s of mep) s.t += dt; mep = mep.filter(s => s.t < 1.2);
+  for (const s of seo) s.t += dt; seo = seo.filter(s => s.t < 3);
   /* mảnh vỡ và bia văng cũng bị hành tinh hút */
   for (const t of w.targets) if (t.hit && !t.tan) {
     D.giaToc(w, t.x, t.y); t.vx = (t.vx + D.G.x * dt) * (1 - dt * .3); t.vy = (t.vy + D.G.y * dt) * (1 - dt * .3); t.x += t.vx * dt; t.y += t.vy * dt; t.rot += t.rotSpeed * dt;
@@ -263,18 +263,16 @@ function veBangGio() {
   ctx.font = '800 11px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('GIÓ ' + Math.round(Math.abs(w.wind)), cx, cy + 8);
 }
 function veNgam() {
-  if (vetCu && state !== 'win' && state !== 'over') {   // vệt của phát trước
-    ctx.strokeStyle = 'rgba(255,190,120,.26)'; ctx.lineWidth = 1.6; ctx.setLineDash([6, 7]); ctx.beginPath(); vetCu.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); ctx.setLineDash([]);
-  }
   if (!aiming || state !== 'aiming') return;
   traj = duongNgam(); const P = traj.pts; let L = 0, cho = 0;
   for (let i = 1; i < P.length; i++) {
     L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (L < cho) continue; cho += 9 * w.k;
-    const f = P[i][2]; ctx.fillStyle = `rgba(255,222,150,${Math.max(.05, .95 - f * .85)})`; ctx.beginPath(); ctx.arc(P[i][0], P[i][1], 2.9 - f * 1.5, 0, TAU); ctx.fill();
+    const f = i / P.length; ctx.fillStyle = `rgba(255,222,150,${.92 - f * .62})`; ctx.beginPath(); ctx.arc(P[i][0], P[i][1], 2.9 - f * 1.3, 0, TAU); ctx.fill();
   }
   const q = P[P.length - 1];
   if (traj.trung) { const t = traj.trung.t; ctx.strokeStyle = traj.trung.che ? 'rgba(96,165,250,.95)' : 'rgba(255,210,100,.95)'; ctx.lineWidth = 3; if (traj.trung.che) ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.arc(t.x, t.y, t.r + 14 + Math.sin(elapsed * 8) * 3, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
-  else if (traj.ket === 'dam' || traj.ket === 'nuot' || traj.ket === 'dat') { ctx.strokeStyle = 'rgba(255,96,86,.95)'; ctx.lineWidth = 2.6; const s = 5.5; ctx.beginPath(); ctx.moveTo(q[0] - s, q[1] - s); ctx.lineTo(q[0] + s, q[1] + s); ctx.moveTo(q[0] + s, q[1] - s); ctx.lineTo(q[0] - s, q[1] + s); ctx.stroke(); }
+  else if (traj.ket === 'nay') { ctx.strokeStyle = 'rgba(255,190,110,.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], 7, 0, TAU); ctx.stroke(); }
+  else if (traj.ket === 'nuot') { ctx.strokeStyle = 'rgba(255,96,86,.95)'; ctx.lineWidth = 2.6; const s = 5.5; ctx.beginPath(); ctx.moveTo(q[0] - s, q[1] - s); ctx.lineTo(q[0] + s, q[1] + s); ctx.moveTo(q[0] + s, q[1] - s); ctx.lineTo(q[0] - s, q[1] + s); ctx.stroke(); }
   // thước lực quanh nòng
   const r = 62 * w.k; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(w.px, w.py, r, -Math.PI * .5, .28); ctx.stroke();
   ctx.strokeStyle = `hsl(${46 - cannon.power * 40},100%,60%)`; ctx.beginPath(); ctx.arc(w.px, w.py, r, -Math.PI * .5, -Math.PI * .5 + (Math.PI * .5 + .28) * cannon.power); ctx.stroke();
@@ -302,7 +300,6 @@ function veChopNo() {
   for (const p of particles) { const a = Math.min(1, p.life * 1.6); ctx.fillStyle = `hsla(${p.hue},100%,68%,${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * a, 0, TAU); ctx.fill(); }
   for (const s of shockwaves) { ctx.strokeStyle = `hsla(${s.hue},100%,70%,${s.life * .8})`; ctx.lineWidth = 2 + s.life * 4; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.stroke(); }
   ctx.restore();
-  for (const s of mep) { ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a); ctx.fillStyle = `rgba(255,190,120,${1 - s.t / 1.2})`; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-6, -7); ctx.lineTo(-2, 0); ctx.lineTo(-6, 7); ctx.closePath(); ctx.fill(); ctx.restore(); }
 }
 function veDanConLai() {
   if (state === 'menu' || state === 'over' || tr.active) return;
