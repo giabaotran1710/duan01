@@ -20,7 +20,7 @@ let ok=0,tong=0,hong=[],khuat=0,lot=0,bot={};
 for(let n=A;n<=B;n++)for(let i=0;i<N;i++){const w=D.taoMan(n,W,H);tong++;if(!w){hong.push([n,'không sinh được']);continue}
  bot[w.bot]=(bot[w.bot]||0)+1;
  // bia khuất: tắt lực hút rồi quét lưới dày gấp nhiều lần, không phát nào được trúng
- const kq=D.quet(w,900,w.wind?8:1,false);for(const t of w.targets)if(t.khuat){khuat++;if(D.mauViTri(t).some(p=>D.dem(kq,p[0],p[1],t.r+w.br,1)))lot++}
+ const kq=D.quet(w,900,w.wind?8:1,false,0);for(const t of w.targets)if(t.khuat){khuat++;if(D.mauViTri(t).some(p=>D.dem(kq,p[0],p[1],t.r+w.br,1)))lot++}
  if(giai(w))ok++;else hong.push(n)}
 console.log(`${W}x${H} màn ${A}-${B}: ${ok}/${tong} màn máy bắn hạ hết; bia khuất ${khuat}, bắn thẳng lọt ${lot}; bớt`,JSON.stringify(bot),'hỏng',JSON.stringify(hong));
 process.exit(hong.length ? 1 : 0);
